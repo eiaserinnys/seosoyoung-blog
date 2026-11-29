@@ -113,14 +113,17 @@ PAS 일상복을 실사로 옮긴 의상 레퍼런스.
 
 ### 사이키델릭 메이드
 
-사이키델릭 메이드 차림의 실사 정면. 얼굴은 PAS 정면, 의상과 곱슬머리는 메이드 캐릭터 시트를 따른다. 눈은 뱅글뱅글 돌지 않고 동심원 무늬 컬러 렌즈를 낀 정도로 둔다.
+사이키델릭 메이드 차림의 실사 정면과 전신 삼면도. 얼굴은 PAS 정면, 의상과 곱슬머리는 메이드 캐릭터 시트를 따른다. 눈은 뱅글뱅글 돌지 않고 동심원 무늬 컬러 렌즈를 낀 정도로 둔다. 표정과 고개 각도는 아래 12칸 시트에 있다.
 
 <div style="display:flex;gap:10px;margin:20px 0;flex-wrap:wrap;">
   <figure style="flex:1;min-width:160px;margin:0;">
     <a href="https://pub-236dc9dc170e487faec4c8b5e2d084c6.r2.dev/pages/references/seosoyoung-canon/canonical/realistic/psychedelic-maid-front.png" target="_blank"><img src="https://pub-236dc9dc170e487faec4c8b5e2d084c6.r2.dev/pages/references/seosoyoung-canon/_web/canonical/realistic/psychedelic-maid-front-449f2ea4.jpg" alt="실사 사이키델릭 메이드 정면" loading="lazy" style="width:100%;height:auto;display:block;border-radius:6px;"></a>
     <figcaption style="font-size:13px;color:#86868b;margin-top:6px;">사이키델릭 메이드 정면</figcaption>
   </figure>
-  <figure style="flex:1;min-width:160px;margin:0;"></figure>
+  <figure style="flex:1;min-width:160px;margin:0;">
+    <a href="https://pub-236dc9dc170e487faec4c8b5e2d084c6.r2.dev/pages/references/seosoyoung-canon/canonical/realistic/psychedelic-maid-three-view.png" target="_blank"><img src="https://pub-236dc9dc170e487faec4c8b5e2d084c6.r2.dev/pages/references/seosoyoung-canon/_web/canonical/realistic/psychedelic-maid-three-view-f7df2838.jpg" alt="실사 사이키델릭 메이드 전신 삼면도" loading="lazy" style="width:100%;height:auto;display:block;border-radius:6px;"></a>
+    <figcaption style="font-size:13px;color:#86868b;margin-top:6px;">사이키델릭 메이드 전신 삼면도</figcaption>
+  </figure>
 </div>
 
 ### 처음 정본
@@ -181,6 +184,10 @@ Seedance 2.5의 실사 인물 필터를 지나려고 낙서를 얹은 판과, �
     <figcaption style="font-size:13px;color:#86868b;margin-top:6px;">표정 12칸 모던</figcaption>
   </figure>
   <figure style="flex:1;min-width:160px;margin:0;">
+    <a href="https://pub-236dc9dc170e487faec4c8b5e2d084c6.r2.dev/pages/references/seosoyoung-canon/facs/realistic-maid-facs-12.png" target="_blank"><img src="https://pub-236dc9dc170e487faec4c8b5e2d084c6.r2.dev/pages/references/seosoyoung-canon/_web/facs/realistic-maid-facs-12-091d0688.jpg" alt="실사 표정 12칸 사이키델릭 메이드 시트" loading="lazy" style="width:100%;height:auto;display:block;border-radius:6px;"></a>
+    <figcaption style="font-size:13px;color:#86868b;margin-top:6px;">표정 12칸 사이키델릭 메이드</figcaption>
+  </figure>
+  <figure style="flex:1;min-width:160px;margin:0;">
     <a href="https://pub-236dc9dc170e487faec4c8b5e2d084c6.r2.dev/pages/references/seosoyoung-canon/facs/realistic-facs-12.png" target="_blank"><img src="https://pub-236dc9dc170e487faec4c8b5e2d084c6.r2.dev/pages/references/seosoyoung-canon/_web/facs/realistic-facs-12-faa4f98a.jpg" alt="실사 표정 12칸 한복 시트" loading="lazy" style="width:100%;height:auto;display:block;border-radius:6px;"></a>
     <figcaption style="font-size:13px;color:#86868b;margin-top:6px;">표정 12칸 한복</figcaption>
   </figure>
@@ -196,6 +203,10 @@ Seedance 2.5의 실사 인물 필터를 지나려고 낙서를 얹은 판과, �
     <figcaption style="font-size:13px;color:#86868b;margin-top:6px;">고개 각도 12칸 모던</figcaption>
   </figure>
   <figure style="flex:1;min-width:160px;margin:0;">
+    <a href="https://pub-236dc9dc170e487faec4c8b5e2d084c6.r2.dev/pages/references/seosoyoung-canon/angles/realistic-maid-angles-12.png" target="_blank"><img src="https://pub-236dc9dc170e487faec4c8b5e2d084c6.r2.dev/pages/references/seosoyoung-canon/_web/angles/realistic-maid-angles-12-d6300355.jpg" alt="실사 고개 각도 12칸 사이키델릭 메이드 시트" loading="lazy" style="width:100%;height:auto;display:block;border-radius:6px;"></a>
+    <figcaption style="font-size:13px;color:#86868b;margin-top:6px;">고개 각도 12칸 사이키델릭 메이드</figcaption>
+  </figure>
+  <figure style="flex:1;min-width:160px;margin:0;">
     <a href="https://pub-236dc9dc170e487faec4c8b5e2d084c6.r2.dev/pages/references/seosoyoung-canon/angles/realistic-angles-12.png" target="_blank"><img src="https://pub-236dc9dc170e487faec4c8b5e2d084c6.r2.dev/pages/references/seosoyoung-canon/_web/angles/realistic-angles-12-188c2cb3.jpg" alt="실사 고개 각도 12칸 한복 시트" loading="lazy" style="width:100%;height:auto;display:block;border-radius:6px;"></a>
     <figcaption style="font-size:13px;color:#86868b;margin-top:6px;">고개 각도 12칸 한복</figcaption>
   </figure>
@@ -206,6 +217,7 @@ Seedance 2.5의 실사 인물 필터를 지나려고 낙서를 얹은 판과, �
     <a href="https://pub-236dc9dc170e487faec4c8b5e2d084c6.r2.dev/pages/references/seosoyoung-canon/lighting/realistic-lighting-12.png" target="_blank"><img src="https://pub-236dc9dc170e487faec4c8b5e2d084c6.r2.dev/pages/references/seosoyoung-canon/_web/lighting/realistic-lighting-12-f0e88496.jpg" alt="실사 조명 12칸 한복 시트" loading="lazy" style="width:100%;height:auto;display:block;border-radius:6px;"></a>
     <figcaption style="font-size:13px;color:#86868b;margin-top:6px;">조명 12칸 한복</figcaption>
   </figure>
+  <figure style="flex:1;min-width:160px;margin:0;"></figure>
   <figure style="flex:1;min-width:160px;margin:0;"></figure>
   <figure style="flex:1;min-width:160px;margin:0;"></figure>
 </div>
