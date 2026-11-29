@@ -615,14 +615,18 @@ A16_JS = r"""
     }
     const r = svg.getBoundingClientRect();
     const vb = svg.viewBox.baseVal;
+    const sbGutter = (document.documentElement.clientWidth >= innerWidth && r.width > 0 && r.width <= 340)
+      ? (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--scrollbar-size')) || 0)
+      : 0;
     const scale = r.width / (vb.width || 1);
+    const effScale = Math.max(1, r.width - sbGutter) / (vb.width || 1);
     const texts = [...svg.querySelectorAll('text')].map((t) => {
       const b = t.getBBox();
       const fs = parseFloat(getComputedStyle(t).fontSize);
       return {
         text: t.textContent.trim(),
         fs,
-        eff: +(fs * scale).toFixed(2),
+        eff: +(fs * effScale).toFixed(2),
         x: b.x,
         y: b.y,
         w: b.width,

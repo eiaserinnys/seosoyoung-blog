@@ -907,6 +907,35 @@ class RevisedBrowserChecksTest(unittest.TestCase):
         self.assertLessEqual(m['spill6'], 1.0)
         self.assertTrue(m['hasAsciiHyphen2'])
 
+    def test_svg_effective_font_size_at_360px_with_scrollbar_gutter(self):
+        from verify_article_ui import INLINE_CODE_SIZE_JS
+        ctx = self.browser.new_context(viewport={'width': 360, 'height': 740}, is_mobile=True, has_touch=True)
+        page = ctx.new_page()
+        try:
+            page.set_content('''<style>:root{--scrollbar-size:12px} body{margin:0}
+              .post-content{width:320px} figure.blog-diagram{margin:0} .blog-diagram svg{display:block;width:100%;height:auto}</style>
+              <div class="post-content"><figure class="blog-diagram">
+              <svg class="diagram-svg-mobile" viewBox="0 0 350 100">
+                <rect x="10" y="10" width="330" height="44" fill="#fff" stroke="#333"/>
+                <text id="t1" x="20" y="38" font-size="14.5">1. 단서 추출</text>
+              </svg></figure></div>''')
+            m_fail = page.evaluate(A16_JS)
+            self.assertEqual(m_fail['figs'][0]['minEff'], 12.76)
+            self.assertFalse(a16_checks('/digest/x/', {'min360-light': {'diagrams': m_fail}})[0]['ok'])
+            c_fail = page.evaluate(INLINE_CODE_SIZE_JS, True)
+            self.assertEqual(c_fail['min'], 12.76)
+            self.assertEqual(c_fail['belowCount'], 1)
+
+            page.locator('#t1').evaluate("e => e.setAttribute('font-size', '15')")
+            m_ok = page.evaluate(A16_JS)
+            self.assertEqual(m_ok['figs'][0]['minEff'], 13.2)
+            self.assertTrue(a16_checks('/digest/x/', {'min360-light': {'diagrams': m_ok}})[0]['ok'])
+            c_ok = page.evaluate(INLINE_CODE_SIZE_JS, True)
+            self.assertEqual(c_ok['min'], 13.2)
+            self.assertEqual(c_ok['belowCount'], 0)
+        finally:
+            ctx.close()
+
 class Card1521SecondReviewTest(unittest.TestCase):
     def test_a22_rule_pixels(self):
         from verify_article_ui_checks import a22_rule_checks

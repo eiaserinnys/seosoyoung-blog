@@ -116,13 +116,13 @@ SHORT_CELL_WIDTH_LIMIT = 100
 # A8: 줄바꿈 경로를 시험하도록 40자 넘는 인라인 코드가 든 2칸 표를 시험 안에서만 넣는다(글 내용은 그대로).
 # 붙임표·마침표 없이 이어진 한 낱말이라 overflow-wrap이 없으면 칸을 넘친다.
 INLINE_CODE_TABLE_TEXT = "connectivitymodulatedrecurrentstateupdatealphabetagammadelta"
-# A25: 글 안 인라인 코드(표 머리, 그림 설명, 각주, small 속)의 계산된 글자 크기 하한.
+# A25: 글 안 인라인 코드(표 머리, 그림 설명, 각주, small 속)와 도식 SVG 텍스트의 실제 글자 크기 하한.
 CODE_SIZE_PATHS = ["/digest/automated-cloud-factory/", "/posts/skill-catalog-dynamic-linking/", "/digest/trycua-cua/"]
-CODE_SIZE_WIDTHS = (1440, 375)
+CODE_SIZE_WIDTHS = (1440, 375, 360)
 CODE_SIZE_MIN_PX = 13
 
 INLINE_CODE_SIZE_JS = r"""
-() => {
+(includeSvg = false) => {
   const content = document.querySelector('.post-content');
   if (!content) return {missing: true};
   const ctxOf = (el) => {
@@ -143,7 +143,7 @@ INLINE_CODE_SIZE_JS = r"""
   };
   const codes = [];
   for (const code of content.querySelectorAll('code')) {
-    // 글 안 인라인 style과 SVG 글자는 이 단언에서 뺀다. 블록 코드(pre)도 인라인이 아니다.
+    // 글 안 인라인 style과 SVG 안 code는 이 단언에서 뺀다. 블록 코드(pre)도 인라인이 아니다.
     if (code.closest('pre, svg')) continue;
     if (inlineFontSize(code)) continue;
     const cs = getComputedStyle(code);
@@ -151,6 +151,24 @@ INLINE_CODE_SIZE_JS = r"""
     const r = code.getBoundingClientRect();
     if (r.width < 1 || r.height < 1) continue;
     codes.push({text: code.textContent.trim().slice(0, 40), size: +parseFloat(cs.fontSize).toFixed(2), ctx: ctxOf(code)});
+  }
+  if (includeSvg) {
+    for (const svg of content.querySelectorAll('.blog-diagram svg')) {
+      if (getComputedStyle(svg).display === 'none') continue;
+      const sr = svg.getBoundingClientRect();
+      const vb = svg.viewBox && svg.viewBox.baseVal;
+      if (!sr.width || !vb || !vb.width) continue;
+      const sbGutter = (document.documentElement.clientWidth >= innerWidth && sr.width > 0 && sr.width <= 340)
+        ? (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--scrollbar-size')) || 0)
+        : 0;
+      const scale = Math.max(1, sr.width - sbGutter) / vb.width;
+      for (const t of svg.querySelectorAll('text')) {
+        const b = t.getBBox();
+        if (b.width < 1 && b.height < 1) continue;
+        const fs = parseFloat(t.getAttribute('font-size')) || parseFloat(getComputedStyle(t).fontSize);
+        codes.push({text: t.textContent.trim().slice(0, 40), size: +(fs * scale).toFixed(2), ctx: 'svg'});
+      }
+    }
   }
   const below = codes.filter((c) => c.size < 13 - 0.01);
   return {count: codes.length, min: codes.length ? Math.min(...codes.map((c) => c.size)) : null,
@@ -2102,9 +2120,10 @@ def run_inline_code_table(browser, url, out_dir):
     return result
 
 
-def run_inline_code_sizes(browser, base_url, paths, out_dir):
-    """A25: 글 안 인라인 코드의 계산된 글자 크기를 폭별로 모은다(인라인 style과 SVG는 뺀다)."""
+def run_inline_code_sizes(browser, base_url, paths, out_dir, svg_paths=()):
+    """A25: 글 안 인라인 코드와 대상 글 도식 SVG 텍스트의 실제 글자 크기를 폭별로 모은다."""
     out_dir.mkdir(parents=True, exist_ok=True)
+    svg_set = set(svg_paths)
     results = {}
     for width in CODE_SIZE_WIDTHS:
         ctx = open_context(browser, width, 900, 1, 'light')
@@ -2113,7 +2132,7 @@ def run_inline_code_sizes(browser, base_url, paths, out_dir):
         for path in paths:
             page.goto(f"{base_url}{path}", wait_until='load', timeout=60000)
             page.wait_for_timeout(250)
-            rows[path] = page.evaluate(INLINE_CODE_SIZE_JS)
+            rows[path] = page.evaluate(INLINE_CODE_SIZE_JS, path in svg_set)
         ctx.close()
         results[str(width)] = rows
     (out_dir / 'inline-code-sizes.json').write_text(json.dumps(results, ensure_ascii=False, indent=1), encoding='utf-8')
@@ -2612,7 +2631,7 @@ def main():
                     reports[path] = report
                 code_paths = list(dict.fromkeys(list(reports) + CODE_SIZE_PATHS))
                 code_sizes = run_inline_code_sizes(browser, f"http://127.0.0.1:{port}", code_paths,
-                                                   args.out_dir / 'inline-code')
+                                                   args.out_dir / 'inline-code', svg_paths=tuple(reports))
             finally:
                 browser.close()
     finally:
