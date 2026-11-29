@@ -59,7 +59,7 @@ images:
   <rect x="28" y="52" width="118" height="68" fill="var(--bg-2)" stroke="var(--rule-strong)" stroke-width="1.5"/>
   <text x="38" y="74" font-family="var(--sans)" font-size="13" font-weight="700" fill="var(--ink)">1. 단서 추출</text>
   <text x="38" y="94" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">직접 및 간접 추출</text>
-  <text x="38" y="111" font-family="var(--mono)" font-size="13" fill="var(--ink-2)">Q_dir, Q_indir</text>
+  <text x="38" y="111" font-family="var(--mono)" font-size="13" fill="var(--ink-2)">Q_raw 생성</text>
   <line x1="146" y1="86" x2="160" y2="86" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#arr-ink)"/>
   <rect x="162" y="52" width="118" height="68" fill="var(--bg-2)" stroke="var(--rule-strong)" stroke-width="1.5"/>
   <text x="172" y="74" font-family="var(--sans)" font-size="13" font-weight="700" fill="var(--ink)">2. 정보 통합</text>
@@ -68,7 +68,7 @@ images:
   <line x1="280" y1="86" x2="294" y2="86" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#arr-ink)"/>
   <rect x="296" y="52" width="122" height="68" fill="var(--bg-2)" stroke="var(--rule-strong)" stroke-width="1.5"/>
   <text x="306" y="74" font-family="var(--sans)" font-size="13" font-weight="700" fill="var(--ink)">3. 완결성 검증</text>
-  <text x="306" y="94" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">모호한 참조 재작성</text>
+  <text x="306" y="94" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">모호한 참조 해소</text>
   <text x="306" y="111" font-family="var(--mono)" font-size="13" fill="var(--ink-2)">Q_ver</text>
   <line x1="418" y1="86" x2="432" y2="86" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#arr-ink)"/>
   <rect x="434" y="52" width="122" height="68" fill="var(--bg-2)" stroke="var(--rule-strong)" stroke-width="1.5"/>
@@ -78,7 +78,7 @@ images:
   <line x1="556" y1="86" x2="570" y2="86" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arr-acc)"/>
   <rect x="572" y="52" width="120" height="68" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
   <text x="580" y="74" font-family="var(--sans)" font-size="13" font-weight="700" fill="var(--accent-ink)">5. 문서 간 합성</text>
-  <text x="580" y="94" font-family="var(--sans)" font-size="13" fill="var(--accent-ink)">수렴 단서와 평행 속성</text>
+  <text x="580" y="94" font-family="var(--sans)" font-size="13" fill="var(--accent-ink)">문서 간 단서 결합</text>
   <text x="580" y="111" font-family="var(--mono)" font-size="13" fill="var(--accent-ink)">Q_cross → SFT</text>
   <text x="28" y="148" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">최종 학습 데이터 Q_final = Q_ver ∪ Q_ent ∪ Q_cross (원문 문맥 없이 질문만으로 답변 토큰 예측 손실 최소화)</text>
   <rect x="16" y="176" width="688" height="148" fill="var(--bg)" stroke="var(--rule)" stroke-width="1"/>
@@ -96,7 +96,7 @@ images:
   <rect x="484" y="212" width="208" height="72" fill="var(--bg-2)" stroke="var(--rule-strong)" stroke-width="1.5"/>
   <text x="496" y="234" font-family="var(--sans)" font-size="13" font-weight="700" fill="var(--ink)">Stage 3. 정답 탐색 (최대 8턴)</text>
   <text x="496" y="254" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">확정 개체 기반 세부 근거 질의</text>
-  <text x="496" y="272" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">오류 시 개체 피벗 후 최종 답변 종합</text>
+  <text x="496" y="272" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">오류 시 피벗 후 최종 답변 종합</text>
   <text x="28" y="308" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">기억 모델 응답은 말뭉치 크기와 무관한 짧은 자연어 조각이므로 추론 시점의 조회 비용이 일정하게 유지된다.</text>
 </svg>
 <svg class="diagram-svg-mobile" viewBox="0 0 350 610" role="img" aria-label="MeMo의 5단계 반영 QA 데이터 합성 파이프라인과 3단계 다중 턴 추론 프로토콜 구조 도식 (모바일)" xmlns="http://www.w3.org/2000/svg">
