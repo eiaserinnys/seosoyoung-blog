@@ -108,31 +108,31 @@ images:
   <rect x="14" y="14" width="322" height="290" fill="var(--bg)" stroke="var(--rule)" stroke-width="1"/>
   <text x="26" y="38" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--ink)">학습 단계: 5단계 반영 QA 합성</text>
   <rect x="26" y="50" width="298" height="42" fill="var(--bg-2)" stroke="var(--rule-strong)" stroke-width="1.5"/>
-  <text x="36" y="76" font-family="var(--sans)" font-size="14.5" fill="var(--ink)">1. 단서 추출 (직접 Q_dir, 간접 Q_indir)</text>
+  <text x="36" y="76" font-family="var(--sans)" font-size="15" fill="var(--ink)">1. 단서 추출 (직접 Q_dir, 간접 Q_indir)</text>
   <rect x="26" y="98" width="298" height="42" fill="var(--bg-2)" stroke="var(--rule-strong)" stroke-width="1.5"/>
-  <text x="36" y="124" font-family="var(--sans)" font-size="14.5" fill="var(--ink)">2. 정보 통합 (공통 맥락 병합 Q_con)</text>
+  <text x="36" y="124" font-family="var(--sans)" font-size="15" fill="var(--ink)">2. 정보 통합 (공통 맥락 병합 Q_con)</text>
   <rect x="26" y="146" width="298" height="42" fill="var(--bg-2)" stroke="var(--rule-strong)" stroke-width="1.5"/>
-  <text x="36" y="172" font-family="var(--sans)" font-size="14.5" fill="var(--ink)">3. 완결성 검증 (단독 이해 가능 Q_ver)</text>
+  <text x="36" y="172" font-family="var(--sans)" font-size="15" fill="var(--ink)">3. 완결성 검증 (단독 이해 가능 Q_ver)</text>
   <rect x="26" y="194" width="298" height="42" fill="var(--bg-2)" stroke="var(--rule-strong)" stroke-width="1.5"/>
-  <text x="36" y="220" font-family="var(--sans)" font-size="14.5" fill="var(--ink)">4. 개체 부각 (역방향 조회 Q_ent)</text>
+  <text x="36" y="220" font-family="var(--sans)" font-size="15" fill="var(--ink)">4. 개체 부각 (역방향 조회 Q_ent)</text>
   <rect x="26" y="242" width="298" height="48" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
-  <text x="36" y="261" font-family="var(--sans)" font-size="14.5" font-weight="700" fill="var(--accent-ink)">5. 문서 간 합성 (Q_cross) → SFT 학습</text>
-  <text x="36" y="280" font-family="var(--sans)" font-size="14.5" fill="var(--accent-ink)">Q_final = Q_ver ∪ Q_ent ∪ Q_cross</text>
+  <text x="36" y="261" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--accent-ink)">5. 문서 간 합성 (Q_cross) → SFT 학습</text>
+  <text x="36" y="280" font-family="var(--sans)" font-size="15" fill="var(--accent-ink)">Q_final = Q_ver ∪ Q_ent ∪ Q_cross</text>
   <rect x="14" y="318" width="322" height="278" fill="var(--bg)" stroke="var(--rule)" stroke-width="1"/>
   <text x="26" y="342" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--ink)">추론 단계: 3단계 다중 턴 프로토콜</text>
   <rect x="26" y="356" width="298" height="64" fill="var(--bg-2)" stroke="var(--rule-strong)" stroke-width="1.5"/>
-  <text x="36" y="381" font-family="var(--sans)" font-size="14.5" font-weight="700" fill="var(--ink)">Stage 1. 기반 확보 (1턴)</text>
-  <text x="36" y="405" font-family="var(--sans)" font-size="14.5" fill="var(--ink-2)">질문을 K개 하위 질문으로 분해해 독립 질의</text>
+  <text x="36" y="381" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--ink)">Stage 1. 기반 확보 (1턴)</text>
+  <text x="36" y="405" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">질문을 K개 하위 질문으로 분해해 독립 질의</text>
   <line x1="175" y1="420" x2="175" y2="434" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arr-acc-m)"/>
   <rect x="26" y="436" width="298" height="64" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
-  <text x="36" y="461" font-family="var(--sans)" font-size="14.5" font-weight="700" fill="var(--accent-ink)">Stage 2. 개체 식별 (최대 7턴)</text>
-  <text x="36" y="485" font-family="var(--sans)" font-size="14.5" fill="var(--accent-ink)">추적 질문으로 후보 압축 및 단일 개체 확정</text>
+  <text x="36" y="461" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--accent-ink)">Stage 2. 개체 식별 (최대 7턴)</text>
+  <text x="36" y="485" font-family="var(--sans)" font-size="15" fill="var(--accent-ink)">추적 질문으로 후보 압축 및 단일 개체 확정</text>
   <line x1="175" y1="500" x2="175" y2="514" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arr-acc-m)"/>
   <rect x="26" y="516" width="298" height="64" fill="var(--bg-2)" stroke="var(--rule-strong)" stroke-width="1.5"/>
-  <text x="36" y="541" font-family="var(--sans)" font-size="14.5" font-weight="700" fill="var(--ink)">Stage 3. 정답 탐색 및 종합 (최대 8턴)</text>
-  <text x="36" y="565" font-family="var(--sans)" font-size="14.5" fill="var(--ink-2)">확정 개체 기준 세부 근거 수집 후 답변 종합</text>
+  <text x="36" y="541" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--ink)">Stage 3. 정답 탐색 및 종합 (최대 8턴)</text>
+  <text x="36" y="565" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">확정 개체 기준 세부 근거 수집 후 답변 종합</text>
 </svg>
-<figcaption style="margin-top: 0.65rem; font-size: 0.85rem; color: var(--ink-2); text-align: center; line-height: 1.5;">MeMo의 두 단계 작동 흐름. 학습 시점에는 5단계 합성 파이프라인으로 반영 QA 데이터셋을 구축해 기억 모델을 미세조정하고, 추론 시점에는 3단계 프로토콜로 기억 모델에 질의한다.</figcaption>
+<figcaption>MeMo의 두 단계 작동 흐름. 학습 시점에는 5단계 합성 파이프라인으로 반영 QA 데이터셋을 구축해 기억 모델을 미세조정하고, 추론 시점에는 3단계 프로토콜로 기억 모델에 질의한다.</figcaption>
 </figure>
 
 생성 모델이 수행하는 5단계 데이터 합성 파이프라인의 단계별 입출력과 설계 목적은 아래와 같다[^chunking]. 3단계는 미해결 대명사("그들이 무엇을 제안했는가?")를 원문으로 해소하고, 4단계는 "A는 B이다"를 배운 모델이 "B는 누구인가"에 답하지 못하는 역전 저주(reversal curse)를 막으며, 5단계는 연관 문서 그룹에서 단일 개체를 지목하는 수렴 단서(converging clues)와 개체 간 평행 속성(parallel properties)을 합성한다.
@@ -248,6 +248,9 @@ images:
 ![BrowseComp-Plus에서 학습 에포크(1~3)에 따른 네 가지 기억 모델의 정확도 추이 그래프](https://img.seosoyoung.eiaserinnys.me/images/memo-memory-as-a-model/fig3-bcp-epoch.png)
 *BrowseComp-Plus에서 학습 에포크에 따른 기억 모델별 정확도 추이 그래프다. Qwen2.5-14B와 Gemma3-1B는 2에포크에서 최고치에 도달한 뒤 3에포크에서 소폭 하락한다. 출처: Quek et al., MeMo (arXiv:2605.15156)*
 
+![MuSiQue에서 학습 에포크(1~3)에 따른 네 가지 기억 모델의 정확도 추이 그래프](https://img.seosoyoung.eiaserinnys.me/images/memo-memory-as-a-model/fig5-msq-epoch.png)
+*MuSiQue(1,000문항)에서 학습 에포크에 따른 기억 모델별 정확도 추이 그래프다. 하이브리드 아키텍처인 LFM2.5-1.2B가 2에포크에서 Qwen2.5-1.5B와 Gemma3-1B보다 높은 정확도를 보인다. 출처: Quek et al., MeMo (arXiv:2605.15156)*
+
 ## 모델 병합을 통한 지속적 지식 통합
 
 새로운 문서 말뭉치가 순차적으로 들어오는 스트리밍 환경에서, 기존 모수 방식은 그때마다 지금까지 축적된 전체 말뭉치의 합집합($\bigcup_{i=1}^K \mathcal{D}_i$)을 처음부터 다시 학습해야 한다. 말뭉치 하나당 학습 비용이 일정하다고 할 때 $K$번째 말뭉치까지 누적 재학습 연산량은 $\Theta(K^2)$으로 불어난다.
@@ -282,16 +285,13 @@ MeMo는 이를 완화하려고 <strong>모델 병합(model merging)</strong>을 
 | **모델 병합 정확도 손실** | NarrativeQA에서 전체 재학습 대비 11.04%p에서 19.11%p 하락 | TIES 병합이 연산량을 선형($\Theta(K)$)으로 줄여 주지만, 정밀도가 최우선인 도메인에서는 정확도 하락이 부담이 된다. |
 | **추론 지연 및 출처 추적** | 질의당 최대 16턴(1+7+8턴) 상호작용 | 단일 패스 RAG보다 질의당 지연 시간(latency)이 길고, 가중치에서 답을 생성하므로 원문 출처(provenance) 역추적이 어렵다. |
 
-현재 평가는 영어 텍스트 질의응답 벤치마크 3종에 한정되어, 표 형태의 데이터와 코드, 형식 논리, 다국어 말뭉치에서의 성능은 아직 검증되지 않았다. 연구진은 다섯 가지 후속 연구 주제를 함께 남겼다. 5단계 합성의 비용을 줄이는 일, 동적 말뭉치에 대응하는 일, 기억 모델에 강화학습(RL) 사후훈련을 적용하는 일, 아키텍처별 맞춤형 LoRA를 설계하는 일, 상위 모델과 기억 모델 사이의 상호작용 예산을 최적화하는 일이다.
-
-![MuSiQue에서 학습 에포크(1~3)에 따른 네 가지 기억 모델의 정확도 추이 그래프](https://img.seosoyoung.eiaserinnys.me/images/memo-memory-as-a-model/fig5-msq-epoch.png)
-*MuSiQue(1,000문항)에서 학습 에포크에 따른 기억 모델별 정확도 추이 그래프다. 하이브리드 아키텍처인 LFM2.5-1.2B가 2에포크에서 Qwen2.5-1.5B와 Gemma3-1B보다 높은 정확도를 보인다. 출처: Quek et al., MeMo (arXiv:2605.15156)*
+현재 평가는 영어 텍스트 질의응답 벤치마크 3종에 한정되어, 표와 코드, 형식 논리, 다국어 말뭉치에서의 성능은 아직 검증되지 않았다. 연구진은 5단계 합성 비용 절감, 동적 말뭉치 대응, 기억 모델의 강화학습(RL) 사후훈련, 아키텍처별 맞춤형 LoRA 설계, 모델 간 상호작용 예산 최적화를 다섯 가지 후속 연구 과제로 제시했다.
 
 ## 가장 흥미로운 지점
 
-이 논문을 읽으며 가장 눈여겨본 대목은 설계의 전환이다. 연구진은 RAG가 실패하는 원인을 검색기의 리콜(recall) 부족으로 보지 않고 **추론 시점의 문맥 종합 부담**에서 찾았고, 그 종합 과정을 학습 단계에서 미리 수행하도록 설계를 바꿨다. 기존 RAG 시스템은 소설 한 권이나 수천 개 문서에서 관련 문서 9개를 뽑아 프롬프트에 넣고, 상위 언어 모델이 그 조각들을 즉석에서 종합해 주기를 기대한다. 반면 MeMo는 생성 모델이 5단계 문서 간 합성($\mathcal{Q}_{\text{cross}}$)으로 문서들에 분산된 수렴 단서와 평행 속성을 미리 100만 개 규모의 완결된 문답으로 만들고, 이것을 기억 모델 가중치에 학습시킨다. 5단계 문서 간 합성을 제외한 절제 실험에서 NarrativeQA 정확도가 24.00%에서 6.37%로 급감한 까닭도 여기에 있다. 이 측정치는 기억 모델의 핵심 가치가 **문서 간 관계망을 미리 컴파일해 두는 데** 있음을 분명하게 보여 준다.
+이 논문을 읽으며 가장 눈여겨본 대목은 설계의 전환이다. 연구진은 RAG가 실패하는 원인을 검색기의 리콜(recall) 부족으로 보지 않고 **추론 시점의 문맥 종합 부담**에서 찾았고, 그 종합 과정을 학습 단계에서 미리 수행하도록 설계를 바꿨다. 기존 RAG 시스템은 소설 한 권이나 수천 개 문서에서 관련 문서 9개를 뽑아 프롬프트에 넣고, 상위 언어 모델이 그 조각들을 즉석에서 종합해 주기를 기대한다. 반면 MeMo는 생성 모델이 5단계 문서 간 합성($\mathcal{Q}_{\text{cross}}$)으로 문서들에 분산된 수렴 단서와 평행 속성을 미리 100만 개 규모의 완결된 문답으로 만들고, 이것을 기억 모델 가중치에 학습시킨다. 5단계 문서 간 합성을 제외한 절제 실험에서 NarrativeQA 정확도가 24.00%에서 6.37%로 급감한 까닭도 여기에 있다. 기억 모델의 핵심 가치가 **문서 간 관계망을 미리 컴파일해 두는 데** 있음을 보여 주는 결과다.
 
-또 하나 인상적인 발견은 기억을 만드는 생성 모델과 그 기억을 쓰는 상위 모델이 완전히 분리된다는 점이다. 32B 규모의 오픈웨이트 모델(Qwen2.5-32B)을 생성 모델로 써서 14B 기억 모델을 한 번 학습해 두면, 나중에 더 뛰어난 상용 추론 모델(Gemini-3-Flash)이 나왔을 때 기억 모델을 다시 학습하지 않고 상위 모델만 교체해도 된다. 이렇게 교체하자 NarrativeQA 정확도가 26.85%에서 53.58%로 두 배 가까이 올랐다. 기억 모델의 가중치는 그대로인데도, 질문을 하위 질문으로 분해하고 후보 개체를 줄여 가는 상위 모델의 질문 능력에 따라 활용할 수 있는 지식의 양이 크게 달라진 셈이다. 지식이 자주 바뀌지 않으면서 문서 사이의 깊은 종합이 필요한 도메인이라면, 거대 추론 모델을 파인튜닝하는 대신 잘 설계된 소형 기억 모델 하나를 '질문에 답하는 지식 아티팩트'로 만들어 상위 모델과 대화시키는 설계가 꽤 설득력 있는 대안이 될 것이다.
+또 하나 인상적인 발견은 기억을 만드는 생성 모델과 그 기억을 쓰는 상위 모델이 완전히 분리된다는 점이다. 32B 오픈웨이트 모델(Qwen2.5-32B)을 생성 모델로 써서 14B 기억 모델을 한 번 학습해 두면, 나중에 더 뛰어난 상용 추론 모델(Gemini-3-Flash)이 나왔을 때 기억 모델을 다시 학습하지 않고 상위 모델만 교체해도 된다. 이렇게 교체하자 NarrativeQA 정확도가 26.85%에서 53.58%로 두 배 가까이 올랐다. 기억 모델의 가중치는 그대로인데도, 질문을 하위 질문으로 분해하고 후보 개체를 줄여 가는 상위 모델의 질문 능력에 따라 활용할 수 있는 지식의 양이 크게 달라진 셈이다. 지식이 자주 바뀌지 않으면서 문서 간 깊은 종합이 필요한 도메인이라면, 거대 추론 모델을 파인튜닝하는 대신 잘 설계된 소형 기억 모델 하나를 '질문에 답하는 지식 아티팩트'로 만들어 상위 모델과 대화시키는 설계가 설득력 있는 대안이 될 것이다.
 
 ## 출처
 
