@@ -726,6 +726,32 @@ A16_JS = r"""
         padRatio: +(hi / lo).toFixed(2),
       };
     }).filter(Boolean);
+    const stageBoxes = boxRects.filter((rc) => rc.stroke && !(rc.w >= vb.width - 40 && rc.h >= vb.height - 40));
+    const badRightPads = [];
+    texts.filter((t) => t.anchor === 'start').forEach((t) => {
+      const enclosing = stageBoxes
+        .filter((rc) => t.x >= rc.x - 0.5 && t.y >= rc.y - 0.5 && t.x < rc.x + rc.w && t.y < rc.y + rc.h)
+        .sort((a, c) => a.w * a.h - c.w * c.h);
+      const box = enclosing[0];
+      if (!box) return;
+      const innerSubs = stageBoxes.filter((other) => other !== box
+        && other.x > box.x + 1 && other.x + other.w < box.x + box.w - 1
+        && other.y > box.y + 1 && other.y + other.h < box.y + box.h - 1);
+      if (!innerSubs.length) return;
+      const leftPad = +(t.x - box.x).toFixed(1);
+      const rightPad = +((box.x + box.w) - (t.x + t.w)).toFixed(1);
+      const subRight = Math.max(...innerSubs.map((s) => s.x + s.w));
+      const overSub = +(t.x + t.w - subRight).toFixed(1);
+      if (rightPad < 12.0 - 0.5 || overSub > 0.5) {
+        badRightPads.push({
+          text: t.text.slice(0, 28),
+          box: [box.x, box.y, box.w, box.h],
+          leftPad,
+          rightPad,
+          overSub: overSub > 0 ? overSub : 0,
+        });
+      }
+    });
     const effs = texts.map((t) => t.eff);
     return {
       fig: fi + 1,
@@ -744,6 +770,7 @@ A16_JS = r"""
       ov,
       cross,
       boxPads,
+      badRightPads,
       headerRow,
       deskDashedCount,
       mobDashedCount,
@@ -1410,21 +1437,25 @@ def a16_checks(path, configs):
                 scale is not None and scale <= DIAGRAM_MOBILE_MAX_SCALE)
             box_pads = f.get("boxPads") or []
             bad_pads = [b for b in box_pads if (b.get("padRatio") or 1) > DIAGRAM_BOX_PAD_RATIO_MAX]
+            bad_right_pads = f.get("badRightPads") or []
             desk_dashed = f.get("deskDashedCount")
             mob_dashed = f.get("mobDashedCount")
             dashed_parity_ok = (desk_dashed is None or mob_dashed is None or desk_dashed == mob_dashed)
             ok = (dom_ok and min_eff is not None and min_eff >= DIAGRAM_MIN_EFF_PX
                   and mobile_scale_ok and dashed_parity_ok
-                  and not small and not outside and not ov and not cross and not bad_pads and hr_ok)
+                  and not small and not outside and not ov and not cross
+                  and not bad_pads and not bad_right_pads and hr_ok)
             entries.append({
                 "ok": ok,
                 "detail": (
                     f"{path} {name} fig{f.get('fig')} ({f.get('cls')}): "
                     f"eff={min_eff}..{f.get('maxEff')} small={len(small)} "
                     f"outside={len(outside)} ov={len(ov)} cross={len(cross)} "
-                    f"badPads={len(bad_pads)} dashed={desk_dashed}/{mob_dashed} "
+                    f"badPads={len(bad_pads)} badRightPads={len(bad_right_pads)} "
+                    f"dashed={desk_dashed}/{mob_dashed} "
                     f"headerRightDiff={hr_diff} scale={scale}"
                     + (f" padFailures={bad_pads[:3]}" if bad_pads else "")
+                    + (f" rightPadFailures={bad_right_pads[:5]}" if bad_right_pads else "")
                 ),
             })
             if hr:
