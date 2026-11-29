@@ -1023,13 +1023,13 @@ class Card1521SecondReviewTest(unittest.TestCase):
                 'a9': {
                     'codes': [],
                     'tildeResidues': [r'$129\~$375'],
-                    'productBreaks': ['body:MAGI-2'],
+                    'productBreaks': ['body:MAGI-2', 'lead:MAGI-2'],
                 }
             }
         }
         entries = a9_checks('/digest/x/', fail_cfg)
         self.assertTrue(any(not e['ok'] and r'풀리지 않은 \~ 이스케이프 노출' in e['detail'] for e in entries))
-        self.assertTrue(any(not e['ok'] and '본문/표/각주 제품과 모델명 줄 중간 줄바꿈' in e['detail'] for e in entries))
+        self.assertTrue(any(not e['ok'] and 'lead:MAGI-2' in e['detail'] for e in entries))
         ok_cfg = {'wide-light': {'a9': {'codes': [], 'tildeResidues': [], 'productBreaks': []}}}
         entries_ok = a9_checks('/digest/x/', ok_cfg)
         self.assertTrue(all(e['ok'] for e in entries_ok))

@@ -243,7 +243,7 @@ A9_JS = r"""
     }
   }
   const productBreaks = [];
-  const prodRoots = [...new Set(document.querySelectorAll('.post-content, aside.sidenote, .post-content .footnotes, .footnotes'))];
+  const prodRoots = [...new Set(document.querySelectorAll('h1.post-title, .post-lead, .post-content, aside.sidenote, .post-content .footnotes, .footnotes'))];
   const prodRe = /\b[A-Za-z][A-Za-z0-9.]*(?:[-‑][A-Za-z0-9./]+)+\b/g;
   for (const r of prodRoots) {
     if (r.closest('.table-header-clone')) continue;
@@ -269,7 +269,7 @@ A9_JS = r"""
         const rects = [...rg.getClientRects()].filter(x => x.width > 0);
         const tops = new Set(rects.map(x => Math.round(x.top)));
         if (tops.size > 1) {
-          const where = n.parentElement.closest('table') ? 'table' : (n.parentElement.closest('.footnotes') ? 'footnote' : (n.parentElement.closest('aside.sidenote') ? 'sidenote' : 'body'));
+          const where = n.parentElement.closest('h1.post-title') ? 'title' : (n.parentElement.closest('.post-lead') ? 'lead' : (n.parentElement.closest('table') ? 'table' : (n.parentElement.closest('.footnotes') ? 'footnote' : (n.parentElement.closest('aside.sidenote') ? 'sidenote' : 'body'))));
           productBreaks.push(`${where}:${m[0]}`);
         }
       }
