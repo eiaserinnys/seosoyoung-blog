@@ -2210,6 +2210,91 @@ def run_image_reservation(browser, url, out_dir):
         ctx.close()
 
 
+def run_list_peek(browser, base_url, path, out_dir):
+    """목록(/digest/ 또는 /posts/)에서 대상 글과 mizchi-explainer의 빠른 읽기(+)를 펼쳐
+    .peek li와 인라인 자식(code 등)이 표시 막대 오른쪽 한 칸 안에서 흐르는지 1440/375px에서 확인한다."""
+    parts = [p for p in path.strip('/').split('/') if p]
+    if len(parts) < 2 or parts[0] not in ('digest', 'posts'):
+        return []
+    section, slug = parts[0], parts[1]
+    list_url = f"{base_url}/{section}/"
+    slugs = list(dict.fromkeys([slug, 'mizchi-explainer'])) if section == 'digest' else [slug]
+    probe_js = """(targetSlug) => {
+      const btn = document.querySelector(`.pk[data-peek*="${targetSlug}"]`);
+      if (!btn) return null;
+      const peek = document.getElementById(btn.getAttribute('aria-controls'));
+      if (!peek) return null;
+      const items = Array.from(peek.querySelectorAll('li')).map((li, idx) => {
+        const cs = getComputedStyle(li);
+        const lr = li.getBoundingClientRect();
+        const pad = parseFloat(cs.paddingLeft) || 0;
+        const lh = parseFloat(cs.lineHeight) || 28;
+        const kids = Array.from(li.children).map(c => {
+          const r = c.getBoundingClientRect();
+          return {
+            tag: c.tagName.toLowerCase(),
+            text: (c.textContent || '').trim().slice(0, 32),
+            w: Math.round(r.width),
+            h: Math.round(r.height),
+            relLeft: Math.round(r.left - lr.left - pad),
+            tall: r.height > lh * 2.2,
+          };
+        });
+        return {li: idx + 1, display: cs.display, pad: Math.round(pad), lh: Math.round(lh), kids};
+      });
+      return {expanded: btn.getAttribute('aria-expanded'), items};
+    }"""
+    rows = []
+    for width in (1440, 375):
+        dpr = 1 if width >= 1024 else 2
+        ctx = open_context(browser, width, 900, dpr, 'light')
+        page = ctx.new_page()
+        try:
+            page.goto(list_url, wait_until='load', timeout=60000)
+            settle(page)
+            for s in slugs:
+                btn = page.locator(f'.pk[data-peek*="{s}"]').first
+                if not btn.count():
+                    continue
+                btn.scroll_into_view_if_needed()
+                btn.click()
+                page.wait_for_timeout(800)
+                peek_id = btn.get_attribute('aria-controls')
+                if peek_id:
+                    peek = page.locator(f'[id="{peek_id}"]')
+                    if peek.count():
+                        peek.scroll_into_view_if_needed()
+                        page.wait_for_timeout(200)
+                        bb = peek.bounding_box()
+                        if bb:
+                            page.screenshot(
+                                path=str(out_dir / f'peek-{s}-{width}-light.png'),
+                                clip={'x': 0, 'y': max(0, bb['y'] - 60), 'width': width, 'height': min(bb['height'] + 80, 1400)},
+                            )
+                info = page.evaluate(probe_js, s)
+                if info:
+                    bad_display = [it['li'] for it in info['items'] if it['display'] != 'block']
+                    bad_kids = [
+                        f"li{it['li']}:{k['tag']}({k['text']!r} w={k['w']} h={k['h']} relLeft={k['relLeft']})"
+                        for it in info['items']
+                        for k in it['kids']
+                        if k['relLeft'] < -1 or k['tall'] or k['w'] <= 20
+                    ]
+                    rows.append({
+                        'slug': s,
+                        'width': width,
+                        'expanded': info['expanded'] == 'true',
+                        'itemCount': len(info['items']),
+                        'badDisplay': bad_display,
+                        'badKids': bad_kids,
+                        'ok': (info['expanded'] == 'true' and len(info['items']) > 0
+                               and not bad_display and not bad_kids),
+                    })
+        finally:
+            ctx.close()
+    return rows
+
+
 def capture_failed_image(browser, url, image_url, out_path):
     """Capture the existing broken-image fallback with the response deliberately aborted."""
     ctx = open_context(browser, 375, 812, 1, 'light')
@@ -2356,6 +2441,11 @@ def path_checks(report, strict_lightbox=False):
             f"wrapScroll={synthetic_code_table['wrapScroll']} wrapClient={synthetic_code_table['wrapClient']} "
             f"code={synthetic_code_table['text']!r}")
 
+    for row in report.get('listPeek') or []:
+        add('A9', row['ok'],
+            f"{path} list-peek {row['slug']}@{row['width']}px: "
+            f"expanded={row['expanded']} items={row['itemCount']} "
+            f"badDisplay={row['badDisplay']} badKids={row['badKids']}")
     for entry in a9_checks(path, configs):
         add("A9", entry["ok"], entry["detail"])
     for entry in a10_checks(path, configs):
@@ -2518,6 +2608,7 @@ def main():
                     report['synthetic'] = run_synthetic_table(browser, url, path_out) if path == paths[0] else []
                     report['imageReservation'] = run_image_reservation(browser, url, path_out)
                     report['inlineCodeTable'] = run_inline_code_table(browser, url, path_out)
+                    report['listPeek'] = run_list_peek(browser, f"http://127.0.0.1:{port}", path, path_out)
                     reports[path] = report
                 code_paths = list(dict.fromkeys(list(reports) + CODE_SIZE_PATHS))
                 code_sizes = run_inline_code_sizes(browser, f"http://127.0.0.1:{port}", code_paths,

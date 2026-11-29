@@ -535,14 +535,18 @@ button.chip:not(:disabled):hover {
 }
 
 .peek li {
-  display: grid;
-  grid-template-columns: 16px minmax(0, 1fr);
+  display: block;
+  position: relative;
+  padding-left: var(--space-2);
   font-size: var(--type-body);
   line-height: 1.65;
   color: var(--ink);
 }
 
 .peek li::before {
+  position: absolute;
+  left: 0;
+  top: 0;
   width: 8px;
   height: 1px;
   margin-top: 0.85em;

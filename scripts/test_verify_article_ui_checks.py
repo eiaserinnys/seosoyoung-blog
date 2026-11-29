@@ -1016,6 +1016,24 @@ class Card1521SecondReviewTest(unittest.TestCase):
         entries_ok = a9_checks('/digest/x/', ok_cfg)
         self.assertTrue(all(e['ok'] for e in entries_ok))
 
+    def test_a9_tilde_residues_and_body_product_breaks(self):
+        from verify_article_ui_checks import a9_checks
+        fail_cfg = {
+            'wide-light': {
+                'a9': {
+                    'codes': [],
+                    'tildeResidues': [r'$129\~$375'],
+                    'productBreaks': ['body:MAGI-2'],
+                }
+            }
+        }
+        entries = a9_checks('/digest/x/', fail_cfg)
+        self.assertTrue(any(not e['ok'] and r'풀리지 않은 \~ 이스케이프 노출' in e['detail'] for e in entries))
+        self.assertTrue(any(not e['ok'] and '본문/표/각주 제품과 모델명 줄 중간 줄바꿈' in e['detail'] for e in entries))
+        ok_cfg = {'wide-light': {'a9': {'codes': [], 'tildeResidues': [], 'productBreaks': []}}}
+        entries_ok = a9_checks('/digest/x/', ok_cfg)
+        self.assertTrue(all(e['ok'] for e in entries_ok))
+
 
 if __name__ == '__main__':
     unittest.main()
