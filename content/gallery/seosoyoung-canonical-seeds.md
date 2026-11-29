@@ -173,11 +173,11 @@ Seedance 2.5의 실사 인물 필터를 지나려고 낙서를 얹은 판과, �
 
 <div style="display:flex;gap:10px;margin:20px 0;flex-wrap:wrap;">
   <figure style="flex:1;min-width:160px;margin:0;">
-    <a href="https://pub-236dc9dc170e487faec4c8b5e2d084c6.r2.dev/pages/references/seosoyoung-canon/facs/realistic-pas-facs-12.png" target="_blank"><img src="https://pub-236dc9dc170e487faec4c8b5e2d084c6.r2.dev/pages/references/seosoyoung-canon/_web/facs/realistic-pas-facs-12-d309c42e.jpg" alt="실사 표정 12칸 PAS 의상 시트" loading="lazy" style="width:100%;height:auto;display:block;border-radius:6px;"></a>
+    <a href="https://pub-236dc9dc170e487faec4c8b5e2d084c6.r2.dev/pages/references/seosoyoung-canon/facs/realistic-pas-facs-12.png" target="_blank"><img src="https://pub-236dc9dc170e487faec4c8b5e2d084c6.r2.dev/pages/references/seosoyoung-canon/_web/facs/realistic-pas-facs-12-29e16dfe.jpg" alt="실사 표정 12칸 PAS 의상 시트" loading="lazy" style="width:100%;height:auto;display:block;border-radius:6px;"></a>
     <figcaption style="font-size:13px;color:#86868b;margin-top:6px;">표정 12칸 PAS 의상</figcaption>
   </figure>
   <figure style="flex:1;min-width:160px;margin:0;">
-    <a href="https://pub-236dc9dc170e487faec4c8b5e2d084c6.r2.dev/pages/references/seosoyoung-canon/facs/realistic-modern-facs-12.png" target="_blank"><img src="https://pub-236dc9dc170e487faec4c8b5e2d084c6.r2.dev/pages/references/seosoyoung-canon/_web/facs/realistic-modern-facs-12-8855a921.jpg" alt="실사 표정 12칸 모던 시트" loading="lazy" style="width:100%;height:auto;display:block;border-radius:6px;"></a>
+    <a href="https://pub-236dc9dc170e487faec4c8b5e2d084c6.r2.dev/pages/references/seosoyoung-canon/facs/realistic-modern-facs-12.png" target="_blank"><img src="https://pub-236dc9dc170e487faec4c8b5e2d084c6.r2.dev/pages/references/seosoyoung-canon/_web/facs/realistic-modern-facs-12-f69e8166.jpg" alt="실사 표정 12칸 모던 시트" loading="lazy" style="width:100%;height:auto;display:block;border-radius:6px;"></a>
     <figcaption style="font-size:13px;color:#86868b;margin-top:6px;">표정 12칸 모던</figcaption>
   </figure>
   <figure style="flex:1;min-width:160px;margin:0;">
