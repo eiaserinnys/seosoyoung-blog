@@ -64,11 +64,11 @@ Seo Soyoung is an original character by eiaserinnys (Jubok Kim). All rights rese
 
 ## 실사
 
-같은 디자인을 사진 톤으로 옮긴 정본. 실사 얼굴은 한복 프로필과 고개 각도 시트로 Nano Banana Pro가 만든 정면 두 장이 기준이고, 숏츠와 영상의 얼굴 레퍼런스도 이 두 장을 쓴다.
+같은 디자인을 사진 톤으로 옮긴 정본. 실사 얼굴은 아래 PAS 의상 정면과 모던 일상복 정면 두 장이 기준이고, 숏츠와 영상의 얼굴 레퍼런스도 이 두 장을 쓴다. 둘 다 한복 프로필의 얼굴에서 머리와 옷만 바꿨다. 광고 사진 같은 매끈함을 덜어 부위마다 다른 피부 결, 옅은 화장, 덜 뾰족한 턱으로 다듬었고, 실제 사람처럼 한쪽 입꼬리와 눈썹, 눈의 뜬 정도를 아주 조금 다르게 했다.
 
-### 얼굴 정본
+### PAS 의상
 
-실사 서소영의 얼굴은 이 두 장을 기준으로 삼는다. 둘 다 한복 프로필의 얼굴에서 머리와 옷만 바꿨다. 광고 사진 같은 매끈함을 덜어 부위마다 다른 피부 결, 옅은 화장, 덜 뾰족한 턱으로 다듬었고, 실제 사람처럼 한쪽 입꼬리와 눈썹, 눈의 뜬 정도를 아주 조금 다르게 했다.
+PAS 일상복을 실사로 옮긴 정면과 전신 3면도. 3면도는 얼굴 정본을 바꾸기 전에 만들어 얼굴이 옛 판이라 의상 참고로 쓴다.
 
 <div style="display:flex;gap:10px;margin:20px 0;flex-wrap:wrap;">
   <figure style="flex:1;min-width:160px;margin:0;">
@@ -76,38 +76,23 @@ Seo Soyoung is an original character by eiaserinnys (Jubok Kim). All rights rese
     <figcaption style="font-size:13px;color:#86868b;margin-top:6px;">PAS 의상 정면</figcaption>
   </figure>
   <figure style="flex:1;min-width:160px;margin:0;">
-    <a href="https://pub-236dc9dc170e487faec4c8b5e2d084c6.r2.dev/pages/references/seosoyoung-canon/canonical/realistic/modern-casual-front.png" target="_blank"><img src="https://pub-236dc9dc170e487faec4c8b5e2d084c6.r2.dev/pages/references/seosoyoung-canon/_web/canonical/realistic/modern-casual-front-a9452c52.jpg" alt="실사 모던 일상복 정면" loading="lazy" style="width:100%;height:auto;display:block;border-radius:6px;"></a>
-    <figcaption style="font-size:13px;color:#86868b;margin-top:6px;">모던 일상복 정면</figcaption>
+    <a href="https://pub-236dc9dc170e487faec4c8b5e2d084c6.r2.dev/pages/references/seosoyoung-canon/canonical/realistic/pas-casual-three-view.png" target="_blank"><img src="https://pub-236dc9dc170e487faec4c8b5e2d084c6.r2.dev/pages/references/seosoyoung-canon/_web/canonical/realistic/pas-casual-three-view-337d9dfc.jpg" alt="실사 PAS 의상 3면도" loading="lazy" style="width:100%;height:auto;display:block;border-radius:6px;"></a>
+    <figcaption style="font-size:13px;color:#86868b;margin-top:6px;">PAS 의상 3면도</figcaption>
   </figure>
 </div>
 
 ### 모던 일상복
 
-현대 장면의 실사 일상복 기본값.
+현대 장면의 실사 일상복 기본값. 머리를 푼 정면과 전신 3면도. 3면도의 얼굴은 옛 판이라 의상 참고로 쓴다.
 
 <div style="display:flex;gap:10px;margin:20px 0;flex-wrap:wrap;">
   <figure style="flex:1;min-width:160px;margin:0;">
-    <a href="https://pub-236dc9dc170e487faec4c8b5e2d084c6.r2.dev/pages/references/seosoyoung-canon/canonical/realistic/modern-casual-profile.png" target="_blank"><img src="https://pub-236dc9dc170e487faec4c8b5e2d084c6.r2.dev/pages/references/seosoyoung-canon/_web/canonical/realistic/modern-casual-profile-bfecefc1.jpg" alt="실사 모던 일상복 프로필" loading="lazy" style="width:100%;height:auto;display:block;border-radius:6px;"></a>
-    <figcaption style="font-size:13px;color:#86868b;margin-top:6px;">모던 일상복 프로필</figcaption>
+    <a href="https://pub-236dc9dc170e487faec4c8b5e2d084c6.r2.dev/pages/references/seosoyoung-canon/canonical/realistic/modern-casual-front.png" target="_blank"><img src="https://pub-236dc9dc170e487faec4c8b5e2d084c6.r2.dev/pages/references/seosoyoung-canon/_web/canonical/realistic/modern-casual-front-a9452c52.jpg" alt="실사 모던 일상복 정면" loading="lazy" style="width:100%;height:auto;display:block;border-radius:6px;"></a>
+    <figcaption style="font-size:13px;color:#86868b;margin-top:6px;">모던 일상복 정면</figcaption>
   </figure>
   <figure style="flex:1;min-width:160px;margin:0;">
     <a href="https://pub-236dc9dc170e487faec4c8b5e2d084c6.r2.dev/pages/references/seosoyoung-canon/canonical/realistic/modern-casual-three-view.png" target="_blank"><img src="https://pub-236dc9dc170e487faec4c8b5e2d084c6.r2.dev/pages/references/seosoyoung-canon/_web/canonical/realistic/modern-casual-three-view-e15ba95b.jpg" alt="실사 모던 일상복 3면도" loading="lazy" style="width:100%;height:auto;display:block;border-radius:6px;"></a>
     <figcaption style="font-size:13px;color:#86868b;margin-top:6px;">모던 일상복 3면도</figcaption>
-  </figure>
-</div>
-
-### PAS 의상
-
-PAS 일상복을 실사로 옮긴 의상 레퍼런스.
-
-<div style="display:flex;gap:10px;margin:20px 0;flex-wrap:wrap;">
-  <figure style="flex:1;min-width:160px;margin:0;">
-    <a href="https://pub-236dc9dc170e487faec4c8b5e2d084c6.r2.dev/pages/references/seosoyoung-canon/canonical/realistic/pas-casual-profile.png" target="_blank"><img src="https://pub-236dc9dc170e487faec4c8b5e2d084c6.r2.dev/pages/references/seosoyoung-canon/_web/canonical/realistic/pas-casual-profile-cd62a5ba.jpg" alt="실사 PAS 의상 프로필" loading="lazy" style="width:100%;height:auto;display:block;border-radius:6px;"></a>
-    <figcaption style="font-size:13px;color:#86868b;margin-top:6px;">PAS 의상 프로필</figcaption>
-  </figure>
-  <figure style="flex:1;min-width:160px;margin:0;">
-    <a href="https://pub-236dc9dc170e487faec4c8b5e2d084c6.r2.dev/pages/references/seosoyoung-canon/canonical/realistic/pas-casual-three-view.png" target="_blank"><img src="https://pub-236dc9dc170e487faec4c8b5e2d084c6.r2.dev/pages/references/seosoyoung-canon/_web/canonical/realistic/pas-casual-three-view-337d9dfc.jpg" alt="실사 PAS 의상 3면도" loading="lazy" style="width:100%;height:auto;display:block;border-radius:6px;"></a>
-    <figcaption style="font-size:13px;color:#86868b;margin-top:6px;">PAS 의상 3면도</figcaption>
   </figure>
 </div>
 
@@ -123,6 +108,25 @@ PAS 일상복을 실사로 옮긴 의상 레퍼런스.
   <figure style="flex:1;min-width:160px;margin:0;">
     <a href="https://pub-236dc9dc170e487faec4c8b5e2d084c6.r2.dev/pages/references/seosoyoung-canon/canonical/realistic/psychedelic-maid-three-view.png" target="_blank"><img src="https://pub-236dc9dc170e487faec4c8b5e2d084c6.r2.dev/pages/references/seosoyoung-canon/_web/canonical/realistic/psychedelic-maid-three-view-f7df2838.jpg" alt="실사 사이키델릭 메이드 전신 삼면도" loading="lazy" style="width:100%;height:auto;display:block;border-radius:6px;"></a>
     <figcaption style="font-size:13px;color:#86868b;margin-top:6px;">사이키델릭 메이드 전신 삼면도</figcaption>
+  </figure>
+</div>
+
+### 지난 얼굴 판
+
+얼굴 정본을 위의 정면으로 바꾸기 전에 쓰던 PAS 의상과 모던 일상복 프로필, 그 낙서 판. 얼굴이 지금 정본과 달라 새 장면의 시드로 쓰지 않는다.
+
+<div style="display:flex;gap:10px;margin:20px 0;flex-wrap:wrap;">
+  <figure style="flex:1;min-width:160px;margin:0;">
+    <a href="https://pub-236dc9dc170e487faec4c8b5e2d084c6.r2.dev/pages/references/seosoyoung-canon/canonical/realistic/pas-casual-profile.png" target="_blank"><img src="https://pub-236dc9dc170e487faec4c8b5e2d084c6.r2.dev/pages/references/seosoyoung-canon/_web/canonical/realistic/pas-casual-profile-cd62a5ba.jpg" alt="실사 PAS 의상 프로필" loading="lazy" style="width:100%;height:auto;display:block;border-radius:6px;"></a>
+    <figcaption style="font-size:13px;color:#86868b;margin-top:6px;">PAS 의상 프로필</figcaption>
+  </figure>
+  <figure style="flex:1;min-width:160px;margin:0;">
+    <a href="https://pub-236dc9dc170e487faec4c8b5e2d084c6.r2.dev/pages/references/seosoyoung-canon/canonical/realistic/modern-casual-profile.png" target="_blank"><img src="https://pub-236dc9dc170e487faec4c8b5e2d084c6.r2.dev/pages/references/seosoyoung-canon/_web/canonical/realistic/modern-casual-profile-bfecefc1.jpg" alt="실사 모던 일상복 프로필" loading="lazy" style="width:100%;height:auto;display:block;border-radius:6px;"></a>
+    <figcaption style="font-size:13px;color:#86868b;margin-top:6px;">모던 일상복 프로필</figcaption>
+  </figure>
+  <figure style="flex:1;min-width:160px;margin:0;">
+    <a href="https://pub-236dc9dc170e487faec4c8b5e2d084c6.r2.dev/pages/references/seosoyoung-canon/canonical/realistic/pas-casual-profile-doodle-heavy.png" target="_blank"><img src="https://pub-236dc9dc170e487faec4c8b5e2d084c6.r2.dev/pages/references/seosoyoung-canon/_web/canonical/realistic/pas-casual-profile-doodle-heavy-98aae194.jpg" alt="실사 PAS 의상 프로필 낙서 판" loading="lazy" style="width:100%;height:auto;display:block;border-radius:6px;"></a>
+    <figcaption style="font-size:13px;color:#86868b;margin-top:6px;">PAS 의상 프로필 낙서 판</figcaption>
   </figure>
 </div>
 
@@ -161,10 +165,6 @@ Seedance 2.5의 실사 인물 필터를 지나려고 낙서를 얹은 판과, �
   <figure style="flex:1;min-width:160px;margin:0;">
     <a href="https://pub-236dc9dc170e487faec4c8b5e2d084c6.r2.dev/pages/references/seosoyoung-canon/canonical/realistic/modern-casual-front-doodle-heavy.png" target="_blank"><img src="https://pub-236dc9dc170e487faec4c8b5e2d084c6.r2.dev/pages/references/seosoyoung-canon/_web/canonical/realistic/modern-casual-front-doodle-heavy-07ba4a43.jpg" alt="실사 모던 일상복 정면 낙서 판" loading="lazy" style="width:100%;height:auto;display:block;border-radius:6px;"></a>
     <figcaption style="font-size:13px;color:#86868b;margin-top:6px;">모던 일상복 정면 낙서 판</figcaption>
-  </figure>
-  <figure style="flex:1;min-width:160px;margin:0;">
-    <a href="https://pub-236dc9dc170e487faec4c8b5e2d084c6.r2.dev/pages/references/seosoyoung-canon/canonical/realistic/pas-casual-profile-doodle-heavy.png" target="_blank"><img src="https://pub-236dc9dc170e487faec4c8b5e2d084c6.r2.dev/pages/references/seosoyoung-canon/_web/canonical/realistic/pas-casual-profile-doodle-heavy-98aae194.jpg" alt="실사 PAS 의상 프로필 낙서 판" loading="lazy" style="width:100%;height:auto;display:block;border-radius:6px;"></a>
-    <figcaption style="font-size:13px;color:#86868b;margin-top:6px;">PAS 의상 프로필 낙서 판</figcaption>
   </figure>
   <figure style="flex:1;min-width:160px;margin:0;">
     <a href="https://pub-236dc9dc170e487faec4c8b5e2d084c6.r2.dev/pages/references/seosoyoung-canon/canonical/realistic/pas-casual-three-view-faceless.png" target="_blank"><img src="https://pub-236dc9dc170e487faec4c8b5e2d084c6.r2.dev/pages/references/seosoyoung-canon/_web/canonical/realistic/pas-casual-three-view-faceless-572ad892.jpg" alt="실사 PAS 의상 3면도 얼굴 가림 판" loading="lazy" style="width:100%;height:auto;display:block;border-radius:6px;"></a>
