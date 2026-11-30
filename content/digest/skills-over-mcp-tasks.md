@@ -10,6 +10,7 @@ ShowToc: true
 TocOpen: false
 cover:
   image: "https://img.seosoyoung.eiaserinnys.me/images/skills-over-mcp-tasks/01-skills-over-mcp.png"
+  og_focus: "30%"
   alt: "Skills over MCP 베타 도식. MCP 서버가 Claude에 제공하는 세 겹을 위에서부터 스킬(사용자나 조직에 맞춘 도메인 지식), 도구(Claude가 실행하는 동작), 리소스(Claude가 읽어 오는 맥락)로 보여 주고, 스킬은 필요할 때만 불러오며 서버와 함께 갱신된다고 적었다."
 images:
   - "https://img.seosoyoung.eiaserinnys.me/images/skills-over-mcp-tasks/01-skills-over-mcp.png"
