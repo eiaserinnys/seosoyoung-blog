@@ -33,7 +33,7 @@ from verify_article_ui_checks import (
     a12_checks, a13_checks, a14_checks, a15_checks, a16_checks, a17_checks, a18_checks, a19_checks,
     a5_overflow_checks, a21_checks, a22_checks, a22_rule_checks, a23_checks, a23_synthetic_coverage, a24_checks,
     a26_checks,
-    resized_sidenotes_ok, sidenote_presence_ok, strict_lightbox_checks, summarize_checks,
+    list_peek_row, resized_sidenotes_ok, sidenote_presence_ok, strict_lightbox_checks, summarize_checks,
 )
 
 CONFIGS = [
@@ -2261,7 +2261,10 @@ def run_list_peek(browser, base_url, path, out_dir):
         });
         return {li: idx + 1, display: cs.display, pad: Math.round(pad), lh: Math.round(lh), kids};
       });
-      return {expanded: btn.getAttribute('aria-expanded'), items};
+      const summary = (peek.querySelector('.peek-summary') || peek).cloneNode(true);
+      summary.querySelectorAll('li, ul, ol, a.go').forEach(el => el.remove());
+      const textLength = summary.textContent.replace(/\\s+/g, ' ').trim().length;
+      return {expanded: btn.getAttribute('aria-expanded'), items, textLength};
     }"""
     rows = []
     for width in (1440, 375):
@@ -2292,23 +2295,7 @@ def run_list_peek(browser, base_url, path, out_dir):
                             )
                 info = page.evaluate(probe_js, s)
                 if info:
-                    bad_display = [it['li'] for it in info['items'] if it['display'] != 'block']
-                    bad_kids = [
-                        f"li{it['li']}:{k['tag']}({k['text']!r} w={k['w']} h={k['h']} relLeft={k['relLeft']})"
-                        for it in info['items']
-                        for k in it['kids']
-                        if k['relLeft'] < -1 or k['tall'] or k['w'] <= 20
-                    ]
-                    rows.append({
-                        'slug': s,
-                        'width': width,
-                        'expanded': info['expanded'] == 'true',
-                        'itemCount': len(info['items']),
-                        'badDisplay': bad_display,
-                        'badKids': bad_kids,
-                        'ok': (info['expanded'] == 'true' and len(info['items']) > 0
-                               and not bad_display and not bad_kids),
-                    })
+                    rows.append(list_peek_row(s, width, info))
         finally:
             ctx.close()
     return rows
@@ -2464,6 +2451,7 @@ def path_checks(report, strict_lightbox=False):
         add('A9', row['ok'],
             f"{path} list-peek {row['slug']}@{row['width']}px: "
             f"expanded={row['expanded']} items={row['itemCount']} "
+            f"summaryKind={row['summaryKind']} summaryTextLength={row['summaryTextLength']} "
             f"badDisplay={row['badDisplay']} badKids={row['badKids']}")
     for entry in a9_checks(path, configs):
         add("A9", entry["ok"], entry["detail"])
