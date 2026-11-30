@@ -11,6 +11,7 @@ TocOpen: false
 cover:
   image: "https://img.seosoyoung.eiaserinnys.me/images/balatro-timeline-localthunk/cover-localthunk.jpg"
   alt: "베이지색 종이에 검은 펜과 주황색 색연필로 그린 BALATRO 손글씨 로고. 두 번째 A 대신 스페이드 에이스 카드가 그려져 있다."
+  og_focus: "49%"
 images:
   - "https://img.seosoyoung.eiaserinnys.me/images/balatro-timeline-localthunk/cover-localthunk.jpg"
 ---
