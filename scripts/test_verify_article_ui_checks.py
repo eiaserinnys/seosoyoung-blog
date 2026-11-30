@@ -602,6 +602,40 @@ class ArticleUiChecksTest(unittest.TestCase):
 
 
 class NewArticleChecksTest(unittest.TestCase):
+    def test_list_peek_paragraph_summary(self):
+        from verify_article_ui_checks import list_peek_row
+        row = list_peek_row('x', 375, {'expanded': 'true', 'items': [], 'textLength': 40})
+        self.assertTrue(row['ok'])
+        self.assertEqual(row['summaryKind'], 'paragraph')
+        self.assertEqual(row['summaryTextLength'], 40)
+
+    def test_list_peek_empty_summary(self):
+        from verify_article_ui_checks import list_peek_row
+        row = list_peek_row('x', 375, {'expanded': 'true', 'items': [], 'textLength': 0})
+        self.assertFalse(row['ok'])
+        self.assertEqual(row['summaryKind'], 'empty')
+
+    def test_list_peek_list_summary(self):
+        from verify_article_ui_checks import list_peek_row
+        item = {'li': 1, 'display': 'block', 'kids': [
+            {'tag': 'code', 'text': 'test', 'w': 30, 'h': 20, 'relLeft': 0, 'tall': False},
+        ]}
+        info = {'expanded': 'true', 'items': [item], 'textLength': 0}
+        row = list_peek_row('x', 1440, info)
+        self.assertTrue(row['ok'])
+        self.assertEqual(row['summaryKind'], 'list')
+        self.assertFalse(list_peek_row('x', 1440, dict(info, items=[dict(item, display='inline')]))['ok'])
+        self.assertFalse(list_peek_row('x', 1440, dict(info, expanded='false'))['ok'])
+
+    def test_a22_na_without_eligible_table(self):
+        from verify_article_ui_checks import a22_checks
+        entries = a22_checks('/x/', [])
+        self.assertEqual(len(entries), 1)
+        self.assertTrue(entries[0]['ok'])
+        self.assertTrue(entries[0]['na'])
+        summary = summarize_checks(entries)
+        self.assertEqual((summary['pass'], summary['checked'], summary['na']), (True, 0, 1))
+
     def test_a21_diagram_text_ratio(self):
         from verify_article_ui_checks import a21_checks
         good = {str(w): [100.0, 120.0] for w in (360, 375, 390, 414)}

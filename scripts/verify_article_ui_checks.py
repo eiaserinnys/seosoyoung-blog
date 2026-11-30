@@ -1638,7 +1638,35 @@ def a21_checks(path, samples, diagram_counts):
     return entries
 
 
+def list_peek_row(slug, width, info):
+    items = info['items']
+    text_length = info['textLength']
+    summary_kind = 'list' if items else 'paragraph' if text_length else 'empty'
+    bad_display = [it['li'] for it in items if it['display'] != 'block']
+    bad_kids = [
+        f"li{it['li']}:{k['tag']}({k['text']!r} w={k['w']} h={k['h']} relLeft={k['relLeft']})"
+        for it in items
+        for k in it['kids']
+        if k['relLeft'] < -1 or k['tall'] or k['w'] <= 20
+    ]
+    return {
+        'slug': slug,
+        'width': width,
+        'expanded': info['expanded'] == 'true',
+        'itemCount': len(items),
+        'summaryKind': summary_kind,
+        'summaryTextLength': text_length,
+        'badDisplay': bad_display,
+        'badKids': bad_kids,
+        'ok': (info['expanded'] == 'true' and summary_kind != 'empty'
+               and not bad_display and not bad_kids),
+    }
+
+
 def a22_checks(path, rows):
+    if not rows:
+        return [{'ok': True, 'na': True,
+                 'detail': f'{path}: 머리 고정 대상 표(머리보다 100px 넘게 큰 표) 0건 (A22 해당 없음)'}]
     entries = []
     for row in rows:
         edges = row['edges'] + row['afterScrollEdges'] + row['afterResizeEdges']
