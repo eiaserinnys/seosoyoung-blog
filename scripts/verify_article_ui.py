@@ -33,7 +33,7 @@ from verify_article_ui_checks import (
     a12_checks, a13_checks, a14_checks, a15_checks, a16_checks, a17_checks, a18_checks, a19_checks,
     a5_overflow_checks, a21_checks, a22_checks, a22_rule_checks, a23_checks, a23_synthetic_coverage, a24_checks,
     a26_checks,
-    list_peek_row, resized_sidenotes_ok, sidenote_presence_ok, strict_lightbox_checks, summarize_checks,
+    list_peek_row, resized_sidenotes_ok, run_table_checks, sidenote_presence_ok, strict_lightbox_checks, summarize_checks,
 )
 
 CONFIGS = [
@@ -2659,28 +2659,8 @@ def main():
         (args.out_dir / slug / "metrics.json").write_text(
             json.dumps(report, ensure_ascii=False, indent=1), encoding="utf-8")
 
-    sticky_seen = any(
-        table.get("sticky")
-        for report in reports.values()
-        for config in report["configs"].values()
-        for table in (config.get("sticky") or [])
-    )
-    if not sticky_seen:
-        aggregate["A17"].append(
-            {"ok": False, "na": False, "detail": "A17: 전체 실행에서 is-sticky-first가 붙은 표 0건"})
-    seam_tables = sum(
-        len(config.get("seams") or [])
-        for report in reports.values()
-        for config in report["configs"].values()
-    )
-    if not seam_tables:
-        aggregate["A18"].append(
-            {"ok": False, "na": False, "detail": "A18: 전체 실행에서 검사한 고정 표 0건"})
-
-    height_tables = sum(len(report["heightResize"]) for report in reports.values())
-    if not height_tables:
-        aggregate["A19"].append(
-            {"ok": False, "na": False, "detail": "A19: 전체 실행에서 검사한 넘치는 표 0건"})
+    for key, entries in run_table_checks(reports).items():
+        aggregate[key].extend(entries)
 
     for key, entries in aggregate.items():
         combined["summary"][key] = summarize_checks(entries, limit=60)

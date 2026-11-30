@@ -767,6 +767,37 @@ class NewArticleChecksTest(unittest.TestCase):
         self.assertTrue(any(not e['ok'] and 'is-wrap-first가 붙었으나' in e['detail'] for e in entries))
 
 class RevisedChecksTest(unittest.TestCase):
+    def test_run_table_checks_without_tables_are_na(self):
+        from verify_article_ui_checks import run_table_checks
+        reports = {'/x/': {'configs': {'wide-light': {'sticky': [], 'seams': []}}, 'heightResize': []}}
+        checks = run_table_checks(reports)
+        details = {
+            'A17': 'A17: 전체 실행에서 is-sticky-first가 붙은 표 0건 (A17 해당 없음)',
+            'A18': 'A18: 전체 실행에서 검사한 고정 표 0건 (A18 해당 없음)',
+            'A19': 'A19: 전체 실행에서 검사한 넘치는 표 0건 (A19 해당 없음)',
+        }
+        for key, detail in details.items():
+            with self.subTest(check=key):
+                self.assertEqual(checks[key], [{'ok': True, 'na': True, 'detail': detail}])
+                summary = summarize_checks(checks[key])
+                self.assertEqual((summary['checked'], summary['na'], summary['failed']), (0, 1, 0))
+                self.assertTrue(summary['pass'])
+
+    def test_run_table_checks_with_tables_adds_nothing(self):
+        from verify_article_ui_checks import run_table_checks
+        reports = {'/x/': {'configs': {'wide-light': {'sticky': [{'sticky': True}], 'seams': [{}]}},
+                           'heightResize': [{}]}}
+        self.assertEqual(run_table_checks(reports), {'A17': [], 'A18': [], 'A19': []})
+
+    def test_run_table_checks_without_reports_fails(self):
+        from verify_article_ui_checks import run_table_checks
+        checks = run_table_checks({})
+        for key in ('A17', 'A18', 'A19'):
+            with self.subTest(check=key):
+                self.assertEqual(len(checks[key]), 1)
+                self.assertFalse(checks[key][0]['ok'])
+                self.assertFalse(checks[key][0]['na'])
+
     def test_a5_independent_expected_overflow(self):
         from verify_article_ui_checks import a5_overflow_checks
         passing = {'index': 1, 'cols': 5, 'isOverflowing': True, 'natural': False,
@@ -794,6 +825,15 @@ class RevisedChecksTest(unittest.TestCase):
                           'firstCellPosition': 'sticky', 'bodyCellPosition': 'static'}
         self.assertFalse(a17_checks('/x/', {'min390-light': {'sticky': [too_wide_first]}})[0]['ok'])
         self.assertTrue(a17_checks('/x/', {'min360-light': {'sticky': [too_wide_first]}})[0]['ok'])
+
+    def test_a17_min390_does_not_require_sticky_when_other_columns_do_not_fit(self):
+        from verify_article_ui_checks import a17_checks
+        row = {'index': 1, 'cols': 5, 'overflowing': True, 'sticky': False,
+               'wrapClient': 338, 'firstCellWidth': 255, 'fontSize': 16,
+               'bodyCellPosition': 'static', 'colsFit': False}
+        self.assertTrue(a17_checks('/x/', {'min390-light': {'sticky': [row]}})[0]['ok'])
+        row['colsFit'] = True
+        self.assertFalse(a17_checks('/x/', {'min390-light': {'sticky': [row]}})[0]['ok'])
 
     def test_a9_narrow_lone_non_hangul_char_line_fails(self):
         from verify_article_ui_checks import a9_checks
