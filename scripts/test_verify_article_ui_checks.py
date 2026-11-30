@@ -826,6 +826,15 @@ class RevisedChecksTest(unittest.TestCase):
         self.assertFalse(a17_checks('/x/', {'min390-light': {'sticky': [too_wide_first]}})[0]['ok'])
         self.assertTrue(a17_checks('/x/', {'min360-light': {'sticky': [too_wide_first]}})[0]['ok'])
 
+    def test_a17_min390_does_not_require_sticky_when_other_columns_do_not_fit(self):
+        from verify_article_ui_checks import a17_checks
+        row = {'index': 1, 'cols': 5, 'overflowing': True, 'sticky': False,
+               'wrapClient': 338, 'firstCellWidth': 255, 'fontSize': 16,
+               'bodyCellPosition': 'static', 'colsFit': False}
+        self.assertTrue(a17_checks('/x/', {'min390-light': {'sticky': [row]}})[0]['ok'])
+        row['colsFit'] = True
+        self.assertFalse(a17_checks('/x/', {'min390-light': {'sticky': [row]}})[0]['ok'])
+
     def test_a9_narrow_lone_non_hangul_char_line_fails(self):
         from verify_article_ui_checks import a9_checks
         lone_cells = [

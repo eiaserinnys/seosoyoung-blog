@@ -1534,7 +1534,7 @@ def a17_checks(path, configs):
                           f"scroll={scroll_left}/{max_scroll} bg={bg} bodyBg={body}")
             else:
                 must_stick_390 = (name == "min390-light" and bool(row.get("overflowing"))
-                                  and cols is not None and cols >= MIN_TABLE_COLS)
+                                  and cols is not None and cols >= MIN_TABLE_COLS and bool(cols_fit))
                 ok = (not must_stick_390 and not row.get("sticky")
                       and row.get("bodyCellPosition") == "static")
                 detail = (f"{path} {name} table {row.get('index')} ({cols}칸): sticky={row.get('sticky')} "
