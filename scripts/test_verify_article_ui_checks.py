@@ -767,6 +767,37 @@ class NewArticleChecksTest(unittest.TestCase):
         self.assertTrue(any(not e['ok'] and 'is-wrap-first가 붙었으나' in e['detail'] for e in entries))
 
 class RevisedChecksTest(unittest.TestCase):
+    def test_run_table_checks_without_tables_are_na(self):
+        from verify_article_ui_checks import run_table_checks
+        reports = {'/x/': {'configs': {'wide-light': {'sticky': [], 'seams': []}}, 'heightResize': []}}
+        checks = run_table_checks(reports)
+        details = {
+            'A17': 'A17: 전체 실행에서 is-sticky-first가 붙은 표 0건 (A17 해당 없음)',
+            'A18': 'A18: 전체 실행에서 검사한 고정 표 0건 (A18 해당 없음)',
+            'A19': 'A19: 전체 실행에서 검사한 넘치는 표 0건 (A19 해당 없음)',
+        }
+        for key, detail in details.items():
+            with self.subTest(check=key):
+                self.assertEqual(checks[key], [{'ok': True, 'na': True, 'detail': detail}])
+                summary = summarize_checks(checks[key])
+                self.assertEqual((summary['checked'], summary['na'], summary['failed']), (0, 1, 0))
+                self.assertTrue(summary['pass'])
+
+    def test_run_table_checks_with_tables_adds_nothing(self):
+        from verify_article_ui_checks import run_table_checks
+        reports = {'/x/': {'configs': {'wide-light': {'sticky': [{'sticky': True}], 'seams': [{}]}},
+                           'heightResize': [{}]}}
+        self.assertEqual(run_table_checks(reports), {'A17': [], 'A18': [], 'A19': []})
+
+    def test_run_table_checks_without_reports_fails(self):
+        from verify_article_ui_checks import run_table_checks
+        checks = run_table_checks({})
+        for key in ('A17', 'A18', 'A19'):
+            with self.subTest(check=key):
+                self.assertEqual(len(checks[key]), 1)
+                self.assertFalse(checks[key][0]['ok'])
+                self.assertFalse(checks[key][0]['na'])
+
     def test_a5_independent_expected_overflow(self):
         from verify_article_ui_checks import a5_overflow_checks
         passing = {'index': 1, 'cols': 5, 'isOverflowing': True, 'natural': False,

@@ -1606,6 +1606,37 @@ def a19_checks(path, rows):
     return entries
 
 
+def run_table_checks(reports):
+    aggregate = {key: [] for key in ("A17", "A18", "A19")}
+    sticky_seen = any(
+        table.get("sticky")
+        for report in reports.values()
+        for config in report["configs"].values()
+        for table in (config.get("sticky") or [])
+    )
+    if not sticky_seen:
+        aggregate["A17"].append(
+            {"ok": False, "na": False, "detail": "A17: 전체 실행에서 is-sticky-first가 붙은 표 0건"})
+    seam_tables = sum(
+        len(config.get("seams") or [])
+        for report in reports.values()
+        for config in report["configs"].values()
+    )
+    if not seam_tables:
+        aggregate["A18"].append(
+            {"ok": False, "na": False, "detail": "A18: 전체 실행에서 검사한 고정 표 0건"})
+
+    height_tables = sum(len(report["heightResize"]) for report in reports.values())
+    if not height_tables:
+        aggregate["A19"].append(
+            {"ok": False, "na": False, "detail": "A19: 전체 실행에서 검사한 넘치는 표 0건"})
+    if reports:
+        for key, entries in aggregate.items():
+            for entry in entries:
+                entry.update(ok=True, na=True, detail=f"{entry['detail']} ({key} 해당 없음)")
+    return aggregate
+
+
 def summarize_checks(entries, limit=40):
     graded = [entry for entry in entries if not entry.get("na")]
     na = [entry for entry in entries if entry.get("na")]
