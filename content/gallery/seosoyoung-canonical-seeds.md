@@ -68,15 +68,15 @@ Seo Soyoung is an original character by eiaserinnys (Jubok Kim). All rights rese
 
 ### 얼굴 정본
 
-실사 서소영의 얼굴은 이 두 장을 기준으로 삼는다. 둘 다 한복 프로필의 얼굴에서 머리와 옷만 바꿨다.
+실사 서소영의 얼굴은 이 두 장을 기준으로 삼는다. 둘 다 한복 프로필의 얼굴에서 머리와 옷만 바꿨고, 광고 사진 같은 매끈함을 덜어 부위마다 다른 피부 결, 옅은 화장, 덜 뾰족한 턱으로 다듬었다.
 
 <div style="display:flex;gap:10px;margin:20px 0;flex-wrap:wrap;">
   <figure style="flex:1;min-width:160px;margin:0;">
-    <a href="https://pub-236dc9dc170e487faec4c8b5e2d084c6.r2.dev/pages/references/seosoyoung-canon/canonical/realistic/pas-casual-front.png" target="_blank"><img src="https://pub-236dc9dc170e487faec4c8b5e2d084c6.r2.dev/pages/references/seosoyoung-canon/_web/canonical/realistic/pas-casual-front-eacef576.jpg" alt="실사 PAS 의상 정면" loading="lazy" style="width:100%;height:auto;display:block;border-radius:6px;"></a>
+    <a href="https://pub-236dc9dc170e487faec4c8b5e2d084c6.r2.dev/pages/references/seosoyoung-canon/canonical/realistic/pas-casual-front.png" target="_blank"><img src="https://pub-236dc9dc170e487faec4c8b5e2d084c6.r2.dev/pages/references/seosoyoung-canon/_web/canonical/realistic/pas-casual-front-4d913957.jpg" alt="실사 PAS 의상 정면" loading="lazy" style="width:100%;height:auto;display:block;border-radius:6px;"></a>
     <figcaption style="font-size:13px;color:#86868b;margin-top:6px;">PAS 의상 정면</figcaption>
   </figure>
   <figure style="flex:1;min-width:160px;margin:0;">
-    <a href="https://pub-236dc9dc170e487faec4c8b5e2d084c6.r2.dev/pages/references/seosoyoung-canon/canonical/realistic/modern-casual-front.png" target="_blank"><img src="https://pub-236dc9dc170e487faec4c8b5e2d084c6.r2.dev/pages/references/seosoyoung-canon/_web/canonical/realistic/modern-casual-front-e7550063.jpg" alt="실사 모던 일상복 정면" loading="lazy" style="width:100%;height:auto;display:block;border-radius:6px;"></a>
+    <a href="https://pub-236dc9dc170e487faec4c8b5e2d084c6.r2.dev/pages/references/seosoyoung-canon/canonical/realistic/modern-casual-front.png" target="_blank"><img src="https://pub-236dc9dc170e487faec4c8b5e2d084c6.r2.dev/pages/references/seosoyoung-canon/_web/canonical/realistic/modern-casual-front-672c4160.jpg" alt="실사 모던 일상복 정면" loading="lazy" style="width:100%;height:auto;display:block;border-radius:6px;"></a>
     <figcaption style="font-size:13px;color:#86868b;margin-top:6px;">모던 일상복 정면</figcaption>
   </figure>
 </div>
@@ -117,7 +117,7 @@ PAS 일상복을 실사로 옮긴 의상 레퍼런스.
 
 <div style="display:flex;gap:10px;margin:20px 0;flex-wrap:wrap;">
   <figure style="flex:1;min-width:160px;margin:0;">
-    <a href="https://pub-236dc9dc170e487faec4c8b5e2d084c6.r2.dev/pages/references/seosoyoung-canon/canonical/realistic/psychedelic-maid-front.png" target="_blank"><img src="https://pub-236dc9dc170e487faec4c8b5e2d084c6.r2.dev/pages/references/seosoyoung-canon/_web/canonical/realistic/psychedelic-maid-front-449f2ea4.jpg" alt="실사 사이키델릭 메이드 정면" loading="lazy" style="width:100%;height:auto;display:block;border-radius:6px;"></a>
+    <a href="https://pub-236dc9dc170e487faec4c8b5e2d084c6.r2.dev/pages/references/seosoyoung-canon/canonical/realistic/psychedelic-maid-front.png" target="_blank"><img src="https://pub-236dc9dc170e487faec4c8b5e2d084c6.r2.dev/pages/references/seosoyoung-canon/_web/canonical/realistic/psychedelic-maid-front-e392180d.jpg" alt="실사 사이키델릭 메이드 정면" loading="lazy" style="width:100%;height:auto;display:block;border-radius:6px;"></a>
     <figcaption style="font-size:13px;color:#86868b;margin-top:6px;">사이키델릭 메이드 정면</figcaption>
   </figure>
   <figure style="flex:1;min-width:160px;margin:0;">
@@ -155,11 +155,11 @@ Seedance 2.5의 실사 인물 필터를 지나려고 낙서를 얹은 판과, �
 
 <div style="display:flex;gap:10px;margin:20px 0;flex-wrap:wrap;">
   <figure style="flex:1;min-width:160px;margin:0;">
-    <a href="https://pub-236dc9dc170e487faec4c8b5e2d084c6.r2.dev/pages/references/seosoyoung-canon/canonical/realistic/pas-casual-front-doodle-heavy.png" target="_blank"><img src="https://pub-236dc9dc170e487faec4c8b5e2d084c6.r2.dev/pages/references/seosoyoung-canon/_web/canonical/realistic/pas-casual-front-doodle-heavy-cc5bee8a.jpg" alt="실사 PAS 의상 정면 낙서 판" loading="lazy" style="width:100%;height:auto;display:block;border-radius:6px;"></a>
+    <a href="https://pub-236dc9dc170e487faec4c8b5e2d084c6.r2.dev/pages/references/seosoyoung-canon/canonical/realistic/pas-casual-front-doodle-heavy.png" target="_blank"><img src="https://pub-236dc9dc170e487faec4c8b5e2d084c6.r2.dev/pages/references/seosoyoung-canon/_web/canonical/realistic/pas-casual-front-doodle-heavy-e1c825ea.jpg" alt="실사 PAS 의상 정면 낙서 판" loading="lazy" style="width:100%;height:auto;display:block;border-radius:6px;"></a>
     <figcaption style="font-size:13px;color:#86868b;margin-top:6px;">PAS 의상 정면 낙서 판</figcaption>
   </figure>
   <figure style="flex:1;min-width:160px;margin:0;">
-    <a href="https://pub-236dc9dc170e487faec4c8b5e2d084c6.r2.dev/pages/references/seosoyoung-canon/canonical/realistic/modern-casual-front-doodle-heavy.png" target="_blank"><img src="https://pub-236dc9dc170e487faec4c8b5e2d084c6.r2.dev/pages/references/seosoyoung-canon/_web/canonical/realistic/modern-casual-front-doodle-heavy-aac11df3.jpg" alt="실사 모던 일상복 정면 낙서 판" loading="lazy" style="width:100%;height:auto;display:block;border-radius:6px;"></a>
+    <a href="https://pub-236dc9dc170e487faec4c8b5e2d084c6.r2.dev/pages/references/seosoyoung-canon/canonical/realistic/modern-casual-front-doodle-heavy.png" target="_blank"><img src="https://pub-236dc9dc170e487faec4c8b5e2d084c6.r2.dev/pages/references/seosoyoung-canon/_web/canonical/realistic/modern-casual-front-doodle-heavy-f1f274e0.jpg" alt="실사 모던 일상복 정면 낙서 판" loading="lazy" style="width:100%;height:auto;display:block;border-radius:6px;"></a>
     <figcaption style="font-size:13px;color:#86868b;margin-top:6px;">모던 일상복 정면 낙서 판</figcaption>
   </figure>
   <figure style="flex:1;min-width:160px;margin:0;">
@@ -176,15 +176,15 @@ Seedance 2.5의 실사 인물 필터를 지나려고 낙서를 얹은 판과, �
 
 <div style="display:flex;gap:10px;margin:20px 0;flex-wrap:wrap;">
   <figure style="flex:1;min-width:160px;margin:0;">
-    <a href="https://pub-236dc9dc170e487faec4c8b5e2d084c6.r2.dev/pages/references/seosoyoung-canon/facs/realistic-pas-facs-12.png" target="_blank"><img src="https://pub-236dc9dc170e487faec4c8b5e2d084c6.r2.dev/pages/references/seosoyoung-canon/_web/facs/realistic-pas-facs-12-29e16dfe.jpg" alt="실사 표정 12칸 PAS 의상 시트" loading="lazy" style="width:100%;height:auto;display:block;border-radius:6px;"></a>
+    <a href="https://pub-236dc9dc170e487faec4c8b5e2d084c6.r2.dev/pages/references/seosoyoung-canon/facs/realistic-pas-facs-12.png" target="_blank"><img src="https://pub-236dc9dc170e487faec4c8b5e2d084c6.r2.dev/pages/references/seosoyoung-canon/_web/facs/realistic-pas-facs-12-4ebf4517.jpg" alt="실사 표정 12칸 PAS 의상 시트" loading="lazy" style="width:100%;height:auto;display:block;border-radius:6px;"></a>
     <figcaption style="font-size:13px;color:#86868b;margin-top:6px;">표정 12칸 PAS 의상</figcaption>
   </figure>
   <figure style="flex:1;min-width:160px;margin:0;">
-    <a href="https://pub-236dc9dc170e487faec4c8b5e2d084c6.r2.dev/pages/references/seosoyoung-canon/facs/realistic-modern-facs-12.png" target="_blank"><img src="https://pub-236dc9dc170e487faec4c8b5e2d084c6.r2.dev/pages/references/seosoyoung-canon/_web/facs/realistic-modern-facs-12-f69e8166.jpg" alt="실사 표정 12칸 모던 시트" loading="lazy" style="width:100%;height:auto;display:block;border-radius:6px;"></a>
+    <a href="https://pub-236dc9dc170e487faec4c8b5e2d084c6.r2.dev/pages/references/seosoyoung-canon/facs/realistic-modern-facs-12.png" target="_blank"><img src="https://pub-236dc9dc170e487faec4c8b5e2d084c6.r2.dev/pages/references/seosoyoung-canon/_web/facs/realistic-modern-facs-12-2ff0a971.jpg" alt="실사 표정 12칸 모던 시트" loading="lazy" style="width:100%;height:auto;display:block;border-radius:6px;"></a>
     <figcaption style="font-size:13px;color:#86868b;margin-top:6px;">표정 12칸 모던</figcaption>
   </figure>
   <figure style="flex:1;min-width:160px;margin:0;">
-    <a href="https://pub-236dc9dc170e487faec4c8b5e2d084c6.r2.dev/pages/references/seosoyoung-canon/facs/realistic-maid-facs-12.png" target="_blank"><img src="https://pub-236dc9dc170e487faec4c8b5e2d084c6.r2.dev/pages/references/seosoyoung-canon/_web/facs/realistic-maid-facs-12-091d0688.jpg" alt="실사 표정 12칸 사이키델릭 메이드 시트" loading="lazy" style="width:100%;height:auto;display:block;border-radius:6px;"></a>
+    <a href="https://pub-236dc9dc170e487faec4c8b5e2d084c6.r2.dev/pages/references/seosoyoung-canon/facs/realistic-maid-facs-12.png" target="_blank"><img src="https://pub-236dc9dc170e487faec4c8b5e2d084c6.r2.dev/pages/references/seosoyoung-canon/_web/facs/realistic-maid-facs-12-a4b1f628.jpg" alt="실사 표정 12칸 사이키델릭 메이드 시트" loading="lazy" style="width:100%;height:auto;display:block;border-radius:6px;"></a>
     <figcaption style="font-size:13px;color:#86868b;margin-top:6px;">표정 12칸 사이키델릭 메이드</figcaption>
   </figure>
   <figure style="flex:1;min-width:160px;margin:0;">
@@ -195,15 +195,15 @@ Seedance 2.5의 실사 인물 필터를 지나려고 낙서를 얹은 판과, �
 
 <div style="display:flex;gap:10px;margin:20px 0;flex-wrap:wrap;">
   <figure style="flex:1;min-width:160px;margin:0;">
-    <a href="https://pub-236dc9dc170e487faec4c8b5e2d084c6.r2.dev/pages/references/seosoyoung-canon/angles/realistic-pas-angles-12.png" target="_blank"><img src="https://pub-236dc9dc170e487faec4c8b5e2d084c6.r2.dev/pages/references/seosoyoung-canon/_web/angles/realistic-pas-angles-12-9275d28c.jpg" alt="실사 고개 각도 12칸 PAS 의상 시트" loading="lazy" style="width:100%;height:auto;display:block;border-radius:6px;"></a>
+    <a href="https://pub-236dc9dc170e487faec4c8b5e2d084c6.r2.dev/pages/references/seosoyoung-canon/angles/realistic-pas-angles-12.png" target="_blank"><img src="https://pub-236dc9dc170e487faec4c8b5e2d084c6.r2.dev/pages/references/seosoyoung-canon/_web/angles/realistic-pas-angles-12-b6039464.jpg" alt="실사 고개 각도 12칸 PAS 의상 시트" loading="lazy" style="width:100%;height:auto;display:block;border-radius:6px;"></a>
     <figcaption style="font-size:13px;color:#86868b;margin-top:6px;">고개 각도 12칸 PAS 의상</figcaption>
   </figure>
   <figure style="flex:1;min-width:160px;margin:0;">
-    <a href="https://pub-236dc9dc170e487faec4c8b5e2d084c6.r2.dev/pages/references/seosoyoung-canon/angles/realistic-modern-angles-12.png" target="_blank"><img src="https://pub-236dc9dc170e487faec4c8b5e2d084c6.r2.dev/pages/references/seosoyoung-canon/_web/angles/realistic-modern-angles-12-8462407c.jpg" alt="실사 고개 각도 12칸 모던 시트" loading="lazy" style="width:100%;height:auto;display:block;border-radius:6px;"></a>
+    <a href="https://pub-236dc9dc170e487faec4c8b5e2d084c6.r2.dev/pages/references/seosoyoung-canon/angles/realistic-modern-angles-12.png" target="_blank"><img src="https://pub-236dc9dc170e487faec4c8b5e2d084c6.r2.dev/pages/references/seosoyoung-canon/_web/angles/realistic-modern-angles-12-a811d7dd.jpg" alt="실사 고개 각도 12칸 모던 시트" loading="lazy" style="width:100%;height:auto;display:block;border-radius:6px;"></a>
     <figcaption style="font-size:13px;color:#86868b;margin-top:6px;">고개 각도 12칸 모던</figcaption>
   </figure>
   <figure style="flex:1;min-width:160px;margin:0;">
-    <a href="https://pub-236dc9dc170e487faec4c8b5e2d084c6.r2.dev/pages/references/seosoyoung-canon/angles/realistic-maid-angles-12.png" target="_blank"><img src="https://pub-236dc9dc170e487faec4c8b5e2d084c6.r2.dev/pages/references/seosoyoung-canon/_web/angles/realistic-maid-angles-12-d6300355.jpg" alt="실사 고개 각도 12칸 사이키델릭 메이드 시트" loading="lazy" style="width:100%;height:auto;display:block;border-radius:6px;"></a>
+    <a href="https://pub-236dc9dc170e487faec4c8b5e2d084c6.r2.dev/pages/references/seosoyoung-canon/angles/realistic-maid-angles-12.png" target="_blank"><img src="https://pub-236dc9dc170e487faec4c8b5e2d084c6.r2.dev/pages/references/seosoyoung-canon/_web/angles/realistic-maid-angles-12-b1b02450.jpg" alt="실사 고개 각도 12칸 사이키델릭 메이드 시트" loading="lazy" style="width:100%;height:auto;display:block;border-radius:6px;"></a>
     <figcaption style="font-size:13px;color:#86868b;margin-top:6px;">고개 각도 12칸 사이키델릭 메이드</figcaption>
   </figure>
   <figure style="flex:1;min-width:160px;margin:0;">
