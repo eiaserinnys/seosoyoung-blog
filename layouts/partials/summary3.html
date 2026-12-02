@@ -7,6 +7,8 @@
   {{- $nextHeading := findRE `(?m)^## ` $summary 1 -}}
   {{- with $nextHeading }}{{ $summary = index (split $summary (index . 0)) 0 }}{{ end -}}
   {{- $summary = replaceRE `\{\{[<%].*?[>%]\}\}` "" $summary -}}
+  {{- $summary = replaceRE `([ \t])\[\^[^\]\s]+\][ \t]*` "$1" $summary -}}
+  {{- $summary = replaceRE `\[\^[^\]\s]+\]` "" $summary -}}
   {{- $summary = strings.TrimSpace $summary -}}
 {{- end -}}
 {{- if $summary -}}

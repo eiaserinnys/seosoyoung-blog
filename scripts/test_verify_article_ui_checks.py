@@ -1138,5 +1138,40 @@ class Card1521SecondReviewTest(unittest.TestCase):
         self.assertTrue(all(e['ok'] for e in entries_ok))
 
 
+class ListPeekMathTest(unittest.TestCase):
+    def info(self, **kw):
+        base = {'expanded': True, 'loaded': True, 'katexCount': 3, 'text': '수치 0.5의 지수'}
+        base.update(kw)
+        return base
+
+    def row(self, info, **kw):
+        from verify_article_ui_checks import list_peek_math_row
+        args = {'slug': 'x', 'width': 1440, 'scheme': 'light', 'info': info,
+                'page_math': True, 'payload_math': True, 'source_has_dollar': True}
+        args.update(kw)
+        return list_peek_math_row(**args)
+
+    def test_math_rendered_passes(self):
+        self.assertTrue(self.row(self.info())['ok'])
+        self.assertTrue(self.row(self.info(katexCount=0), page_math=False, payload_math=False,
+                                 source_has_dollar=True)['ok'])
+
+    def test_raw_dollar_left_fails(self):
+        self.assertFalse(self.row(self.info(text='수치 $0.5$의 지수'))['ok'])
+        self.assertFalse(self.row(self.info(katexCount=0))['ok'])
+        self.assertFalse(self.row(self.info(katexCount=2), page_math=False, payload_math=False)['ok'])
+        self.assertFalse(self.row(self.info(), payload_math=None)['ok'])
+
+    def test_footnote_marker_fails(self):
+        row = self.row(self.info(katexCount=0, text='조 달러 규모[^giga-ipo]'),
+                       page_math=False, payload_math=False)
+        self.assertFalse(row['ok'])
+        self.assertIn('[^', row['reason'])
+
+    def test_missing_row_fails(self):
+        self.assertFalse(self.row(None)['ok'])
+        self.assertFalse(self.row(self.info(expanded=False))['ok'])
+
+
 if __name__ == '__main__':
     unittest.main()

@@ -11,6 +11,7 @@ title = '서소영의 서재'
   ShowToc = true
   TocOpen = false
   mainSections = ["posts"]
+  katexBase = "https://cdn.jsdelivr.net/npm/katex@0.16.21/dist/"
 
   [params.sectionNames]
     posts = "쓴 글"

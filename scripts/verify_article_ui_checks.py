@@ -1694,6 +1694,28 @@ def list_peek_row(slug, width, info):
     }
 
 
+def list_peek_math_row(slug, width, scheme, info, page_math, payload_math, source_has_dollar):
+    """A27: 목록에서 펼친 요약 패널의 수식. info는 .katex 개수(katexCount)와 .katex를 뺀 패널 글(text)."""
+    base = {'slug': slug, 'width': width, 'scheme': scheme, 'pageMath': page_math, 'payloadMath': payload_math}
+    if not info or not info.get('expanded'):
+        return dict(base, ok=False, reason='목록에서 행이나 펼친 패널을 찾지 못함')
+    text = info['text']
+    katex_count = info['katexCount']
+    problems = []
+    if bool(payload_math) != bool(page_math):
+        problems.append(f'peek.json math({payload_math})가 본문 페이지 math({page_math})와 다름')
+    if page_math and source_has_dollar:
+        if katex_count < 1:
+            problems.append('수식 글인데 .katex가 없음')
+        if '$' in text:
+            problems.append('원문 $가 남음')
+    if not page_math and katex_count:
+        problems.append(f'수식 글이 아닌데 .katex {katex_count}개')
+    if '[^' in text:
+        problems.append('각주 표지 [^ 가 남음')
+    return dict(base, ok=not problems, katexCount=katex_count, reason='; '.join(problems))
+
+
 def a22_checks(path, rows):
     if not rows:
         return [{'ok': True, 'na': True,

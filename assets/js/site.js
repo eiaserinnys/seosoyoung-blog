@@ -1,3 +1,5 @@
+import * as params from "@params";
+
 const root = document.documentElement;
 const themeButton = document.querySelector(".theme-control");
 const siteTop = document.querySelector(".site-top");
@@ -32,6 +34,60 @@ if (themeButton) {
   });
 }
 
+const MATH_DELIMITERS = [
+  { left: "$$", right: "$$", display: true },
+  { left: "$", right: "$", display: false },
+];
+let katexReady = null;
+
+function loadScript(src) {
+  return new Promise((resolve, reject) => {
+    const script = document.createElement("script");
+    script.src = src;
+    script.onload = resolve;
+    script.onerror = () => reject(new Error(`Failed to load ${src}`));
+    document.head.append(script);
+  });
+}
+
+function loadKatex() {
+  if (window.renderMathInElement) return Promise.resolve();
+  if (!katexReady) {
+    const css = `${params.katexBase}katex.min.css`;
+    if (!document.querySelector(`link[href="${css}"]`)) {
+      const link = document.createElement("link");
+      link.rel = "stylesheet";
+      link.href = css;
+      document.head.append(link);
+    }
+    katexReady = loadScript(`${params.katexBase}katex.min.js`)
+      .then(() => loadScript(`${params.katexBase}contrib/auto-render.min.js`))
+      .catch(error => {
+        katexReady = null;
+        throw error;
+      });
+  }
+  return katexReady;
+}
+
+async function renderMathWhenAvailable(element) {
+  try {
+    await loadKatex();
+    window.renderMathInElement(element, { delimiters: MATH_DELIMITERS, throwOnError: false });
+  } catch {}
+}
+
+async function renderPeek(panel, payload) {
+  if (!payload.math) {
+    panel.innerHTML = payload.html;
+    return;
+  }
+  const holder = document.createElement("div");
+  holder.innerHTML = payload.html;
+  await renderMathWhenAvailable(holder);
+  panel.replaceChildren(...holder.childNodes);
+}
+
 document.querySelectorAll(".pk[aria-controls]").forEach(button => {
   const row = button.closest(".row, .lrow");
   const panel = row.nextElementSibling;
@@ -54,7 +110,7 @@ document.querySelectorAll(".pk[aria-controls]").forEach(button => {
       const response = await fetch(button.dataset.peek);
       if (!response.ok) throw new Error(`Peek request failed: ${response.status}`);
       const payload = await response.json();
-      panel.innerHTML = payload.html;
+      await renderPeek(panel, payload);
       panel.dataset.loaded = "true";
     } catch {
       const link = document.createElement("a");
