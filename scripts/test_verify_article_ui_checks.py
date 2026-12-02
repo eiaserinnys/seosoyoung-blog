@@ -1138,5 +1138,89 @@ class Card1521SecondReviewTest(unittest.TestCase):
         self.assertTrue(all(e['ok'] for e in entries_ok))
 
 
+class ListPeekMathTest(unittest.TestCase):
+    def info(self, **kw):
+        base = {'expanded': True, 'loaded': True, 'katexCount': 3, 'text': '수치 0.5의 지수'}
+        base.update(kw)
+        return base
+
+    def row(self, info, **kw):
+        from verify_article_ui_checks import list_peek_math_row
+        args = {'slug': 'x', 'width': 1440, 'scheme': 'light', 'info': info,
+                'page_math': True, 'payload_math': True, 'source_has_dollar': True}
+        args.update(kw)
+        return list_peek_math_row(**args)
+
+    def test_math_rendered_passes(self):
+        self.assertTrue(self.row(self.info())['ok'])
+        self.assertTrue(self.row(self.info(katexCount=0), page_math=False, payload_math=False,
+                                 source_has_dollar=True)['ok'])
+
+    def test_raw_dollar_left_fails(self):
+        self.assertFalse(self.row(self.info(text='수치 $0.5$의 지수'))['ok'])
+        self.assertFalse(self.row(self.info(katexCount=0))['ok'])
+        self.assertFalse(self.row(self.info(katexCount=2), page_math=False, payload_math=False)['ok'])
+        self.assertFalse(self.row(self.info(), payload_math=None)['ok'])
+
+    def test_footnote_marker_fails(self):
+        row = self.row(self.info(katexCount=0, text='조 달러 규모[^giga-ipo]'),
+                       page_math=False, payload_math=False)
+        self.assertFalse(row['ok'])
+        self.assertIn('[^', row['reason'])
+
+    def test_missing_row_fails(self):
+        self.assertFalse(self.row(None)['ok'])
+        self.assertFalse(self.row(self.info(expanded=False))['ok'])
+
+
+class ListPeekStateTest(unittest.TestCase):
+    def info(self, **kw):
+        base = {
+            'loadedX': 400,
+            'loading': {'x': 400, 'rects': 1, 'overflow': 0},
+            'error': {'label': {'x': 400, 'rects': 1}, 'go': {'x': 400, 'rects': 1}},
+            'retryLoaded': True,
+        }
+        base.update(kw)
+        return base
+
+    def row(self, info):
+        from verify_article_ui_checks import list_peek_state_row
+        return list_peek_state_row('digest', 1440, info)
+
+    def test_state_passes_in_summary_frame(self):
+        self.assertTrue(self.row(self.info())['ok'])
+
+    def test_loading_start_line_mismatch_fails(self):
+        row = self.row(self.info(loading={'x': 208, 'rects': 1, 'overflow': 0}))
+        self.assertFalse(row['ok'])
+        self.assertIn('192', row['reason'])
+        shifted = self.info(error={'label': {'x': 400, 'rects': 1}, 'go': {'x': 430, 'rects': 1}})
+        self.assertFalse(self.row(shifted)['ok'])
+
+    def test_wrapped_text_fails(self):
+        self.assertFalse(self.row(self.info(loading={'x': 400, 'rects': 3, 'overflow': 0}))['ok'])
+        wrapped = self.info(error={'label': {'x': 400, 'rects': 2}, 'go': {'x': 400, 'rects': 1}})
+        self.assertFalse(self.row(wrapped)['ok'])
+        self.assertFalse(self.row(self.info(retryLoaded=False))['ok'])
+        self.assertFalse(self.row(None)['ok'])
+
+
+class ListPeekCssStateTest(unittest.TestCase):
+    def row(self, case, held, final):
+        from verify_article_ui_checks import list_peek_css_row
+        return list_peek_css_row(case, held, final)
+
+    def test_css_delay_and_failure(self):
+        waiting = {'busy': True, 'katexCount': 0}
+        self.assertTrue(self.row('hold', waiting, {'katexCount': 5, 'visibleMathml': 0})['ok'])
+        self.assertFalse(self.row('hold', {'busy': False, 'katexCount': 5}, {'katexCount': 5, 'visibleMathml': 0})['ok'])
+        self.assertFalse(self.row('hold', waiting, {'katexCount': 5, 'visibleMathml': 5})['ok'])
+        plain = {'katexCount': 0, 'visibleMathml': 0, 'textLength': 300, 'hasGo': True}
+        self.assertTrue(self.row('abort', None, plain)['ok'])
+        self.assertFalse(self.row('abort', None, dict(plain, visibleMathml=5))['ok'])
+        self.assertFalse(self.row('abort', None, dict(plain, katexCount=5))['ok'])
+
+
 if __name__ == '__main__':
     unittest.main()

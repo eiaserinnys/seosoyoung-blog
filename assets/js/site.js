@@ -1,3 +1,5 @@
+import * as params from "@params";
+
 const root = document.documentElement;
 const themeButton = document.querySelector(".theme-control");
 const siteTop = document.querySelector(".site-top");
@@ -32,6 +34,101 @@ if (themeButton) {
   });
 }
 
+const MATH_DELIMITERS = [
+  { left: "$$", right: "$$", display: true },
+  { left: "$", right: "$", display: false },
+];
+let katexReady = null;
+
+function loadScript(src) {
+  return new Promise((resolve, reject) => {
+    const script = document.createElement("script");
+    script.src = src;
+    script.onload = resolve;
+    script.onerror = () => reject(new Error(`Failed to load ${src}`));
+    document.head.append(script);
+  });
+}
+
+function loadStylesheet(href) {
+  return new Promise((resolve, reject) => {
+    const existing = document.querySelector(`link[rel="stylesheet"][href="${href}"]`);
+    if (existing?.sheet) {
+      resolve();
+      return;
+    }
+    const link = existing ?? document.createElement("link");
+    link.addEventListener("load", resolve, { once: true });
+    link.addEventListener(
+      "error",
+      () => {
+        link.remove();
+        reject(new Error(`Failed to load ${href}`));
+      },
+      { once: true },
+    );
+    if (!existing) {
+      link.rel = "stylesheet";
+      link.href = href;
+      document.head.append(link);
+    }
+  });
+}
+
+function loadKatexScripts() {
+  if (window.renderMathInElement) return Promise.resolve();
+  return loadScript(`${params.katexBase}katex.min.js`).then(() =>
+    loadScript(`${params.katexBase}contrib/auto-render.min.js`),
+  );
+}
+
+function loadKatex() {
+  if (!katexReady) {
+    katexReady = Promise.all([
+      loadStylesheet(`${params.katexBase}katex.min.css`),
+      loadKatexScripts(),
+    ]).catch(error => {
+      katexReady = null;
+      throw error;
+    });
+  }
+  return katexReady;
+}
+
+async function renderMathWhenAvailable(element) {
+  try {
+    await loadKatex();
+    window.renderMathInElement(element, { delimiters: MATH_DELIMITERS, throwOnError: false });
+  } catch {}
+}
+
+async function renderPeek(panel, payload) {
+  if (!payload.math) {
+    panel.innerHTML = payload.html;
+    return;
+  }
+  const holder = document.createElement("div");
+  holder.innerHTML = payload.html;
+  await renderMathWhenAvailable(holder);
+  panel.replaceChildren(...holder.childNodes);
+}
+
+function peekSummary(...children) {
+  const summary = document.createElement("div");
+  summary.className = "peek-summary";
+  summary.append(...children);
+  return summary;
+}
+
+function peekNote(text) {
+  const line = document.createElement("div");
+  const label = document.createElement("span");
+  label.className = "lbl";
+  label.textContent = text;
+  line.append(label);
+  return line;
+}
+
 document.querySelectorAll(".pk[aria-controls]").forEach(button => {
   const row = button.closest(".row, .lrow");
   const panel = row.nextElementSibling;
@@ -42,10 +139,7 @@ document.querySelectorAll(".pk[aria-controls]").forEach(button => {
 
     if (expanded || panel.dataset.loaded || panel.dataset.loading) return;
 
-    const loading = document.createElement("span");
-    loading.className = "lbl";
-    loading.textContent = "불러오는 중";
-    panel.replaceChildren(loading);
+    panel.replaceChildren(peekSummary(peekNote("불러오는 중")));
     panel.dataset.loading = "true";
     panel.setAttribute("aria-busy", "true");
 
@@ -54,14 +148,14 @@ document.querySelectorAll(".pk[aria-controls]").forEach(button => {
       const response = await fetch(button.dataset.peek);
       if (!response.ok) throw new Error(`Peek request failed: ${response.status}`);
       const payload = await response.json();
-      panel.innerHTML = payload.html;
+      await renderPeek(panel, payload);
       panel.dataset.loaded = "true";
     } catch {
       const link = document.createElement("a");
       link.className = "go";
       link.href = row.querySelector(".t a").href;
       link.textContent = "전문 읽기";
-      panel.replaceChildren(link);
+      panel.replaceChildren(peekSummary(peekNote("요약을 불러오지 못했습니다"), link));
     } finally {
       delete panel.dataset.loading;
       panel.removeAttribute("aria-busy");

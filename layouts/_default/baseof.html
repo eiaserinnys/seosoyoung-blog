@@ -13,7 +13,7 @@
     <main id="main">{{ block "main" . }}{{ end }}</main>
     {{ partial "footer.html" . }}
   </div>
-  {{- $script := resources.Get "js/site.js" | js.Build (dict "minify" true) | fingerprint -}}
+  {{- $script := resources.Get "js/site.js" | js.Build (dict "minify" true "params" (dict "katexBase" site.Params.katexBase)) | fingerprint -}}
   <script defer src="{{ $script.RelPermalink }}" integrity="{{ $script.Data.Integrity }}" crossorigin="anonymous"></script>
   {{ block "scripts" . }}{{ end }}
 </body>

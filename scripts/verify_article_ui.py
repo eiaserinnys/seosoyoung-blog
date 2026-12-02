@@ -33,7 +33,7 @@ from verify_article_ui_checks import (
     a12_checks, a13_checks, a14_checks, a15_checks, a16_checks, a17_checks, a18_checks, a19_checks,
     a5_overflow_checks, a21_checks, a22_checks, a22_rule_checks, a23_checks, a23_synthetic_coverage, a24_checks,
     a26_checks,
-    list_peek_row, resized_sidenotes_ok, run_table_checks, sidenote_presence_ok, strict_lightbox_checks, summarize_checks,
+    list_peek_css_row, list_peek_math_row, list_peek_row, list_peek_state_row, resized_sidenotes_ok, run_table_checks, sidenote_presence_ok, strict_lightbox_checks, summarize_checks,
 )
 
 CONFIGS = [
@@ -2301,6 +2301,397 @@ def run_list_peek(browser, base_url, path, out_dir):
     return rows
 
 
+class RouteGate:
+    """경로 패턴의 요청을 붙잡거나(hold) 막거나(abort) 통과시킨다(pass). 모드는 도중에 바꿀 수 있다."""
+
+    def __init__(self, ctx, glob, mode='pass'):
+        self.mode = mode
+        self.held = []
+        ctx.route(glob, self._handle)
+
+    def _handle(self, route):
+        if self.mode == 'hold':
+            self.held.append(route)
+        elif self.mode == 'abort':
+            route.abort()
+        else:
+            route.continue_()
+
+    def release(self):
+        self.mode = 'pass'
+        for route in self.held:
+            route.continue_()
+        self.held.clear()
+
+
+PEEK_FINAL_JS = """(id) => { const p = document.getElementById(id);
+  const visible = Array.from(p.querySelectorAll('.katex-mathml')).filter(m => {
+    const r = m.getBoundingClientRect(); return r.width > 2 && r.height > 2; }).length;
+  return {katexCount: p.querySelectorAll('.katex').length, visibleMathml: visible,
+          textLength: p.textContent.trim().length, hasGo: !!p.querySelector('a.go'),
+          busy: p.hasAttribute('aria-busy')}; }"""
+
+
+def run_peek_css_states(browser, base_url, section, slug):
+    """A27 추가: katex.min.css를 붙잡거나 막은 채 요약을 펼쳐 수식이 두 벌로 겹치지 않는지 1440 밝은 테마에서 잰다."""
+    rows = []
+    for case in ('hold', 'abort'):
+        ctx = open_context(browser, 1440, 900, 1, 'light')
+        gate = RouteGate(ctx, '**/katex.min.css', case)
+        page = ctx.new_page()
+        held = None
+        final = None
+        try:
+            page.goto(f"{base_url}/{section}/", wait_until='load', timeout=60000)
+            btn = page.locator(f'.pk[data-peek*="/{section}/{slug}/"]').first
+            peek_id = btn.get_attribute('aria-controls')
+            btn.scroll_into_view_if_needed()
+            btn.click()
+            if case == 'hold':
+                page.wait_for_timeout(1500)
+                held = page.evaluate(PEEK_FINAL_JS, peek_id)
+                gate.release()
+            try:
+                page.wait_for_function(PEEK_READY_JS, arg=peek_id, timeout=20000)
+            except PlaywrightError:
+                pass
+            page.wait_for_timeout(300)
+            final = page.evaluate(PEEK_FINAL_JS, peek_id)
+        finally:
+            ctx.close()
+        row = list_peek_css_row(case, held, final)
+        rows.append(dict(row, width=1440, scheme='light', pageMath=True, payloadMath=True,
+                         reason=f"css-{case}: {row['reason']}"))
+    return rows
+
+
+PEEK_LABEL_JS = """(id) => { const p = document.getElementById(id);
+  const m = (el) => el && ({x: el.getBoundingClientRect().x, rects: el.getClientRects().length});
+  const lbl = p.querySelector('.lbl');
+  const go = p.querySelector('a.go');
+  return {label: m(lbl), go: m(go), inSummary: !!(lbl && lbl.closest('.peek-summary')),
+          overflow: Math.max(0, document.documentElement.scrollWidth - document.documentElement.clientWidth)
+                    + Math.max(0, p.scrollWidth - p.clientWidth)}; }"""
+PEEK_SUMMARY_X_JS = """(id) => { const s = document.getElementById(id).querySelector('.peek-summary');
+  return s ? s.getBoundingClientRect().x : null; }"""
+
+PEEK_STATE_SCENES = (
+    ('digest', 1440, '/digest/', '.pk[data-peek*="/digest/riemann-tutoring-neon/"]'),
+    ('digest', 360, '/digest/', '.pk[data-peek*="/digest/riemann-tutoring-neon/"]'),
+    ('series', 1440, '/series/거울-앞에서/', '.series-list .pk[aria-controls]'),
+    ('readnext', 1440, '/digest/ai-model-fingerprint/', '.read-next .pk[aria-controls]'),
+)
+
+
+def run_peek_states(browser, base_url, out_dir):
+    """A28: 요약 펼치기의 로딩(peek.json을 붙잡음)과 실패(peek.json을 막음) 표시를 화면별로 잰다.
+    캡처는 out_dir/peek-states/<loading|error>-<화면>-<폭>-light.png."""
+    from urllib.parse import quote
+    shots = out_dir / 'peek-states'
+    shots.mkdir(parents=True, exist_ok=True)
+    rows = []
+    for scene, width, path, selector in PEEK_STATE_SCENES:
+        info = None
+        height = 740 if width < 500 else 900
+
+        def open_scene(mode):
+            ctx = open_context(browser, width, height, 1, 'light')
+            gate = RouteGate(ctx, '**/peek.json', mode)
+            page = ctx.new_page()
+            page.goto(base_url + quote(path), wait_until='load', timeout=60000)
+            btn = page.locator(selector).first
+            if not btn.count():
+                ctx.close()
+                return None
+            peek_id = btn.get_attribute('aria-controls')
+            btn.scroll_into_view_if_needed()
+            return ctx, gate, page, btn, peek_id
+
+        opened = open_scene('hold')
+        if opened:
+            ctx, gate, page, btn, peek_id = opened
+            try:
+                btn.click()
+                page.wait_for_function("(id) => document.getElementById(id).hasAttribute('aria-busy')", arg=peek_id, timeout=5000)
+                page.wait_for_timeout(200)
+                loading = page.evaluate(PEEK_LABEL_JS, peek_id)
+                page.screenshot(path=str(shots / f'loading-{scene}-{width}-light.png'))
+                gate.release()
+                page.wait_for_function(PEEK_READY_JS, arg=peek_id, timeout=20000)
+                loaded_x = page.evaluate(PEEK_SUMMARY_X_JS, peek_id)
+            finally:
+                ctx.close()
+            opened = open_scene('abort')
+        if opened and loading.get('label') and loaded_x is not None:
+            ctx, gate, page, btn, peek_id = opened
+            try:
+                btn.click()
+                page.wait_for_function(PEEK_READY_JS, arg=peek_id, timeout=20000)
+                page.wait_for_timeout(200)
+                error = page.evaluate(PEEK_LABEL_JS, peek_id)
+                page.screenshot(path=str(shots / f'error-{scene}-{width}-light.png'))
+                gate.release()
+                btn.click()
+                page.wait_for_timeout(100)
+                btn.click()
+                try:
+                    page.wait_for_function(
+                        "(id) => document.getElementById(id).dataset.loaded === 'true'", arg=peek_id, timeout=10000)
+                    retry_loaded = True
+                except PlaywrightError:
+                    retry_loaded = False
+            finally:
+                ctx.close()
+            info = {'loadedX': loaded_x, 'retryLoaded': retry_loaded,
+                    'loading': dict(loading['label'], overflow=loading['overflow']),
+                    'error': {'label': error['label'], 'go': error['go']}}
+        rows.append(list_peek_state_row(scene, width, info))
+    return rows
+
+
+def run_peek_math(browser, base_url, build_dir, path, out_dir):
+    """A27: 목록에서 대상 글의 요약 펼치기를 열어 수식 렌더와 원문 $, 각주 표지를 폭과 테마별로 잰다.
+    캡처는 out_dir에 peek-<slug>-<폭>-<테마>.png 로 남긴다."""
+    parts = [p for p in path.strip('/').split('/') if p]
+    if len(parts) < 2 or parts[0] not in ('digest', 'posts'):
+        return []
+    section, slug = parts[0], parts[1]
+    payload = json.loads((build_dir / section / slug / 'peek.json').read_text(encoding='utf-8'))
+    page_math = 'katex.min.js' in (build_dir / section / slug / 'index.html').read_text(encoding='utf-8')
+    source_has_dollar = '$' in payload['html']
+    probe_js = """(id) => {
+      const panel = document.getElementById(id);
+      if (!panel) return null;
+      const clone = panel.cloneNode(true);
+      clone.querySelectorAll('.katex').forEach(el => el.remove());
+      return {expanded: !panel.hidden && !panel.hasAttribute('aria-busy'),
+              katexCount: panel.querySelectorAll('.katex').length,
+              text: clone.textContent};
+    }"""
+    rows = []
+    for width, scheme in ((1440, 'light'), (375, 'light'), (375, 'dark')):
+        ctx = open_context(browser, width, 900, 1 if width >= 1024 else 2, scheme)
+        page = ctx.new_page()
+        info = None
+        try:
+            page.goto(f"{base_url}/{section}/", wait_until='load', timeout=60000)
+            settle(page)
+            btn = page.locator(f'.pk[data-peek*="/{section}/{slug}/"]').first
+            peek_id = btn.get_attribute('aria-controls') if btn.count() else None
+            if peek_id:
+                btn.scroll_into_view_if_needed()
+                btn.click()
+                try:
+                    page.wait_for_function(
+                        """(id) => { const p = document.getElementById(id);
+                          return p && !p.hidden && !p.hasAttribute('aria-busy') && p.textContent.trim() !== ''; }""",
+                        arg=peek_id, timeout=20000)
+                except PlaywrightError:
+                    pass
+                page.wait_for_timeout(300)
+                info = page.evaluate(probe_js, peek_id)
+                bb = page.locator(f'[id="{peek_id}"]').bounding_box()
+                if bb:
+                    page.screenshot(
+                        path=str(out_dir / f'peek-{slug}-{width}-{scheme}.png'), full_page=True,
+                        clip={'x': 0, 'y': max(0, bb['y'] + page.evaluate('scrollY') - 60), 'width': width,
+                              'height': min(bb['height'] + 80, 1400)})
+        finally:
+            ctx.close()
+        rows.append(list_peek_math_row(slug, width, scheme, info, page_math, payload.get('math'), source_has_dollar))
+    if page_math:
+        rows.extend(run_peek_css_states(browser, base_url, section, slug))
+    return rows
+
+
+PEEK_READY_JS = """(id) => { const p = document.getElementById(id);
+  return p && !p.hidden && !p.hasAttribute('aria-busy') && p.textContent.trim() !== ''; }"""
+KATEX_CDN_GLOB = '**/cdn.jsdelivr.net/npm/katex@*/**'
+
+
+def run_peek_ops(browser, base_url, build_dir, path):
+    """ui-design 0절 13~18번 조작: 목록 요약 펼치기 단추의 초점, Tab, 최소 폭 넘침,
+    KaTeX 로딩 중 원문 $ 미노출, 불러오기 실패, 창 크기 바꾸기를 잰다. 수식 글(--path)이 대상이다."""
+    parts = [p for p in path.strip('/').split('/') if p]
+    section, slug = parts[0], parts[1]
+    payload = json.loads((build_dir / section / slug / 'peek.json').read_text(encoding='utf-8'))
+    peek_glob = f'**/{section}/{slug}/peek.json'
+    button_sel = f'.pk[data-peek*="/{section}/{slug}/"]'
+    ops = {'slug': slug}
+
+    def open_list(width, height=900, scheme='light'):
+        ctx = open_context(browser, width, height, 1, scheme)
+        return ctx, ctx.new_page()
+
+    def start(page):
+        page.goto(f"{base_url}/{section}/", wait_until='load', timeout=60000)
+        settle(page)
+        btn = page.locator(button_sel).first
+        btn.scroll_into_view_if_needed()
+        return btn, btn.get_attribute('aria-controls')
+
+    def wait_ready(page, peek_id, timeout=20000):
+        page.wait_for_function(PEEK_READY_JS, arg=peek_id, timeout=timeout)
+
+    focus_js = """(id) => { const a = document.activeElement, p = document.getElementById(id);
+      return {tag: a ? a.tagName.toLowerCase() : null, cls: a ? a.className : '',
+              inPanel: !!(a && p && p.contains(a)), isButton: !!(a && a.matches('.pk[aria-controls="' + id + '"]'))}; }"""
+
+    ctx, page = open_list(1440)
+    try:
+        btn, peek_id = start(page)
+        btn.focus()
+        page.keyboard.press('Enter')
+        wait_ready(page, peek_id)
+        after_open = page.evaluate(focus_js, peek_id)
+        page.keyboard.press('Tab')
+        tab_in = page.evaluate(focus_js, peek_id)
+        page.keyboard.press('Shift+Tab')
+        tab_back = page.evaluate(focus_js, peek_id)
+        page.keyboard.press('Enter')
+        page.wait_for_timeout(200)
+        after_close = page.evaluate(focus_js, peek_id)
+        collapsed_hidden = page.evaluate("(id) => document.getElementById(id).hidden", peek_id)
+        page.keyboard.press('Tab')
+        tab_closed = page.evaluate(focus_js, peek_id)
+        ops['focus'] = {'afterOpen': after_open, 'tabIn': tab_in, 'tabBack': tab_back,
+                        'afterClose': after_close, 'collapsedHidden': collapsed_hidden, 'tabClosed': tab_closed}
+    finally:
+        ctx.close()
+
+    ctx, page = open_list(360, 740)
+    try:
+        btn, peek_id = start(page)
+        btn.click()
+        wait_ready(page, peek_id)
+        ops['narrow360'] = page.evaluate("""(id) => {
+          const p = document.getElementById(id), pr = p.getBoundingClientRect();
+          const kx = Array.from(p.querySelectorAll('.katex')).map(k => k.getBoundingClientRect());
+          return {docOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+                  panelOverflow: p.scrollWidth - p.clientWidth,
+                  katexCount: kx.length,
+                  katexOutside: kx.filter(r => r.right > pr.right + 1 || r.left < pr.left - 1).length};
+        }""", peek_id)
+    finally:
+        ctx.close()
+
+    ctx, page = open_list(1440)
+    gate = RouteGate(ctx, KATEX_CDN_GLOB, 'hold')
+    try:
+        btn, peek_id = start(page)
+        btn.click()
+        page.wait_for_timeout(1500)
+        loading = page.evaluate("""(id) => { const p = document.getElementById(id);
+          return {busy: p.hasAttribute('aria-busy'), text: p.textContent.trim(), hasDollar: p.textContent.includes('$')}; }""", peek_id)
+        loading['heldRequests'] = len(gate.held)
+        gate.release()
+        wait_ready(page, peek_id)
+        loading['katexAfter'] = page.evaluate("(id) => document.getElementById(id).querySelectorAll('.katex').length", peek_id)
+        ops['loading'] = loading
+    finally:
+        ctx.close()
+
+    ctx, page = open_list(1440)
+    gate = RouteGate(ctx, '**/katex.min.css', 'hold')
+    try:
+        btn, peek_id = start(page)
+        btn.click()
+        page.wait_for_timeout(1500)
+        css_hold = page.evaluate(PEEK_FINAL_JS, peek_id)
+        gate.release()
+        wait_ready(page, peek_id)
+        page.wait_for_timeout(300)
+        ops['cssHold'] = dict(css_hold, after=page.evaluate(PEEK_FINAL_JS, peek_id))
+    finally:
+        ctx.close()
+
+    failure_js = """(id) => { const p = document.getElementById(id), a = p.querySelector('a.go'), l = p.querySelector('.lbl');
+      return {busy: p.hasAttribute('aria-busy'), hasLink: !!a, linkText: a ? a.textContent : '',
+              noteText: l ? l.textContent : '', inSummary: !!(a && a.closest('.peek-summary')),
+              katex: p.querySelectorAll('.katex').length, textLength: p.textContent.trim().length,
+              hasDollar: p.textContent.includes('$')}; }"""
+    ctx, page = open_list(375, 812)
+    gate = RouteGate(ctx, peek_glob, 'abort')
+    try:
+        btn, peek_id = start(page)
+        btn.click()
+        wait_ready(page, peek_id)
+        fail = page.evaluate(failure_js, peek_id)
+        gate.release()
+        btn.click()
+        btn.click()
+        page.wait_for_function("(id) => document.getElementById(id).dataset.loaded === 'true'", arg=peek_id, timeout=10000)
+        fail['retryLoaded'] = True
+        ops['peekFetchFail'] = fail
+    finally:
+        ctx.close()
+    ctx, page = open_list(375, 812)
+    RouteGate(ctx, '**/katex.min.css', 'abort')
+    try:
+        btn, peek_id = start(page)
+        btn.click()
+        wait_ready(page, peek_id)
+        page.wait_for_timeout(300)
+        ops['katexLoadFail'] = page.evaluate(PEEK_FINAL_JS, peek_id)
+    finally:
+        ctx.close()
+
+    ctx, page = open_list(1440)
+    try:
+        btn, peek_id = start(page)
+        btn.click()
+        wait_ready(page, peek_id)
+        resize_js = """(id) => { const p = document.getElementById(id), r = p.getBoundingClientRect();
+          return {hidden: p.hidden, scrollY: Math.round(scrollY), katex: p.querySelectorAll('.katex').length,
+                  docOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+                  expanded: document.querySelector('.pk[aria-controls="' + id + '"]').getAttribute('aria-expanded')}; }"""
+        steps = {'wide': page.evaluate(resize_js, peek_id)}
+        page.set_viewport_size({'width': 375, 'height': 812})
+        page.wait_for_timeout(400)
+        steps['narrow'] = page.evaluate(resize_js, peek_id)
+        page.set_viewport_size({'width': 1440, 'height': 900})
+        page.wait_for_timeout(400)
+        steps['wideAgain'] = page.evaluate(resize_js, peek_id)
+        ops['resize'] = steps
+    finally:
+        ctx.close()
+    return ops
+
+
+def peek_ops_markdown(ops, command, out_dir, math_flag):
+    f, n, ld = ops['focus'], ops['narrow360'], ops['loading']
+    pf, kf, rs, ch = ops['peekFetchFail'], ops['katexLoadFail'], ops['resize'], ops['cssHold']
+    mark = lambda ok: '통과' if ok else '실패'
+    focus_ok = (f['afterOpen']['isButton'] and f['tabIn']['inPanel'] and f['tabBack']['isButton']
+                and f['afterClose']['isButton'] and f['collapsedHidden'] and not f['tabClosed']['inPanel'])
+    narrow_ok = n['docOverflow'] <= 0 and n['panelOverflow'] <= 0 and n['katexOutside'] == 0 and n['katexCount'] >= 1
+    loading_ok = (ld['busy'] and ld['text'] == '불러오는 중' and not ld['hasDollar'] and ld['katexAfter'] >= 1
+                  and ch['busy'] and ch['katexCount'] == 0 and ch['after']['katexCount'] >= 1
+                  and ch['after']['visibleMathml'] == 0)
+    fail_ok = (pf['hasLink'] and pf['inSummary'] and not pf['busy'] and pf['linkText'] == '전문 읽기'
+               and pf['noteText'] == '요약을 불러오지 못했습니다' and pf['retryLoaded']
+               and kf['katexCount'] == 0 and kf['visibleMathml'] == 0 and kf['textLength'] > 0 and kf['hasGo'])
+    resize_ok = (all(not v['hidden'] and v['expanded'] == 'true' and v['docOverflow'] <= 0 and v['katex'] >= 1
+                     for v in rs.values())
+                 and len({v['scrollY'] for v in rs.values()}) == 1)
+    lines = [
+        f"# 조작 결과: 목록 요약 펼치기 수식 ({ops['slug']}, math={math_flag})", '',
+        '## 14번부터 18번', '',
+        '| 번호 | 결과 | 근거 |', '|---|---|---|',
+        f"| 14 | {mark(focus_ok)} | Enter로 펼친 뒤와 접은 뒤 초점이 요약 펼치기 단추에 있음(열기 {f['afterOpen']['isButton']}, 닫기 {f['afterClose']['isButton']}). 수식 렌더 중 초점을 빼앗지 않음 |",
+        f"| 15 | {mark(focus_ok)} | 펼친 상태 Tab은 패널 안 `전문 읽기` 링크로 가고(`{f['tabIn']['cls']}`) Shift+Tab은 단추로 돌아옴. 접으면 패널이 hidden({f['collapsedHidden']})이고 Tab이 패널에 들어가지 않음({not f['tabClosed']['inPanel']}). 대화상자, 시트, 팝오버, 메뉴가 없어 Esc는 해당 없음 |",
+        f"| 16 | {mark(narrow_ok)} | 360px 펼친 상태 문서 가로 넘침 {n['docOverflow']}px, 패널 넘침 {n['panelOverflow']}px, 패널 밖으로 나간 .katex {n['katexOutside']}/{n['katexCount']} |",
+        f"| 17 | {mark(fail_ok)} | peek.json 요청 실패: 요약 틀 안에 `{pf['noteText']}`와 `전문 읽기`(틀 안 {pf['inSummary']}, 불러오는 중 해제 {not pf['busy']}). 차단을 풀고 접었다 다시 펼치면 다시 불러와 dataset.loaded={pf['retryLoaded']}. KaTeX 스타일시트 실패: 수식 없이 요약 글 {kf['textLength']}자와 링크 유지(.katex {kf['katexCount']}, 보이는 .katex-mathml {kf['visibleMathml']}) |",
+        f"| 18 | {mark(resize_ok)} | 1440 -> 375 -> 1440 사이 창 크기 바꾸기에서 패널 열림 유지, .katex 수 {[v['katex'] for v in rs.values()]}, 가로 넘침 {[v['docOverflow'] for v in rs.values()]}, 스크롤 위치 {[v['scrollY'] for v in rs.values()]} |",
+        f"| 13 | {mark(loading_ok)} | KaTeX 스크립트를 붙잡은 동안 패널은 `{ld['text']}`(busy {ld['busy']})이고 원문 `$` 없음({not ld['hasDollar']}), 놓은 뒤 .katex {ld['katexAfter']}개. 스타일시트만 붙잡으면 busy {ch['busy']}, .katex {ch['katexCount']}개로 기다리고 놓은 뒤 .katex {ch['after']['katexCount']}개, 보이는 .katex-mathml {ch['after']['visibleMathml']}개. 요소 위치와 줄 수는 A28이 화면별로 잼 |",
+        '', '## 대화상자와 줄 안 편집', '',
+        '| 대상 | 여는 법 | 첫 초점 | Enter | Esc | 닫은 뒤 초점 |', '|---|---|---|---|---|---|',
+        '| 없음 (요약 펼치기는 같은 자리에서 펼쳐지는 패널이며 대화상자, 시트, 팝오버, 메뉴, 줄 안 편집이 아님) | 단추 Enter 또는 클릭 | 단추 유지 | 펼침과 접힘 토글 | 해당 없음 | 단추 유지 |',
+        '', '## 실행 명령과 산출물', '', f'- 명령: `{command}`', f'- 산출물: `{out_dir}`', '',
+    ]
+    return '\n'.join(lines), all((focus_ok, narrow_ok, loading_ok, fail_ok, resize_ok))
+
+
 def capture_failed_image(browser, url, image_url, out_path):
     """Capture the existing broken-image fallback with the response deliberately aborted."""
     ctx = open_context(browser, 375, 812, 1, 'light')
@@ -2327,7 +2718,7 @@ A7_MAX_SQUEEZE_LINES = 2
 
 
 def path_checks(report, strict_lightbox=False):
-    checks = {key: [] for key in ("A1", "A2", "A3", "A4", "A5", "A6", "A7", "A8", "A9", "A10", "A11", "A12", "A13", "A14", "A15", "A16", "A17", "A18", "A19", "A20", "A21", "A22", "A23", "A24", "A26")}
+    checks = {key: [] for key in ("A1", "A2", "A3", "A4", "A5", "A6", "A7", "A8", "A9", "A10", "A11", "A12", "A13", "A14", "A15", "A16", "A17", "A18", "A19", "A20", "A21", "A22", "A23", "A24", "A26", "A27")}
 
     def add(key, ok, detail, na=False):
         checks[key].append({"ok": bool(ok), "na": na, "detail": detail})
@@ -2453,6 +2844,12 @@ def path_checks(report, strict_lightbox=False):
             f"expanded={row['expanded']} items={row['itemCount']} "
             f"summaryKind={row['summaryKind']} summaryTextLength={row['summaryTextLength']} "
             f"badDisplay={row['badDisplay']} badKids={row['badKids']}")
+    for row in report.get('peekMath') or []:
+        add('A27', row['ok'],
+            f"{path} peek-math {row['width']}px {row['scheme']}: katex={row.get('katexCount')} "
+            f"pageMath={row['pageMath']} payloadMath={row['payloadMath']} {row['reason']}")
+    if not report.get('peekMath'):
+        add('A27', True, f"{path}: 목록(/digest/, /posts/)에 없는 경로 (A27 해당 없음)", na=True)
     for entry in a9_checks(path, configs):
         add("A9", entry["ok"], entry["detail"])
     for entry in a10_checks(path, configs):
@@ -2554,6 +2951,45 @@ def scan_build_footnote_classes(build_dir: Path):
     }
 
 
+def only_peek(args, port):
+    base_url = f"http://127.0.0.1:{port}"
+    failed = 0
+    all_ops = []
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        try:
+            for path in args.path:
+                slug = path.strip('/').split('/')[-1]
+                out = args.out_dir / slug
+                out.mkdir(parents=True, exist_ok=True)
+                for row in run_peek_math(browser, base_url, args.build_dir, path, out):
+                    print('A27', 'OK ' if row['ok'] else 'FAIL', json.dumps(row, ensure_ascii=False))
+                    failed += 0 if row['ok'] else 1
+                if args.operations_md and 'math' in path_flags(args.build_dir, path):
+                    all_ops.append((path, run_peek_ops(browser, base_url, args.build_dir, path)))
+            for row in run_peek_states(browser, base_url, args.out_dir):
+                print('A28', 'OK ' if row['ok'] else 'FAIL', json.dumps(row, ensure_ascii=False))
+                failed += 0 if row['ok'] else 1
+        finally:
+            browser.close()
+    if args.operations_md and all_ops:
+        path, ops = all_ops[0]
+        command = ('PLAYWRIGHT_BROWSERS_PATH=$HOME/.cache/ms-playwright python3 -P scripts/verify_article_ui.py '
+                   f'<빌드 폴더> <산출 폴더> --only-peek --path {path} --operations-md <operations.md>')
+        text, ok = peek_ops_markdown(ops, command, args.out_dir, 'true')
+        args.operations_md.parent.mkdir(parents=True, exist_ok=True)
+        args.operations_md.write_text(text, encoding='utf-8')
+        print('operations', 'OK' if ok else 'FAIL', args.operations_md)
+        failed += 0 if ok else 1
+    return 1 if failed else 0
+
+
+def path_flags(build_dir, path):
+    section, slug = [p for p in path.strip('/').split('/') if p][:2]
+    page = (build_dir / section / slug / 'index.html').read_text(encoding='utf-8')
+    return ['math'] if 'katex.min.js' in page else []
+
+
 def main():
     parser = argparse.ArgumentParser(description="Verify blog article UI/UX across widths, themes, interactions")
     parser.add_argument("build_dir", type=Path)
@@ -2562,10 +2998,14 @@ def main():
                         help="검수할 글 경로. 여러 번 넘길 수 있다.")
     parser.add_argument("--strict-lightbox", action="store_true",
                         help="스크롤바를 보이게 띄우고 연 상태마다 바탕 넘침·가운데를 판정한다. 하나라도 어긋나면 1로 끝난다.")
+    parser.add_argument("--only-peek", action="store_true",
+                        help="--path 글의 목록 요약 펼치기 수식(A27)과 조작 항목만 빠르게 잰다.")
+    parser.add_argument("--operations-md", type=Path, default=None,
+                        help="--only-peek일 때 조작 결과 파일을 쓸 경로.")
     parser.add_argument("--require", default="", help="쉼표로 구분한 검사 ID를 필수 판정한다.")
     args = parser.parse_args()
     required = [item.strip().upper() for item in args.require.split(',') if item.strip()]
-    if any(item not in {f'A{i}' for i in range(1, 27)} for item in required):
+    if any(item not in {f'A{i}' for i in range(1, 29)} for item in required):
         parser.error('--require에 알 수 없는 검사 ID가 있다')
 
     paths = args.path or DEFAULT_PATHS
@@ -2577,6 +3017,13 @@ def main():
         stderr=subprocess.DEVNULL,
     )
     time.sleep(1.0)
+
+    if args.only_peek:
+        try:
+            sys.exit(only_peek(args, port))
+        finally:
+            server.terminate()
+            server.wait(timeout=5)
 
     reports = {}
     skipped = []
@@ -2616,7 +3063,9 @@ def main():
                     report['imageReservation'] = run_image_reservation(browser, url, path_out)
                     report['inlineCodeTable'] = run_inline_code_table(browser, url, path_out)
                     report['listPeek'] = run_list_peek(browser, f"http://127.0.0.1:{port}", path, path_out)
+                    report['peekMath'] = run_peek_math(browser, f"http://127.0.0.1:{port}", args.build_dir, path, path_out)
                     reports[path] = report
+                peek_states = run_peek_states(browser, f"http://127.0.0.1:{port}", args.out_dir)
                 code_paths = list(dict.fromkeys(list(reports) + CODE_SIZE_PATHS))
                 code_sizes = run_inline_code_sizes(browser, f"http://127.0.0.1:{port}", code_paths,
                                                    args.out_dir / 'inline-code', svg_paths=tuple(reports))
@@ -2631,8 +3080,11 @@ def main():
                 "configs": [{"name": c[0], "width": c[1], "height": c[2], "dpr": c[3], "colorScheme": c[4]}
                             for c in CONFIGS],
                 "skipped": skipped, "paths": reports, "summary": {}}
-    aggregate = {key: [] for key in ("A1", "A2", "A3", "A4", "A5", "A6", "A7", "A8", "A9", "A10", "A11", "A12", "A13", "A14", "A15", "A16", "A17", "A18", "A19", "A20", "A21", "A22", "A23", "A24", "A25", "A26")}
+    aggregate = {key: [] for key in ("A1", "A2", "A3", "A4", "A5", "A6", "A7", "A8", "A9", "A10", "A11", "A12", "A13", "A14", "A15", "A16", "A17", "A18", "A19", "A20", "A21", "A22", "A23", "A24", "A25", "A26", "A27", "A28")}
     aggregate["A4"].append(scan_build_footnote_classes(args.build_dir))
+    for row in peek_states:
+        aggregate['A28'].append({'ok': row['ok'], 'na': False,
+                                 'detail': f"peek-state {row['scene']}@{row['width']}px: {row['reason'] or '통과'}"})
     # A25: 인라인 코드 13px 하한. --path로 준 글과 함께 고정 세 글을 폭별로 잰다.
     for width, rows in code_sizes.items():
         for path, row in rows.items():
