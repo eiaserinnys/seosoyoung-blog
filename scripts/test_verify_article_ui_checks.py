@@ -1173,5 +1173,54 @@ class ListPeekMathTest(unittest.TestCase):
         self.assertFalse(self.row(self.info(expanded=False))['ok'])
 
 
+class ListPeekStateTest(unittest.TestCase):
+    def info(self, **kw):
+        base = {
+            'loadedX': 400,
+            'loading': {'x': 400, 'rects': 1, 'overflow': 0},
+            'error': {'label': {'x': 400, 'rects': 1}, 'go': {'x': 400, 'rects': 1}},
+            'retryLoaded': True,
+        }
+        base.update(kw)
+        return base
+
+    def row(self, info):
+        from verify_article_ui_checks import list_peek_state_row
+        return list_peek_state_row('digest', 1440, info)
+
+    def test_state_passes_in_summary_frame(self):
+        self.assertTrue(self.row(self.info())['ok'])
+
+    def test_loading_start_line_mismatch_fails(self):
+        row = self.row(self.info(loading={'x': 208, 'rects': 1, 'overflow': 0}))
+        self.assertFalse(row['ok'])
+        self.assertIn('192', row['reason'])
+        shifted = self.info(error={'label': {'x': 400, 'rects': 1}, 'go': {'x': 430, 'rects': 1}})
+        self.assertFalse(self.row(shifted)['ok'])
+
+    def test_wrapped_text_fails(self):
+        self.assertFalse(self.row(self.info(loading={'x': 400, 'rects': 3, 'overflow': 0}))['ok'])
+        wrapped = self.info(error={'label': {'x': 400, 'rects': 2}, 'go': {'x': 400, 'rects': 1}})
+        self.assertFalse(self.row(wrapped)['ok'])
+        self.assertFalse(self.row(self.info(retryLoaded=False))['ok'])
+        self.assertFalse(self.row(None)['ok'])
+
+
+class ListPeekCssStateTest(unittest.TestCase):
+    def row(self, case, held, final):
+        from verify_article_ui_checks import list_peek_css_row
+        return list_peek_css_row(case, held, final)
+
+    def test_css_delay_and_failure(self):
+        waiting = {'busy': True, 'katexCount': 0}
+        self.assertTrue(self.row('hold', waiting, {'katexCount': 5, 'visibleMathml': 0})['ok'])
+        self.assertFalse(self.row('hold', {'busy': False, 'katexCount': 5}, {'katexCount': 5, 'visibleMathml': 0})['ok'])
+        self.assertFalse(self.row('hold', waiting, {'katexCount': 5, 'visibleMathml': 5})['ok'])
+        plain = {'katexCount': 0, 'visibleMathml': 0, 'textLength': 300, 'hasGo': True}
+        self.assertTrue(self.row('abort', None, plain)['ok'])
+        self.assertFalse(self.row('abort', None, dict(plain, visibleMathml=5))['ok'])
+        self.assertFalse(self.row('abort', None, dict(plain, katexCount=5))['ok'])
+
+
 if __name__ == '__main__':
     unittest.main()

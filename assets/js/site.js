@@ -50,22 +50,47 @@ function loadScript(src) {
   });
 }
 
-function loadKatex() {
-  if (window.renderMathInElement) return Promise.resolve();
-  if (!katexReady) {
-    const css = `${params.katexBase}katex.min.css`;
-    if (!document.querySelector(`link[href="${css}"]`)) {
-      const link = document.createElement("link");
+function loadStylesheet(href) {
+  return new Promise((resolve, reject) => {
+    const existing = document.querySelector(`link[rel="stylesheet"][href="${href}"]`);
+    if (existing?.sheet) {
+      resolve();
+      return;
+    }
+    const link = existing ?? document.createElement("link");
+    link.addEventListener("load", resolve, { once: true });
+    link.addEventListener(
+      "error",
+      () => {
+        link.remove();
+        reject(new Error(`Failed to load ${href}`));
+      },
+      { once: true },
+    );
+    if (!existing) {
       link.rel = "stylesheet";
-      link.href = css;
+      link.href = href;
       document.head.append(link);
     }
-    katexReady = loadScript(`${params.katexBase}katex.min.js`)
-      .then(() => loadScript(`${params.katexBase}contrib/auto-render.min.js`))
-      .catch(error => {
-        katexReady = null;
-        throw error;
-      });
+  });
+}
+
+function loadKatexScripts() {
+  if (window.renderMathInElement) return Promise.resolve();
+  return loadScript(`${params.katexBase}katex.min.js`).then(() =>
+    loadScript(`${params.katexBase}contrib/auto-render.min.js`),
+  );
+}
+
+function loadKatex() {
+  if (!katexReady) {
+    katexReady = Promise.all([
+      loadStylesheet(`${params.katexBase}katex.min.css`),
+      loadKatexScripts(),
+    ]).catch(error => {
+      katexReady = null;
+      throw error;
+    });
   }
   return katexReady;
 }
@@ -88,6 +113,22 @@ async function renderPeek(panel, payload) {
   panel.replaceChildren(...holder.childNodes);
 }
 
+function peekSummary(...children) {
+  const summary = document.createElement("div");
+  summary.className = "peek-summary";
+  summary.append(...children);
+  return summary;
+}
+
+function peekNote(text) {
+  const line = document.createElement("div");
+  const label = document.createElement("span");
+  label.className = "lbl";
+  label.textContent = text;
+  line.append(label);
+  return line;
+}
+
 document.querySelectorAll(".pk[aria-controls]").forEach(button => {
   const row = button.closest(".row, .lrow");
   const panel = row.nextElementSibling;
@@ -98,10 +139,7 @@ document.querySelectorAll(".pk[aria-controls]").forEach(button => {
 
     if (expanded || panel.dataset.loaded || panel.dataset.loading) return;
 
-    const loading = document.createElement("span");
-    loading.className = "lbl";
-    loading.textContent = "불러오는 중";
-    panel.replaceChildren(loading);
+    panel.replaceChildren(peekSummary(peekNote("불러오는 중")));
     panel.dataset.loading = "true";
     panel.setAttribute("aria-busy", "true");
 
@@ -117,7 +155,7 @@ document.querySelectorAll(".pk[aria-controls]").forEach(button => {
       link.className = "go";
       link.href = row.querySelector(".t a").href;
       link.textContent = "전문 읽기";
-      panel.replaceChildren(link);
+      panel.replaceChildren(peekSummary(peekNote("요약을 불러오지 못했습니다"), link));
     } finally {
       delete panel.dataset.loading;
       panel.removeAttribute("aria-busy");

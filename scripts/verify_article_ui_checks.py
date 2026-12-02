@@ -1716,6 +1716,52 @@ def list_peek_math_row(slug, width, scheme, info, page_math, payload_math, sourc
     return dict(base, ok=not problems, katexCount=katex_count, reason='; '.join(problems))
 
 
+def list_peek_css_row(case, held, final):
+    """A27 추가: KaTeX 스타일시트를 붙잡거나(hold) 막았을 때(abort) 수식이 두 벌로 겹치지 않는다."""
+    problems = []
+    if case == 'hold':
+        if not held['busy'] or held['katexCount']:
+            problems.append(f"스타일시트를 기다리는 동안 busy={held['busy']} .katex={held['katexCount']}")
+        if final['katexCount'] < 1:
+            problems.append('스타일시트를 놓은 뒤 .katex가 없음')
+    else:
+        if final['katexCount']:
+            problems.append(f"스타일시트 실패인데 .katex {final['katexCount']}개")
+        if not final['textLength'] or not final['hasGo']:
+            problems.append('요약 글이나 전문 읽기 링크가 없음')
+    if final['visibleMathml']:
+        problems.append(f"보이는 .katex-mathml {final['visibleMathml']}개(수식이 두 벌)")
+    return {'case': case, 'ok': not problems, 'katexCount': final['katexCount'], 'reason': '; '.join(problems)}
+
+
+def list_peek_state_row(scene, width, info):
+    """A28: 요약 펼치기의 로딩과 실패 표시가 .peek-summary 틀의 시작선에서 한 줄로 서고, 접었다 펼치면 다시 불러온다."""
+    base = {'scene': scene, 'width': width}
+    if not info or not info.get('loading') or not info.get('error'):
+        return dict(base, ok=False, reason='행이나 로딩, 실패 표시를 찾지 못함')
+    problems = []
+    loading, error, loaded_x = info['loading'], info['error'], info['loadedX']
+    if abs(loading['x'] - loaded_x) > 1:
+        problems.append(f"로딩 표시 x가 요약 x와 {round(abs(loading['x'] - loaded_x))}px 다름")
+    if loading['rects'] != 1:
+        problems.append(f"로딩 표시가 {loading['rects']}줄")
+    if loading['overflow'] > 0:
+        problems.append(f"로딩 중 가로 넘침 {loading['overflow']}px")
+    label, go = error.get('label'), error.get('go')
+    if not label or not go:
+        problems.append('실패 안내나 전문 읽기 링크가 없음')
+    else:
+        if abs(label['x'] - go['x']) > 1:
+            problems.append(f"실패 안내와 전문 읽기 시작선이 {round(abs(label['x'] - go['x']))}px 다름")
+        if abs(label['x'] - loaded_x) > 1:
+            problems.append(f"실패 안내 x가 요약 x와 {round(abs(label['x'] - loaded_x))}px 다름")
+        if label['rects'] != 1 or go['rects'] != 1:
+            problems.append(f"실패 표시 줄 수 안내 {label['rects']}, 링크 {go['rects']}")
+    if not info.get('retryLoaded'):
+        problems.append('접었다 다시 펼쳤을 때 요약이 다시 불러와지지 않음')
+    return dict(base, ok=not problems, reason='; '.join(problems))
+
+
 def a22_checks(path, rows):
     if not rows:
         return [{'ok': True, 'na': True,
