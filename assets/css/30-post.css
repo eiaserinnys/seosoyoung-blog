@@ -505,7 +505,8 @@
   font-weight: inherit;
 }
 
-.post-content :not(pre) > code {
+.post-content :not(pre) > code,
+.ssy-lightbox-caption > code {
   padding: 0.08em 0.28em;
   background: var(--bg-2);
   font-family: var(--mono);
@@ -783,6 +784,44 @@ aside.sidenote .footnote-backref {
   font-size: var(--type-meta);
   line-height: 1.6;
   text-align: center;
+  cursor: text;
+}
+
+/* 갤러리 모드의 이전/다음 단추. 모양(테두리, 곡률, 바탕, 글자, hover, 초점)은 .rsvp-dialog button 규칙과 한 곳에서 관리한다. */
+.ssy-lightbox-nav {
+  position: fixed;
+  top: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--tap-size);
+  min-height: var(--tap-size);
+  transform: translateY(-50%);
+}
+
+.ssy-lightbox-nav[hidden] {
+  display: none;
+}
+
+.ssy-lightbox-nav--prev {
+  inset-inline-start: var(--space-1);
+}
+
+.ssy-lightbox-nav--next {
+  inset-inline-end: var(--space-1);
+}
+
+.ssy-lightbox-nav svg {
+  width: 1.25em;
+  height: 1.25em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: var(--line-strong);
+  stroke-linecap: square;
+}
+
+.ssy-lightbox-nav path {
+  vector-effect: non-scaling-stroke;
 }
 
 .post-content sup.fn-adj[id^="fnref"]::before {
@@ -921,7 +960,8 @@ aside.sidenote .footnote-backref {
   font-weight: 600;
 }
 
-.rsvp-dialog button {
+.rsvp-dialog button,
+.ssy-lightbox-nav {
   border: var(--line) solid var(--rule);
   border-radius: var(--zero);
   padding: var(--space-1) var(--space-1-5);
@@ -931,11 +971,13 @@ aside.sidenote .footnote-backref {
   cursor: pointer;
 }
 
-.rsvp-dialog button:hover {
+.rsvp-dialog button:hover,
+.ssy-lightbox-nav:hover {
   border-color: var(--accent);
 }
 
 .rsvp-dialog button:focus-visible,
+.ssy-lightbox-nav:focus-visible,
 .rsvp-speed-slider:focus-visible {
   outline: var(--line-strong) solid var(--focus);
   outline-offset: var(--focus-outline-offset);
