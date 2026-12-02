@@ -72,7 +72,7 @@ images:
   <text x="422" y="196" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">atom 지식 분해 (발행 제외)</text>
   <path d="M 554 216 L 554 248 L 164 248" fill="none" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arr-acc-p1d)"/>
   <rect x="182" y="230" width="358" height="34" fill="var(--bg)" stroke="var(--accent)" stroke-width="1" stroke-dasharray="3,3"/>
-  <text x="361" y="252" text-anchor="middle" font-family="var(--mono)" font-size="13" fill="var(--accent)">Clipper MCP: update_clip_result <tspan font-family="var(--sans)">(URL, 요약)</tspan></text>
+  <text x="361" y="252" text-anchor="middle" font-family="var(--mono)" font-size="13" fill="var(--accent)">Clipper MCP: update_clip_result<tspan font-family="var(--sans)">&#160;(URL, 요약)</tspan></text>
   <path d="M 86 252 L 86 314 L 184 314" fill="none" stroke="var(--ink-2)" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arr-ink-p1d)"/>
   <rect x="190" y="280" width="516" height="68" fill="var(--bg)" stroke="var(--ink-2)" stroke-width="1.5" stroke-dasharray="4,3"/>
   <text x="204" y="305" font-family="var(--sans)" font-size="13.5" font-weight="700" fill="var(--ink)">우회 경로: 시각적 아이디어 공유 (PAS, 카드 생략)</text>
@@ -96,7 +96,7 @@ images:
   <line x1="28" y1="212" x2="334" y2="212" stroke="var(--accent)" stroke-width="1"/>
   <text x="40" y="237" font-family="var(--sans)" font-size="15" fill="var(--ink)">텍스트 3종을 PAS 웹훅으로 전송</text>
   <text x="40" y="262" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">clip_id 중복 검사, 주간 폴더 배정</text>
-  <text x="40" y="287" font-family="var(--mono)" font-size="15" font-weight="700" fill="var(--accent)">dispatch_work <tspan font-family="var(--sans)">(작가 프로필)</tspan></text>
+  <text x="40" y="287" font-family="var(--mono)" font-size="15" font-weight="700" fill="var(--accent)">dispatch_work<tspan font-family="var(--sans)">&#160;(작가 프로필)</tspan></text>
   <line x1="181" y1="306" x2="181" y2="334" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arr-acc-p1m)"/>
   <rect x="28" y="340" width="306" height="252" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
   <text x="40" y="366" font-family="var(--sans)" font-size="15.5" font-weight="700" fill="var(--ink)">3. 카드 실행과 스킬 분기</text>
@@ -169,7 +169,7 @@ images:
   </defs>
   <rect width="720" height="404" fill="var(--bg-2)"/>
   <rect x="14" y="16" width="692" height="62" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
-  <text x="28" y="40" font-family="var(--mono)" font-size="13.5" font-weight="700" fill="var(--accent-ink)">digest-post <tspan font-family="var(--sans)">(6,276자)</tspan> + include: blog-taxonomy <tspan font-family="var(--sans)">(9,830자)</tspan></text>
+  <text x="28" y="40" font-family="var(--mono)" font-size="13.5" font-weight="700" fill="var(--accent-ink)">digest-post<tspan font-family="var(--sans)">&#160;(6,276자)&#160;</tspan>+ include: blog-taxonomy<tspan font-family="var(--sans)">&#160;(9,830자)</tspan></text>
   <text x="28" y="64" font-family="var(--sans)" font-size="13" fill="var(--ink)">하위 스킬 6종(인사이트 승격 포함)은 호출 안내로 연결, 화면 검수는 blog-publish에서 호출</text>
   <line x1="124" y1="78" x2="124" y2="104" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arr-acc-p2d)"/>
   <rect x="14" y="110" width="218" height="114" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
@@ -212,7 +212,7 @@ images:
   <line x1="512" y1="308" x2="706" y2="308" stroke="var(--rule)" stroke-width="1"/>
   <text x="524" y="330" font-family="var(--mono)" font-size="13" fill="var(--accent)">update_clip_result</text>
   <text x="524" y="352" font-family="var(--sans)" font-size="13" fill="var(--ink)">클리퍼에 URL, 요약 반환</text>
-  <text x="524" y="372" font-family="var(--mono)" font-size="13" fill="var(--ink-2)">call: card-work <tspan font-family="var(--sans)">(완료)</tspan></text>
+  <text x="524" y="372" font-family="var(--mono)" font-size="13" fill="var(--ink-2)">call: card-work<tspan font-family="var(--sans)">&#160;(완료)</tspan></text>
 </svg>
 <svg class="diagram-svg-mobile" viewBox="0 0 350 852" role="img" aria-label="digest-post 스킬의 동적 링크 조립과 6단계 실행 흐름 (모바일)" xmlns="http://www.w3.org/2000/svg">
   <defs>
@@ -277,12 +277,12 @@ images:
 
 최근 일주일 사이에 클리퍼로 들어와 완료된 실제 사례 가운데 다이제스트 두 건, 북마크와 시각 공유 한 건씩의 대략적인 소요 시간과 세션 수를 비교했습니다.
 
-| 사례 | 처리 경로 | 소요 시간 | 세션 수 |
-| --- | --- | --- | --- |
-| 논문 요약 | `digest-post` | 1시간 18분 | 5개 |
-| 연구 블로그 | `digest-post` | 1시간 45분 | 7개 |
-| 북마크 등록 | `atom-bookmark` | 4분 30초 | 1개 |
-| 시각 공유 | `VisualShareJob` | 36.2초 | 0개 |
+| 사례 | 처리 경로 | 소요 시간과 세션 수 |
+| --- | --- | --- |
+| 논문 요약 | `digest-post` | 1시간 18분 (5세션) |
+| 연구 블로그 | `digest-post` | 1시간 45분 (7세션) |
+| 북마크 등록 | `atom-bookmark` | 4분 30초 (1세션) |
+| 시각 공유 | `VisualShareJob` | 36.2초 (0세션) |
 
 ### 사례 1. 수식과 원문 도표가 많은 논문 다이제스트 (`#2093`)
 
