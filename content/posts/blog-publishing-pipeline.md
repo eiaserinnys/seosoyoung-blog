@@ -140,10 +140,10 @@ images:
 
 | 액션 | 실행 스킬 | 최종 산출물 | 돌려주는 주소 |
 | --- | --- | --- | --- |
-| 다이제스트 | `digest-post` | 서재 `/digest/{slug}/` 글과 발행 이력 | 서재 라이브 URL |
-| 북마크 | `atom-bookmark` | 지식 위키(atom) 북마크 문서 1건 | atom 문서 URL |
-| 레퍼런스 | `atom-reference-digest` | 지식 위키(atom) 다수 문서 분해와 바로가기 연결 | atom 루트 URL |
-| 시각 공유 | 없음 (서버 `VisualShareJob` 직행) | 슬랙 `시각적_아이디어` 채널 미디어와 소개문 | 슬랙 퍼머링크 |
+| 다이제스트 | `digest-post` | 서재 다이제스트 글과 발행 이력 | 서재 글 URL |
+| 북마크 | `atom-bookmark` | atom 북마크 문서 1건 | atom 문서 URL |
+| 레퍼런스 | `atom-reference-digest` | atom 지식 분해와 바로가기 | atom 루트 URL |
+| 시각 공유 | 없음 (`VisualShareJob`) | 슬랙 미디어와 소개문 | 슬랙 퍼머링크 |
 
 ![치비 서소영이 하늘색 리본을 묶은 카드를 나무 폴더함에 정리한다. 옆에서는 필름을 단 하늘색 종이비행기가 우체통으로 곧장 날아간다.](https://img.seosoyoung.eiaserinnys.me/images/blog-publishing-pipeline/02-clipper-webhook-fork.png)
 
