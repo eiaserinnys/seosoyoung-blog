@@ -2,6 +2,7 @@
     var lightboxSelector = '.post-content img, article.post-single .entry-cover img';
     var gallerySelector = '[data-lightbox-gallery]';
     var swipeMinPx = 48;
+    var narrowGalleryQuery = '(max-width: 600px)';
 
     function isLightboxImage(img) {
       return img && img.matches(lightboxSelector) && !img.closest('a');
@@ -43,7 +44,7 @@
       var renderedWidth = 0;
       var loader = null;
       var overlay = document.createElement('div');
-      overlay.className = 'ssy-lightbox';
+      overlay.className = gallery ? 'ssy-lightbox ssy-lightbox--gallery' : 'ssy-lightbox';
       overlay.setAttribute('role', 'dialog');
       overlay.setAttribute('aria-modal', 'true');
       overlay.tabIndex = -1;
@@ -147,16 +148,26 @@
           - parseFloat(overlayStyle.paddingLeft) - parseFloat(overlayStyle.paddingRight);
         var boxHeight = overlay.clientHeight
           - parseFloat(overlayStyle.paddingTop) - parseFloat(overlayStyle.paddingBottom);
+        // 갤러리 모드: 넓은 폭은 그림 양옆 단추 열(단추 폭 + 간격)을, 좁은 폭은 캡션 아래 단추 줄 높이를 뺀다.
+        var navHeight = 0;
+        if (gallery && window.matchMedia(narrowGalleryQuery).matches) {
+          var navButton = prevButton.hidden ? nextButton : prevButton;
+          navHeight = navButton.offsetHeight + parseFloat(getComputedStyle(navButton).marginTop);
+        } else if (gallery) {
+          boxWidth -= 2 * (parseFloat(overlayStyle.gridTemplateColumns) + parseFloat(overlayStyle.columnGap));
+        }
         if (!boxWidth || !boxHeight) return;
         var ratio = big.naturalHeight / big.naturalWidth;
         var captionHeight = capEl ? capEl.offsetHeight + parseFloat(getComputedStyle(capEl).marginTop) : 0;
-        var availableHeight = Math.min(boxHeight * 0.88, boxHeight * 0.94 - captionHeight);
+        var availableHeight = Math.min(boxHeight * 0.88, boxHeight * 0.94 - captionHeight - navHeight);
+        // 원본(data-lightbox-src)이 오는 그림은 썸네일의 자연 폭에 걸리지 않고 처음부터 최종 크기 자리를 잡는다.
+        var naturalLimit = img.dataset.lightboxSrc ? Infinity : big.naturalWidth;
         // 화면에 통째로 맞춘 폭이 본문에서 보이던 폭의 1.5배보다 작고, 높이에 맞춘 폭이 안쪽 폭의
         // 1.5배 이상인 그림이면 높이를 화면에 맞춰 연다. 화면보다 조금만 넓게 열려 일부만 잘리는
         // 상태는 만들지 않는다. 화면보다 넓으면 왼쪽 끝에서 시작해 가로로 밀어 본다.
         // 화면에 통째로 맞춘 폭이 본문 폭 이상인 그림은 지금처럼 통째로 보인다.
-        var fitWidth = Math.min(big.naturalWidth, boxWidth, availableHeight / ratio);
-        var heightFitWidth = Math.min(big.naturalWidth, availableHeight / ratio);
+        var fitWidth = Math.min(naturalLimit, boxWidth, availableHeight / ratio);
+        var heightFitWidth = Math.min(naturalLimit, availableHeight / ratio);
         var width = fitWidth;
         var scroll = false;
         var wide = false;
@@ -218,15 +229,23 @@
         close();
       });
       if (gallery) {
-        // 가로로 swipeMinPx를 넘게, 세로보다 크게 민 터치는 넘기고 닫지 않는다. 넓은 그림은 가로로 밀어 보는 중이다.
+        // 한 손가락으로 가로로 swipeMinPx를 넘게, 세로보다 크게 민 터치만 넘기고 닫지 않는다.
+        // 두 손가락 동작, 화면을 확대한 상태, 넓은 그림을 가로로 밀어 보는 중에는 넘기지 않는다.
         var touchX = 0;
         var touchY = 0;
+        var multiTouch = false;
         overlay.addEventListener('touchstart', function (e) {
+          multiTouch = e.touches.length > 1;
+          if (multiTouch) return;
           touchX = e.touches[0].clientX;
           touchY = e.touches[0].clientY;
         }, { passive: true });
         overlay.addEventListener('touchend', function (e) {
-          if (overlay.classList.contains('ssy-lightbox--wide')) return;
+          if (e.touches.length > 0) return;
+          var skip = multiTouch || overlay.classList.contains('ssy-lightbox--wide')
+            || (window.visualViewport && window.visualViewport.scale > 1);
+          multiTouch = false;
+          if (skip) return;
           var dx = e.changedTouches[0].clientX - touchX;
           var dy = e.changedTouches[0].clientY - touchY;
           if (Math.abs(dx) > swipeMinPx && Math.abs(dx) > Math.abs(dy)) go(dx < 0 ? 1 : -1);

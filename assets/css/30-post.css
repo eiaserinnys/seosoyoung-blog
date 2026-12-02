@@ -152,6 +152,34 @@
   margin: 0;
 }
 
+/* 갤러리 묶음(그림을 눌러 넘겨 보는 썸네일 그리드). 캡션 색, 크기, 줄간격은 위 .post-content figcaption을 그대로 쓴다. */
+.post-content [data-lightbox-gallery] {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: var(--space-1-5);
+  margin: var(--space-3) 0;
+}
+
+.post-content [data-lightbox-gallery] figure {
+  margin: 0;
+  text-align: start;
+}
+
+.post-content [data-lightbox-gallery] img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--zero);
+}
+
+.post-content [data-lightbox-gallery] figcaption {
+  text-align: start;
+}
+
+.sref-tok {
+  white-space: nowrap;
+}
+
 /* 반응형 인라인 SVG 도표 (blog-images 스킬 규약): 데스크톱 SVG는 viewBox 폭 720, 모바일 SVG는 350으로 그린다.
    데스크톱 도표는 그린 폭 그대로만 쓰고 줄이지 않는다. 본문 폭이 720보다 좁으면 모바일 도표로 바꾼다.
    모바일 도표는 가장 큰 폰(440px 화면)의 본문 폭 400까지만 키우고, 그보다 넓은 칸에서는 가운데에 둔다. */
@@ -787,16 +815,36 @@ aside.sidenote .footnote-backref {
   cursor: text;
 }
 
-/* 갤러리 모드의 이전/다음 단추. 모양(테두리, 곡률, 바탕, 글자, hover, 초점)은 .rsvp-dialog button 규칙과 한 곳에서 관리한다. */
+/* 갤러리 모드: 그림 양옆(넓은 폭) 또는 설명 아래(좁은 폭)에 이전/다음 단추 자리를 둔다.
+   모양(테두리, 곡률, 바탕, 글자, hover, 초점)은 .rsvp-dialog button 규칙과 한 곳에서 관리한다.
+   좁은 폭 기준 600px은 lightbox.js의 narrowGalleryQuery와 같다. */
+.ssy-lightbox--gallery {
+  display: grid;
+  grid-template-columns: var(--tap-size) minmax(0, 1fr) var(--tap-size);
+  align-items: center;
+  align-content: center;
+  justify-items: center;
+  column-gap: var(--space-2);
+}
+
+.ssy-lightbox--gallery img {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.ssy-lightbox--gallery .ssy-lightbox-caption {
+  grid-column: 1 / -1;
+  grid-row: 2;
+}
+
 .ssy-lightbox-nav {
-  position: fixed;
-  top: 50%;
+  grid-row: 1;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   min-width: var(--tap-size);
   min-height: var(--tap-size);
-  transform: translateY(-50%);
+  touch-action: manipulation;
 }
 
 .ssy-lightbox-nav[hidden] {
@@ -804,11 +852,36 @@ aside.sidenote .footnote-backref {
 }
 
 .ssy-lightbox-nav--prev {
-  inset-inline-start: var(--space-1);
+  grid-column: 1;
 }
 
 .ssy-lightbox-nav--next {
-  inset-inline-end: var(--space-1);
+  grid-column: 3;
+}
+
+@media (max-width: 600px) {
+  .ssy-lightbox--gallery {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .ssy-lightbox--gallery img {
+    grid-column: 1 / -1;
+  }
+
+  .ssy-lightbox-nav {
+    grid-row: 3;
+    margin-top: var(--space-2);
+  }
+
+  .ssy-lightbox-nav--prev {
+    grid-column: 1;
+    justify-self: end;
+  }
+
+  .ssy-lightbox-nav--next {
+    grid-column: 2;
+    justify-self: start;
+  }
 }
 
 .ssy-lightbox-nav svg {

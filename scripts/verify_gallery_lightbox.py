@@ -11,6 +11,7 @@ ui-design §9 조작 결과 파일은 <out_dir>/operations.md에 쓴다. 하나�
 """
 import argparse
 import json
+import re
 import subprocess
 import sys
 import time
@@ -21,6 +22,7 @@ from playwright.sync_api import Error as PlaywrightError, sync_playwright
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from verify_article_ui import free_port, open_context
+from verify_catalog_grid import catalog_grid_scenarios
 
 GALLERY_PATH = "/gallery/mj-style-catalog-100/"
 PLAIN_PATH = "/digest/roguelike-wikipedia/"
@@ -32,12 +34,17 @@ NEXT_BTN = 'button[aria-label="다음 그림"]'
 GALLERY_COUNT = 100
 MID_INDEX = 49  # 50번 그림
 SWIPE_MIN_PX = 48
+SREF_LINE = re.compile(r"^--sref \d+( --[a-z]+ [\d.]+)*$")
+NARROW_MAX_PX = 600  # lightbox.js narrowGalleryQuery, 30-post.css의 좁은 폭 기준과 같다.
 
 GALLERY_CONFIGS = [
     ("wide-light", 1440, 900, 1, "light"),
     ("wide-dark", 1440, 900, 1, "dark"),
     ("min360-light", 360, 740, 2, "light"),
     ("min360-dark", 360, 740, 2, "dark"),
+    ("tablet768-light", 768, 1024, 1, "light"),
+    ("mid820-light", 820, 900, 1, "light"),
+    ("landscape740-light", 740, 360, 1, "light"),
 ]
 PLAIN_CONFIGS = [
     ("wide-light", 1440, 900, 1, "light"),
@@ -56,7 +63,8 @@ STATE_JS = r"""
     const cs = getComputedStyle(b);
     return {hidden: b.hidden || cs.display === 'none' || cs.visibility === 'hidden', rect: box(b),
             css: {borderColor: cs.borderTopColor, borderWidth: cs.borderTopWidth, radius: cs.borderTopLeftRadius,
-                  background: cs.backgroundColor, color: cs.color, paddingBlock: cs.paddingTop, paddingInline: cs.paddingLeft}};
+                  background: cs.backgroundColor, color: cs.color, paddingBlock: cs.paddingTop, paddingInline: cs.paddingLeft},
+            sel: cs.userSelect, touch: cs.touchAction};
   };
   const big = o && o.querySelector('img');
   const active = a ? {tag: a.tagName, label: a.getAttribute('aria-label') || '', alt: a.getAttribute('alt') || '',
@@ -70,7 +78,8 @@ STATE_JS = r"""
   const code = cap && cap.querySelector('code');
   return {...base, src: big.getAttribute('src'), complete: big.complete, naturalWidth: big.naturalWidth,
     bigRect: box(big), capText: cap ? cap.textContent.trim() : null, code: code ? code.textContent : null,
-    capHasBr: !!(cap && cap.querySelector('br')), capRect: box(cap), capSelect: cap ? getComputedStyle(cap).userSelect : null,
+    capHasBr: !!(cap && cap.querySelector('br')),
+    capTokLines: cap ? Math.max(0, ...[...cap.querySelectorAll('.sref-tok')].map(t => t.getClientRects().length)) : null, capRect: box(cap), capSelect: cap ? getComputedStyle(cap).userSelect : null,
     labelledby: o.getAttribute('aria-labelledby'), overlayScrollW: o.scrollWidth, overlayClientW: o.clientWidth,
     wide: o.classList.contains('ssy-lightbox--wide'), prev: nav('이전 그림'), next: nav('다음 그림'),
     buttonCount: o.querySelectorAll('button').length};
@@ -157,6 +166,7 @@ def wait_scroll_settled(page):
 def open_thumb(page, index, selector=GALLERY_IMG):
     thumb = page.locator(selector).nth(index)
     thumb.scroll_into_view_if_needed()
+    thumb.evaluate("e => e.scrollIntoView({block: 'center', behavior: 'instant'})")
     page.wait_for_timeout(250)
     thumb.click()
     try:
@@ -186,29 +196,52 @@ def swipe(cdp, x0, y0, x1, y1, steps=6):
     send("touchEnd", [])
 
 
-def covered_fraction(st):
-    big = st["bigRect"]
-    area = big["w"] * big["h"]
-    total = 0
-    for btn in (st["prev"], st["next"]):
-        if not visible(btn):
-            continue
-        r = btn["rect"]
-        w = max(0, min(r["r"], big["r"]) - max(r["l"], big["l"]))
-        h = max(0, min(r["b"], big["b"]) - max(r["t"], big["t"]))
-        total += w * h
-    return total / area if area else 0
+def two_finger_swipe(cdp, x, y, x_end, steps=6):
+    send = lambda kind, pts: cdp.send("Input.dispatchTouchEvent", {"type": kind, "touchPoints": pts})
+    x0 = x
+    send("touchStart", [{"x": x0, "y": y}, {"x": x0, "y": y + 60}])
+    for i in range(1, steps + 1):
+        xi = x0 + (x_end - x0) * i / steps
+        send("touchMove", [{"x": xi, "y": y}, {"x": xi, "y": y + 60}])
+    send("touchEnd", [])
 
 
-def check_overflow(rec, name, st, tag):
-    cap_in = st["capRect"] and inside_viewport(st["capRect"], st)
+def overlap_area(a, b):
+    w = max(0, min(a["r"], b["r"]) - max(a["l"], b["l"]))
+    h = max(0, min(a["b"], b["b"]) - max(a["t"], b["t"]))
+    return w * h
+
+
+def check_layout(rec, name, st, tag):
     btns = [b for b in (st["prev"], st["next"]) if visible(b)]
-    btn_in = all(inside_viewport(b["rect"], st) for b in btns)
     no_overflow = st["docW"] <= st["innerW"] and st["overlayScrollW"] <= st["overlayClientW"]
-    frac = covered_fraction(st)
-    rec.add("T5-360" if st["innerW"] <= 400 else "T5-wide", name, no_overflow and cap_in and btn_in and frac < 0.5,
+    cap_in = st["capRect"] and inside_viewport(st["capRect"], st)
+    btn_in = all(inside_viewport(b["rect"], st) for b in btns)
+    big_overlap = sum(overlap_area(b["rect"], st["bigRect"]) for b in btns)
+    cap_overlap = sum(overlap_area(b["rect"], st["capRect"]) for b in btns)
+    big = st["bigRect"]
+    cy_diff = 0
+    if st["innerW"] > NARROW_MAX_PX:
+        cy_diff = max((abs((b["rect"]["t"] + b["rect"]["b"]) / 2 - (big["t"] + big["b"]) / 2) for b in btns), default=0)
+    rec.add("B-layout", name, no_overflow and cap_in and btn_in and big_overlap < 0.5 and cap_overlap < 0.5 and cy_diff <= 1,
             f"{tag}: docW {st['docW']}/{st['innerW']}, overlay {st['overlayScrollW']}/{st['overlayClientW']}, "
-            f"설명 칸 화면 안 {cap_in}, 단추 {len(btns)}개 화면 안 {btn_in}, 단추가 그림을 가린 비율 {frac:.2f}")
+            f"설명 칸 화면 안 {cap_in}, 단추 {len(btns)}개 화면 안 {btn_in}, 단추와 그림 겹침 {big_overlap:.1f}px², "
+            f"단추와 설명 칸 겹침 {cap_overlap:.1f}px², 단추와 그림의 세로 중심 차 {cy_diff:.1f}px")
+    rec.add("D-popup-tokens", name, st["capTokLines"] == 1 and st["code"] is not None,
+            f"{tag}: 팝업 설명 칸의 인자 묶음 줄 수 {st['capTokLines']}")
+
+
+def check_stable(rec, name, first, mid, last):
+    def near(a, b):
+        return abs(a - b) <= 1
+    big_ok = (near(first["bigRect"]["l"], mid["bigRect"]["l"]) and near(mid["bigRect"]["l"], last["bigRect"]["l"])
+              and near(first["bigRect"]["w"], last["bigRect"]["w"]))
+    nav_ok = (near(first["next"]["rect"]["l"], mid["next"]["rect"]["l"])
+              and near(mid["prev"]["rect"]["l"], last["prev"]["rect"]["l"]))
+    rec.add("B-stable", name, big_ok and nav_ok,
+            f"그림 left {first['bigRect']['l']:.1f}/{mid['bigRect']['l']:.1f}/{last['bigRect']['l']:.1f}, "
+            f"다음 단추 left 첫 {first['next']['rect']['l']:.1f} 중간 {mid['next']['rect']['l']:.1f}, "
+            f"이전 단추 left 중간 {mid['prev']['rect']['l']:.1f} 마지막 {last['prev']['rect']['l']:.1f}")
 
 
 def gallery_scenarios(browser, url, out_dir, rec, only_configs):
@@ -237,6 +270,10 @@ def gallery_scenarios(browser, url, out_dir, rec, only_configs):
         if not opened:
             ctx.close()
             continue
+        rec.add("D-popup-code-same", name, st["code"] == codes[0]["sref"] and bool(SREF_LINE.match(st["code"])),
+                f"팝업 설명 칸 코드 {st['code']!r}, 본문 그리드 코드 {codes[0]['sref']!r}")
+        first_state = st
+        check_layout(rec, name, st, "첫 그림")
         page.screenshot(path=str(out_dir / f"gallery-{name}-first.png"))
         rec.add("ops14-open-focus", name, st["active"]["isBig"], f"열린 직후 초점 {st['active']}")
         rec.add("T2-ends-first", name, st["prev"] is not None and not visible(st["prev"]) and visible(st["next"]),
@@ -279,6 +316,17 @@ def gallery_scenarios(browser, url, out_dir, rec, only_configs):
                 f"설명 칸 클릭 뒤 열림 {stayed}, 끌어 고른 글 {selected!r}, user-select {state(page)['capSelect']}")
         page.evaluate("window.getSelection().removeAllRanges()")
 
+        # E: 단추는 글자가 선택되지 않고 두 번 탭 확대가 막힌다. 두 번 눌러도 선택이 생기지 않는다.
+        nav_state = state(page)["next"]
+        rect = nav_state["rect"]
+        page.mouse.dblclick((rect["l"] + rect["r"]) / 2, (rect["t"] + rect["b"]) / 2)
+        page.wait_for_timeout(200)
+        selection = page.evaluate("window.getSelection().toString()")
+        rec.add("E-nav-select", name, nav_state["sel"] == "none" and nav_state["touch"] == "manipulation" and selection == "",
+                f"다음 단추 user-select {nav_state['sel']}, touch-action {nav_state['touch']}, 두 번 누른 뒤 선택 {selection!r}")
+        press_times(page, "ArrowLeft", 2)
+        wait_code(page, codes[2]["sref"])
+
         # 50번까지 넘기고 Esc로 닫는다. 중간 그림 캡처 때 세 단추 Tab 순서도 잰다.
         press_times(page, "ArrowRight", MID_INDEX - 2)
         mid_ok = wait_code(page, codes[MID_INDEX]["sref"])
@@ -286,6 +334,8 @@ def gallery_scenarios(browser, url, out_dir, rec, only_configs):
         st = state(page)
         rec.add("B-mid-caption", name, mid_ok and st["capText"].startswith("050"), f"50번 설명 {st.get('capText')!r}")
         page.screenshot(path=str(out_dir / f"gallery-{name}-mid.png"))
+        mid_state = st
+        check_layout(rec, name, st, "중간 그림")
         page.evaluate("document.querySelector('.ssy-lightbox img').focus()")
         order = []
         for _ in range(3):
@@ -321,28 +371,39 @@ def gallery_scenarios(browser, url, out_dir, rec, only_configs):
                 f"마지막 그림: 설명 {st['capText'][:12]!r}, 다음 단추 숨김 {not visible(st['next'])}")
         rec.add("ops14-hidden-focus", name, st["active"]["isBig"], f"끝에 닿아 단추가 숨은 뒤 초점 {st['active']['label'] or '그림'}")
         page.screenshot(path=str(out_dir / f"gallery-{name}-last.png"))
-        check_overflow(rec, name, st, "마지막 그림")
+        check_layout(rec, name, st, "마지막 그림")
+        check_stable(rec, name, first_state, mid_state, st)
         page.keyboard.press("ArrowRight")
         page.wait_for_timeout(200)
         rec.add("B-no-wrap", name, state(page)["capText"].startswith("100"), "마지막에서 →를 눌러도 되돌아 감지 않는다")
         # T3: 바탕을 누르면 닫힌다.
         page.mouse.click(5, 5)
         rec.add("T3-bg-close", name, wait_closed(page), "바탕 클릭 뒤 닫힘")
+        thumb_width = "document.querySelector('[data-lightbox-gallery] img').getBoundingClientRect().width"
+        width_before = page.evaluate(thumb_width)
         open_thumb(page, 0)
         wait_code(page, "--sref 606239494")
         st0 = state(page)
-        check_overflow(rec, name, st0, "첫 그림")
+        # 열려 있는 동안 페이지 스크롤바 자리가 풀려 본문 폭이 바뀌면(10-base.css의 .ssy-lightbox-open) 그리드 열 폭이 달라진다.
+        # 그럴 때만 닫은 뒤 바깥 스크롤이 달라질 수 있어 허용한다.
+        reflowed = abs(page.evaluate(thumb_width) - width_before) > 0.5
         outer_before = st0["scrollY"]
         page.keyboard.press("Escape")
         closed = wait_closed(page)
+        wait_scroll_settled(page)
         st = state(page)
-        rec.add("ops15-esc-outer", name, closed and st["scrollY"] == outer_before and st["active"]["isThumb"],
-                f"Esc 뒤 닫힘 {closed}, 바깥 스크롤 {outer_before}->{st['scrollY']}")
+        thumb_in_view = (st["active"]["rect"]["t"] >= st["topbarBottom"] - 0.5
+                         and st["active"]["rect"]["b"] <= st["innerH"] + 0.5)
+        rec.add("ops15-esc-outer", name, closed and st["active"]["isThumb"] and thumb_in_view
+                and (st["scrollY"] == outer_before or reflowed),
+                f"Esc 뒤 닫힘 {closed}, 초점 썸네일 {st['active']['isThumb']} 화면 안 {thumb_in_view}, "
+                f"바깥 스크롤 {outer_before}->{st['scrollY']} (열린 동안 그리드 열 폭 변화 {reflowed})")
 
-        if width > 500:
+        if name == "wide-light":
             resize_scenario(page, rec, name, width, height, codes)
             loading_and_fail_scenarios(browser, url, out_dir, rec, name, width, height, dpr, scheme, codes)
-        else:
+            loading_jump_scenario(browser, url, out_dir, rec)
+        elif width < 500:
             swipe_scenarios(ctx, page, rec, name, codes, out_dir)
         ctx.close()
 
@@ -405,6 +466,37 @@ def loading_and_fail_scenarios(browser, url, out_dir, rec, name, width, height, 
     ctx.close()
 
 
+def loading_jump_scenario(browser, url, out_dir, rec):
+    # 큰 화면(1920x1080)에서 원본을 받는 순간 그림과 설명 칸이 튀지 않는다(§0 13번).
+    held = []
+    ctx = open_context(browser, 1920, 1080, 1, "light")
+    page = ctx.new_page()
+    page.route(GRID_ROUTE, lambda route: held.append(route))
+    page.goto(url, wait_until="load", timeout=60000)
+    code = expected_codes(page)[MID_INDEX]["grid"].rsplit("/", 1)[1].split(".")[0]
+    open_thumb(page, MID_INDEX)
+    page.wait_for_function(
+        "() => { const b = document.querySelector('.ssy-lightbox img'); return b && b.complete && b.naturalWidth > 0; }",
+        timeout=15000)
+    page.wait_for_timeout(300)
+    before = state(page)
+    page.screenshot(path=str(out_dir / "gallery-1920-light-loading.png"))
+    for route in held:
+        route.continue_()
+    loaded = wait_big(page, code)
+    page.wait_for_timeout(300)
+    after = state(page)
+    page.screenshot(path=str(out_dir / "gallery-1920-light-loaded.png"))
+    dw = abs(after["bigRect"]["w"] - before["bigRect"]["w"])
+    dh = abs(after["bigRect"]["h"] - before["bigRect"]["h"])
+    dt = abs(after["capRect"]["t"] - before["capRect"]["t"])
+    rec.add("C-no-jump-1920", "wide1920-light", loaded and before["naturalWidth"] < after["naturalWidth"] and dw <= 1 and dh <= 1 and dt <= 1,
+            f"받는 동안 {before['naturalWidth']}px 썸네일 {before['bigRect']['w']:.1f}x{before['bigRect']['h']:.1f}, "
+            f"받은 뒤 {after['naturalWidth']}px 원본 {after['bigRect']['w']:.1f}x{after['bigRect']['h']:.1f}, "
+            f"차이 w {dw:.1f} h {dh:.1f} 설명 top {dt:.1f}")
+    ctx.close()
+
+
 def swipe_scenarios(ctx, page, rec, name, codes, out_dir):
     cdp = ctx.new_cdp_session(page)
     open_thumb(page, 20)
@@ -416,6 +508,9 @@ def swipe_scenarios(ctx, page, rec, name, codes, out_dir):
     def num():
         return state(page)["capText"][:3]
 
+    two_finger_swipe(cdp, x + 100, y, x - 100)
+    page.wait_for_timeout(300)
+    two = num()
     swipe(cdp, x + 100, y, x - 100, y)
     page.wait_for_timeout(300)
     left = num()
@@ -434,8 +529,8 @@ def swipe_scenarios(ctx, page, rec, name, codes, out_dir):
     wide = num()
     page.evaluate("document.querySelector('.ssy-lightbox').classList.remove('ssy-lightbox--wide')")
     still_open = state(page)["open"]
-    rec.add("B3-swipe", name, (left, right, short, vertical, wide) == ("022", "021", "021", "021", "021") and still_open,
-            f"왼쪽으로 밀기 {left}, 오른쪽으로 밀기 {right}, 짧게(30px) {short}, 세로가 더 큰 밀기 {vertical}, 넓은 상태 {wide}, 열림 {still_open} (넘김 기준 {SWIPE_MIN_PX}px)")
+    rec.add("B3-swipe", name, (two, left, right, short, vertical, wide) == ("021", "022", "021", "021", "021", "021") and still_open,
+            f"두 손가락으로 밀기 {two}, 왼쪽으로 밀기 {left}, 오른쪽으로 밀기 {right}, 짧게(30px) {short}, 세로가 더 큰 밀기 {vertical}, 넓은 상태 {wide}, 열림 {still_open} (넘김 기준 {SWIPE_MIN_PX}px)")
     page.keyboard.press("Escape")
     wait_closed(page)
 
@@ -461,12 +556,13 @@ def plain_scenarios(browser, url, out_dir, rec, label):
         no_nav = st["buttonCount"] == 0 and st["prev"] is None and st["next"] is None
         unchanged = st_after["src"] == before_src and st_after["capText"] == before_cap and st_after["active"]["isBig"]
         cap_ok = before_cap == figure_caption
+        not_enlarged = st["bigRect"]["w"] <= st["naturalWidth"] + 0.5
         page.keyboard.press("Escape")
         closed = wait_closed(page)
         a = state(page)["active"]
-        rec.add("T6-plain", name, count > 0 and opened and no_nav and unchanged and cap_ok and closed and a["isThumb"],
+        rec.add("T6-plain", name, count > 0 and opened and no_nav and unchanged and cap_ok and not_enlarged and closed and a["isThumb"],
                 f"{PLAIN_PATH} 그림 {count}장, 팝업 단추 {st['buttonCount']}개, →와 Tab 뒤 그림과 설명 그대로 {unchanged}, "
-                f"설명이 figcaption 글과 같음 {cap_ok}, Esc 뒤 초점 썸네일 {a['isThumb']}")
+                f"설명이 figcaption 글과 같음 {cap_ok}, 그림 {st['bigRect']['w']:.0f}px가 자연 폭 {st['naturalWidth']}px를 넘지 않음 {not_enlarged}, Esc 뒤 초점 썸네일 {a['isThumb']}")
         ctx.close()
 
 
@@ -475,8 +571,8 @@ OPS_ROWS = {
          "열면 그림에 초점, 닫으면 마지막으로 본 썸네일로 복귀, 끝에 닿아 숨은 단추의 초점은 그림으로"),
     15: ("Tab과 Esc", ["ops15-tab-first", "ops15-tab-mid", "ops15-shift-tab", "ops15-esc-outer"],
          "Tab은 보이는 단추와 그림 사이만 돌고, Esc는 닫으며 바깥 스크롤은 그대로"),
-    16: ("최소 폭에서 넘침과 잘림", ["T5-360"],
-         "360px에서 가로 넘침 없음, 설명 칸과 단추가 화면 안, 단추가 그림을 반 이상 가리지 않음"),
+    16: ("최소 폭에서 넘침과 잘림", ["B-layout", "D-popup-tokens", "D-grid"],
+         "360px를 포함한 7개 폭에서 가로 넘침 없음, 설명 칸과 단추가 화면 안, 단추와 그림과 설명 칸의 겹침 0, 인자 묶음이 줄 중간에서 끊기지 않음"),
     17: ("오류 상태", ["ops17-fail-thumb"], "큰 그림 요청이 실패하면 썸네일이 그대로 남고 넘기기도 된다"),
     18: ("창 크기 바꾸기", ["ops18-resize"], "열린 채 1440 -> 360 -> 1440, 같은 그림이 열린 채 다시 맞춰진다"),
 }
@@ -525,8 +621,9 @@ def main():
             try:
                 if args.only == "all":
                     try:
-                        gallery_scenarios(browser, f"http://127.0.0.1:{port}{GALLERY_PATH}", args.out_dir, rec,
-                                          [c for c in args.configs.split(",") if c])
+                        only = [c for c in args.configs.split(",") if c]
+                        gallery_scenarios(browser, f"http://127.0.0.1:{port}{GALLERY_PATH}", args.out_dir, rec, only)
+                        catalog_grid_scenarios(browser, f"http://127.0.0.1:{port}{GALLERY_PATH}", args.out_dir, rec, only)
                     except Exception as e:  # 시나리오가 중간에 깨진 것도 판정 실패로 남긴다.
                         rec.add("scenario-error", "gallery", False, f"{type(e).__name__}: {e}")
                 plain_scenarios(browser, f"http://127.0.0.1:{port}{PLAIN_PATH}", args.out_dir, rec, args.label)

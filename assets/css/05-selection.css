@@ -55,3 +55,8 @@
 .sn-marker {
   user-select: none;
 }
+
+.ssy-lightbox-nav {
+  -webkit-user-select: none;
+  user-select: none;
+}
