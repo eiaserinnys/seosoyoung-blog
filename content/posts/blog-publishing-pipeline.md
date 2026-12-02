@@ -169,7 +169,7 @@ images:
   </defs>
   <rect width="720" height="404" fill="var(--bg-2)"/>
   <rect x="14" y="16" width="692" height="62" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
-  <text x="28" y="40" font-family="var(--mono)" font-size="13.5" font-weight="700" fill="var(--accent-ink)">digest-post<tspan font-family="var(--sans)">&#160;(6,276자)&#160;</tspan>+ include: blog-taxonomy<tspan font-family="var(--sans)">&#160;(9,830자)</tspan></text>
+  <text x="28" y="40" font-family="var(--mono)" font-size="13.5" font-weight="700" fill="var(--accent-ink)">digest-post<tspan font-family="var(--sans)">&#160;(6,276자)</tspan>&#160;+ include: blog-taxonomy<tspan font-family="var(--sans)">&#160;(9,830자)</tspan></text>
   <text x="28" y="64" font-family="var(--sans)" font-size="13" fill="var(--ink)">하위 스킬 6종(인사이트 승격 포함)은 호출 안내로 연결, 화면 검수는 blog-publish에서 호출</text>
   <line x1="124" y1="78" x2="124" y2="104" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arr-acc-p2d)"/>
   <rect x="14" y="110" width="218" height="114" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
@@ -310,27 +310,27 @@ ETH 취리히 연구진의 저정밀도 행렬 곱셈 논문(arXiv:2609.37693)�
 <svg class="diagram-svg-desktop" viewBox="0 0 720 236" role="img" aria-label="실제 다이제스트 두 건인 #2093(5세션)과 #2129(7세션)의 단계별 세션 구성 비교. #2129는 2패스 낭독을 3회 반복해 세션이 2개 더 늘었다" xmlns="http://www.w3.org/2000/svg">
   <rect width="720" height="236" fill="var(--bg-2)"/>
   <rect x="14" y="14" width="692" height="96" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
-  <text x="26" y="38" font-family="var(--sans)" font-size="13.5" font-weight="700" fill="var(--ink)">사례 1 (#2093)  총 5세션, 1시간 18분</text>
+  <text x="26" y="38" font-family="var(--sans)" font-size="13.5" font-weight="700" fill="var(--ink)">사례 1 (#2093): 5세션, 1시간 18분</text>
   <line x1="14" y1="48" x2="706" y2="48" stroke="var(--rule)" stroke-width="1"/>
-  <rect x="26" y="58" width="112" height="40" fill="var(--bg-2)" stroke="var(--rule)" stroke-width="1"/>
-  <text x="36" y="82" font-family="var(--sans)" font-size="13" fill="var(--ink)">초안 작성 (1)</text>
-  <rect x="148" y="58" width="224" height="40" fill="var(--bg-2)" stroke="var(--rule)" stroke-width="1"/>
-  <text x="158" y="82" font-family="var(--sans)" font-size="13" fill="var(--ink)">2패스 낭독 (1회 통과)</text>
-  <rect x="382" y="58" width="104" height="40" fill="var(--bg-2)" stroke="var(--rule)" stroke-width="1"/>
-  <text x="392" y="82" font-family="var(--sans)" font-size="13" fill="var(--ink)">3패스 2σ (1)</text>
-  <rect x="496" y="58" width="198" height="40" fill="var(--bg-2)" stroke="var(--rule)" stroke-width="1"/>
-  <text x="506" y="82" font-family="var(--sans)" font-size="13" fill="var(--ink)">화면 검수 (반려 후 2회)</text>
+  <rect x="26" y="58" width="128" height="40" fill="var(--bg-2)" stroke="var(--rule)" stroke-width="1"/>
+  <text x="36" y="82" font-family="var(--sans)" font-size="13" fill="var(--ink)">초안 작성: 1세션</text>
+  <rect x="164" y="58" width="236" height="40" fill="var(--bg-2)" stroke="var(--rule)" stroke-width="1"/>
+  <text x="174" y="82" font-family="var(--sans)" font-size="13" fill="var(--ink)">2패스 낭독: 1세션</text>
+  <rect x="410" y="58" width="148" height="40" fill="var(--bg-2)" stroke="var(--rule)" stroke-width="1"/>
+  <text x="420" y="82" font-family="var(--sans)" font-size="13" fill="var(--ink)">3패스 2σ 검사: 1세션</text>
+  <rect x="568" y="58" width="126" height="40" fill="var(--bg-2)" stroke="var(--rule)" stroke-width="1"/>
+  <text x="578" y="82" font-family="var(--sans)" font-size="13" fill="var(--ink)">화면 검수: 2세션</text>
   <rect x="14" y="126" width="692" height="96" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.5"/>
-  <text x="26" y="150" font-family="var(--sans)" font-size="13.5" font-weight="700" fill="var(--accent-ink)">사례 2 (#2129)  총 7세션, 1시간 45분</text>
+  <text x="26" y="150" font-family="var(--sans)" font-size="13.5" font-weight="700" fill="var(--accent-ink)">사례 2 (#2129): 7세션, 1시간 45분</text>
   <line x1="14" y1="160" x2="706" y2="160" stroke="var(--accent)" stroke-width="1"/>
-  <rect x="26" y="170" width="112" height="40" fill="var(--bg-2)" stroke="var(--rule)" stroke-width="1"/>
-  <text x="36" y="194" font-family="var(--sans)" font-size="13" fill="var(--ink)">초안 작성 (1)</text>
-  <rect x="148" y="170" width="224" height="40" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
-  <text x="158" y="194" font-family="var(--sans)" font-size="13" font-weight="700" fill="var(--accent-ink)">2패스 낭독 (3회: 60→80→95%)</text>
-  <rect x="382" y="170" width="104" height="40" fill="var(--bg-2)" stroke="var(--rule)" stroke-width="1"/>
-  <text x="392" y="194" font-family="var(--sans)" font-size="13" fill="var(--ink)">3패스 2σ (1)</text>
-  <rect x="496" y="170" width="198" height="40" fill="var(--bg-2)" stroke="var(--rule)" stroke-width="1"/>
-  <text x="506" y="194" font-family="var(--sans)" font-size="13" fill="var(--ink)">화면 검수 (반려 후 2회)</text>
+  <rect x="26" y="170" width="128" height="40" fill="var(--bg-2)" stroke="var(--rule)" stroke-width="1"/>
+  <text x="36" y="194" font-family="var(--sans)" font-size="13" fill="var(--ink)">초안 작성: 1세션</text>
+  <rect x="164" y="170" width="236" height="40" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="174" y="194" font-family="var(--sans)" font-size="13" font-weight="700" fill="var(--accent-ink)">2패스 낭독: 3세션 (60→80→95%)</text>
+  <rect x="410" y="170" width="148" height="40" fill="var(--bg-2)" stroke="var(--rule)" stroke-width="1"/>
+  <text x="420" y="194" font-family="var(--sans)" font-size="13" fill="var(--ink)">3패스 2σ 검사: 1세션</text>
+  <rect x="568" y="170" width="126" height="40" fill="var(--bg-2)" stroke="var(--rule)" stroke-width="1"/>
+  <text x="578" y="194" font-family="var(--sans)" font-size="13" fill="var(--ink)">화면 검수: 2세션</text>
 </svg>
 <svg class="diagram-svg-mobile" viewBox="0 0 350 370" role="img" aria-label="실제 다이제스트 두 건인 #2093(5세션)과 #2129(7세션)의 단계별 세션 구성 비교 (모바일)" xmlns="http://www.w3.org/2000/svg">
   <rect width="350" height="370" fill="var(--bg-2)"/>
@@ -338,17 +338,17 @@ ETH 취리히 연구진의 저정밀도 행렬 곱셈 논문(arXiv:2609.37693)�
   <text x="30" y="42" font-family="var(--sans)" font-size="15.5" font-weight="700" fill="var(--ink)">사례 1 (#2093): 5세션, 1시간 18분</text>
   <line x1="16" y1="54" x2="334" y2="54" stroke="var(--rule)" stroke-width="1"/>
   <text x="30" y="79" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">초안 작성: 1세션</text>
-  <text x="30" y="105" font-family="var(--sans)" font-size="15" fill="var(--ink)">2패스 낭독: 1세션 (1회 통과)</text>
+  <text x="30" y="105" font-family="var(--sans)" font-size="15" fill="var(--ink)">2패스 낭독: 1세션</text>
   <text x="30" y="131" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">3패스 2σ 검사: 1세션</text>
-  <text x="30" y="157" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">화면 검수: 2세션 (반려 후 재검수)</text>
+  <text x="30" y="157" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">화면 검수: 2세션</text>
   <rect x="16" y="186" width="318" height="168" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.5"/>
   <text x="30" y="212" font-family="var(--sans)" font-size="15.5" font-weight="700" fill="var(--accent-ink)">사례 2 (#2129): 7세션, 1시간 45분</text>
   <line x1="16" y1="224" x2="334" y2="224" stroke="var(--accent)" stroke-width="1"/>
   <text x="30" y="249" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">초안 작성: 1세션</text>
-  <rect x="26" y="261" width="298" height="32" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1"/>
-  <text x="36" y="282" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--accent-ink)">2패스 낭독: 3세션 (60→80→95%)</text>
+  <rect x="22" y="261" width="306" height="32" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1"/>
+  <text x="30" y="282" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--accent-ink)">2패스 낭독: 3세션 (60→80→95%)</text>
   <text x="30" y="314" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">3패스 2σ 검사: 1세션</text>
-  <text x="30" y="338" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">화면 검수: 2세션 (반려 후 재검수)</text>
+  <text x="30" y="338" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">화면 검수: 2세션</text>
 </svg>
 <figcaption>다이제스트 두 건의 세션 구성 비교</figcaption>
 </figure>
