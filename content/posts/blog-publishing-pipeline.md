@@ -138,12 +138,12 @@ images:
 
 클리퍼 확장 팝업과 iOS 공유 시트에는 네 개의 버튼이 있습니다. 다이제스트로 저장(`digest`), 북마크로 저장(`bookmark`), 레퍼런스로 정리(`reference`), 시각적 아이디어로 공유(`visual`)입니다. 앞의 세 버튼으로 보낸 요청은 1절의 경로를 따릅니다. 네 번째 버튼만 다릅니다.
 
-| 액션 | 실행 스킬 | 산출물과 반환 주소 |
+| 액션 | 실행 스킬 | 최종 산출물과 반환 주소 |
 | --- | --- | --- |
-| 다이제스트 | `digest-post` | 서재 다이제스트 글과 발행 이력 (서재 글 URL) |
-| 북마크 | `atom-bookmark` | atom 북마크 문서 1건 (atom 문서 URL) |
-| 레퍼런스 | `atom-reference-digest` | atom 지식 분해와 바로가기 (atom 루트 URL) |
-| 시각 공유 | 없음 (`VisualShareJob`) | 슬랙 미디어와 소개문 (슬랙 퍼머링크) |
+| 다이제스트 | `digest-post` | 서재 글, 이력 (라이브 URL) |
+| 북마크 | `atom-bookmark` | atom 북마크 1건 (문서 URL) |
+| 레퍼런스 | `atom-reference-digest` | atom 지식 분해 (루트 URL) |
+| 시각 공유 | 없음 (`VisualShareJob`) | 슬랙 미디어, 소개문 (퍼머링크) |
 
 ![치비 서소영이 하늘색 리본을 묶은 카드를 나무 폴더함에 정리한다. 옆에서는 필름을 단 하늘색 종이비행기가 우체통으로 곧장 날아간다.](https://img.seosoyoung.eiaserinnys.me/images/blog-publishing-pipeline/02-clipper-webhook-fork.png)
 
