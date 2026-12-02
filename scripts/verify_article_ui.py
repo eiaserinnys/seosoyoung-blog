@@ -2332,7 +2332,7 @@ PEEK_FINAL_JS = """(id) => { const p = document.getElementById(id);
           busy: p.hasAttribute('aria-busy')}; }"""
 
 
-def run_peek_css_states(browser, base_url, section, slug):
+def run_peek_css_states(browser, base_url, section, slug, summary_has_math):
     """A27 추가: katex.min.css를 붙잡거나 막은 채 요약을 펼쳐 수식이 두 벌로 겹치지 않는지 1440 밝은 테마에서 잰다."""
     rows = []
     for case in ('hold', 'abort'):
@@ -2359,7 +2359,7 @@ def run_peek_css_states(browser, base_url, section, slug):
             final = page.evaluate(PEEK_FINAL_JS, peek_id)
         finally:
             ctx.close()
-        row = list_peek_css_row(case, held, final)
+        row = list_peek_css_row(case, held, final, summary_has_math=summary_has_math)
         rows.append(dict(row, width=1440, scheme='light', pageMath=True, payloadMath=True,
                          reason=f"css-{case}: {row['reason']}"))
     return rows
@@ -2500,7 +2500,7 @@ def run_peek_math(browser, base_url, build_dir, path, out_dir):
             ctx.close()
         rows.append(list_peek_math_row(slug, width, scheme, info, page_math, payload.get('math'), source_has_dollar))
     if page_math:
-        rows.extend(run_peek_css_states(browser, base_url, section, slug))
+        rows.extend(run_peek_css_states(browser, base_url, section, slug, source_has_dollar))
     return rows
 
 

@@ -1716,13 +1716,13 @@ def list_peek_math_row(slug, width, scheme, info, page_math, payload_math, sourc
     return dict(base, ok=not problems, katexCount=katex_count, reason='; '.join(problems))
 
 
-def list_peek_css_row(case, held, final):
+def list_peek_css_row(case, held, final, *, summary_has_math=True):
     """A27 추가: KaTeX 스타일시트를 붙잡거나(hold) 막았을 때(abort) 수식이 두 벌로 겹치지 않는다."""
     problems = []
     if case == 'hold':
         if not held['busy'] or held['katexCount']:
             problems.append(f"스타일시트를 기다리는 동안 busy={held['busy']} .katex={held['katexCount']}")
-        if final['katexCount'] < 1:
+        if summary_has_math and final['katexCount'] < 1:
             problems.append('스타일시트를 놓은 뒤 .katex가 없음')
     else:
         if final['katexCount']:

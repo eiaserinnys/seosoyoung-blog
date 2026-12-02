@@ -1211,6 +1211,23 @@ class ListPeekCssStateTest(unittest.TestCase):
         from verify_article_ui_checks import list_peek_css_row
         return list_peek_css_row(case, held, final)
 
+    def test_hold_without_summary_math_accepts_no_katex(self):
+        from verify_article_ui_checks import list_peek_css_row
+        held = {'busy': True, 'katexCount': 0}
+        final = {'katexCount': 0, 'visibleMathml': 0}
+        row = list_peek_css_row('hold', held, final, summary_has_math=False)
+        self.assertTrue(row['ok'])
+
+    def test_hold_with_summary_math_requires_katex(self):
+        from verify_article_ui_checks import list_peek_css_row
+        held = {'busy': True, 'katexCount': 0}
+        final = {'katexCount': 0, 'visibleMathml': 0}
+        row = list_peek_css_row('hold', held, final, summary_has_math=True)
+        self.assertFalse(row['ok'])
+        self.assertIn('.katex가 없음', row['reason'])
+        row = list_peek_css_row('hold', held, dict(final, katexCount=1), summary_has_math=True)
+        self.assertTrue(row['ok'])
+
     def test_css_delay_and_failure(self):
         waiting = {'busy': True, 'katexCount': 0}
         self.assertTrue(self.row('hold', waiting, {'katexCount': 5, 'visibleMathml': 0})['ok'])
