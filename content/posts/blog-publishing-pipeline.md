@@ -377,19 +377,31 @@ ETH 취리히 연구진의 저정밀도 행렬 곱셈 논문([arXiv:2609.37693](
 
 결정적인 결함은 세라피엘 1차 검수에서 발견됐습니다. 본문 수식은 정상이었지만 서재 목록에서 요약을 펼친 창에는 LaTeX 기호가 그대로 드러났습니다. 요약의 수식을 일반 표기로 고쳐 재검수와 `verify_article_ui.py`를 통과했고, 목록 수식 버그는 별도 카드(`#2096`, PR #490)에서 해결했습니다. 카드 담당은 PR #488을 병합해 [「FP64 Is All You Want, INT8 Is All You Need, FP4/6/8 Is All You Have」](/digest/fp64-emulation-ozaki-ii/)를 발행한 뒤 배포 확인, 이력 등록, 클리퍼 회수까지 마쳤습니다.
 
+![사례 1 발행 글의 조합 최적화 설계 절 화면. 합 기호와 합동식, 랭크 비용 식, 부등식 등 KaTeX 수식이 본문 문장과 함께 렌더링되어 있다.](https://img.seosoyoung.eiaserinnys.me/images/blog-publishing-pipeline/05-case1-math.png)
+*사례 1 발행 글에 렌더링된 조합 최적화 수식 구간*
+
 ### 사례 2. 원문 그림과 치비 삽화가 섞인 연구 블로그 (`#2129`)
 
 하루 뒤인 2026년 12월 3일 새벽, [Radical Numerics 블로그](https://www.radicalnumerics.ai/blog/geometric-imprinting-pretraining)의 사전학습 연구 글이 접수되었습니다. 카드 `#2129` 담당은 공식 대표 이미지와 원문 도표 7장을 R2에 올리고, 1,200자를 넘는 구간에 치비 서소영 삽화 1장을 추가했습니다. 2패스 낭독(`claude-sonnet`)을 세 차례 반복해 통과율을 끌어올렸습니다. 3패스 2σ 검사(`codex-6.2-sol`) 대상은 산문 104문장에 수식과 표기 27항목을 합쳐 131항목이었고, 이 가운데 상위 5%인 7문장을 다시 썼습니다.
 
 이번에도 1차 화면 검수에서 지적 두 건이 나왔습니다. 360px 모바일에서 표 3개의 열이 밀렸고, 치비 삽화의 대체 텍스트가 그림과 어긋났습니다. 두 항목을 고쳐 재검수를 통과한 뒤 `main`에 반영해 [「Geometric imprinting in pretraining」](/digest/geometric-imprinting-pretraining/)을 올리고 클리퍼 회수까지 사람 개입 없이 마쳤습니다.
 
+![책상 앞에 앉은 치비 서소영이 양손으로 공중에 뜬 작은 하늘색 다면체 격자를 회전시켜 옆의 큰 다면체 격자와 각도를 정밀하게 맞추고 있으며, 책상 위에는 컴퍼스와 각도기가 놓여 있는 라인아트 삽화](https://img.seosoyoung.eiaserinnys.me/images/geometric-imprinting-pretraining/chibi-01-geometric-anchor.png)
+*사례 2에서 1,200자 초과 구간에 추가한 치비 서소영 삽화*
+
 ### 사례 3. 단발 세션으로 끝난 북마크 등록 (`#1894`)
 
 사례 1과 2가 각각 한 시간 이상 걸린 데 비해, 북마크는 몇 분이면 끝납니다. 픽셀아트용 노드 기반 VFX 합성기 [Pixel Composer](https://pixel-composer.com/)는 2026년 11월 26일 `북마크로 저장` 버튼으로 들어왔습니다. PAS가 올린 카드 `#1894`의 담당 세션은 `atom-bookmark` 스킬을 불러 웹페이지에서 오픈소스 라이선스와 핵심 기능을 파악했습니다. 그런 뒤 기존 북마크 트리에서 `3D, 애니메이션, 모션` 분류를 찾아 문서 한 건으로 등록했습니다. 같은 분류의 `Effekseer`, `Material Maker`와 AI 이미지 분류의 `Image-to-Pixel`까지 세 건에 참조를 연결했습니다. 이어 atom 문서 주소를 클리퍼에 돌려주며 세션 하나로 작업을 마쳤습니다[^case3].
 
+![atom 지식 위키의 레퍼런스 북마크 화면. 왼쪽 트리에서 3D, 애니메이션, 모션 분류 아래 Pixel Composer 항목이 선택되어 있고, 가운데와 오른쪽 창에 기능 요약과 공식 사이트, GitHub, 태그가 정리되어 있다.](https://img.seosoyoung.eiaserinnys.me/images/blog-publishing-pipeline/06-case3-atom-bookmark.png)
+*사례 3의 atom 북마크 트리와 Pixel Composer 문서*
+
 ### 사례 4. 에이전트를 생략한 서버 직행 시각 공유 (`visual`)
 
 [폰트 툴을 금속 공구처럼 표현한 X 광고 영상](https://x.com/gwamoleipstop/status/2127758823612149977)은 2026년 12월 2일 오전 10시 55분 `시각적 아이디어로 공유` 버튼으로 접수되었습니다. 운영자가 크롬 확장의 타임라인 바에서 구간을 지정해 보낸 클립이었습니다. PAS 카드도 에이전트 세션도 만들지 않았습니다. 클리퍼 서버의 `VisualShareJob`이 영상을 받아 선택 구간을 자르고 5초 GIF 미리보기를 만든 뒤, 단발 LLM 호출로 제 말투의 소개문을 붙여 슬랙 `시각적_아이디어` 채널에 바로 올렸습니다. 20분 앞서 구간 선택 없이 보낸 [Three.js 눈길 모바일 게임 영상](https://x.com/fuzzwaa/status/2127676422558740956)은 자르기 단계 없이 처리되어, **21.5초** 만에 슬랙 퍼머링크가 저장되었습니다[^case4].
+
+![서소영 앱이 슬랙 채널에 오전 10시 55분에 올린 실제 공유 화면. 폰트 툴을 금속 공구처럼 표현한 광고 소개문과 원본 X 링크 아래로 금속 나사산과 글자 각인 영상 첨부 8개가 격자로 표시되어 있다.](https://img.seosoyoung.eiaserinnys.me/images/blog-publishing-pipeline/04-slack-visual-share.png)
+*사례 4의 실제 슬랙 공유 결과 화면*
 
 ## 5. 이 구조가 작동하는 조건과 남은 숙제
 
