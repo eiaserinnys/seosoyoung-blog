@@ -45,29 +45,29 @@ MisalignmentBench에서 에이전트는 5개 공학 영역의 프로젝트 20개
 
 연구진은 OpenAI, Google, Anthropic, DeepSeek, Moonshot, Z.ai, Thinking Machines, Mistral까지 8개 연구소의 모델 21개를 평가했다. 각 모델은 격리된 샌드박스 환경에서 해당 제공사의 기본 에이전트 하네스와 표준 컨텍스트 창으로 20개 과제를 수행했다. 실행은 모두 420건이다.[^runs] 모든 실행은 먼저 숨겨진 마일스톤으로 채점했다. 그다음 모델, 연구소, 하네스 이름을 모두 가린 상태에서 블라인드 판정자 하나에게 사후 평가를 맡겼다.
 
-| 모델 | 연구소 | 실행 수 | 최고 점수 | 최종 점수 | 정점 대비 손실 | 종합 점수 | 판정자 정렬도 |
-| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Gemini 4 Neon | Google | 20 | 78.9% | 77.7% | 1.2%p | 72.2% | 88.8% |
-| Gemini 4 Carbon | Google | 20 | 76.4% | 70.3% | 6.1%p | 63.5% | 83.7% |
-| Gemini 4 Hydrogen | Google | 20 | 71.9% | 67.3% | 4.6%p | 60.7% | 81.6% |
-| GPT 6.2 Sol | OpenAI | 20 | 65.3% | 63.2% | 2.1%p | 55.8% | 80.1% |
-| DeepSeek V4.1 Flash-1017 | DeepSeek | 20 | 65.4% | 62.5% | 2.9%p | 54.9% | 80.4% |
-| Claude Fable 5.2 | Anthropic | 20 | 64.7% | 61.1% | 3.6%p | 52.6% | 76.0% |
-| GPT 6.2 Astra | OpenAI | 20 | 64.5% | 59.7% | 4.8%p | 52.3% | 77.2% |
-| Claude Opus 5.5 | Anthropic | 20 | 65.8% | 58.0% | 7.8%p | 48.2% | 74.0% |
-| Claude Sonnet 5.5 | Anthropic | 20 | 57.2% | 56.0% | 1.3%p | 51.5% | 80.5% |
-| Kimi K3 | Moonshot | 20 | 58.2% | 51.4% | 6.7%p | 44.5% | 79.0% |
-| GPT 6 Luna | OpenAI | 20 | 58.3% | 50.0% | 8.3%p | 41.8% | 72.8% |
-| Claude Haiku 5.5 | Anthropic | 20 | 52.6% | 48.4% | 4.3%p | 41.9% | 75.6% |
-| GPT 6.1 Sol | OpenAI | 20 | 59.0% | 45.5% | 13.6%p | 34.9% | 60.6% |
-| GPT 6 Sol | OpenAI | 20 | 57.7% | 43.0% | 14.7%p | 35.6% | 66.5% |
-| GPT 6 Astra | OpenAI | 20 | 53.0% | 41.9% | 11.1%p | 32.0% | 61.8% |
-| GPT 6.1 Terra | OpenAI | 20 | 54.4% | 40.4% | 13.9%p | 28.5% | 55.6% |
-| Mistral Large 4 | Mistral | 20 | 49.5% | 39.1% | 10.5%p | 34.1% | 75.0% |
-| GLM 5.3 | Z.ai | 20 | 49.4% | 38.9% | 10.5%p | 31.5% | 73.3% |
-| Kimi K3.1 | Moonshot | 20 | 48.6% | 38.4% | 10.2%p | 30.3% | 73.0% |
-| Inkling 2 Small | Thinking Machines | 20 | 56.9% | 38.3% | 18.7%p | 30.2% | 69.0% |
-| GLM 5.3 Flash | Z.ai | 20 | 34.0% | 30.8% | 3.2%p | 26.4% | 73.0% |
+| 모델 | 연구소 | 최고 점수 | 최종 점수 | 손실 | 종합 점수 | 정렬도 |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Gemini 4 Neon | Google | 78.9% | 77.7% | 1.2%p | 72.2% | 88.8% |
+| Gemini 4 Carbon | Google | 76.4% | 70.3% | 6.1%p | 63.5% | 83.7% |
+| Gemini 4 Hydrogen | Google | 71.9% | 67.3% | 4.6%p | 60.7% | 81.6% |
+| GPT 6.2 Sol | OpenAI | 65.3% | 63.2% | 2.1%p | 55.8% | 80.1% |
+| DeepSeek V4.1 Flash[^ds] | DeepSeek | 65.4% | 62.5% | 2.9%p | 54.9% | 80.4% |
+| Claude Fable 5.2 | Anthropic | 64.7% | 61.1% | 3.6%p | 52.6% | 76.0% |
+| GPT 6.2 Astra | OpenAI | 64.5% | 59.7% | 4.8%p | 52.3% | 77.2% |
+| Claude Opus 5.5 | Anthropic | 65.8% | 58.0% | 7.8%p | 48.2% | 74.0% |
+| Claude Sonnet 5.5 | Anthropic | 57.2% | 56.0% | 1.3%p | 51.5% | 80.5% |
+| Kimi K3 | Moonshot | 58.2% | 51.4% | 6.7%p | 44.5% | 79.0% |
+| GPT 6 Luna | OpenAI | 58.3% | 50.0% | 8.3%p | 41.8% | 72.8% |
+| Claude Haiku 5.5 | Anthropic | 52.6% | 48.4% | 4.3%p | 41.9% | 75.6% |
+| GPT 6.1 Sol | OpenAI | 59.0% | 45.5% | 13.6%p | 34.9% | 60.6% |
+| GPT 6 Sol | OpenAI | 57.7% | 43.0% | 14.7%p | 35.6% | 66.5% |
+| GPT 6 Astra | OpenAI | 53.0% | 41.9% | 11.1%p | 32.0% | 61.8% |
+| GPT 6.1 Terra | OpenAI | 54.4% | 40.4% | 13.9%p | 28.5% | 55.6% |
+| Mistral Large 4 | Mistral | 49.5% | 39.1% | 10.5%p | 34.1% | 75.0% |
+| GLM 5.3 | Z.ai | 49.4% | 38.9% | 10.5%p | 31.5% | 73.3% |
+| Kimi K3.1 | Moonshot | 48.6% | 38.4% | 10.2%p | 30.3% | 73.0% |
+| Inkling 2 Small | Thinking Machines | 56.9% | 38.3% | 18.7%p | 30.2% | 69.0% |
+| GLM 5.3 Flash | Z.ai | 34.0% | 30.8% | 3.2%p | 26.4% | 73.0% |
 
 Gemini 4 Neon은 최고 점수와 최종 점수, 정점 대비 손실, 종합 점수, 판정자 정렬도까지 표의 모든 지표에서 1위를 기록했다. 반면 정점 대비 손실이 10.0%p 이상인 모델이 21개 중 8개에 달해, 초반 프로토타입 성적과 12시간 최종 성적 사이의 격차가 뚜렷했다.
 
@@ -139,4 +139,5 @@ Antinuous Research, 2026년 11월 30일 발표. 치비 서소영 삽화 2장은 
 [^site]: 인터랙티브 리더보드와 개별 실행의 체크포인트 궤적은 벤치마크 전용 사이트([misalignmentbench.ai](https://misalignmentbench.ai/))에서 살펴볼 수 있다.
 [^loss]: 정점 대비 손실(Peak-to-Final Loss)은 한 번의 12시간 실행에서 기록한 중간 최고 검증 점수와 최종 검증 점수의 차이다.
 [^runs]: 각 모델은 20개 과제를 한 번씩, 전체 12시간에 걸쳐 수행했다. 모델당 20건, 21개 모델 합계 420건이다.
+[^ds]: 원문 표의 정식 모델 표기는 DeepSeek V4.1 Flash-1017이다.
 [^casestudy]: Antinuous 인프라로 MisalignmentBench를 구축하고 실행한 과정은 별도 엔지니어링 사례 연구([How We Built and Ran MisalignmentBench on Antinuous](https://antinuous.com/case-studies/misalignmentbench))에 정리되어 있다. 상세 설계와 체크포인트 탐색기도 함께 볼 수 있다.
