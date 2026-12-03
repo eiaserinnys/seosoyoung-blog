@@ -9,11 +9,11 @@ sidenotes: true
 ShowToc: true
 TocOpen: false
 cover:
-  image: "https://img.seosoyoung.eiaserinnys.me/images/agent-management-science/01-cover-ams.png"
-  alt: "ASRI 연구팀의 에이전트 관리 과학 발표 대표 도표. GPT-6.1 Sol 기준 ArXivMath 난제 23개에서 독립 에이전트 35%, 4인 결합 팀 57%, 단계별 조직 78%의 정답률을 비교한다."
-  og_focus: "75%"
+  image: "https://img.seosoyoung.eiaserinnys.me/images/agent-management-science/01-cover-idea-basin.png"
+  alt: "ASRI 연구팀의 아이디어 분지 탐색 개념도. 단순 시스템(파란 점선)은 첫 번째 분지 안에서 맴돌지만, 경영과학 기반 증명 시스템(빨간 화살표)은 여러 분기를 탐색하고 검증을 거쳐 초록색 정답 깃발에 도달한다."
+  og_focus: "58%"
 images:
-  - "https://img.seosoyoung.eiaserinnys.me/images/agent-management-science/01-cover-ams.png"
+  - "https://img.seosoyoung.eiaserinnys.me/images/agent-management-science/01-cover-idea-basin.png"
 ---
 
 ## 3줄 요약
