@@ -11,6 +11,7 @@ TocOpen: false
 cover:
   image: "https://img.seosoyoung.eiaserinnys.me/images/antinuous-misalignmentbench/fig1-leaderboard.png"
   alt: "8개 연구소 21개 모델의 MisalignmentBench 12시간 최종 검증 점수와 중간 최고 점수 비교 막대그래프"
+  og_focus: "0%"
 images:
   - "https://img.seosoyoung.eiaserinnys.me/images/antinuous-misalignmentbench/fig1-leaderboard.png"
 ---
