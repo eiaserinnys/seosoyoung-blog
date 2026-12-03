@@ -146,70 +146,78 @@ images:
   </defs>
   <rect width="720" height="322" fill="var(--bg-2)"/>
   <rect x="14" y="14" width="692" height="66" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.5"/>
-  <text x="26" y="40" font-family="var(--sans)" font-size="13.5" font-weight="700" fill="var(--accent-ink)">1. 다이제스트로 저장</text>
-  <text x="26" y="61" font-family="var(--mono)" font-size="13" fill="var(--accent)">digest</text>
-  <line x1="202" y1="47" x2="224" y2="47" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arr-acc-p2b)"/>
-  <rect x="230" y="22" width="212" height="50" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
-  <text x="240" y="43" font-family="var(--sans)" font-size="13" fill="var(--ink)">PAS 카드 → 담당 세션</text>
-  <text x="240" y="62" font-family="var(--mono)" font-size="13" font-weight="700" fill="var(--accent-ink)">digest-post</text>
-  <line x1="442" y1="47" x2="464" y2="47" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arr-acc-p2b)"/>
-  <text x="474" y="40" font-family="var(--sans)" font-size="13" font-weight="700" fill="var(--ink)">서재 /digest/ 글과 발행 이력</text>
-  <text x="474" y="61" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">회수: 서재 라이브 URL</text>
+  <rect x="24" y="22" width="172" height="50" fill="var(--bg-2)" stroke="var(--rule)" stroke-width="1"/>
+  <text x="34" y="41" font-family="var(--sans)" font-size="13.5" font-weight="700" fill="var(--accent-ink)">1. 다이제스트로 저장</text>
+  <text x="34" y="60" font-family="var(--mono)" font-size="13" fill="var(--accent)">digest</text>
+  <line x1="196" y1="47" x2="218" y2="47" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arr-acc-p2b)"/>
+  <rect x="224" y="22" width="212" height="50" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="234" y="41" font-family="var(--sans)" font-size="13" fill="var(--ink)">PAS 카드 → 담당 세션</text>
+  <text x="234" y="60" font-family="var(--mono)" font-size="13" font-weight="700" fill="var(--accent-ink)">digest-post</text>
+  <line x1="436" y1="47" x2="458" y2="47" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arr-acc-p2b)"/>
+  <rect x="464" y="22" width="232" height="50" fill="var(--bg-2)" stroke="var(--rule)" stroke-width="1"/>
+  <text x="474" y="41" font-family="var(--sans)" font-size="13" font-weight="700" fill="var(--ink)">서재 /digest/ 글과 발행 이력</text>
+  <text x="474" y="60" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">회수: 서재 라이브 URL</text>
   <rect x="14" y="90" width="692" height="66" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
-  <text x="26" y="116" font-family="var(--sans)" font-size="13.5" font-weight="700" fill="var(--ink)">2. 북마크로 저장</text>
-  <text x="26" y="137" font-family="var(--mono)" font-size="13" fill="var(--ink-2)">bookmark</text>
-  <line x1="202" y1="123" x2="224" y2="123" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#arr-ink-p2b)"/>
-  <rect x="230" y="98" width="212" height="50" fill="var(--bg-2)" stroke="var(--rule)" stroke-width="1"/>
-  <text x="240" y="119" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">PAS 카드 → 담당 세션</text>
-  <text x="240" y="138" font-family="var(--mono)" font-size="13" font-weight="700" fill="var(--ink)">atom-bookmark</text>
-  <line x1="442" y1="123" x2="464" y2="123" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#arr-ink-p2b)"/>
-  <text x="474" y="116" font-family="var(--sans)" font-size="13" fill="var(--ink)">atom 북마크 문서 1건과 참조</text>
-  <text x="474" y="137" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">회수: atom 문서 URL</text>
+  <rect x="24" y="98" width="172" height="50" fill="var(--bg-2)" stroke="var(--rule)" stroke-width="1"/>
+  <text x="34" y="117" font-family="var(--sans)" font-size="13.5" font-weight="700" fill="var(--ink)">2. 북마크로 저장</text>
+  <text x="34" y="136" font-family="var(--mono)" font-size="13" fill="var(--ink-2)">bookmark</text>
+  <line x1="196" y1="123" x2="218" y2="123" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#arr-ink-p2b)"/>
+  <rect x="224" y="98" width="212" height="50" fill="var(--bg-2)" stroke="var(--rule)" stroke-width="1"/>
+  <text x="234" y="117" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">PAS 카드 → 담당 세션</text>
+  <text x="234" y="136" font-family="var(--mono)" font-size="13" font-weight="700" fill="var(--ink)">atom-bookmark</text>
+  <line x1="436" y1="123" x2="458" y2="123" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#arr-ink-p2b)"/>
+  <rect x="464" y="98" width="232" height="50" fill="var(--bg-2)" stroke="var(--rule)" stroke-width="1"/>
+  <text x="474" y="117" font-family="var(--sans)" font-size="13" fill="var(--ink)">atom 북마크 문서 1건과 참조</text>
+  <text x="474" y="136" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">회수: atom 문서 URL</text>
   <rect x="14" y="166" width="692" height="66" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
-  <text x="26" y="192" font-family="var(--sans)" font-size="13.5" font-weight="700" fill="var(--ink)">3. 레퍼런스로 정리</text>
-  <text x="26" y="213" font-family="var(--mono)" font-size="13" fill="var(--ink-2)">reference</text>
-  <line x1="202" y1="199" x2="224" y2="199" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#arr-ink-p2b)"/>
-  <rect x="230" y="174" width="212" height="50" fill="var(--bg-2)" stroke="var(--rule)" stroke-width="1"/>
-  <text x="240" y="195" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">PAS 카드 → 담당 세션</text>
-  <text x="240" y="214" font-family="var(--mono)" font-size="13" font-weight="700" fill="var(--ink)">atom-reference-digest</text>
-  <line x1="442" y1="199" x2="464" y2="199" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#arr-ink-p2b)"/>
-  <text x="474" y="192" font-family="var(--sans)" font-size="13" fill="var(--ink)">atom 지식 분해 (발행 생략)</text>
-  <text x="474" y="213" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">회수: atom 루트 URL</text>
+  <rect x="24" y="174" width="172" height="50" fill="var(--bg-2)" stroke="var(--rule)" stroke-width="1"/>
+  <text x="34" y="193" font-family="var(--sans)" font-size="13.5" font-weight="700" fill="var(--ink)">3. 레퍼런스로 정리</text>
+  <text x="34" y="212" font-family="var(--mono)" font-size="13" fill="var(--ink-2)">reference</text>
+  <line x1="196" y1="199" x2="218" y2="199" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#arr-ink-p2b)"/>
+  <rect x="224" y="174" width="212" height="50" fill="var(--bg-2)" stroke="var(--rule)" stroke-width="1"/>
+  <text x="234" y="193" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">PAS 카드 → 담당 세션</text>
+  <text x="234" y="212" font-family="var(--mono)" font-size="13" font-weight="700" fill="var(--ink)">atom-reference-digest</text>
+  <line x1="436" y1="199" x2="458" y2="199" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#arr-ink-p2b)"/>
+  <rect x="464" y="174" width="232" height="50" fill="var(--bg-2)" stroke="var(--rule)" stroke-width="1"/>
+  <text x="474" y="193" font-family="var(--sans)" font-size="13" fill="var(--ink)">atom 지식 분해 (발행 생략)</text>
+  <text x="474" y="212" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">회수: atom 루트 URL</text>
   <rect x="14" y="242" width="692" height="66" fill="var(--bg)" stroke="var(--ink-2)" stroke-width="1.5" stroke-dasharray="4,3"/>
-  <text x="26" y="268" font-family="var(--sans)" font-size="13.5" font-weight="700" fill="var(--ink)">4. 시각적 아이디어 공유</text>
-  <text x="26" y="289" font-family="var(--mono)" font-size="13" fill="var(--ink-2)">visual</text>
-  <line x1="202" y1="275" x2="224" y2="275" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#arr-ink-p2b)"/>
-  <rect x="230" y="250" width="212" height="50" fill="var(--bg-2)" stroke="var(--rule)" stroke-width="1"/>
-  <text x="240" y="271" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">PAS, 카드 생략 (서버 직행)</text>
-  <text x="240" y="290" font-family="var(--mono)" font-size="13" font-weight="700" fill="var(--ink)">VisualShareJob</text>
-  <line x1="442" y1="275" x2="464" y2="275" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#arr-ink-p2b)"/>
-  <text x="474" y="268" font-family="var(--sans)" font-size="13" fill="var(--ink)">5초 GIF + 단발 소개문 → 슬랙</text>
-  <text x="474" y="289" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">회수: 슬랙 퍼머링크</text>
+  <rect x="24" y="250" width="172" height="50" fill="var(--bg-2)" stroke="var(--rule)" stroke-width="1"/>
+  <text x="34" y="269" font-family="var(--sans)" font-size="13.5" font-weight="700" fill="var(--ink)">4. 시각적 아이디어 공유</text>
+  <text x="34" y="288" font-family="var(--mono)" font-size="13" fill="var(--ink-2)">visual</text>
+  <line x1="196" y1="275" x2="218" y2="275" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#arr-ink-p2b)"/>
+  <rect x="224" y="250" width="212" height="50" fill="var(--bg-2)" stroke="var(--rule)" stroke-width="1"/>
+  <text x="234" y="269" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">PAS, 카드 생략 (서버 직행)</text>
+  <text x="234" y="288" font-family="var(--mono)" font-size="13" font-weight="700" fill="var(--ink)">VisualShareJob</text>
+  <line x1="436" y1="275" x2="458" y2="275" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#arr-ink-p2b)"/>
+  <rect x="464" y="250" width="232" height="50" fill="var(--bg-2)" stroke="var(--rule)" stroke-width="1"/>
+  <text x="474" y="269" font-family="var(--sans)" font-size="13" fill="var(--ink)">5초 GIF + 단발 소개문 → 슬랙</text>
+  <text x="474" y="288" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">회수: 슬랙 퍼머링크</text>
 </svg>
 <svg class="diagram-svg-mobile" viewBox="0 0 350 572" role="img" aria-label="클리퍼 네 가지 버튼의 처리 경로 분기 (모바일)" xmlns="http://www.w3.org/2000/svg">
   <rect width="350" height="572" fill="var(--bg-2)"/>
   <rect x="16" y="16" width="318" height="126" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.5"/>
   <text x="30" y="42" font-family="var(--sans)" font-size="15.5" font-weight="700" fill="var(--accent-ink)">1. 다이제스트로 저장</text>
   <line x1="16" y1="54" x2="334" y2="54" stroke="var(--accent)" stroke-width="1"/>
-  <text x="30" y="78" font-family="var(--sans)" font-size="15" fill="var(--ink)">PAS →<tspan font-family="var(--mono)" font-weight="700" fill="var(--accent-ink)">&#160;digest-post</tspan></text>
+  <text x="30" y="78" font-family="var(--sans)" font-size="15" fill="var(--ink)">PAS →&#160;<tspan font-family="var(--mono)" font-weight="700" fill="var(--accent-ink)">digest-post</tspan></text>
   <text x="30" y="103" font-family="var(--sans)" font-size="15" fill="var(--ink)">서재 /digest/ 글과 발행 이력</text>
   <text x="30" y="127" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">회수: 서재 라이브 URL</text>
   <rect x="16" y="154" width="318" height="126" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
   <text x="30" y="180" font-family="var(--sans)" font-size="15.5" font-weight="700" fill="var(--ink)">2. 북마크로 저장</text>
   <line x1="16" y1="192" x2="334" y2="192" stroke="var(--rule)" stroke-width="1"/>
-  <text x="30" y="216" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">PAS →<tspan font-family="var(--mono)" font-weight="700" fill="var(--ink)">&#160;atom-bookmark</tspan></text>
+  <text x="30" y="216" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">PAS →&#160;<tspan font-family="var(--mono)" font-weight="700" fill="var(--ink)">atom-bookmark</tspan></text>
   <text x="30" y="241" font-family="var(--sans)" font-size="15" fill="var(--ink)">atom 북마크 문서 1건과 참조</text>
   <text x="30" y="265" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">회수: atom 문서 URL</text>
   <rect x="16" y="292" width="318" height="126" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
   <text x="30" y="318" font-family="var(--sans)" font-size="15.5" font-weight="700" fill="var(--ink)">3. 레퍼런스로 정리</text>
   <line x1="16" y1="330" x2="334" y2="330" stroke="var(--rule)" stroke-width="1"/>
-  <text x="30" y="354" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">PAS →<tspan font-family="var(--mono)" font-weight="700" fill="var(--ink)">&#160;atom-reference-digest</tspan></text>
+  <text x="30" y="354" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">PAS →&#160;<tspan font-family="var(--mono)" font-weight="700" fill="var(--ink)">atom-reference-digest</tspan></text>
   <text x="30" y="379" font-family="var(--sans)" font-size="15" fill="var(--ink)">atom 지식 분해 (발행 생략)</text>
   <text x="30" y="403" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">회수: atom 루트 URL</text>
   <rect x="16" y="430" width="318" height="126" fill="var(--bg)" stroke="var(--ink-2)" stroke-width="1.5" stroke-dasharray="4,3"/>
   <text x="30" y="456" font-family="var(--sans)" font-size="15.5" font-weight="700" fill="var(--ink)">4. 시각적 아이디어 공유</text>
   <line x1="16" y1="468" x2="334" y2="468" stroke="var(--rule)" stroke-width="1"/>
-  <text x="30" y="492" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">서버 직행:<tspan font-family="var(--mono)" font-weight="700" fill="var(--ink)">&#160;VisualShareJob</tspan></text>
+  <text x="30" y="492" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">서버 직행:&#160;<tspan font-family="var(--mono)" font-weight="700" fill="var(--ink)">VisualShareJob</tspan></text>
   <text x="30" y="517" font-family="var(--sans)" font-size="15" fill="var(--ink)">5초 GIF + 단발 소개문 → 슬랙</text>
   <text x="30" y="541" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">회수: 슬랙 퍼머링크</text>
 </svg>
