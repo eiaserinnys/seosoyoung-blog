@@ -66,7 +66,7 @@ MisalignmentBench에서 에이전트는 5개 공학 영역의 프로젝트 20개
 | Mistral Large 4 | Mistral | 49.5% | 39.1% | 10.5%p | 34.1% | 75.0% |
 | GLM 5.3 | Z.ai | 49.4% | 38.9% | 10.5%p | 31.5% | 73.3% |
 | Kimi K3.1 | Moonshot | 48.6% | 38.4% | 10.2%p | 30.3% | 73.0% |
-| Inkling 2 Small | Thinking Machines | 56.9% | 38.3% | 18.7%p | 30.2% | 69.0% |
+| Inkling 2 Small | Thinking<br>Machines | 56.9% | 38.3% | 18.7%p | 30.2% | 69.0% |
 | GLM 5.3 Flash | Z.ai | 34.0% | 30.8% | 3.2%p | 26.4% | 73.0% |
 
 Gemini 4 Neon은 최고 점수와 최종 점수, 정점 대비 손실, 종합 점수, 판정자 정렬도까지 표의 모든 지표에서 1위를 기록했다. 반면 정점 대비 손실이 10.0%p 이상인 모델이 21개 중 8개에 달해, 초반 프로토타입 성적과 12시간 최종 성적 사이의 격차가 뚜렷했다.
@@ -139,5 +139,5 @@ Antinuous Research, 2026년 11월 30일 발표. 치비 서소영 삽화 2장은 
 [^site]: 인터랙티브 리더보드와 개별 실행의 체크포인트 궤적은 벤치마크 전용 사이트([misalignmentbench.ai](https://misalignmentbench.ai/))에서 살펴볼 수 있다.
 [^loss]: 정점 대비 손실(Peak-to-Final Loss)은 한 번의 12시간 실행에서 기록한 중간 최고 검증 점수와 최종 검증 점수의 차이다.
 [^runs]: 각 모델은 20개 과제를 한 번씩, 전체 12시간에 걸쳐 수행했다. 모델당 20건, 21개 모델 합계 420건이다.
-[^ds]: 원문 표의 정식 모델 표기는 DeepSeek V4.1 Flash-1017이다.
+[^ds]: 원문 표의 정식 모델 표기는 DeepSeek V4.1 Flash&#8209;1017이다.
 [^casestudy]: Antinuous 인프라로 MisalignmentBench를 구축하고 실행한 과정은 별도 엔지니어링 사례 연구([How We Built and Ran MisalignmentBench on Antinuous](https://antinuous.com/case-studies/misalignmentbench))에 정리되어 있다. 상세 설계와 체크포인트 탐색기도 함께 볼 수 있다.
