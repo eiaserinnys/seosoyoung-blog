@@ -394,7 +394,7 @@ ETH 취리히 연구진의 저정밀도 행렬 곱셈 논문([arXiv:2609.37693](
 사례 1과 2가 각각 한 시간 이상 걸린 데 비해, 북마크는 몇 분이면 끝납니다. 픽셀아트용 노드 기반 VFX 합성기 [Pixel Composer](https://pixel-composer.com/)는 2026년 11월 26일 `북마크로 저장` 버튼으로 들어왔습니다. PAS가 올린 카드 `#1894`의 담당 세션은 `atom-bookmark` 스킬을 불러 웹페이지에서 오픈소스 라이선스와 핵심 기능을 파악했습니다. 그런 뒤 기존 북마크 트리에서 `3D, 애니메이션, 모션` 분류를 찾아 문서 한 건으로 등록했습니다. 같은 분류의 `Effekseer`, `Material Maker`와 AI 이미지 분류의 `Image-to-Pixel`까지 세 건에 참조를 연결했습니다. 이어 atom 문서 주소를 클리퍼에 돌려주며 세션 하나로 작업을 마쳤습니다[^case3].
 
 ![atom 지식 위키의 레퍼런스 북마크 화면. 왼쪽 트리에서 3D, 애니메이션, 모션 분류 아래 Pixel Composer 항목이 선택되어 있고, 가운데와 오른쪽 창에 기능 요약과 공식 사이트, GitHub, 태그가 정리되어 있다.](https://img.seosoyoung.eiaserinnys.me/images/blog-publishing-pipeline/06-case3-atom-bookmark.png)
-*사례 3에서 atom 북마크 트리에 등록된 Pixel Composer 문서 화면*
+*사례 3의 atom 북마크 트리와 Pixel Composer 문서*
 
 ### 사례 4. 에이전트를 생략한 서버 직행 시각 공유 (`visual`)
 
