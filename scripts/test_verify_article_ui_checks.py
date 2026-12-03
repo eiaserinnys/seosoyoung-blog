@@ -452,6 +452,38 @@ class ArticleUiChecksTest(unittest.TestCase):
         entries = [e for e in a11_checks("/posts/x/", config) if "displayMath" in e["detail"]]
         self.assertTrue(entries[0]["ok"])
 
+    def test_settle_proceeds_when_a_request_never_finishes(self):
+        import io
+        import time
+        from contextlib import redirect_stdout
+
+        from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
+        from verify_article_ui import open_context, settle
+
+        context = open_context(self.browser, 375, 400, 1, "light")
+        page = context.new_page()
+        held = []
+        hanging_url = "http://settle.test/hang"
+        try:
+            page.route("http://settle.test/", lambda route: route.fulfill(
+                content_type="text/html", body="<p>ok</p><script>fetch('/hang')</script>"))
+            page.route(hanging_url, lambda route: held.append(route))
+            page.goto("http://settle.test/", wait_until="load")
+            with self.assertRaises(PlaywrightTimeoutError):
+                page.wait_for_load_state("networkidle", timeout=2000)
+            self.assertEqual(len(held), 1)
+
+            output = io.StringIO()
+            started = time.monotonic()
+            with redirect_stdout(output):
+                settle(page, network_timeout_ms=500)
+            self.assertLess(time.monotonic() - started, 10)
+            self.assertIn(hanging_url, output.getvalue())
+        finally:
+            for route in held:
+                route.abort()
+            context.close()
+
     def test_settle_waits_only_for_visible_images_and_is_bounded(self):
         import time
 

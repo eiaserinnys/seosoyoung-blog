@@ -25,7 +25,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from PIL import Image
-from playwright.sync_api import Error as PlaywrightError, sync_playwright
+from playwright.sync_api import Error as PlaywrightError, TimeoutError as PlaywrightTimeoutError, sync_playwright
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from verify_article_ui_checks import (
@@ -854,6 +854,8 @@ def free_port():
 
 
 SETTLE_IMAGE_TIMEOUT_MS = 8000
+SETTLE_NETWORK_TIMEOUT_MS = 8000
+SETTLE_FONT_TIMEOUT_MS = 8000
 
 
 SETTLE_IMAGES_JS = r"""
@@ -878,8 +880,7 @@ SETTLE_IMAGES_JS = r"""
 """
 
 
-def settle(page, image_timeout_ms=SETTLE_IMAGE_TIMEOUT_MS):
-    # 스크롤 간격을 뷰포트 높이 이하로 두어 페이지의 모든 구간이 화면에 한 번씩 들어오게 한다.
+def settle(page, image_timeout_ms=SETTLE_IMAGE_TIMEOUT_MS, network_timeout_ms=SETTLE_NETWORK_TIMEOUT_MS):
     step = max(1, int(page.evaluate("window.innerHeight") or 1))
     y = 0
     h = page.evaluate("document.documentElement.scrollHeight")
@@ -888,13 +889,22 @@ def settle(page, image_timeout_ms=SETTLE_IMAGE_TIMEOUT_MS):
         page.wait_for_timeout(40)
         y += step
         h = page.evaluate("document.documentElement.scrollHeight")
-    page.wait_for_load_state("networkidle")
-    # 그려지는 이미지만 기다리고 전체에 한도를 둔다. 한도에 걸리면 남은 수를 알리고 진행한다.
+    try:
+        page.wait_for_load_state("networkidle", timeout=network_timeout_ms)
+    except PlaywrightTimeoutError:
+        requests = getattr(page.context, "_settle_pending_requests", ())
+        urls = [request.url for request in list(requests)[:5]]
+        print(f"settle: {page.url} networkidle {network_timeout_ms}ms 초과, 미완료 요청: {urls}", flush=True)
     pending = page.evaluate(SETTLE_IMAGES_JS, image_timeout_ms)
     if pending:
         print(f"settle: 그려지는 이미지 {pending}장이 {image_timeout_ms}ms 안에 로드되지 않아 넘어갑니다.",
               flush=True)
-    page.evaluate("document.fonts.ready")
+    fonts_timed_out = page.evaluate("""limitMs => Promise.race([
+      document.fonts.ready.then(() => false),
+      new Promise(resolve => setTimeout(() => resolve(true), limitMs))
+    ])""", SETTLE_FONT_TIMEOUT_MS)
+    if fonts_timed_out:
+        print(f"settle: {page.url} 글꼴 로드가 {SETTLE_FONT_TIMEOUT_MS}ms를 초과해 넘어갑니다.", flush=True)
     page.evaluate("window.scrollTo(0, 0)")
     page.wait_for_timeout(1000)
 
@@ -1004,7 +1014,11 @@ def open_context(browser, width, height, dpr, scheme, touch=False):
         has_touch=(width < 500 or touch),
         reduced_motion="reduce",
     )
-    # 분석 비콘은 연결 없는 환경에서 load 이벤트를 막는다. 화면과 무관하다.
+    pending_requests = set()
+    ctx._settle_pending_requests = pending_requests
+    ctx.on("request", lambda request: pending_requests.add(request))
+    ctx.on("requestfinished", lambda request: pending_requests.discard(request))
+    ctx.on("requestfailed", lambda request: pending_requests.discard(request))
     ctx.route("https://umami.eiaserinnys.me/**", lambda route: route.abort())
     return ctx
 
