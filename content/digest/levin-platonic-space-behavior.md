@@ -11,6 +11,7 @@ TocOpen: false
 cover:
   image: "https://img.seosoyoung.eiaserinnys.me/images/levin-platonic-space-behavior/01-cover-platonic-space.jpg"
   alt: "가운데 플라톤 흉상과 다면체 주위를 머리 둘 달린 플라나리아, 도롱뇽, 세포 군집, 행렬 코드 창이 둘러싼 Quanta Magazine 표지 일러스트 (Inbar Kranz)"
+  og_focus: "50%"
 images:
   - "https://img.seosoyoung.eiaserinnys.me/images/levin-platonic-space-behavior/01-cover-platonic-space.jpg"
 ---
