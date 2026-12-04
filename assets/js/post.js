@@ -361,6 +361,36 @@
               item.firstTexts.forEach(function (f) { f.node.data = f.plain; });
             }
           }
+          if (!sticky && !isNaN(fontSize)) {
+            var currentWidth = item.table.getBoundingClientRect().width;
+            var low = item.wrapper.clientWidth + 1;
+            if (currentWidth > low) {
+              var wasExpanded = item.wrapper.classList.contains("is-expanded");
+              var savedWidth = item.table.style.getPropertyValue("--table-expanded-width");
+              var savedPriority = item.table.style.getPropertyPriority("--table-expanded-width");
+              var high = currentWidth;
+              var best = 0;
+              for (var i = 0; i < 16; i++) {
+                var mid = (low + high) / 2;
+                item.wrapper.classList.add("is-expanded");
+                item.table.style.setProperty("--table-expanded-width", mid + "px");
+                if (trySticky() && item.table.getBoundingClientRect().width <= mid + 1) {
+                  best = mid;
+                  low = mid;
+                } else {
+                  high = mid;
+                }
+              }
+              if (best > item.wrapper.clientWidth + 1) {
+                item.table.style.setProperty("--table-expanded-width", Math.floor(best) + "px");
+                sticky = trySticky();
+              } else {
+                item.wrapper.classList.toggle("is-expanded", wasExpanded);
+                if (savedWidth) item.table.style.setProperty("--table-expanded-width", savedWidth, savedPriority);
+                else item.table.style.removeProperty("--table-expanded-width");
+              }
+            }
+          }
         }
         item.wrapper.classList.toggle("is-sticky-first", sticky);
         syncHeader(item);
