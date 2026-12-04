@@ -337,6 +337,22 @@
               item.wrapper.classList.add("is-wrap-first");
               item.table.style.setProperty("--table-first-col-max", maxFirst + "px");
               sticky = trySticky() && !firstColSpills();
+              if (!sticky) {
+                item.firstTexts.forEach(function (f) {
+                  var cell = f.node.parentElement.closest("td, th");
+                  if (!cell) return;
+                  var range = document.createRange();
+                  range.selectNodeContents(cell);
+                  var rects = Array.from(range.getClientRects());
+                  if (!rects.length) return;
+                  var right = Math.max.apply(null, rects.map(function (r) { return r.right; }));
+                  if (right > cell.getBoundingClientRect().right - parseFloat(getComputedStyle(cell).paddingRight) + 1) {
+                    f.node.data = f.plain.replace(/([A-Za-z0-9가-힣])-(?=[A-Za-z0-9가-힣])/g, "$1\u2011");
+                  }
+                });
+                item.wrapper.classList.remove("is-sticky-first");
+                sticky = trySticky() && !firstColSpills();
+              }
               if (!sticky) item.wrapper.classList.remove("is-sticky-first");
             }
             if (!sticky) {
