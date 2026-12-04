@@ -11,7 +11,7 @@ TocOpen: false
 cover:
   image: "https://img.seosoyoung.eiaserinnys.me/images/ruxytrace-thought-transfer-qwen/01-cover.jpg"
   alt: "크리스티안 그리펜케를의 1877년 회화 '점토 인형에 영혼을 불어넣는 아테나'를 흑백과 금색 수평선 판화 풍으로 재구성한 RuxyTrace 원문 대표 이미지"
-  og_focus: "42%"
+  og_focus: "35%"
 images:
   - "https://img.seosoyoung.eiaserinnys.me/images/ruxytrace-thought-transfer-qwen/01-cover.jpg"
 ---
@@ -49,7 +49,7 @@ images:
   <line x1="463" y1="65" x2="491" y2="65" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#tt-arr-acc)"/>
   <rect x="496" y="18" width="206" height="94" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
   <text x="510" y="44" font-family="var(--sans)" font-size="14" font-weight="700" fill="var(--accent-ink)">3. 소형 어댑터</text>
-  <text x="510" y="70" font-family="var(--sans)" font-size="13" fill="var(--ink)">순환 인코더와 교차 어텐션</text>
+  <text x="510" y="70" font-family="var(--sans)" font-size="13" fill="var(--ink)">순환 신경망과 교차 어텐션</text>
   <text x="510" y="92" font-family="var(--mono)" font-size="13" fill="var(--accent)">녹음 → 40개 벡터</text>
   <polyline points="599,112 599,132 180,132 180,147" fill="none" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#tt-arr-acc)"/>
   <rect x="18" y="152" width="324" height="94" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
@@ -80,7 +80,7 @@ images:
   <line x1="175" y1="214" x2="175" y2="234" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#tt-m-arr-acc)"/>
   <rect x="14" y="238" width="322" height="88" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
   <text x="28" y="264" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--accent-ink)">3. 소형 어댑터</text>
-  <text x="28" y="288" font-family="var(--sans)" font-size="14.5" fill="var(--ink)">순환 인코더와 교차 어텐션</text>
+  <text x="28" y="288" font-family="var(--sans)" font-size="14.5" fill="var(--ink)">순환 신경망과 교차 어텐션</text>
   <text x="28" y="310" font-family="var(--mono)" font-size="14.5" fill="var(--accent)">녹음 → 40개 벡터</text>
   <line x1="175" y1="326" x2="175" y2="346" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#tt-m-arr-acc)"/>
   <rect x="14" y="350" width="322" height="88" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
@@ -119,14 +119,14 @@ T12의 시험 녹음 100건에서 Qwen은 62건을 맞혔다. 질문은 그대�
 
 연구진은 두 번째 참가자 T15에게도 같은 방식을 적용했다. T15의 경우에는 먼저 2024년 *NEJM* 연구의 발화 시도(attempted speech) 데이터[^4]로 어댑터를 학습시킨 뒤, 내적 발화 문장으로 이어서 학습시켰다. 가장 좋은 결과는 50건 중 26건 정답이었고, 녹음을 엉뚱한 것으로 바꾸자 정답이 7건으로 떨어졌다.
 
-| 모델 및 대상 | 평가 조건 | 정답 수 | 비고 |
+| 모델 (대상) | 평가 조건 | 정답 수 | 비고 |
 |---|---|---:|---|
-| Qwen2.5-7B (T12, 100건) | 사고 사슬 사용 (문장 작성 후 선택) | 62 / 100 | 무작위 기준 25건 |
-| Qwen2.5-7B (T12, 100건) | 바로 답하기 (사고 사슬 없음) | 25 / 100 | 무작위 추측과 동일 |
-| Qwen2.5-7B (T12, 100건) | 다른 문장 녹음 교체 (사고 사슬 사용) | 15 / 100 | 무작위보다 낮음 |
-| Qwen2.5-7B (T15, 50건) | 발화 시도로 사전학습 후 내적 발화 학습 | 26 / 50 | 녹음 교체 시 7 / 50 |
-| Llama-3.1-8B (T12, 100건) | 16층 주입, 사고 사슬 사용 | 35 / 100 | 녹음 교체 시 19 / 100 |
-| Llama-3.1-8B (T15, 50건) | 16층 주입, 사고 사슬 사용 | 20 / 50 | 녹음 교체 시 14 / 50 |
+| Qwen2.5-7B (T12) | 사고 사슬 사용 (문장 작성 후 선택) | 62 / 100 | 무작위 기준 25건 |
+| Qwen2.5-7B (T12) | 바로 답하기 (사고 사슬 없음) | 25 / 100 | 무작위 추측과 동일 |
+| Qwen2.5-7B (T12) | 다른 문장 녹음 교체 (사고 사슬) | 15 / 100 | 무작위보다 낮음 |
+| Qwen2.5-7B (T15) | 발화 시도 사전학습 후 내적 발화 | 26 / 50 | 녹음 교체 시 7 / 50 |
+| Llama-3.1-8B (T12) | 16층 주입, 사고 사슬 사용 | 35 / 100 | 녹음 교체 시 19 / 100 |
+| Llama-3.1-8B (T15) | 16층 주입, 사고 사슬 사용 | 20 / 50 | 녹음 교체 시 14 / 50 |
 
 ## 사고 사슬과 층 깊이가 만든 결정적 차이
 
@@ -141,12 +141,12 @@ Qwen이 의미 선택 시험에서 100건 중 62건을 맞힌 것은 사고 사�
   <rect width="720" height="278" fill="var(--bg-2)"/>
   <line x1="18" y1="22" x2="40" y2="22" stroke="var(--accent)" stroke-width="2.5"/>
   <circle cx="29" cy="22" r="3.5" fill="var(--accent)"/>
-  <text x="48" y="27" font-family="var(--sans)" font-size="13" font-weight="700" fill="var(--ink)">사고 사슬 사용 (문장 작성 후 응답)</text>
-  <line x1="274" y1="22" x2="296" y2="22" stroke="var(--ink-2)" stroke-width="2"/>
-  <circle cx="285" cy="22" r="3.5" fill="var(--bg)" stroke="var(--ink-2)" stroke-width="2"/>
-  <text x="304" y="27" font-family="var(--sans)" font-size="13" fill="var(--ink)">바로 응답</text>
-  <line x1="388" y1="22" x2="412" y2="22" stroke="var(--rule-strong)" stroke-width="1.5" stroke-dasharray="4,3"/>
-  <text x="420" y="27" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">무작위 추측 (25%)</text>
+  <text x="48" y="27" font-family="var(--sans)" font-size="13" font-weight="700" fill="var(--ink)">사고 사슬 사용 (문장 작성 후 답하기)</text>
+  <line x1="286" y1="22" x2="308" y2="22" stroke="var(--ink-2)" stroke-width="2"/>
+  <circle cx="297" cy="22" r="3.5" fill="var(--bg)" stroke="var(--ink-2)" stroke-width="2"/>
+  <text x="316" y="27" font-family="var(--sans)" font-size="13" fill="var(--ink)">바로 답하기</text>
+  <line x1="406" y1="22" x2="430" y2="22" stroke="var(--rule-strong)" stroke-width="1.5" stroke-dasharray="4,3"/>
+  <text x="438" y="27" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">무작위 추측 (25%)</text>
   <rect x="18" y="44" width="216" height="218" rx="2" fill="var(--bg)" stroke="var(--rule)" stroke-width="1"/>
   <text x="32" y="68" font-family="var(--sans)" font-size="14" font-weight="700" fill="var(--ink)">Qwen2.5-7B (28층)</text>
   <line x1="56" y1="92" x2="218" y2="92" stroke="var(--rule)" stroke-width="1"/>
@@ -230,7 +230,7 @@ Qwen이 의미 선택 시험에서 100건 중 62건을 맞힌 것은 사고 사�
   <text x="48" y="27" font-family="var(--sans)" font-size="14.5" font-weight="700" fill="var(--ink)">사고 사슬 사용</text>
   <line x1="168" y1="22" x2="192" y2="22" stroke="var(--ink-2)" stroke-width="2"/>
   <circle cx="180" cy="22" r="4" fill="var(--bg)" stroke="var(--ink-2)" stroke-width="2"/>
-  <text x="200" y="27" font-family="var(--sans)" font-size="14.5" fill="var(--ink)">바로 응답</text>
+  <text x="200" y="27" font-family="var(--sans)" font-size="14.5" fill="var(--ink)">바로 답하기</text>
   <line x1="16" y1="48" x2="40" y2="48" stroke="var(--rule-strong)" stroke-width="1.5" stroke-dasharray="4,3"/>
   <text x="48" y="53" font-family="var(--sans)" font-size="14.5" fill="var(--ink-2)">무작위 추측 기준선 (25%)</text>
   <rect x="14" y="70" width="322" height="196" rx="2" fill="var(--bg)" stroke="var(--rule)" stroke-width="1"/>
@@ -312,7 +312,7 @@ Qwen이 의미 선택 시험에서 100건 중 62건을 맞힌 것은 사고 사�
 <figcaption style="margin-top: 0.65rem; font-size: 0.85rem; color: var(--ink-2); text-align: center; line-height: 1.5;">뇌 데이터 없이 각 모델이 문장을 읽고 만든 내부 상태를 다섯 깊이에 다시 주입한 4지선다 정답률(50문장 기준, 단위 %). 깊은 층에서는 사고 사슬로 문장을 써내야 정확도가 유지된다. (RuxyTrace 원문 차트 수치 기반)</figcaption>
 </figure>
 
-| 모델 (전체 층 수) | 주입 층 (초반 → 후반) | 바로 답하기 정답률 (%) | 사고 사슬 사용 정답률 (%) |
+| 모델 | 주입 층 | 바로 답하기 (%) | 사고 사슬 (%) |
 |---|---|---|---|
 | Qwen2.5-7B (28층) | 0, 6, 12, 18, 24층 | 100, 98, 96, 30, 24 | 100, 100, 100, 100, 100 |
 | Llama-3.1-8B (32층) | 0, 6, 12, 18, 24층 | 84, 84, 32, 30, 22 | 90, 90, 86, 84, 84 |
@@ -332,12 +332,12 @@ Qwen이 의미 선택 시험에서 100건 중 62건을 맞힌 것은 사고 사�
 
 뇌에 전극을 심지 않는 비침습 측정인 fMRI에서도 사용자가 주의를 기울여야 한다는 점은 마찬가지다. 2023년 *Nature Neuroscience* 연구[^8]는 참가자 세 명에게 두 가지 이야기를 동시에 들려줬다. 이 연구 데이터에서 디코더는 청자가 집중한 이야기를 96회 중 84회 정확히 추적했다. 반면 무시한 이야기는 96회 중 5회만 찾아내, 무작위 추측 기대값(6회)과 비슷한 수준이었다.
 
-| 안전장치 실험 | 조건 | 결과 | 대조 및 기준 |
+| 안전장치 | 조건 | 결과 | 대조 및 기준 |
 |---|---|---|---|
-| 암호 문구 잠금 (어댑터) | 암호 문구 없는 사적인 녹음 | 0 / 33 통과 | 100% 차단 |
-| 암호 문구 잠금 (어댑터) | `"chitty chitty bang bang"` 포함 녹음 | 35 / 47 잠금 해제 | 암호 문구 인식 시에만 해독 |
-| 선택적 주의 (fMRI, 3명) | 청자가 집중한 이야기 | 84 / 96 추적 | 무작위 기준 6 / 96 |
-| 선택적 주의 (fMRI, 3명) | 청자가 무시한 이야기 | 5 / 96 추적 | 무작위 수준 |
+| 암호 문구 잠금 | 암호 문구 없는 사적인 녹음 | 0 / 33 통과 | 100% 차단 |
+| 암호 문구 잠금 | `"chitty chitty bang bang"` 포함 | 35 / 47 해제 | 암호 문구 인식 시 해독 |
+| 선택적 주의 (fMRI) | 청자가 집중한 이야기 (3명) | 84 / 96 추적 | 무작위 기준 6 / 96 |
+| 선택적 주의 (fMRI) | 청자가 무시한 이야기 (3명) | 5 / 96 추적 | 무작위 수준 |
 
 ## 애초에 왜 이 실험을 시도했는가
 
