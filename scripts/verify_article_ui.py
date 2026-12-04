@@ -2531,7 +2531,7 @@ def run_peek_ops(browser, base_url, build_dir, path):
     payload = json.loads((build_dir / section / slug / 'peek.json').read_text(encoding='utf-8'))
     peek_glob = f'**/{section}/{slug}/peek.json'
     button_sel = f'.pk[data-peek*="/{section}/{slug}/"]'
-    ops = {'slug': slug}
+    ops = {'slug': slug, 'sourceHasDollar': '$' in payload['html']}
 
     def open_list(width, height=900, scheme='light'):
         ctx = open_context(browser, width, height, 1, scheme)
@@ -2676,16 +2676,18 @@ def peek_ops_markdown(ops, command, out_dir, math_flag):
     f, n, ld = ops['focus'], ops['narrow360'], ops['loading']
     pf, kf, rs, ch = ops['peekFetchFail'], ops['katexLoadFail'], ops['resize'], ops['cssHold']
     mark = lambda ok: '통과' if ok else '실패'
+    min_katex = 1 if ops['sourceHasDollar'] else 0
+    katex_note = '' if ops['sourceHasDollar'] else '. 요약 원문에 수식 없음, .katex 요구 해당 없음'
     focus_ok = (f['afterOpen']['isButton'] and f['tabIn']['inPanel'] and f['tabBack']['isButton']
                 and f['afterClose']['isButton'] and f['collapsedHidden'] and not f['tabClosed']['inPanel'])
-    narrow_ok = n['docOverflow'] <= 0 and n['panelOverflow'] <= 0 and n['katexOutside'] == 0 and n['katexCount'] >= 1
-    loading_ok = (ld['busy'] and ld['text'] == '불러오는 중' and not ld['hasDollar'] and ld['katexAfter'] >= 1
-                  and ch['busy'] and ch['katexCount'] == 0 and ch['after']['katexCount'] >= 1
+    narrow_ok = n['docOverflow'] <= 0 and n['panelOverflow'] <= 0 and n['katexOutside'] == 0 and n['katexCount'] >= min_katex
+    loading_ok = (ld['busy'] and ld['text'] == '불러오는 중' and not ld['hasDollar'] and ld['katexAfter'] >= min_katex
+                  and ch['busy'] and ch['katexCount'] == 0 and ch['after']['katexCount'] >= min_katex
                   and ch['after']['visibleMathml'] == 0)
     fail_ok = (pf['hasLink'] and pf['inSummary'] and not pf['busy'] and pf['linkText'] == '전문 읽기'
                and pf['noteText'] == '요약을 불러오지 못했습니다' and pf['retryLoaded']
                and kf['katexCount'] == 0 and kf['visibleMathml'] == 0 and kf['textLength'] > 0 and kf['hasGo'])
-    resize_ok = (all(not v['hidden'] and v['expanded'] == 'true' and v['docOverflow'] <= 0 and v['katex'] >= 1
+    resize_ok = (all(not v['hidden'] and v['expanded'] == 'true' and v['docOverflow'] <= 0 and v['katex'] >= min_katex
                      for v in rs.values())
                  and len({v['scrollY'] for v in rs.values()}) == 1)
     lines = [
@@ -2694,10 +2696,10 @@ def peek_ops_markdown(ops, command, out_dir, math_flag):
         '| 번호 | 결과 | 근거 |', '|---|---|---|',
         f"| 14 | {mark(focus_ok)} | Enter로 펼친 뒤와 접은 뒤 초점이 요약 펼치기 단추에 있음(열기 {f['afterOpen']['isButton']}, 닫기 {f['afterClose']['isButton']}). 수식 렌더 중 초점을 빼앗지 않음 |",
         f"| 15 | {mark(focus_ok)} | 펼친 상태 Tab은 패널 안 `전문 읽기` 링크로 가고(`{f['tabIn']['cls']}`) Shift+Tab은 단추로 돌아옴. 접으면 패널이 hidden({f['collapsedHidden']})이고 Tab이 패널에 들어가지 않음({not f['tabClosed']['inPanel']}). 대화상자, 시트, 팝오버, 메뉴가 없어 Esc는 해당 없음 |",
-        f"| 16 | {mark(narrow_ok)} | 360px 펼친 상태 문서 가로 넘침 {n['docOverflow']}px, 패널 넘침 {n['panelOverflow']}px, 패널 밖으로 나간 .katex {n['katexOutside']}/{n['katexCount']} |",
+        f"| 16 | {mark(narrow_ok)} | 360px 펼친 상태 문서 가로 넘침 {n['docOverflow']}px, 패널 넘침 {n['panelOverflow']}px, 패널 밖으로 나간 .katex {n['katexOutside']}/{n['katexCount']}{katex_note} |",
         f"| 17 | {mark(fail_ok)} | peek.json 요청 실패: 요약 틀 안에 `{pf['noteText']}`와 `전문 읽기`(틀 안 {pf['inSummary']}, 불러오는 중 해제 {not pf['busy']}). 차단을 풀고 접었다 다시 펼치면 다시 불러와 dataset.loaded={pf['retryLoaded']}. KaTeX 스타일시트 실패: 수식 없이 요약 글 {kf['textLength']}자와 링크 유지(.katex {kf['katexCount']}, 보이는 .katex-mathml {kf['visibleMathml']}) |",
-        f"| 18 | {mark(resize_ok)} | 1440 -> 375 -> 1440 사이 창 크기 바꾸기에서 패널 열림 유지, .katex 수 {[v['katex'] for v in rs.values()]}, 가로 넘침 {[v['docOverflow'] for v in rs.values()]}, 스크롤 위치 {[v['scrollY'] for v in rs.values()]} |",
-        f"| 13 | {mark(loading_ok)} | KaTeX 스크립트를 붙잡은 동안 패널은 `{ld['text']}`(busy {ld['busy']})이고 원문 `$` 없음({not ld['hasDollar']}), 놓은 뒤 .katex {ld['katexAfter']}개. 스타일시트만 붙잡으면 busy {ch['busy']}, .katex {ch['katexCount']}개로 기다리고 놓은 뒤 .katex {ch['after']['katexCount']}개, 보이는 .katex-mathml {ch['after']['visibleMathml']}개. 요소 위치와 줄 수는 A28이 화면별로 잼 |",
+        f"| 18 | {mark(resize_ok)} | 1440 -> 375 -> 1440 사이 창 크기 바꾸기에서 패널 열림 유지, .katex 수 {[v['katex'] for v in rs.values()]}, 가로 넘침 {[v['docOverflow'] for v in rs.values()]}, 스크롤 위치 {[v['scrollY'] for v in rs.values()]}{katex_note} |",
+        f"| 13 | {mark(loading_ok)} | KaTeX 스크립트를 붙잡은 동안 패널은 `{ld['text']}`(busy {ld['busy']})이고 원문 `$` 없음({not ld['hasDollar']}), 놓은 뒤 .katex {ld['katexAfter']}개. 스타일시트만 붙잡으면 busy {ch['busy']}, .katex {ch['katexCount']}개로 기다리고 놓은 뒤 .katex {ch['after']['katexCount']}개, 보이는 .katex-mathml {ch['after']['visibleMathml']}개. 요소 위치와 줄 수는 A28이 화면별로 잼{katex_note} |",
         '', '## 대화상자와 줄 안 편집', '',
         '| 대상 | 여는 법 | 첫 초점 | Enter | Esc | 닫은 뒤 초점 |', '|---|---|---|---|---|---|',
         '| 없음 (요약 펼치기는 같은 자리에서 펼쳐지는 패널이며 대화상자, 시트, 팝오버, 메뉴, 줄 안 편집이 아님) | 단추 Enter 또는 클릭 | 단추 유지 | 펼침과 접힘 토글 | 해당 없음 | 단추 유지 |',
