@@ -364,28 +364,36 @@
           }
           if (!sticky && !isNaN(fontSize)) {
             var currentWidth = item.table.getBoundingClientRect().width;
-            var low = item.wrapper.clientWidth + 1;
-            if (currentWidth > low) {
+            var minAllowed = Math.ceil(item.wrapper.clientWidth + 1);
+            if (currentWidth > minAllowed) {
               var wasExpanded = item.wrapper.classList.contains("is-expanded");
               var savedWidth = item.table.style.getPropertyValue("--table-expanded-width");
               var savedPriority = item.table.style.getPropertyPriority("--table-expanded-width");
-              var high = currentWidth;
+              item.wrapper.classList.add("is-expanded");
+              item.table.style.setProperty("--table-expanded-width", minAllowed + "px");
+              var minTableWidth = Math.ceil(item.table.getBoundingClientRect().width);
+              var low = Math.max(minAllowed, minTableWidth);
+              var high = Math.floor(currentWidth);
               var best = 0;
-              for (var i = 0; i < 16; i++) {
-                var mid = (low + high) / 2;
-                item.wrapper.classList.add("is-expanded");
+              while (low <= high) {
+                var mid = Math.floor((low + high) / 2);
                 item.table.style.setProperty("--table-expanded-width", mid + "px");
-                if (trySticky(6) && item.table.getBoundingClientRect().width <= mid + 1) {
+                var measured = item.table.getBoundingClientRect().width;
+                if (measured > mid + 1) {
+                  low = Math.max(mid + 1, Math.ceil(measured));
+                } else if (trySticky(6)) {
                   best = mid;
-                  low = mid;
+                  low = mid + 1;
                 } else {
-                  high = mid;
+                  high = mid - 1;
                 }
               }
-              if (best > item.wrapper.clientWidth + 1) {
-                item.table.style.setProperty("--table-expanded-width", Math.floor(best) + "px");
-                sticky = trySticky(6);
-              } else {
+              if (best > 0) {
+                item.table.style.setProperty("--table-expanded-width", best + "px");
+                sticky = trySticky(6) && item.table.getBoundingClientRect().width <= best + 1;
+              }
+              if (!sticky) {
+                item.wrapper.classList.remove("is-sticky-first");
                 item.wrapper.classList.toggle("is-expanded", wasExpanded);
                 if (savedWidth) item.table.style.setProperty("--table-expanded-width", savedWidth, savedPriority);
                 else item.table.style.removeProperty("--table-expanded-width");
