@@ -50,7 +50,7 @@ images:
   <rect x="496" y="18" width="206" height="94" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
   <text x="510" y="44" font-family="var(--sans)" font-size="14" font-weight="700" fill="var(--accent-ink)">3. 소형 어댑터</text>
   <text x="510" y="70" font-family="var(--sans)" font-size="13" fill="var(--ink)">순환 신경망과 교차 어텐션</text>
-  <text x="510" y="92" font-family="var(--mono)" font-size="13" fill="var(--accent)">녹음 → 40개 벡터</text>
+  <text x="510" y="92" font-family="var(--mono)" font-size="13" fill="var(--accent-ink)">녹음 → 40개 벡터</text>
   <polyline points="599,112 599,132 180,132 180,147" fill="none" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#tt-arr-acc)"/>
   <rect x="18" y="152" width="324" height="94" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
   <text x="34" y="178" font-family="var(--sans)" font-size="14" font-weight="700" fill="var(--accent-ink)">4. Qwen2.5-7B (가중치 고정)</text>
@@ -81,7 +81,7 @@ images:
   <rect x="14" y="238" width="322" height="88" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
   <text x="28" y="264" font-family="var(--sans)" font-size="16" font-weight="700" fill="var(--accent-ink)">3. 소형 어댑터</text>
   <text x="28" y="288" font-family="var(--sans)" font-size="15.5" fill="var(--ink)">순환 신경망과 교차 어텐션</text>
-  <text x="28" y="310" font-family="var(--mono)" font-size="15.5" fill="var(--accent)">녹음 → 40개 벡터</text>
+  <text x="28" y="310" font-family="var(--mono)" font-size="15.5" fill="var(--accent-ink)">녹음 → 40개 벡터</text>
   <line x1="175" y1="326" x2="175" y2="346" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#tt-m-arr-acc)"/>
   <rect x="14" y="350" width="322" height="88" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
   <text x="28" y="376" font-family="var(--sans)" font-size="16" font-weight="700" fill="var(--accent-ink)">4. Qwen2.5-7B (가중치 고정)</text>
