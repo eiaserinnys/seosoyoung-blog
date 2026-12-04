@@ -401,6 +401,10 @@
   width: var(--table-expanded-width);
 }
 
+.table-scroll.is-overflowing.is-fitted > table {
+  width: var(--table-fitted-width);
+}
+
 .table-scroll.is-expanded.is-compact-first > table :is(th, td):first-child {
   width: 100px;
   max-width: 100px;

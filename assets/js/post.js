@@ -223,9 +223,10 @@
 
     function updateOverflow() {
       wrappers.forEach(function (item) {
-        item.wrapper.classList.remove("is-overflowing", "is-sticky-first", "is-expanded", "is-compact-first", "is-wrap-first");
+        item.wrapper.classList.remove("is-overflowing", "is-sticky-first", "is-expanded", "is-fitted", "is-compact-first", "is-wrap-first");
         item.wrapper.classList.toggle("is-math-table", isMathOnlyTable(item.table, item.cols));
         item.table.style.removeProperty("--table-expanded-width");
+        item.table.style.removeProperty("--table-fitted-width");
         item.table.style.removeProperty("--table-first-col-max");
         item.firstTexts.forEach(function (f) { if (f.node.data !== f.plain) f.node.data = f.plain; });
       });
@@ -283,7 +284,8 @@
         // 2칸 표는 값 열이 좁은 창으로만 보여 읽기 나빠지므로 고정하지 않는다.
         if (overflowing && item.cols >= 3 && item.wrapper.clientWidth > 0) {
           var fontSize = parseFloat(getComputedStyle(item.table).fontSize);
-          var trySticky = function () {
+          var trySticky = function (lastGap) {
+            lastGap = lastGap || 0;
             item.wrapper.classList.remove("is-sticky-first");
             var width = firstColumnWidth(item.table);
             var ok = width !== null && !isNaN(fontSize)
@@ -298,9 +300,9 @@
               var st = getComputedStyle(cell);
               var cellWidth = cell.getBoundingClientRect().width;
               var need = index === restCells.length - 1
-                ? cellWidth - parseFloat(st.paddingInlineStart)
+                ? cellWidth - parseFloat(st.paddingInlineStart) + lastGap
                 : cellWidth - parseFloat(st.paddingInlineStart) - parseFloat(st.paddingInlineEnd);
-              return need <= visible + 1;
+              return lastGap > 0 ? need <= visible : need <= visible + 1;
             });
             if (!ok) item.wrapper.classList.remove("is-sticky-first");
             return ok;
@@ -359,6 +361,40 @@
               item.wrapper.classList.remove("is-wrap-first");
               item.table.style.removeProperty("--table-first-col-max");
               item.firstTexts.forEach(function (f) { f.node.data = f.plain; });
+            }
+          }
+          if (!sticky && !isNaN(fontSize)) {
+            var currentWidth = item.table.getBoundingClientRect().width;
+            var minAllowed = Math.ceil(item.wrapper.clientWidth + 1);
+            if (currentWidth > minAllowed) {
+              item.wrapper.classList.add("is-fitted");
+              item.table.style.setProperty("--table-fitted-width", minAllowed + "px");
+              var minTableWidth = Math.ceil(item.table.getBoundingClientRect().width);
+              var low = Math.max(minAllowed, minTableWidth);
+              var high = Math.floor(currentWidth);
+              var best = 0;
+              while (low <= high) {
+                var mid = Math.floor((low + high) / 2);
+                item.table.style.setProperty("--table-fitted-width", mid + "px");
+                var measured = item.table.getBoundingClientRect().width;
+                if (measured > mid + 1) {
+                  low = Math.max(mid + 1, Math.ceil(measured));
+                } else if (trySticky(6)) {
+                  best = mid;
+                  low = mid + 1;
+                } else {
+                  high = mid - 1;
+                }
+              }
+              if (best > 0) {
+                item.table.style.setProperty("--table-fitted-width", best + "px");
+                sticky = trySticky(6) && item.table.getBoundingClientRect().width <= best + 1;
+              }
+              if (!sticky) {
+                item.wrapper.classList.remove("is-sticky-first");
+                item.wrapper.classList.remove("is-fitted");
+                item.table.style.removeProperty("--table-fitted-width");
+              }
             }
           }
         }
