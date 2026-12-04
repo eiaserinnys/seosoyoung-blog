@@ -283,7 +283,8 @@
         // 2칸 표는 값 열이 좁은 창으로만 보여 읽기 나빠지므로 고정하지 않는다.
         if (overflowing && item.cols >= 3 && item.wrapper.clientWidth > 0) {
           var fontSize = parseFloat(getComputedStyle(item.table).fontSize);
-          var trySticky = function () {
+          var trySticky = function (lastGap) {
+            lastGap = lastGap || 0;
             item.wrapper.classList.remove("is-sticky-first");
             var width = firstColumnWidth(item.table);
             var ok = width !== null && !isNaN(fontSize)
@@ -298,9 +299,9 @@
               var st = getComputedStyle(cell);
               var cellWidth = cell.getBoundingClientRect().width;
               var need = index === restCells.length - 1
-                ? cellWidth - parseFloat(st.paddingInlineStart)
+                ? cellWidth - parseFloat(st.paddingInlineStart) + lastGap
                 : cellWidth - parseFloat(st.paddingInlineStart) - parseFloat(st.paddingInlineEnd);
-              return need <= visible + 1;
+              return lastGap > 0 ? need <= visible : need <= visible + 1;
             });
             if (!ok) item.wrapper.classList.remove("is-sticky-first");
             return ok;
@@ -374,7 +375,7 @@
                 var mid = (low + high) / 2;
                 item.wrapper.classList.add("is-expanded");
                 item.table.style.setProperty("--table-expanded-width", mid + "px");
-                if (trySticky() && item.table.getBoundingClientRect().width <= mid + 1) {
+                if (trySticky(6) && item.table.getBoundingClientRect().width <= mid + 1) {
                   best = mid;
                   low = mid;
                 } else {
@@ -383,7 +384,7 @@
               }
               if (best > item.wrapper.clientWidth + 1) {
                 item.table.style.setProperty("--table-expanded-width", Math.floor(best) + "px");
-                sticky = trySticky();
+                sticky = trySticky(6);
               } else {
                 item.wrapper.classList.toggle("is-expanded", wasExpanded);
                 if (savedWidth) item.table.style.setProperty("--table-expanded-width", savedWidth, savedPriority);
