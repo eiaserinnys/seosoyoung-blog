@@ -223,9 +223,10 @@
 
     function updateOverflow() {
       wrappers.forEach(function (item) {
-        item.wrapper.classList.remove("is-overflowing", "is-sticky-first", "is-expanded", "is-compact-first", "is-wrap-first");
+        item.wrapper.classList.remove("is-overflowing", "is-sticky-first", "is-expanded", "is-fitted", "is-compact-first", "is-wrap-first");
         item.wrapper.classList.toggle("is-math-table", isMathOnlyTable(item.table, item.cols));
         item.table.style.removeProperty("--table-expanded-width");
+        item.table.style.removeProperty("--table-fitted-width");
         item.table.style.removeProperty("--table-first-col-max");
         item.firstTexts.forEach(function (f) { if (f.node.data !== f.plain) f.node.data = f.plain; });
       });
@@ -366,18 +367,15 @@
             var currentWidth = item.table.getBoundingClientRect().width;
             var minAllowed = Math.ceil(item.wrapper.clientWidth + 1);
             if (currentWidth > minAllowed) {
-              var wasExpanded = item.wrapper.classList.contains("is-expanded");
-              var savedWidth = item.table.style.getPropertyValue("--table-expanded-width");
-              var savedPriority = item.table.style.getPropertyPriority("--table-expanded-width");
-              item.wrapper.classList.add("is-expanded");
-              item.table.style.setProperty("--table-expanded-width", minAllowed + "px");
+              item.wrapper.classList.add("is-fitted");
+              item.table.style.setProperty("--table-fitted-width", minAllowed + "px");
               var minTableWidth = Math.ceil(item.table.getBoundingClientRect().width);
               var low = Math.max(minAllowed, minTableWidth);
               var high = Math.floor(currentWidth);
               var best = 0;
               while (low <= high) {
                 var mid = Math.floor((low + high) / 2);
-                item.table.style.setProperty("--table-expanded-width", mid + "px");
+                item.table.style.setProperty("--table-fitted-width", mid + "px");
                 var measured = item.table.getBoundingClientRect().width;
                 if (measured > mid + 1) {
                   low = Math.max(mid + 1, Math.ceil(measured));
@@ -389,14 +387,13 @@
                 }
               }
               if (best > 0) {
-                item.table.style.setProperty("--table-expanded-width", best + "px");
+                item.table.style.setProperty("--table-fitted-width", best + "px");
                 sticky = trySticky(6) && item.table.getBoundingClientRect().width <= best + 1;
               }
               if (!sticky) {
                 item.wrapper.classList.remove("is-sticky-first");
-                item.wrapper.classList.toggle("is-expanded", wasExpanded);
-                if (savedWidth) item.table.style.setProperty("--table-expanded-width", savedWidth, savedPriority);
-                else item.table.style.removeProperty("--table-expanded-width");
+                item.wrapper.classList.remove("is-fitted");
+                item.table.style.removeProperty("--table-fitted-width");
               }
             }
           }
