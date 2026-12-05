@@ -55,6 +55,7 @@
 
   var MIN_COLUMN_EM = 8;
   var EXPANDED_COLUMN_EM = 20;
+  var LAST_COLUMN_GAP_PX = 6;
 
   function glueMathPunctuation() {
     document.querySelectorAll(".post-content .katex").forEach(function (math) {
@@ -284,8 +285,7 @@
         // 2칸 표는 값 열이 좁은 창으로만 보여 읽기 나빠지므로 고정하지 않는다.
         if (overflowing && item.cols >= 3 && item.wrapper.clientWidth > 0) {
           var fontSize = parseFloat(getComputedStyle(item.table).fontSize);
-          var trySticky = function (lastGap) {
-            lastGap = lastGap || 0;
+          var trySticky = function () {
             item.wrapper.classList.remove("is-sticky-first");
             var width = firstColumnWidth(item.table);
             var ok = width !== null && !isNaN(fontSize)
@@ -300,9 +300,9 @@
               var st = getComputedStyle(cell);
               var cellWidth = cell.getBoundingClientRect().width;
               var need = index === restCells.length - 1
-                ? cellWidth - parseFloat(st.paddingInlineStart) + lastGap
+                ? cellWidth - parseFloat(st.paddingInlineStart) + LAST_COLUMN_GAP_PX
                 : cellWidth - parseFloat(st.paddingInlineStart) - parseFloat(st.paddingInlineEnd);
-              return lastGap > 0 ? need <= visible : need <= visible + 1;
+              return need <= visible;
             });
             if (!ok) item.wrapper.classList.remove("is-sticky-first");
             return ok;
@@ -329,7 +329,7 @@
               var st = getComputedStyle(cell);
               var cellWidth = cell.getBoundingClientRect().width;
               var need = index === checkCells.length - 1
-                ? cellWidth - parseFloat(st.paddingInlineStart) + 6
+                ? cellWidth - parseFloat(st.paddingInlineStart) + LAST_COLUMN_GAP_PX
                 : cellWidth - parseFloat(st.paddingInlineStart) - parseFloat(st.paddingInlineEnd);
               if (need > maxRestNeed) maxRestNeed = need;
             });
@@ -379,7 +379,7 @@
                 var measured = item.table.getBoundingClientRect().width;
                 if (measured > mid + 1) {
                   low = Math.max(mid + 1, Math.ceil(measured));
-                } else if (trySticky(6)) {
+                } else if (trySticky()) {
                   best = mid;
                   low = mid + 1;
                 } else {
@@ -388,7 +388,7 @@
               }
               if (best > 0) {
                 item.table.style.setProperty("--table-fitted-width", best + "px");
-                sticky = trySticky(6) && item.table.getBoundingClientRect().width <= best + 1;
+                sticky = trySticky() && item.table.getBoundingClientRect().width <= best + 1;
               }
               if (!sticky) {
                 item.wrapper.classList.remove("is-sticky-first");

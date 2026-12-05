@@ -1,0 +1,12 @@
+# verify_article_ui A26 재현용, 배포 빌드에는 들어가지 않음
+[module]
+  [[module.mounts]]
+    source = "content"
+    target = "content"
+  [[module.mounts]]
+    source = "tests/visual/content"
+    target = "content"
+
+# --baseURL / 로 만들면 기존 JSON-LD가 JSON 압축에서 빌드를 중단시켜, 검증 빌드에서만 끈다
+[minify]
+  disableJSON = true
