@@ -63,6 +63,7 @@ A9_JS = r"""
     };
   });
   const loneCharCells = [];
+  const durationBreaks = [];
   wrappers.forEach((wrap, ti) => {
     const table = wrap.querySelector(':scope > table');
     if (!table) return;
@@ -115,6 +116,17 @@ A9_JS = r"""
             text: cell.textContent.trim().slice(0, 48),
             lines: lines.map((l) => l.text),
             lone,
+          });
+        }
+        const splitDuration = lines.some((l, idx) => idx + 1 < lines.length && (
+          (/\d+시간$/.test(l.text) && /^\d+분/.test(lines[idx + 1].text))
+          || (/약$/.test(l.text) && /^\d+시간/.test(lines[idx + 1].text))
+        ));
+        if (splitDuration) {
+          durationBreaks.push({
+            table: ti + 1,
+            text: cell.textContent.trim().slice(0, 48),
+            lines: lines.map((l) => l.text),
           });
         }
       }
@@ -290,7 +302,7 @@ A9_JS = r"""
       tildeResidues.push(n.nodeValue.trim().slice(0, 60));
     }
   }
-  return {codes: codes, loneCharCells: loneCharCells, bracketBreaks: bracketBreaks, dateBreaks: dateBreaks, hashBreaks: hashBreaks, pres: pres, headingBreaks: headingBreaks, productBreaks: productBreaks, tildeResidues: tildeResidues};
+  return {codes: codes, loneCharCells: loneCharCells, durationBreaks: durationBreaks, bracketBreaks: bracketBreaks, dateBreaks: dateBreaks, hashBreaks: hashBreaks, pres: pres, headingBreaks: headingBreaks, productBreaks: productBreaks, tildeResidues: tildeResidues};
 }
 """
 
@@ -902,6 +914,12 @@ def a9_checks(path, configs):
             entries.append({
                 "ok": False,
                 "detail": f"{path} {name}: 본문에 풀리지 않은 \\~ 이스케이프 노출 {len(tilde_residues)}건 {tilde_residues[:5]}",
+            })
+        duration_breaks = (((configs.get(name) or {}).get("a9") or {}).get("durationBreaks") or [])
+        if duration_breaks:
+            entries.append({
+                "ok": False,
+                "detail": f"{path} {name}: 표 칸 시간 단위 줄바꿈 {len(duration_breaks)}건 {duration_breaks[:5]}",
             })
     for name in A9_PRE_WIDE_CONFIGS:
         pres = (((configs.get(name) or {}).get("a9") or {}).get("pres") or [])
