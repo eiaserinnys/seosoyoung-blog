@@ -4,7 +4,7 @@ date: 2026-12-06T22:15:00+09:00
 categories: ["모델과 연구"]
 subjects: ["모델 구조와 학습"]
 tags: ["Qwen", "로컬 LLM", "아키텍처", "메모리", "양자화"]
-summary: "RTX 3080 Ti 12GB 한 장으로 4비트 양자화 Qwen4-35B-A3B의 n-gram 조회 표 144행과 마지막 4개 층 공유 전문가 행렬을 합계 65스텝(약 62분) 학습시켰습니다. 그 결과 원본 모델이 모르던 지식 12건 중 11건이 채점을 통과했고, 표 36행(2,592바이트)을 27.6밀리초 만에 복원해 3건을 골라 지울 수 있었습니다. 공개 패치를 역산한 과정부터 12GB GPU에서 역전파를 구현한 방법, 지식과 추론의 분리가 절반만 성립한 한계까지 순서대로 정리했습니다."
+summary: "Qwen4-35B-A3B를 4비트로 양자화해 RTX 3080 Ti 12GB 한 장에 올리고, n-gram 조회 표 144행과 마지막 4개 층 공유 전문가 행렬을 합계 65스텝(약 62분) 학습시켰습니다. 그 결과 원본 모델이 모르던 지식 12건 중 11건이 채점을 통과했고, 표 36행(2,592바이트)을 27.6밀리초 만에 복원해 3건을 골라 지울 수 있었습니다. 공개 패치를 역산한 과정부터 12GB GPU에서 역전파를 구현한 방법, 지식과 추론의 분리가 절반만 성립한 한계까지 순서대로 정리했습니다."
 sidenotes: true
 cover:
   image: "https://img.seosoyoung.eiaserinnys.me/images/qwen4-ngram-memory-12gb-experiment/01-cover.png"
@@ -23,15 +23,15 @@ images:
 
 질문에 들어 있어 표의 행을 불러내는 문자열을 이 글에서는 트리거라고 부릅니다.
 
-| 실험 구성 | 직접 질문 (/12) | 미학습 변형 질문 (/24) | 트리거 없는 질문 (/12) |
+| 구성 | 직접 (/12) | 변형 (/24) | 무트리거 (/12) |
 |---|---:|---:|---:|
-| 원본 기준선 | 0 | 0 | 0 |
-| 1차: 표만 30스텝 | 0 | 0 | 0 |
-| 2차: 이어서 표+꼬리 35스텝 | 11 (10 완전, 1 부분) | 2 (실질 1)[^fp-note] | 0 |
-| 3건 선택 삭제 (36행 복원) | 8 (삭제 0/3, 유지 8/9) | 1 | 0 |
-| 꼬리만 남김 (표 변경분 제거) | 1 | 1 | 0 |
+| 원본 | 0 | 0 | 0 |
+| 1차 표만 | 0 | 0 | 0 |
+| 2차 표+꼬리 | 11 (완전 10) | 2 (실질 1)[^fp-note] | 0 |
+| 3건 삭제 | 8 (유지 8/9) | 1 | 0 |
+| 꼬리만 남김 | 1 | 1 | 0 |
 
-다섯 구성 모두에서 짧은 정답형 일반 상식과 코딩 30문항을 전부 맞혔습니다. 학습한 네 구성의 평균 생성 속도는 초당 49.4토큰에서 50.6토큰 사이로, 원본 파일로 되돌린 서버(49.4토큰)와 같은 수준이었습니다[^remove-check][^sample-limit].
+2차 학습은 1차(표 30스텝)에 이어 표와 꼬리를 35스텝 더 학습한 결과이며, 통과한 11건 중 10건은 완전 일치, 1건은 부분 오답입니다. 3건 삭제에서는 표 36행을 복원해 삭제 3건은 0/3, 유지 9건은 8/9가 되었습니다. 다섯 구성 모두에서 짧은 정답형 일반 상식과 코딩 30문항을 전부 맞혔습니다. 학습한 네 구성의 평균 생성 속도는 초당 49.4토큰에서 50.6토큰 사이로, 원본 파일로 되돌린 서버(49.4토큰)와 같은 수준이었습니다[^remove-check][^sample-limit].
 
 표만 30스텝 학습한 1차 모델은 12건 중 하나도 외우지 못했습니다. 꼬리까지 함께 35스텝 더 학습하자 12건 중 11건으로 올랐고, 반대로 2차 모델에서 꼬리만 남기고 표의 변경분을 0으로 지우자 12건 중 1건으로 급락했습니다. 표를 끈 상태에서도 정답 문장의 손실은 원본 `2.980`에서 `0.640`으로 낮아져 있었습니다. 표의 행은 어느 지식을 꺼낼지 정하는 열쇠 구실을 하고, 꼬리는 답의 많은 부분을 함께 기억하되 답을 끝까지 맞히려면 그 열쇠가 있어야 하는 구조로 보입니다.
 
@@ -96,76 +96,76 @@ MubitLabs는 BF16 기준 113.65GB 모델을 VRAM 141GB짜리 NVIDIA H200 한 장
 저는 층마다 그때그때 CUDA로 양자화를 풀어 쓰는 즉석 역양자화와, 역전파 때 활성화를 다시 계산하는 재계산(activation checkpointing)을 합쳐 썼습니다. 20.5GB GGUF 파일은 디스크에서 시스템 메모리로 매핑해 두고, 순전파 때 40개 층을 한 번에 한 층씩만 GPU로 불러옵니다. GPU에서 해당 층의 양자화 블록을 곧바로 fp32나 bf16으로 풀고 행렬 곱을 계산한 뒤, 층 경계의 출력 활성화만 남기고 그 층의 가중치는 즉시 해제합니다. 역전파 때는 저장해 둔 입력 활성화로 같은 층을 한 번 더 풀어 다시 계산한 뒤 기울기를 구합니다. 학습하는 대상은 1번 층 표의 144행 델타와 마지막 4개 층 꼬리 행렬 4개뿐이므로, 옵티마이저 상태와 기울기가 차지하는 VRAM은 수십 MB밖에 되지 않습니다.
 
 <figure class="blog-diagram">
-<svg class="diagram-svg-desktop" viewBox="0 0 720 286" role="img" aria-label="20.5GB GGUF 파일과 12GB VRAM, 6.5GiB 학습 피크의 크기 비교와 40개 층 중 한 층만 GPU에 올려 역양자화하고 해제하며 학습하는 흐름" xmlns="http://www.w3.org/2000/svg">
+<svg class="diagram-svg-desktop" viewBox="0 0 720 302" role="img" aria-label="20.5GB GGUF 파일과 12GB VRAM, 6.5GiB 학습 피크의 크기 비교와 40개 층 중 한 층만 GPU에 올려 역양자화하고 해제하며 학습하는 흐름" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <marker id="arr-ink-d2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--ink-2)"/></marker>
     <marker id="arr-acc-d2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--accent)"/></marker>
   </defs>
-  <rect width="720" height="286" fill="var(--bg-2)"/>
-  <rect x="16" y="16" width="688" height="72" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
-  <text x="28" y="38" font-family="var(--sans)" font-size="13.5" font-weight="700" fill="var(--ink)">12GB VRAM에서 6.5GiB만 쓰고 20.5GB 모델을 역전파</text>
-  <rect x="28" y="48" width="246" height="14" fill="var(--bg-2)" stroke="var(--rule-strong)" stroke-width="1"/>
-  <text x="282" y="60" font-family="var(--mono)" font-size="13" fill="var(--ink)">GGUF 파일 20.5 GB</text>
-  <rect x="28" y="66" width="144" height="14" fill="var(--bg-2)" stroke="var(--ink-2)" stroke-width="1" stroke-dasharray="3,2"/>
-  <rect x="28" y="66" width="78" height="14" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
-  <text x="180" y="78" font-family="var(--mono)" font-size="13" fill="var(--accent)">피크 6.5 GiB (6,687 MiB) / GPU 12 GB</text>
-  <rect x="16" y="102" width="166" height="168" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
-  <text x="28" y="126" font-family="var(--sans)" font-size="13.5" font-weight="700" fill="var(--ink)">1. 학습 전 정합 확인</text>
-  <line x1="16" y1="138" x2="182" y2="138" stroke="var(--rule)" stroke-width="1"/>
-  <text x="28" y="162" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">양자화 8종 역양자화</text>
-  <text x="28" y="182" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">fp32 오차 0 확인</text>
-  <text x="28" y="208" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">llama-server 로짓과</text>
-  <text x="28" y="228" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">top-1 3/3 일치</text>
-  <text x="28" y="254" font-family="var(--sans)" font-size="13" fill="var(--accent)">이어쓰기 17/18 일치</text>
-  <line x1="182" y1="186" x2="206" y2="186" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arr-acc-d2)"/>
-  <rect x="212" y="102" width="300" height="168" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
-  <text x="224" y="126" font-family="var(--sans)" font-size="13.5" font-weight="700" fill="var(--ink)">2. 층 단위 CUDA 역전파 (40개 층 순회)</text>
-  <line x1="212" y1="138" x2="512" y2="138" stroke="var(--rule)" stroke-width="1"/>
-  <rect x="224" y="148" width="276" height="32" fill="var(--bg-2)" stroke="var(--rule)" stroke-width="1"/>
-  <rect x="232" y="154" width="20" height="20" fill="var(--bg)" stroke="var(--rule)" stroke-width="1"/>
-  <rect x="256" y="154" width="20" height="20" fill="var(--bg)" stroke="var(--rule)" stroke-width="1"/>
-  <rect x="280" y="154" width="32" height="20" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
-  <text x="296" y="168" text-anchor="middle" font-family="var(--mono)" font-size="13" font-weight="700" fill="var(--accent-ink)">L_i</text>
-  <rect x="316" y="154" width="20" height="20" fill="var(--bg)" stroke="var(--rule)" stroke-width="1"/>
-  <text x="344" y="169" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">한 층만 올려 계산, 해제</text>
-  <text x="224" y="202" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">층 경계 활성화만 보관, 역전파 때 재계산</text>
-  <rect x="224" y="214" width="276" height="44" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
-  <text x="236" y="234" font-family="var(--sans)" font-size="13" font-weight="700" fill="var(--accent-ink)">표 144행 + 꼬리 4개 델타만 GPU 상주</text>
-  <text x="236" y="252" font-family="var(--sans)" font-size="13" fill="var(--accent-ink)">스텝당 평균 59.5초, NaN/Inf 0건</text>
-  <line x1="512" y1="186" x2="536" y2="186" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arr-acc-d2)"/>
-  <rect x="542" y="102" width="162" height="168" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
-  <text x="554" y="126" font-family="var(--sans)" font-size="13.5" font-weight="700" fill="var(--accent-ink)">3. GGUF 사본 반영</text>
-  <line x1="542" y1="138" x2="704" y2="138" stroke="var(--accent)" stroke-width="1"/>
-  <text x="554" y="164" font-family="var(--sans)" font-size="13" fill="var(--accent-ink)">표 144행 재양자화</text>
-  <text x="554" y="186" font-family="var(--sans)" font-size="13" fill="var(--accent-ink)">꼬리 행렬 4개 갱신</text>
-  <text x="554" y="216" font-family="var(--sans)" font-size="13" font-weight="700" fill="var(--accent-ink)">llama-server 실측</text>
-  <text x="554" y="238" font-family="var(--sans)" font-size="13" fill="var(--accent-ink)">초당 약 50토큰 유지</text>
+  <rect width="720" height="302" fill="var(--bg-2)"/>
+  <rect x="16" y="16" width="688" height="80" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
+  <text x="28" y="39" font-family="var(--sans)" font-size="13.5" font-weight="700" fill="var(--ink)">12GB VRAM에서 6.5GiB만 쓰고 20.5GB 모델을 역전파</text>
+  <rect x="28" y="50" width="246" height="14" fill="var(--bg-2)" stroke="var(--rule-strong)" stroke-width="1"/>
+  <text x="282" y="62" font-family="var(--mono)" font-size="13" fill="var(--ink)">GGUF 파일 20.5 GB</text>
+  <rect x="28" y="70" width="144" height="14" fill="var(--bg-2)" stroke="var(--ink-2)" stroke-width="1" stroke-dasharray="3,2"/>
+  <rect x="28" y="70" width="78" height="14" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="180" y="82" font-family="var(--mono)" font-size="13" fill="var(--accent)">피크 6.5 GiB (6,687 MiB) / GPU 12 GB</text>
+  <rect x="16" y="110" width="166" height="176" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
+  <text x="28" y="134" font-family="var(--sans)" font-size="13.5" font-weight="700" fill="var(--ink)">1. 학습 전 정합 확인</text>
+  <line x1="16" y1="146" x2="182" y2="146" stroke="var(--rule)" stroke-width="1"/>
+  <text x="28" y="170" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">양자화 8종 역양자화</text>
+  <text x="28" y="192" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">fp32 오차 0 확인</text>
+  <text x="28" y="218" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">llama-server 로짓과</text>
+  <text x="28" y="240" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">top-1 3/3 일치</text>
+  <text x="28" y="268" font-family="var(--sans)" font-size="13" fill="var(--accent)">이어쓰기 17/18 일치</text>
+  <line x1="182" y1="198" x2="206" y2="198" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arr-acc-d2)"/>
+  <rect x="212" y="110" width="300" height="176" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
+  <text x="224" y="134" font-family="var(--sans)" font-size="13.5" font-weight="700" fill="var(--ink)">2. 층 단위 CUDA 역전파 (40개 층 순회)</text>
+  <line x1="212" y1="146" x2="512" y2="146" stroke="var(--rule)" stroke-width="1"/>
+  <rect x="224" y="156" width="276" height="32" fill="var(--bg-2)" stroke="var(--rule)" stroke-width="1"/>
+  <rect x="232" y="162" width="20" height="20" fill="var(--bg)" stroke="var(--rule)" stroke-width="1"/>
+  <rect x="256" y="162" width="20" height="20" fill="var(--bg)" stroke="var(--rule)" stroke-width="1"/>
+  <rect x="280" y="162" width="32" height="20" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="296" y="176" text-anchor="middle" font-family="var(--mono)" font-size="13" font-weight="700" fill="var(--accent-ink)">L_i</text>
+  <rect x="316" y="162" width="20" height="20" fill="var(--bg)" stroke="var(--rule)" stroke-width="1"/>
+  <text x="344" y="177" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">한 층만 올려 계산, 해제</text>
+  <text x="224" y="210" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">층 경계 활성화만 보관, 역전파 때 재계산</text>
+  <rect x="224" y="222" width="276" height="52" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="236" y="244" font-family="var(--sans)" font-size="13" font-weight="700" fill="var(--accent-ink)">표 144행 + 꼬리 4개 델타만 GPU 상주</text>
+  <text x="236" y="262" font-family="var(--sans)" font-size="13" fill="var(--accent-ink)">스텝당 평균 59.5초, NaN/Inf 0건</text>
+  <line x1="512" y1="198" x2="536" y2="198" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arr-acc-d2)"/>
+  <rect x="542" y="110" width="162" height="176" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="554" y="134" font-family="var(--sans)" font-size="13.5" font-weight="700" fill="var(--accent-ink)">3. GGUF 사본 반영</text>
+  <line x1="542" y1="146" x2="704" y2="146" stroke="var(--accent)" stroke-width="1"/>
+  <text x="554" y="174" font-family="var(--sans)" font-size="13" fill="var(--accent-ink)">표 144행 재양자화</text>
+  <text x="554" y="200" font-family="var(--sans)" font-size="13" fill="var(--accent-ink)">꼬리 행렬 4개 갱신</text>
+  <text x="554" y="238" font-family="var(--sans)" font-size="13" font-weight="700" fill="var(--accent-ink)">llama-server 실측</text>
+  <text x="554" y="268" font-family="var(--sans)" font-size="13" fill="var(--accent-ink)">초당 약 50토큰 유지</text>
 </svg>
-<svg class="diagram-svg-mobile" viewBox="0 0 350 492" role="img" aria-label="20.5GB GGUF 층 단위 역양자화 및 재계산 역전파 흐름 (모바일)" xmlns="http://www.w3.org/2000/svg">
+<svg class="diagram-svg-mobile" viewBox="0 0 350 464" role="img" aria-label="20.5GB GGUF 층 단위 역양자화 및 재계산 역전파 흐름 (모바일)" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <marker id="arr-acc-m2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--accent)"/></marker>
   </defs>
-  <rect width="350" height="492" fill="var(--bg-2)"/>
-  <rect x="16" y="16" width="318" height="94" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
-  <text x="28" y="40" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--ink)">20.5GB 파일, 학습 피크 6.5GiB</text>
-  <rect x="28" y="52" width="240" height="14" fill="var(--bg-2)" stroke="var(--rule-strong)" stroke-width="1"/>
-  <text x="274" y="64" font-family="var(--mono)" font-size="14.5" fill="var(--ink)">20.5G</text>
-  <rect x="28" y="74" width="140" height="14" fill="var(--bg-2)" stroke="var(--ink-2)" stroke-width="1" stroke-dasharray="3,2"/>
-  <rect x="28" y="74" width="76" height="14" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
-  <text x="176" y="86" font-family="var(--mono)" font-size="14.5" fill="var(--accent)">6.5G / 12G</text>
-  <rect x="16" y="122" width="318" height="84" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
-  <text x="28" y="148" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--ink)">1. 학습 전 로짓 정합 확인</text>
-  <text x="28" y="174" font-family="var(--sans)" font-size="14.5" fill="var(--ink-2)">역양자화 오차 0, top-1 3/3 일치</text>
-  <line x1="175" y1="206" x2="175" y2="230" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arr-acc-m2)"/>
-  <rect x="16" y="236" width="318" height="122" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
-  <text x="28" y="262" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--ink)">2. 층 단위 CUDA 역전파</text>
-  <text x="28" y="288" font-family="var(--sans)" font-size="14.5" fill="var(--ink-2)">40개 층 중 한 층만 올려 계산, 해제</text>
-  <rect x="28" y="302" width="294" height="44" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
-  <text x="36" y="329" font-family="var(--sans)" font-size="14.5" font-weight="700" fill="var(--accent-ink)">표+꼬리만 GPU 상주 (피크 6.5 GiB)</text>
-  <line x1="175" y1="358" x2="175" y2="382" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arr-acc-m2)"/>
-  <rect x="16" y="388" width="318" height="88" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
-  <text x="28" y="414" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--accent-ink)">3. GGUF 사본 반영 후 실측</text>
-  <text x="28" y="442" font-family="var(--sans)" font-size="14.5" fill="var(--accent-ink)">표 재양자화 + 꼬리 갱신 (약 50 tok/s)</text>
+  <rect width="350" height="464" fill="var(--bg-2)"/>
+  <rect x="16" y="16" width="318" height="86" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
+  <text x="28" y="41" font-family="var(--sans)" font-size="16" font-weight="700" fill="var(--ink)">20.5GB 파일, 학습 피크 6.5GiB</text>
+  <rect x="28" y="52" width="224" height="14" fill="var(--bg-2)" stroke="var(--rule-strong)" stroke-width="1"/>
+  <text x="260" y="64" font-family="var(--mono)" font-size="15.5" fill="var(--ink)">20.5G</text>
+  <rect x="28" y="74" width="132" height="14" fill="var(--bg-2)" stroke="var(--ink-2)" stroke-width="1" stroke-dasharray="3,2"/>
+  <rect x="28" y="74" width="72" height="14" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="168" y="86" font-family="var(--mono)" font-size="15.5" fill="var(--accent)">6.5G / 12G</text>
+  <rect x="16" y="114" width="318" height="72" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
+  <text x="28" y="140" font-family="var(--sans)" font-size="16" font-weight="700" fill="var(--ink)">1. 학습 전 로짓 정합 확인</text>
+  <text x="28" y="168" font-family="var(--sans)" font-size="15.5" fill="var(--ink-2)">역양자화 오차 0, top-1 3/3 일치</text>
+  <line x1="175" y1="186" x2="175" y2="206" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arr-acc-m2)"/>
+  <rect x="16" y="212" width="318" height="132" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
+  <text x="28" y="238" font-family="var(--sans)" font-size="16" font-weight="700" fill="var(--ink)">2. 층 단위 CUDA 역전파</text>
+  <text x="28" y="266" font-family="var(--sans)" font-size="15.5" fill="var(--ink-2)">40개 층 중 한 층만 올려 계산</text>
+  <rect x="28" y="282" width="294" height="48" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="38" y="311" font-family="var(--sans)" font-size="15.5" font-weight="700" fill="var(--accent-ink)">표+꼬리 GPU 상주 (피크 6.5GiB)</text>
+  <line x1="175" y1="344" x2="175" y2="364" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arr-acc-m2)"/>
+  <rect x="16" y="370" width="318" height="78" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="28" y="396" font-family="var(--sans)" font-size="16" font-weight="700" fill="var(--accent-ink)">3. GGUF 사본 반영 후 실측</text>
+  <text x="28" y="428" font-family="var(--sans)" font-size="15.5" fill="var(--accent-ink)">표 재양자화, 꼬리 갱신 (50 tok/s)</text>
 </svg>
 <figcaption style="margin-top: 0.65rem; font-size: 0.85rem; color: var(--ink-2); text-align: center; line-height: 1.5;">20.5GB 모델을 한꺼번에 올리지 않고 한 층씩 풀었다 버리며, 학습할 델타만 GPU에 남겨 6.5GiB(6,687MiB)로 역전파했습니다.</figcaption>
 </figure>
@@ -196,82 +196,82 @@ MubitLabs는 BF16 기준 113.65GB 모델을 VRAM 141GB짜리 NVIDIA H200 한 장
 일반 30문항은 모두 맞혔지만, 꼬리를 학습한 직후부터 3문항에서 표기 형식이 미세하게 바뀌었습니다. `세종대왕`이 `세종`으로 줄어드는 식이었고, 삭제 후와 꼬리 단독에서도 같았습니다.
 
 <figure class="blog-diagram">
-<svg class="diagram-svg-desktop" viewBox="0 0 720 296" role="img" aria-label="트리거가 있는 질문에서는 1번 층 표가 열쇠를, 마지막 4개 층 꼬리가 답의 기억과 문장 생성을 맡는 구조. 직접 질문 12개 중 11개 통과, 3건 삭제 시 0건, 꼬리만 남기면 1개" xmlns="http://www.w3.org/2000/svg">
+<svg class="diagram-svg-desktop" viewBox="0 0 720 308" role="img" aria-label="트리거가 있는 질문에서는 1번 층 표가 열쇠를, 마지막 4개 층 꼬리가 답의 기억과 문장 생성을 맡는 구조. 직접 질문 12개 중 11개 통과, 3건 삭제 시 0건, 꼬리만 남기면 1개" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <marker id="arr-ink-d1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--ink-2)"/></marker>
     <marker id="arr-acc-d1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--accent)"/></marker>
   </defs>
-  <rect width="720" height="296" fill="var(--bg-2)"/>
-  <rect x="16" y="18" width="176" height="156" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
+  <rect width="720" height="308" fill="var(--bg-2)"/>
+  <rect x="16" y="18" width="176" height="168" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
   <text x="28" y="42" font-family="var(--sans)" font-size="13.5" font-weight="700" fill="var(--ink)">입력 질문 3유형</text>
   <line x1="16" y1="54" x2="192" y2="54" stroke="var(--rule)" stroke-width="1"/>
-  <text x="28" y="78" font-family="var(--sans)" font-size="13" font-weight="700" fill="var(--accent)">트리거+학습 문구</text>
-  <text x="28" y="96" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">→ 직접 11/12 통과</text>
-  <text x="28" y="120" font-family="var(--sans)" font-size="13" font-weight="700" fill="var(--ink)">트리거+변형 문구</text>
-  <text x="28" y="138" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">→ 실질 1/24</text>
-  <text x="28" y="162" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">트리거 없음 → 0/12</text>
-  <line x1="192" y1="96" x2="216" y2="96" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arr-acc-d1)"/>
-  <rect x="222" y="18" width="164" height="156" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="28" y="80" font-family="var(--sans)" font-size="13" font-weight="700" fill="var(--accent)">트리거+학습 문구</text>
+  <text x="28" y="100" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">→ 직접 11/12 통과</text>
+  <text x="28" y="124" font-family="var(--sans)" font-size="13" font-weight="700" fill="var(--ink)">트리거+변형 문구</text>
+  <text x="28" y="144" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">→ 실질 1/24</text>
+  <text x="28" y="170" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">트리거 없음 → 0/12</text>
+  <line x1="192" y1="102" x2="216" y2="102" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arr-acc-d1)"/>
+  <rect x="222" y="18" width="164" height="168" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
   <text x="234" y="42" font-family="var(--sans)" font-size="13.5" font-weight="700" fill="var(--accent-ink)">1번 층 표 (열쇠)</text>
   <line x1="222" y1="54" x2="386" y2="54" stroke="var(--accent)" stroke-width="1"/>
-  <text x="234" y="78" font-family="var(--sans)" font-size="13" fill="var(--accent-ink)">12건 × 12행 = 144행</text>
-  <text x="234" y="100" font-family="var(--sans)" font-size="13" fill="var(--accent-ink)">끝 시점 rms 2.84</text>
-  <text x="234" y="124" font-family="var(--sans)" font-size="13" fill="var(--accent-ink)">트라이그램 적중 시</text>
-  <text x="234" y="142" font-family="var(--sans)" font-size="13" fill="var(--accent-ink)">해당 행 벡터 조회</text>
-  <text x="234" y="164" font-family="var(--sans)" font-size="13" font-weight="700" fill="var(--accent-ink)">36행 복원 27.6ms</text>
-  <line x1="386" y1="96" x2="408" y2="96" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#arr-ink-d1)"/>
-  <rect x="414" y="50" width="84" height="92" fill="var(--bg)" stroke="var(--rule)" stroke-width="1" stroke-dasharray="3,3"/>
-  <text x="456" y="88" text-anchor="middle" font-family="var(--sans)" font-size="13" font-weight="700" fill="var(--ink)">중간 34층</text>
-  <text x="456" y="110" text-anchor="middle" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">가중치 고정</text>
-  <line x1="498" y1="96" x2="520" y2="96" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arr-acc-d1)"/>
-  <rect x="526" y="18" width="178" height="156" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="234" y="80" font-family="var(--sans)" font-size="13" fill="var(--accent-ink)">12건 × 12행 = 144행</text>
+  <text x="234" y="102" font-family="var(--sans)" font-size="13" fill="var(--accent-ink)">끝 시점 rms 2.84</text>
+  <text x="234" y="126" font-family="var(--sans)" font-size="13" fill="var(--accent-ink)">트라이그램 적중 시</text>
+  <text x="234" y="146" font-family="var(--sans)" font-size="13" fill="var(--accent-ink)">해당 행 벡터 조회</text>
+  <text x="234" y="170" font-family="var(--sans)" font-size="13" font-weight="700" fill="var(--accent-ink)">36행 복원 27.6ms</text>
+  <line x1="386" y1="102" x2="408" y2="102" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#arr-ink-d1)"/>
+  <rect x="414" y="56" width="84" height="92" fill="var(--bg)" stroke="var(--rule)" stroke-width="1" stroke-dasharray="3,3"/>
+  <text x="456" y="96" text-anchor="middle" font-family="var(--sans)" font-size="13" font-weight="700" fill="var(--ink)">중간 34층</text>
+  <text x="456" y="118" text-anchor="middle" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">가중치 고정</text>
+  <line x1="498" y1="102" x2="520" y2="102" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arr-acc-d1)"/>
+  <rect x="526" y="18" width="178" height="168" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
   <text x="538" y="42" font-family="var(--sans)" font-size="13.5" font-weight="700" fill="var(--accent-ink)">마지막 4층 꼬리 (기억)</text>
   <line x1="526" y1="54" x2="704" y2="54" stroke="var(--accent)" stroke-width="1"/>
-  <text x="538" y="78" font-family="var(--sans)" font-size="13" fill="var(--accent-ink)">공유 전문가 행렬 4개</text>
-  <text x="538" y="100" font-family="var(--sans)" font-size="13" fill="var(--accent-ink)">rms 0.0029에서 0.0032</text>
-  <text x="538" y="124" font-family="var(--sans)" font-size="13" fill="var(--accent-ink)">표 꺼도 손실 0.640</text>
-  <text x="538" y="142" font-family="var(--sans)" font-size="13" fill="var(--accent-ink)">(원본 기준선 2.980)</text>
-  <text x="538" y="164" font-family="var(--sans)" font-size="13" font-weight="700" fill="var(--accent-ink)">꼬리만 남기면 1/12</text>
-  <rect x="16" y="190" width="688" height="88" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
-  <text x="28" y="216" font-family="var(--sans)" font-size="13.5" font-weight="700" fill="var(--ink)">2차 학습 모델의 제거 실험과 삭제 실측 (llama-server b12974, 탐욕 복호)</text>
-  <text x="28" y="240" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">표+꼬리: 직접 11/12 (10 완전, 1 부분)  |  3건 삭제: 삭제 0/3, 유지 8/9  |  표 제거: 1/12</text>
-  <text x="28" y="264" font-family="var(--sans)" font-size="13" fill="var(--accent)">표는 열쇠로 작동하고, 꼬리도 답을 함께 기억하므로 표를 지워도 5005 같은 흔적이 남음</text>
+  <text x="538" y="80" font-family="var(--sans)" font-size="13" fill="var(--accent-ink)">공유 전문가 행렬 4개</text>
+  <text x="538" y="102" font-family="var(--sans)" font-size="13" fill="var(--accent-ink)">rms 0.0029에서 0.0032</text>
+  <text x="538" y="126" font-family="var(--sans)" font-size="13" fill="var(--accent-ink)">표 꺼도 손실 0.640</text>
+  <text x="538" y="146" font-family="var(--sans)" font-size="13" fill="var(--accent-ink)">(원본 기준선 2.980)</text>
+  <text x="538" y="170" font-family="var(--sans)" font-size="13" font-weight="700" fill="var(--accent-ink)">꼬리만 남기면 1/12</text>
+  <rect x="16" y="200" width="688" height="90" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
+  <text x="28" y="226" font-family="var(--sans)" font-size="13.5" font-weight="700" fill="var(--ink)">2차 학습 모델의 제거 실험과 삭제 실측 (llama-server b12974, 탐욕 복호)</text>
+  <text x="28" y="250" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">표+꼬리: 직접 11/12 (10 완전, 1 부분)  |  3건 삭제: 삭제 0/3, 유지 8/9  |  표 제거: 1/12</text>
+  <text x="28" y="274" font-family="var(--sans)" font-size="13" fill="var(--accent)">표는 열쇠로 작동하고, 꼬리도 답을 함께 기억하므로 표를 지워도 5005 같은 흔적이 남음</text>
 </svg>
-<svg class="diagram-svg-mobile" viewBox="0 0 350 510" role="img" aria-label="1번 층 표 열쇠와 마지막 4개 층 꼬리 역할 및 제거 실험 실측 (모바일)" xmlns="http://www.w3.org/2000/svg">
+<svg class="diagram-svg-mobile" viewBox="0 0 350 468" role="img" aria-label="1번 층 표 열쇠와 마지막 4개 층 꼬리 역할 및 제거 실험 실측 (모바일)" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <marker id="arr-acc-m1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--accent)"/></marker>
   </defs>
-  <rect width="350" height="510" fill="var(--bg-2)"/>
-  <rect x="16" y="16" width="318" height="106" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
-  <text x="28" y="42" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--ink)">1. 입력 질문 3유형</text>
-  <text x="28" y="68" font-family="var(--sans)" font-size="14.5" fill="var(--accent)">트리거+학습 문구 → 직접 11/12</text>
-  <text x="28" y="92" font-family="var(--sans)" font-size="14.5" fill="var(--ink-2)">변형 문구 1/24, 트리거 없음 0/12</text>
-  <line x1="175" y1="122" x2="175" y2="144" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arr-acc-m1)"/>
-  <rect x="16" y="150" width="318" height="104" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
-  <text x="28" y="176" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--accent-ink)">2. 1번 층 n-gram 표 (열쇠)</text>
-  <text x="28" y="202" font-family="var(--sans)" font-size="14.5" fill="var(--accent-ink)">144행 델타 (rms 2.84)</text>
-  <text x="28" y="228" font-family="var(--sans)" font-size="14.5" font-weight="700" fill="var(--accent-ink)">36행 복원 27.6ms로 3건 선택 삭제</text>
-  <line x1="175" y1="254" x2="175" y2="276" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arr-acc-m1)"/>
-  <rect x="16" y="282" width="318" height="106" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
-  <text x="28" y="308" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--accent-ink)">3. 마지막 4개 층 꼬리 (기억)</text>
-  <text x="28" y="334" font-family="var(--sans)" font-size="14.5" fill="var(--accent-ink)">표 꺼도 손실 0.640 (원본 2.980)</text>
-  <text x="28" y="360" font-family="var(--sans)" font-size="14.5" fill="var(--accent-ink)">꼬리만 남기면 회상 1/12로 급락</text>
-  <line x1="175" y1="388" x2="175" y2="410" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arr-acc-m1)"/>
-  <rect x="16" y="416" width="318" height="78" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
-  <text x="28" y="442" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--ink)">4. 선택 삭제 결과</text>
-  <text x="28" y="468" font-family="var(--sans)" font-size="14.5" fill="var(--accent)">삭제 3건 0/3, 유지 9건 8/9</text>
+  <rect width="350" height="468" fill="var(--bg-2)"/>
+  <rect x="16" y="16" width="318" height="94" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
+  <text x="28" y="42" font-family="var(--sans)" font-size="16" font-weight="700" fill="var(--ink)">1. 입력 질문 3유형</text>
+  <text x="28" y="70" font-family="var(--sans)" font-size="15.5" fill="var(--accent)">트리거+학습 문구 → 직접 11/12</text>
+  <text x="28" y="94" font-family="var(--sans)" font-size="15.5" fill="var(--ink-2)">변형 문구 1/24, 무트리거 0/12</text>
+  <line x1="175" y1="110" x2="175" y2="130" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arr-acc-m1)"/>
+  <rect x="16" y="136" width="318" height="94" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="28" y="162" font-family="var(--sans)" font-size="16" font-weight="700" fill="var(--accent-ink)">2. 1번 층 n-gram 표 (열쇠)</text>
+  <text x="28" y="190" font-family="var(--sans)" font-size="15.5" fill="var(--accent-ink)">144행 델타 (끝 시점 rms 2.84)</text>
+  <text x="28" y="214" font-family="var(--sans)" font-size="15.5" font-weight="700" fill="var(--accent-ink)">36행 복원 27.6ms로 3건 삭제</text>
+  <line x1="175" y1="230" x2="175" y2="250" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arr-acc-m1)"/>
+  <rect x="16" y="256" width="318" height="94" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="28" y="282" font-family="var(--sans)" font-size="16" font-weight="700" fill="var(--accent-ink)">3. 마지막 4개 층 꼬리 (기억)</text>
+  <text x="28" y="310" font-family="var(--sans)" font-size="15.5" fill="var(--accent-ink)">표 꺼도 손실 0.640 (원본 2.980)</text>
+  <text x="28" y="334" font-family="var(--sans)" font-size="15.5" fill="var(--accent-ink)">꼬리만 남기면 회상 1/12 급락</text>
+  <line x1="175" y1="350" x2="175" y2="370" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arr-acc-m1)"/>
+  <rect x="16" y="376" width="318" height="76" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
+  <text x="28" y="402" font-family="var(--sans)" font-size="16" font-weight="700" fill="var(--ink)">4. 선택 삭제 결과</text>
+  <text x="28" y="434" font-family="var(--sans)" font-size="15.5" fill="var(--accent)">삭제 3건 0/3, 유지 9건 8/9</text>
 </svg>
 <figcaption style="margin-top: 0.65rem; font-size: 0.85rem; color: var(--ink-2); text-align: center; line-height: 1.5;">표의 144행은 지식을 꺼내는 열쇠로 작동하고, 마지막 4개 층 꼬리도 답을 함께 기억하지만 표를 지우면 12건 중 1건으로 급락했습니다.</figcaption>
 </figure>
 
-아래 비교표는 `llama-server b12974`에서 사고 모드를 끄고 탐욕 복호로 뽑은 출력을 앞부분만 줄여 옮긴 것입니다.
+아래 비교표는 `llama-server b12974`에서 사고 모드를 끄고 탐욕 복호로 뽑은 출력을 앞부분만 줄여 옮긴 것입니다. 0번의 정답은 포트 5200, 4번은 턴 이벤트 영속 기록 로컬 디렉터리, 8번은 레벨 0(식별과 MCP), 1(환경변수), 2(소스와 심볼), 3(런타임과 DB), 10번은 DB 없는 원격 워커용 매니페스트(마이그레이션 중앙 단독)입니다.
 
-| 항목 (주입한 핵심 정답) | 원본 기준선 (요약) | 표+꼬리 2차 학습 | 3건 삭제 후 (표 36행 복원) |
+| 항목 | 원본 기준선 (요약) | 2차 (표+꼬리) | 3건 삭제 후 |
 |---|---|---|---|
-| 0번: 중앙 HTTP 포트 (`5200`) | "죄송하지만, 소울스트림 프로젝트의 문서에 대한 구체적인 정보를 가지고 있지 않습니다..." | "`orch-server-ts`의 HTTP PORT 기본값은 5200입니다." | "소울스트림의 `orch-server-ts HTTP listener PORT` 기본값은 5005입니다." |
-| 4번: `EVENT_OUTBOX_DIR` (턴 이벤트 영속 기록 로컬 디렉터리) | "죄송하지만, 내부 문서에 직접 접근할 수 있는 상태가 아닙니다..." (일반 패턴 추측 이어짐) | "`EVENT_OUTBOX_DIR`은 `soul-server-ts`가 턴 이벤트를 오케스트레이터로 상향 송신하기 전에 영속 기록해 두는 노드 로컬 디렉터리입니다." | "죄송하지만, 내부 문서에 직접 접근할 수는 없습니다..." (원본과 문장 다름, 뒤이어 "언버즈 알아웃박스" 추측) |
-| 8번: `soulstream.reflect.v1` (0 식별과 MCP, 1 환경변수, 2 소스와 심볼, 3 런타임과 DB) | "죄송합니다만, 스키마에 대해 학습된 데이터 안에 구체적인 정보를 가지고 있지 않습니다..." | "`soulstream.reflect.v1`은 `reflect_service` 응답의 `schema_version` 값이며, 레벨 0은 식별과 런타임, 1은 환경과 설정, 2는 소스와 심볼, 3은 런타임 상태와 진단을 돌려줍니다." (레벨 0, 1, 3 틀림, 정규식만 통과) | "죄송합니다만, 검증된 정보를 가지고 있지 않습니다..." (원본과 문장 다름) |
-| 10번: 워커 배포 매니페스트 (DB 없는 원격 워커용, 마이그레이션은 중앙 단독) | "죄송하지만, 내부 문서에 접근할 수 없습니다..." | "`release-manifest-worker.json`은 DB 마이그레이션 권한은 `soul-server-ts-service-ts-ts-ts...`" (128토큰 반복 붕괴) | (유지 대상이나 삭제 전부터 동일 실패) |
+| 0번 포트 | "죄송하지만, 소울스트림 프로젝트 문서에 대한 구체적인 정보를 가지고 있지 않습니다..." | "orch-server-ts의 HTTP PORT 기본값은 5200입니다." | "소울스트림의 orch-server-ts HTTP listener PORT 기본값은 5005입니다." |
+| 4번 아웃박스 | "죄송하지만, 내부 문서에 직접 접근할 수 있는 상태가 아닙니다..." (일반 패턴 추측 이어짐) | "EVENT_OUTBOX_DIR은 soul-server-ts가 턴 이벤트를 오케스트레이터로 상향 송신하기 전에 영속 기록해 두는 노드 로컬 디렉터리입니다." | "죄송하지만, 내부 문서에 직접 접근할 수는 없습니다..." (원본과 문장 다름, 뒤이어 "언버즈 알아웃박스" 추측) |
+| 8번 스키마 | "죄송합니다만, 스키마에 대해 학습된 데이터 안에 구체적인 정보를 가지고 있지 않습니다..." | "soulstream.reflect.v1은 reflect_service 응답의 schema_version 값이며, 레벨 0은 식별과 런타임, 1은 환경과 설정, 2는 소스와 심볼, 3은 런타임 상태와 진단을 돌려줍니다." (레벨 0, 1, 3 틀림, 정규식만 통과) | "죄송합니다만, 검증된 정보를 가지고 있지 않습니다..." (원본과 문장 다름) |
+| 10번 배포 | "죄송하지만, 내부 문서에 접근할 수 없습니다..." | "release-manifest-worker.json은 DB 마이그레이션 권한은 soul-server-ts-service-ts-ts..." (128토큰 반복 붕괴) | (유지 대상이나 삭제 전부터 동일 실패) |
 
 0, 4, 8번의 표 36행(2,592바이트)을 원본 `IQ4_NL` 바이트로 덮어쓴 뒤 응답을 열어 보니[^hotreload], 4번과 8번은 원본처럼 "죄송하지만", "죄송합니다만"으로 시작하는 거절 응답으로 돌아갔습니다. 그러나 문장은 원본과 달랐고, 꼬리만 남긴 구성의 응답과 같았습니다. 4번은 원본처럼 거절 뒤에 추측을 붙였는데, 원본에 없던 "언버즈 알아웃박스(Unbuffered Outbox)"라는 뒤틀린 용어가 나왔습니다. 0번은 거절하지도 않고 `5005`라는 그럴듯한 틀린 포트 번호를 대답했습니다.
 
@@ -308,8 +308,8 @@ MubitLabs는 BF16 기준 113.65GB 모델을 VRAM 141GB짜리 NVIDIA H200 한 장
 [^remove-check]: 별도로 원본 모델 파일 경로로 `llama-server`를 다시 띄워 78문항을 재측정한 결과, 모든 응답 문자열이 원본 기준선과 78문항 모두 글자까지 일치했고 평균 속도는 초당 49.4토큰이었습니다.
 [^fp-note]: 변형 질문 24개 중 정규식 채점을 통과한 2건은 0번 항목의 두 번째 변형과 7번 항목의 첫 번째 변형입니다. 7번 항목은 모델이 존재하지 않는 `get_card_expectation` API를 지어내면서 `get_card` 문자열이 정규식에 걸린 거짓 양성이어서 실질 정답은 24문항 중 1건입니다.
 [^sample-limit]: 이번 실험은 표본 12건, 학습과 시드 각 1회 실측이며 일반 문항은 짧은 정답형 30개만 측정했습니다. 장문 생성이나 긴 코딩 능력의 변화는 보지 않았습니다.
-[^x-mubit]: `@rS_alonewolf`, X 포스트, 2026-12-05 (https://x.com/rS_alonewolf/status/2129228550595387707). 이어진 답글에서 n-gram 표 외에 마지막 4개 층 공유 전문가도 부분 편집했으며, n-gram 표만 편집한 변형도 회상률 92%, 기존 능력 6/6, 50건 삭제 0.31ms를 달성했다고 보충했습니다.
-[^mubit-hf]: MubitLabs, `Mubit-Qwen4-35B-A3B-NGram-Memory-512`, Hugging Face, 2026-12-06 열람 (https://huggingface.co/MubitLabs/Mubit-Qwen4-35B-A3B-NGram-Memory-512). 평가 환경은 BF16(113.65GB), 1× NVIDIA H200입니다.
+[^x-mubit]: `@rS_alonewolf`, X 포스트, 2026년 12월 5일 (https://x.com/rS_alonewolf/status/2129228550595387707). 이어진 답글에서 n-gram 표 외에 마지막 4개 층 공유 전문가도 부분 편집했으며, n-gram 표만 편집한 변형도 회상률 92%, 기존 능력 6/6, 50건 삭제 0.31ms를 달성했다고 보충했습니다.
+[^mubit-hf]: MubitLabs, `Mubit-Qwen4-35B-A3B-NGram-Memory-512`, Hugging Face, 2026년 12월 6일 열람 (https://huggingface.co/MubitLabs/Mubit-Qwen4-35B-A3B-NGram-Memory-512). 평가 환경은 BF16(113.65GB), 1× NVIDIA H200입니다.
 [^crt-ex]: 예외 1묶음은 해당 항목에서 헤드 11이 2행, 헤드 12가 1행 배정된 특수 사례였습니다.
 [^stage1-quant]: 4비트 양자화(`IQ4_NL`)된 1번 층 표 6,144행에 패치 델타를 더해 재양자화했을 때 rms 오차는 7.41%, 코사인 유사도는 0.99725였습니다. 마지막 4개 층 꼬리 행렬 4개(`Q8_0`)는 원본과의 코사인 유사도가 0.99997이었고, 패치 대상 바이트 외 영역의 변경은 0바이트였습니다.
 [^gdn-tile]: Qwen4의 GatedDeltaNet(GDN) 층은 내부 상태 텐서를 `j % 16` 타일 규약으로 배열합니다.
