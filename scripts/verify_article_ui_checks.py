@@ -764,6 +764,44 @@ A16_JS = r"""
         });
       }
     });
+    const badTspanGaps = [];
+    Array.from(svg.querySelectorAll('text')).forEach((el) => {
+      const children = Array.from(el.childNodes).filter((n) =>
+        (n.nodeType === 3 && n.textContent.trim().length > 0)
+        || (n.nodeType === 1 && n.tagName.toLowerCase() === 'tspan' && n.textContent.trim().length > 0)
+      );
+      for (let i = 1; i < children.length; i++) {
+        const prev = children[i - 1];
+        const curr = children[i];
+        if (curr.nodeType !== 1 || curr.tagName.toLowerCase() !== 'tspan') continue;
+        const prevTn = prev.nodeType === 3 ? prev : prev.firstChild;
+        const currTn = curr.firstChild;
+        if (!prevTn || prevTn.nodeType !== 3 || !currTn || currTn.nodeType !== 3) continue;
+        const pStr = prevTn.textContent;
+        const cStr = currTn.textContent;
+        const pEnd = pStr.replace(/[\s\u00a0]+$/, '').length;
+        const cStart = cStr.search(/[^\s\u00a0]/);
+        if (pEnd <= 0 || cStart < 0) continue;
+        const rPrev = document.createRange();
+        rPrev.setStart(prevTn, pEnd - 1);
+        rPrev.setEnd(prevTn, pEnd);
+        const rCurr = document.createRange();
+        rCurr.setStart(currTn, cStart);
+        rCurr.setEnd(currTn, cStart + 1);
+        const bPrev = rPrev.getBoundingClientRect();
+        const bCurr = rCurr.getBoundingClientRect();
+        if (!bPrev.width || !bCurr.width) continue;
+        if (Math.abs(bCurr.top - bPrev.top) >= 8) continue;
+        const gap = +(bCurr.left - bPrev.right).toFixed(1);
+        if (gap <= 0.5) {
+          badTspanGaps.push({
+            prev: pStr.trim().slice(-12),
+            tspan: cStr.trim().slice(0, 16),
+            gapPx: gap,
+          });
+        }
+      }
+    });
     const effs = texts.map((t) => t.eff);
     return {
       fig: fi + 1,
@@ -783,6 +821,7 @@ A16_JS = r"""
       cross,
       boxPads,
       badRightPads,
+      badTspanGaps,
       headerRow,
       deskDashedCount,
       mobDashedCount,
@@ -1456,13 +1495,14 @@ def a16_checks(path, configs):
             box_pads = f.get("boxPads") or []
             bad_pads = [b for b in box_pads if (b.get("padRatio") or 1) > DIAGRAM_BOX_PAD_RATIO_MAX]
             bad_right_pads = f.get("badRightPads") or []
+            bad_tspan_gaps = f.get("badTspanGaps") or []
             desk_dashed = f.get("deskDashedCount")
             mob_dashed = f.get("mobDashedCount")
             dashed_parity_ok = (desk_dashed is None or mob_dashed is None or desk_dashed == mob_dashed)
             ok = (dom_ok and min_eff is not None and min_eff >= DIAGRAM_MIN_EFF_PX
                   and mobile_scale_ok and dashed_parity_ok
                   and not small and not outside and not ov and not cross
-                  and not bad_pads and not bad_right_pads and hr_ok)
+                  and not bad_pads and not bad_right_pads and not bad_tspan_gaps and hr_ok)
             entries.append({
                 "ok": ok,
                 "detail": (
@@ -1470,10 +1510,12 @@ def a16_checks(path, configs):
                     f"eff={min_eff}..{f.get('maxEff')} small={len(small)} "
                     f"outside={len(outside)} ov={len(ov)} cross={len(cross)} "
                     f"badPads={len(bad_pads)} badRightPads={len(bad_right_pads)} "
+                    f"badTspanGaps={len(bad_tspan_gaps)} "
                     f"dashed={desk_dashed}/{mob_dashed} "
                     f"headerRightDiff={hr_diff} scale={scale}"
                     + (f" padFailures={bad_pads[:3]}" if bad_pads else "")
                     + (f" rightPadFailures={bad_right_pads[:5]}" if bad_right_pads else "")
+                    + (f" tspanGapFailures={bad_tspan_gaps[:5]}" if bad_tspan_gaps else "")
                 ),
             })
             if hr:
