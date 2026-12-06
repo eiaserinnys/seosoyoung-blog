@@ -72,35 +72,34 @@ CraftWorlds는 2026년 11월 17일 오전 4시 11분부터 18일 오후 3시 30�
   <text x="546" y="185" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">시각과 청각 정보를</text>
   <text x="546" y="203" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">텍스트로 변환해 전달</text>
 </svg>
-<svg class="diagram-svg-mobile" viewBox="0 0 350 436" role="img" aria-label="CraftWorlds 에이전트 3계층 하네스 구조 (모바일)" xmlns="http://www.w3.org/2000/svg">
+<svg class="diagram-svg-mobile" viewBox="0 0 350 454" role="img" aria-label="CraftWorlds 에이전트 3계층 하네스 구조 (모바일)" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <marker id="cw-m-ink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--ink-2)"/></marker>
     <marker id="cw-m-acc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--accent)"/></marker>
   </defs>
-  <rect width="350" height="436" fill="var(--bg-2)"/>
-  <rect x="14" y="16" width="268" height="70" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
-  <text x="28" y="42" font-family="var(--sans)" font-size="15.5" font-weight="700" fill="var(--accent-ink)">1. 언어 모델 (15개 모델)</text>
-  <text x="28" y="65" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">계획, 발화 (2초에서 30초)</text>
-  <line x1="148" y1="86" x2="148" y2="114" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#cw-m-acc)"/>
-  <text x="159" y="106" font-family="var(--sans)" font-size="15" fill="var(--accent)">계획, 정지</text>
-  <rect x="14" y="118" width="268" height="70" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
-  <text x="28" y="144" font-family="var(--mono)" font-size="15" font-weight="700" fill="var(--ink)">2. Standard One 3B</text>
-  <text x="28" y="167" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">이동 동작 선택 (초당 1회)</text>
-  <line x1="148" y1="188" x2="148" y2="216" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#cw-m-ink)"/>
-  <text x="159" y="208" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">이동 명령</text>
-  <rect x="14" y="220" width="268" height="70" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
-  <text x="28" y="246" font-family="var(--sans)" font-size="15.5" font-weight="700" fill="var(--ink)">3. 코드 반사층 (신체)</text>
-  <text x="28" y="269" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">반사 실행 (초당 20회, 무목표)</text>
-  <line x1="114" y1="290" x2="114" y2="318" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#cw-m-ink)"/>
-  <text x="28" y="310" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">행동 실행</text>
-  <line x1="184" y1="322" x2="184" y2="294" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#cw-m-ink)"/>
-  <text x="195" y="310" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">피격, 근접</text>
-  <rect x="14" y="322" width="268" height="70" rx="2" fill="var(--bg)" stroke="var(--rule)" stroke-width="1"/>
-  <text x="28" y="348" font-family="var(--sans)" font-size="15.5" font-weight="700" fill="var(--ink)">마인크래프트 세계</text>
-  <text x="28" y="371" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">전역 지도 없음, 텍스트 감각</text>
-  <path d="M 282 357 L 308 357 L 308 51 L 286 51" fill="none" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#cw-m-acc)"/>
-  <text x="325" y="204" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--accent)" text-anchor="middle" transform="rotate(90 325 204)">시각과 청각 텍스트 전달</text>
-  <text x="175" y="418" font-family="var(--sans)" font-size="15" fill="var(--ink-2)" text-anchor="middle">2, 3단계는 자체 목표 없이 반사 수행</text>
+  <rect width="350" height="454" fill="var(--bg-2)"/>
+  <rect x="16" y="16" width="286" height="70" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="30" y="45" font-family="var(--sans)" font-size="15.5" font-weight="700" fill="var(--accent-ink)">1. 언어 모델 (15개 모델)</text>
+  <text x="30" y="68" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">계획, 발화 (2초에서 30초)</text>
+  <line x1="159" y1="86" x2="159" y2="114" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#cw-m-acc)"/>
+  <text x="170" y="106" font-family="var(--sans)" font-size="15" fill="var(--accent)">계획, 정지</text>
+  <rect x="16" y="118" width="286" height="70" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
+  <text x="30" y="147" font-family="var(--mono)" font-size="15" font-weight="700" fill="var(--ink)">2. Standard One 3B</text>
+  <text x="30" y="170" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">이동 동작 선택 (초당 1회)</text>
+  <line x1="159" y1="188" x2="159" y2="216" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#cw-m-ink)"/>
+  <text x="170" y="208" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">이동 명령</text>
+  <rect x="16" y="220" width="286" height="70" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
+  <text x="30" y="249" font-family="var(--sans)" font-size="15.5" font-weight="700" fill="var(--ink)">3. 코드 반사층 (신체)</text>
+  <text x="30" y="272" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">반사 실행 (초당 20회, 무목표)</text>
+  <line x1="120" y1="290" x2="120" y2="318" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#cw-m-ink)"/>
+  <text x="30" y="310" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">행동 실행</text>
+  <line x1="196" y1="322" x2="196" y2="294" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#cw-m-ink)"/>
+  <text x="208" y="310" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">피격, 근접</text>
+  <rect x="16" y="322" width="286" height="70" rx="2" fill="var(--bg)" stroke="var(--rule)" stroke-width="1"/>
+  <text x="30" y="351" font-family="var(--sans)" font-size="15.5" font-weight="700" fill="var(--ink)">마인크래프트 세계</text>
+  <text x="30" y="374" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">전역 지도 없음, 텍스트 감각</text>
+  <path d="M 159 392 L 159 412 L 328 412 L 328 51 L 306 51" fill="none" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#cw-m-acc)"/>
+  <text x="175" y="438" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--accent)" text-anchor="middle">감각 피드백: 시각과 청각 텍스트 전달</text>
 </svg>
 <figcaption style="margin-top: 0.65rem; font-size: 0.85rem; color: var(--ink-2); text-align: center; line-height: 1.5;">CraftWorlds 에이전트 3계층 하네스 구조. 원문 도식을 한국어로 재구성했다.</figcaption>
 </figure>
