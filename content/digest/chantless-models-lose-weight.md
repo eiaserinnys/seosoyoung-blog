@@ -71,23 +71,23 @@ Chantless는 밀집 트랜스포머, 하이브리드 GDN/SSM(상태공간 모델
 
 탐색을 거쳐 `select` 검증 게이트까지 통과한 최종 배치는 `chantless.mask/v3` 형식의 선언적 JSON 마스크 파일로 동결된다. 예를 들어 Qwen3‑4B의 BFCL 도구 호출 마스크 크기는 6.4 kB에 불과하다. 이 마스크와 원본 모델을 빌드 도구에 넘기면 별도 런타임 없이 독립 실행되는 GGUF 파일이 만들어진다. 기존 혼합 정밀도 GGUF를 직접 마스크로 가져오는 경로(`chantless mask import`, Path B)도 지원한다.
 
-| 모델 (아키텍처) | 과업 | 빌드된 GGUF (원본 대비) | 적용된 1단계 조절 장치 | 1단계 봉인 시험(`exam` 분할) 결과 |
-| --- | --- | --- | --- | --- |
-| Gemma 4 E2B (밀집 + 공유 KV) | ClsBench 분류 | 928.7 MB (9.97%) | 혼합 정밀도, 9개 제거, 14개 폭 축소, 어휘 51,999, 미사용 KV 60개 제거 | <strong>99.21%</strong> teacher‑match (IQ1_S 대비 +49.78점) |
-| Gemma 4 E2B (밀집 + 공유 KV) | BFCL 도구 호출 | 1,948.0 MB (20.92%) | 혼합 정밀도, 2개 폭 축소, 어휘 155,000, 미사용 KV 60개 제거 | <strong>97.13%</strong> teacher‑match (Q2_K 대비 +44.02점) |
-| Gemma 4 E2B (파인튜닝 원본) | AI 텍스트 탐지 | 930.97 MB (10.0%) | 혼합 정밀도, 17개 제거, 21개 폭 축소, 어휘 80,000, 미사용 KV 60개 제거 | <strong>99.76%</strong> 조건부 유지율 (50,944/51,066; 전체 재현율 WO 98.53%, Beemo 57.98%) |
-| Qwen3‑4B (밀집) | BFCL 도구 호출 | 1,972.2 MB (24.50%) | 혼합 정밀도, 어휘 98,000 (마스크 6.4 kB) | <strong>92.31%</strong> teacher‑match (Q3_K 대비 +5.87점) |
-| Qwen3.5‑4B (하이브리드 GDN/SSM) | ClsBench 분류 | 837.2 MB (9.94%) | 혼합 정밀도, 9개 제거, 27개 폭 축소, 어휘 40,960 | <strong>93.40%</strong> teacher‑match (IQ1_S 대비 +46.73점) |
-| Qwen3.5‑4B (하이브리드 GDN/SSM) | BFCL 도구 호출 | 2,191.1 MB (26.01%) | 혼합 정밀도, 어휘 132,000 | <strong>92.39%</strong> teacher‑match (1.82 GB Q3_K와 동률 +0.00점) |
-| Qwen3.5‑0.8B (파인튜닝 원본) | AI 텍스트 탐지 | 396.45 MB (26.1%) | 혼합 정밀도, 12개 그룹 제거 | WO AI <strong>98.09%</strong> (FPR 1.83%, BF16 98.39%); Beemo AI 50.66% (FPR 14.04%) |
-| Inkling‑2‑Mini 26.4B (루프 MoE, 전문가 128개) | ClsBench 분류 | 4.17 GiB (8.58%) | 혼합 정밀도, 전문가 48/128, 폭 1,024, 어휘 32,768 | 전체 봉인 시험 재현율 <strong>98.33%</strong> (590/600, FPR 5.33%, BF16 595/600, AUROC 0.9965) |
-| Inkling‑2‑Mini 26.4B (루프 MoE) | BFCL 도구 호출 | 14.22 GiB (29.23%) | 혼합 정밀도 (전문가 128/128, 전체 폭과 어휘 유지) | 전체 봉인 시험 <strong>115/160</strong> (71.88%, BF16 114/160) |
-| Inkling‑2‑Mini 26.4B (루프 MoE) | DeepMath 수학 | 12.48 GiB (25.66%) | 혼합 정밀도, 전문가 96/128 (25% MoE 가지치기) | 전체 봉인 시험 <strong>81/96</strong> (84.38%, BF16 84/96, 추론 속도 1.45배) |
-| Qwen3.8‑27B K34 / K94 (직접 가져오기) | Terminal‑Bench 2.1 | 19.60 / 14.26 GB (35.87% / 26.09%) | 직접 가져오기(Path B): 130개 그룹 + 42 / 38개 텐서 재정의 | pass@1 <strong>77.8% / 74.4%</strong> (277/356, 265/356); pass@4 91.0% / 85.4% |
+| 모델 | 과업 | 빌드된 GGUF | 1단계 봉인 시험 결과 |
+| --- | --- | --- | --- |
+| Gemma 4 E2B | ClsBench | 928.7 MB (9.97%) | <strong>99.21%</strong> (IQ1_S +49.78점) |
+| Gemma 4 E2B | BFCL | 1,948.0 MB (20.92%) | <strong>97.13%</strong> (Q2_K +44.02점) |
+| Gemma 4 E2B (파인튜닝) | AI 탐지 | 930.97 MB (10.0%) | <strong>99.76%</strong> 조건부 유지 |
+| Qwen3‑4B | BFCL | 1,972.2 MB (24.50%) | <strong>92.31%</strong> (Q3_K +5.87점) |
+| Qwen3.5‑4B | ClsBench | 837.2 MB (9.94%) | <strong>93.40%</strong> (IQ1_S +46.73점) |
+| Qwen3.5‑4B | BFCL | 2,191.1 MB (26.01%) | <strong>92.39%</strong> (Q3_K 동률) |
+| Qwen3.5‑0.8B (파인튜닝) | AI 탐지 | 396.45 MB (26.1%) | WO AI <strong>98.09%</strong> |
+| Inkling‑2‑Mini | ClsBench | 4.17 GiB (8.58%) | 재현율 <strong>98.33%</strong> (590/600) |
+| Inkling‑2‑Mini | BFCL | 14.22 GiB (29.23%) | <strong>115/160</strong> (BF16 114) |
+| Inkling‑2‑Mini | DeepMath | 12.48 GiB (25.66%) | <strong>81/96</strong> (1.45배 속도) |
+| Qwen3.8‑27B (가져오기) | Terminal‑Bench 2.1 | 19.60 / 14.26 GB | pass@1 <strong>77.8% / 74.4%</strong> |
 
-`teacher-match`로 표시한 기본 비MoE 모델 5개 행(Gemma 4 E2B, Qwen3‑4B, Qwen3.5‑4B)은 원본 BF16 모델이 맞힌 시험 문항을 분모로 삼아 계산했다[^denom]. 반면 Inkling‑2‑Mini와 Qwen3.5‑0.8B는 전체 봉인 시험 세트를 분모로 보고했고, Qwen3.8‑27B는 외부 혼합 정밀도 빌드의 기록을 가져온 결과다.
+기본 비MoE 모델 5개 행(Gemma 4 E2B 밀집 공유 KV, Qwen3‑4B 밀집, Qwen3.5‑4B 하이브리드 GDN/SSM)은 원본 BF16 모델이 맞힌 시험 문항을 분모로 삼아 계산한 `teacher‑match` 유지율이다[^denom]. 반면 루프 MoE(전문가 128개)인 Inkling‑2‑Mini(26.4B)와 파인튜닝 원본인 Qwen3.5‑0.8B는 전체 봉인 시험(`exam` 분할)을 분모로 보고했다. 모든 1단계 행에는 혼합 정밀도 양자화가 공통으로 들어갔고, 과업과 구조에 따라 레이어 제거(9에서 17개), MLP 폭 축소(2에서 27개), 어휘 축소(32,768에서 155,000), 미사용 KV 60개 제거, MoE 전문가 축소(ClsBench 48/128, DeepMath 96/128)가 추가로 결합됐다.
 
-[^denom]: 균일 양자화 비교 기준(`IQ1_S`, `Q2_K`, `Q3_K`)은 바이트 수를 완전히 일치시킨 파일 대신 참고 기준점으로 제시한 값이다. 각 행의 분모는 원본이 맞힌 문항 수다. ClsBench에서는 Gemma 4 E2B가 3,000건 중 2,919건, Qwen3.5‑4B가 3,000건 중 2,923건이다. BFCL에서는 Gemma 4 E2B가 869건 중 418건, Qwen3‑4B가 494건, Qwen3.5‑4B가 460건이다.
+[^denom]: 균일 양자화 비교 기준(`IQ1_S`, `Q2_K`, `Q3_K`)은 바이트 수를 완전히 일치시킨 파일 대신 참고 기준점으로 제시한 값이다. 원본 정답 분모는 ClsBench에서 Gemma 4 E2B가 3,000건 중 2,919건, Qwen3.5‑4B가 2,923건이고 BFCL에서 Gemma 4 E2B가 869건 중 418건, Qwen3‑4B가 494건, Qwen3.5‑4B가 460건이다. 파인튜닝 Gemma 4 E2B는 51,066건 중 50,944건을 유지했고 전체 재현율은 WO 98.53%, Beemo 57.98%다. Qwen3.5‑0.8B는 WO FPR 1.83%(BF16 98.39%), Beemo AI 50.66%(FPR 14.04%)이며 Inkling‑2‑Mini ClsBench는 FPR 5.33%(BF16 595/600, AUROC 0.9965), DeepMath는 BF16 84/96이다. Qwen3.8‑27B K34와 K94는 원본 대비 35.87%와 26.09% 크기이며 pass@1은 277/356과 265/356, pass@4는 91.0%와 85.4%다.
 
 ## 2단계: 가중치를 학습하지 않는 0바이트 피드백 적응
 
