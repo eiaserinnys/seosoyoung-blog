@@ -5,7 +5,7 @@ import unittest
 from playwright.sync_api import sync_playwright
 
 from verify_article_ui_checks import (
-    A10_JS, A11_JS, A15_JS, A16_JS, a11_checks, a12_checks, a13_checks, a14_checks, a15_checks,
+    A10_JS, A11_JS, A15_JS, A16_JS, a3_checks, a24_checks, a11_checks, a12_checks, a13_checks, a14_checks, a15_checks,
     a16_checks, a26_checks, resized_sidenotes_ok, sidenote_presence_ok, strict_lightbox_checks, summarize_checks,
 )
 
@@ -1269,6 +1269,28 @@ class ListPeekCssStateTest(unittest.TestCase):
         self.assertTrue(self.row('abort', None, plain)['ok'])
         self.assertFalse(self.row('abort', None, dict(plain, visibleMathml=5))['ok'])
         self.assertFalse(self.row('abort', None, dict(plain, katexCount=5))['ok'])
+
+
+def table_configs(wrapper, width):
+    table = {"i": 1, "cols": 4, "wrapper": wrapper, "firstCellMinWidth": "auto",
+             "firstCellWidth": width, "firstCellText": "항목"}
+    return {"narrow-light": {"tables": [table]}, "wide-light": {"tables": []}}
+
+
+class A3A24ChecksTest(unittest.TestCase):
+    def test_a3_collapsed_table_skips_width_limit(self):
+        entries = a3_checks("/p/", table_configs("table-wrapper", 115.4))
+        self.assertFalse([e for e in entries if not e["ok"]])
+
+    def test_a3_expanded_table_keeps_width_limit(self):
+        entries = a3_checks("/p/", table_configs("table-wrapper is-expanded", 128.3))
+        self.assertEqual(len([e for e in entries if not e["ok"]]), 1)
+
+    def test_a24_without_images_is_not_applicable(self):
+        summary = summarize_checks(a24_checks("/p/", []))
+        self.assertTrue(summary["pass"])
+        self.assertGreaterEqual(summary["na"], 1)
+        self.assertEqual(summary["checked"], 0)
 
 
 if __name__ == '__main__':
