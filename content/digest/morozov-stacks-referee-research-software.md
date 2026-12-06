@@ -74,24 +74,26 @@ images:
     <marker id="arr-acc-m" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--accent)"/></marker>
   </defs>
   <rect width="350" height="486" fill="var(--bg-2)"/>
-  <rect x="16" y="16" width="318" height="102" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
-  <text x="28" y="45" font-family="var(--mono)" font-size="15" font-weight="700" fill="var(--ink)">1. Stacks (소장 원문 워크벤치)</text>
+  <rect x="16" y="16" width="290" height="102" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
+  <text x="28" y="45" font-size="15"><tspan font-family="var(--mono)" font-size="15" font-weight="700" fill="var(--ink)">Stacks</tspan><tspan dx="8" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">소장 원문 워크벤치</tspan></text>
   <text x="28" y="72" font-family="var(--sans)" font-size="15" fill="var(--ink)">전문 검색, 번들 조립, 논지 추적</text>
-  <text x="28" y="99" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">인용 우주, 공유 우주, 코호트 검증</text>
-  <line x1="175" y1="118" x2="175" y2="138" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arr-acc-m)"/>
-  <rect x="16" y="142" width="318" height="102" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
-  <text x="28" y="171" font-family="var(--mono)" font-size="15" font-weight="700" fill="var(--accent)">2. The Referee (외부 인용 수집기)</text>
+  <text x="28" y="99" font-family="var(--sans)" font-size="15" fill="var(--ink)">인용 우주, 공유 우주, 코호트 검증</text>
+  <line x1="146" y1="118" x2="146" y2="138" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arr-acc-m)"/>
+  <line x1="176" y1="142" x2="176" y2="122" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#arr-ink-m)"/>
+  <rect x="16" y="142" width="290" height="102" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="28" y="171" font-size="15"><tspan font-family="var(--mono)" font-size="15" font-weight="700" fill="var(--accent)">The Referee</tspan><tspan dx="8" font-family="var(--sans)" font-size="15" fill="var(--accent-ink)">외부 인용 수집기</tspan></text>
   <text x="28" y="198" font-family="var(--sans)" font-size="15" fill="var(--ink)">외부 저작과 피인용 19,000건 수집</text>
-  <text x="28" y="225" font-family="var(--sans)" font-size="15" fill="var(--accent-ink)">다중 사상가 교차, 교량 논문 탐색</text>
-  <line x1="175" y1="244" x2="175" y2="264" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#arr-ink-m)"/>
-  <rect x="16" y="268" width="318" height="102" fill="var(--bg)" stroke="var(--ink-2)" stroke-width="1" stroke-dasharray="3,3"/>
-  <text x="28" y="297" font-family="var(--mono)" font-size="15" font-weight="700" fill="var(--ink)">3. the-analyst (AI 분석 실행기)</text>
+  <text x="28" y="225" font-family="var(--sans)" font-size="15" fill="var(--ink)">다중 사상가 교차, 교량 논문 탐색</text>
+  <line x1="161" y1="244" x2="161" y2="264" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#arr-ink-m)"/>
+  <rect x="16" y="268" width="290" height="102" fill="var(--bg)" stroke="var(--ink-2)" stroke-width="1" stroke-dasharray="3,3"/>
+  <text x="28" y="297" font-size="15"><tspan font-family="var(--mono)" font-size="15" font-weight="700" fill="var(--ink)">the-analyst</tspan><tspan dx="8" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">AI 분석 실행기</tspan></text>
   <text x="28" y="324" font-family="var(--sans)" font-size="15" fill="var(--ink)">인용 깊이 채점, memo lane 메모</text>
-  <text x="28" y="351" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">심층 자료집 PDF, 연구 질문 선별</text>
-  <line x1="175" y1="370" x2="175" y2="390" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#arr-ink-m)"/>
+  <text x="28" y="351" font-family="var(--sans)" font-size="15" fill="var(--ink)">심층 자료집 PDF, 연구 질문 선별</text>
+  <path d="M 306 67 H 326 M 306 193 H 326 M 306 319 H 326" fill="none" stroke="var(--ink-2)" stroke-width="1.5"/>
+  <line x1="326" y1="67" x2="326" y2="390" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#arr-ink-m)"/>
   <rect x="16" y="394" width="318" height="76" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
   <text x="28" y="423" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--ink)">인간 연구자의 해석과 검증</text>
-  <text x="28" y="451" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">큐레이션, PDF 대조, 가설 기각, 집필</text>
+  <text x="28" y="451" font-family="var(--sans)" font-size="15" fill="var(--ink)">큐레이션, PDF 대조, 가설 기각, 집필</text>
 </svg>
 <figcaption style="margin-top: 0.65rem; font-size: 0.85rem; color: var(--ink-2); text-align: center; line-height: 1.5;">스크린샷 22장에서 확인되는 3단 연구 생태계 연동 구조.</figcaption>
 </figure>
