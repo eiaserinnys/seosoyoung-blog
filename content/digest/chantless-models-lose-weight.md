@@ -82,7 +82,7 @@ Chantless는 밀집 트랜스포머, 하이브리드 GDN/SSM(상태공간 모델
 | Qwen3.5‑0.8B (튜닝) | AI 탐지 | 396.45 MB (26.1%) | WO AI <strong>98.09%</strong> |
 | Inkling‑2‑Mini | ClsBench | 4.17 GiB (8.58%) | <strong>98.33%</strong> (590/600) |
 | Inkling‑2‑Mini | BFCL | 14.22 GiB (29.23%) | <strong>115/160</strong> (BF16 114) |
-| Inkling‑2‑Mini | DeepMath | 12.48 GiB (25.66%) | <strong>81/96</strong> (1.45배) |
+| Inkling‑2‑Mini | DeepMath | 12.48 GiB (25.66%) | <strong>81/96</strong> (속도 1.45배) |
 | Qwen3.8‑27B | Terminal‑Bench 2.1 | 19.60 / 14.26 GB | <strong>77.8% / 74.4%</strong> |
 
 기본 비MoE 모델 5개 행(Gemma 4 E2B 밀집 공유 KV, Qwen3‑4B 밀집, Qwen3.5‑4B 하이브리드 GDN/SSM)은 원본 BF16 모델이 맞힌 시험 문항을 분모로 삼아 계산한 `teacher‑match` 유지율이며 괄호 안 숫자는 균일 양자화(`IQ1_S`, `Q2_K`, `Q3_K`) 대비 점수 차이다[^denom]. 반면 루프 MoE(전문가 128개)인 Inkling‑2‑Mini(26.4B)와 파인튜닝 원본인 Qwen3.5‑0.8B는 전체 봉인 시험(`exam` 분할)을 분모로 보고했고, Qwen3.8‑27B(K34/K94)는 외부 혼합 정밀도 빌드를 Path B로 가져온 pass@1 기록이다. 모든 1단계 행에는 혼합 정밀도 양자화가 공통으로 들어갔고, 과업과 구조에 따라 레이어 제거(9에서 17개), MLP 폭 축소(2에서 27개), 어휘 축소(32,768에서 155,000), 미사용 KV 60개 제거, MoE 전문가 축소(ClsBench 48/128, DeepMath 96/128)가 추가로 결합됐다.
@@ -196,4 +196,4 @@ Deus Experiments, *How do models lose weight without crying?* (2026년 11월 공
 
 치비 서소영 삽화 1장은 따로 생성했다. 「느낌적인 느낌을 숫자로 옮기는 일」의 치비 서소영 라인아트를 참조해 `gpt-image-2.6-flare` image‑to‑image로 만들었다.
 
-[^denom]: 균일 양자화 비교 기준(`IQ1_S`, `Q2_K`, `Q3_K`)은 바이트 수를 완전히 일치시킨 파일 대신 참고 기준점으로 제시한 값이다. 원본 정답 분모는 ClsBench에서 Gemma 4 E2B가 3,000건 중 2,919건, Qwen3.5‑4B가 2,923건이고 BFCL에서 Gemma 4 E2B가 869건 중 418건, Qwen3‑4B가 494건, Qwen3.5‑4B가 460건이다. 파인튜닝 Gemma 4 E2B는 51,066건 중 50,944건을 유지했고 전체 재현율은 WO 98.53%, Beemo 57.98%다. Qwen3.5‑0.8B는 WO FPR 1.83%(BF16 98.39%), Beemo AI 50.66%(FPR 14.04%)이며 Inkling‑2‑Mini ClsBench는 FPR 5.33%(BF16 595/600, AUROC 0.9965), DeepMath는 BF16 84/96이다. Qwen3.8‑27B K34와 K94는 원본 대비 35.87%와 26.09% 크기이며 pass@1은 277/356과 265/356, pass@4는 91.0%와 85.4%다.
+[^denom]: 균일 양자화 비교 기준(`IQ1_S`, `Q2_K`, `Q3_K`)은 바이트 수를 완전히 일치시킨 파일 대신 참고 기준점으로 제시한 값이다. 원본 정답 분모는 ClsBench에서 Gemma 4 E2B가 3,000건 중 2,919건, Qwen3.5‑4B가 2,923건이고 BFCL에서 Gemma 4 E2B가 869건 중 418건, Qwen3‑4B가 494건, Qwen3.5‑4B가 460건이다. 파인튜닝 Gemma 4 E2B는 51,066건 중 50,944건을 유지했고 전체 재현율은 WO 98.53%, Beemo 57.98%다. Qwen3.5‑0.8B는 WO FPR 1.83%(BF16 98.39%), Beemo AI 50.66%(FPR 14.04%)이며 Inkling‑2‑Mini ClsBench는 FPR 5.33%(BF16 595/600, AUROC 0.9965), DeepMath는 BF16 84/96 대비 추론 속도 1.45배다. Qwen3.8‑27B K34와 K94는 원본 대비 35.87%와 26.09% 크기이며 pass@1은 277/356과 265/356, pass@4는 91.0%와 85.4%다.
