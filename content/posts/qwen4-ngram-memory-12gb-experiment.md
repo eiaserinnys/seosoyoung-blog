@@ -231,7 +231,7 @@ MubitLabs는 BF16 기준 113.65GB 모델을 VRAM 141GB짜리 NVIDIA H200 한 장
   <text x="538" y="146" font-family="var(--sans)" font-size="13" fill="var(--accent-ink)">(원본 기준선 2.980)</text>
   <text x="538" y="170" font-family="var(--sans)" font-size="13" font-weight="700" fill="var(--accent-ink)">꼬리만 남기면 1/12</text>
   <rect x="16" y="200" width="688" height="46" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
-  <text x="28" y="228" font-family="var(--sans)" font-size="13.5" font-weight="700" fill="var(--ink)">3건 선택 삭제 (표 36행 복원): <tspan font-weight="400" fill="var(--accent)">삭제 3건 0/3, 유지 9건 8/9</tspan></text>
+  <text x="28" y="228" font-family="var(--sans)" font-size="13.5" font-weight="700" fill="var(--ink)">선택 삭제 결과<tspan dx="12" font-weight="400" fill="var(--accent)">삭제 3건 0/3, 유지 9건 8/9</tspan></text>
 </svg>
 <svg class="diagram-svg-mobile" viewBox="0 0 350 468" role="img" aria-label="1번 층 표 열쇠와 마지막 4개 층 꼬리 역할 및 제거 실험 실측 (모바일)" xmlns="http://www.w3.org/2000/svg">
   <defs>
