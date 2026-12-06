@@ -32,77 +32,77 @@ images:
 22장의 화면 속 상단 경로, 교차 링크, 실행기 드롭다운을 종합하면 모로조프의 환경은 단일 앱이 아닌, 세 구성요소가 역할을 분담하는 생태계다.
 
 <figure class="blog-diagram">
-<svg class="diagram-svg-desktop" viewBox="0 0 720 270" role="img" aria-label="Stacks, The Referee, the-analyst로 구성된 예브게니 모로조프의 3단 연구 소프트웨어 아키텍처" xmlns="http://www.w3.org/2000/svg">
+<svg class="diagram-svg-desktop" viewBox="0 0 720 274" role="img" aria-label="Stacks, The Referee, the-analyst로 구성된 예브게니 모로조프의 3단 연구 소프트웨어 아키텍처" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <marker id="arr-ink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--ink-2)"/></marker>
     <marker id="arr-acc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--accent)"/></marker>
   </defs>
-  <rect width="720" height="270" fill="var(--bg-2)"/>
+  <rect width="720" height="274" fill="var(--bg-2)"/>
   <rect x="20" y="20" width="210" height="162" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
-  <text x="34" y="45" font-family="var(--mono)" font-size="14" font-weight="700" fill="var(--ink)">Stacks</text>
-  <text x="34" y="66" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">소장 원문 기반 워크벤치</text>
-  <text x="34" y="92" font-family="var(--sans)" font-size="13" fill="var(--ink)">전문 검색과 번들 조립</text>
-  <text x="34" y="114" font-family="var(--sans)" font-size="13" fill="var(--ink)">저자 논지 변화 추적</text>
-  <text x="34" y="136" font-family="var(--sans)" font-size="13" fill="var(--ink)">인용 우주와 공유 우주</text>
-  <text x="34" y="158" font-family="var(--sans)" font-size="13" fill="var(--ink)">코호트 가설 검증</text>
+  <text x="34" y="49" font-family="var(--mono)" font-size="14" font-weight="700" fill="var(--ink)">Stacks</text>
+  <text x="34" y="70" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">소장 원문 기반 워크벤치</text>
+  <text x="34" y="96" font-family="var(--sans)" font-size="13" fill="var(--ink)">전문 검색과 번들 조립</text>
+  <text x="34" y="118" font-family="var(--sans)" font-size="13" fill="var(--ink)">저자 논지 변화 추적</text>
+  <text x="34" y="140" font-family="var(--sans)" font-size="13" fill="var(--ink)">인용 우주와 공유 우주</text>
+  <text x="34" y="162" font-family="var(--sans)" font-size="13" fill="var(--ink)">코호트 가설 검증</text>
   <rect x="258" y="20" width="204" height="162" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
-  <text x="272" y="45" font-family="var(--mono)" font-size="14" font-weight="700" fill="var(--accent)">The Referee</text>
-  <text x="272" y="66" font-family="var(--sans)" font-size="13" fill="var(--accent-ink)">외부 학술 인용 수집기</text>
-  <text x="272" y="92" font-family="var(--sans)" font-size="13" fill="var(--ink)">저작과 피인용 수집</text>
-  <text x="272" y="114" font-family="var(--sans)" font-size="13" fill="var(--ink)">다중 사상가 교차 분석</text>
-  <text x="272" y="136" font-family="var(--sans)" font-size="13" fill="var(--ink)">교량 논문 히트맵</text>
-  <text x="272" y="158" font-family="var(--sans)" font-size="13" fill="var(--ink)">다국어 판본 검증</text>
+  <text x="272" y="49" font-family="var(--mono)" font-size="14" font-weight="700" fill="var(--accent)">The Referee</text>
+  <text x="272" y="70" font-family="var(--sans)" font-size="13" fill="var(--accent-ink)">외부 학술 인용 수집기</text>
+  <text x="272" y="96" font-family="var(--sans)" font-size="13" fill="var(--ink)">저작과 피인용 수집</text>
+  <text x="272" y="118" font-family="var(--sans)" font-size="13" fill="var(--ink)">다중 사상가 교차 분석</text>
+  <text x="272" y="140" font-family="var(--sans)" font-size="13" fill="var(--ink)">교량 논문 히트맵</text>
+  <text x="272" y="162" font-family="var(--sans)" font-size="13" fill="var(--ink)">다국어 판본 검증</text>
   <rect x="490" y="20" width="210" height="162" fill="var(--bg)" stroke="var(--ink-2)" stroke-width="1" stroke-dasharray="3,3"/>
-  <text x="504" y="45" font-family="var(--mono)" font-size="14" font-weight="700" fill="var(--ink)">the-analyst</text>
-  <text x="504" y="66" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">AI 분석과 검증 파이프라인</text>
-  <text x="504" y="92" font-family="var(--sans)" font-size="13" fill="var(--ink)">인용 깊이 4단계 채점</text>
-  <text x="504" y="114" font-family="var(--sans)" font-size="13" fill="var(--ink)">memo lane 경량 메모</text>
-  <text x="504" y="136" font-family="var(--sans)" font-size="13" fill="var(--ink)">심층 자료집 PDF 생성</text>
-  <text x="504" y="158" font-family="var(--sans)" font-size="13" fill="var(--ink)">연구 질문별 트리아지</text>
+  <text x="504" y="49" font-family="var(--mono)" font-size="14" font-weight="700" fill="var(--ink)">the-analyst</text>
+  <text x="504" y="70" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">AI 분석과 검증 파이프라인</text>
+  <text x="504" y="96" font-family="var(--sans)" font-size="13" fill="var(--ink)">인용 깊이 4단계 채점</text>
+  <text x="504" y="118" font-family="var(--sans)" font-size="13" fill="var(--ink)">memo lane 경량 메모</text>
+  <text x="504" y="140" font-family="var(--sans)" font-size="13" fill="var(--ink)">심층 자료집 PDF 생성</text>
+  <text x="504" y="162" font-family="var(--sans)" font-size="13" fill="var(--ink)">연구 질문별 트리아지</text>
   <line x1="230" y1="88" x2="254" y2="88" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arr-acc)"/>
   <line x1="258" y1="112" x2="234" y2="112" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#arr-ink)"/>
   <line x1="462" y1="100" x2="486" y2="100" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#arr-ink)"/>
-  <rect x="20" y="206" width="680" height="44" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
-  <text x="36" y="233" font-family="var(--sans)" font-size="13" font-weight="700" fill="var(--ink)">인간 연구자: strike/keep 큐레이션, 원문 PDF 쪽수 대조, 가설 기각, 에세이 집필</text>
-  <line x1="125" y1="182" x2="125" y2="202" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#arr-ink)"/>
-  <line x1="360" y1="182" x2="360" y2="202" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arr-acc)"/>
-  <line x1="595" y1="182" x2="595" y2="202" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#arr-ink)"/>
+  <rect x="20" y="208" width="680" height="46" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
+  <text x="36" y="236" font-family="var(--sans)" font-size="13" font-weight="700" fill="var(--ink)">인간 연구자: strike/keep 큐레이션, 원문 PDF 쪽수 대조, 가설 기각, 에세이 집필</text>
+  <line x1="125" y1="182" x2="125" y2="204" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#arr-ink)"/>
+  <line x1="360" y1="182" x2="360" y2="204" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arr-acc)"/>
+  <line x1="595" y1="182" x2="595" y2="204" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#arr-ink)"/>
 </svg>
-<svg class="diagram-svg-mobile" viewBox="0 0 350 478" role="img" aria-label="Stacks, The Referee, the-analyst 3단 연구 소프트웨어 아키텍처 (모바일)" xmlns="http://www.w3.org/2000/svg">
+<svg class="diagram-svg-mobile" viewBox="0 0 350 486" role="img" aria-label="Stacks, The Referee, the-analyst 3단 연구 소프트웨어 아키텍처 (모바일)" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <marker id="arr-ink-m" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--ink-2)"/></marker>
     <marker id="arr-acc-m" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--accent)"/></marker>
   </defs>
-  <rect width="350" height="478" fill="var(--bg-2)"/>
-  <rect x="16" y="16" width="318" height="100" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
-  <text x="30" y="42" font-family="var(--mono)" font-size="15" font-weight="700" fill="var(--ink)">1. Stacks (소장 원문 워크벤치)</text>
-  <text x="30" y="68" font-family="var(--sans)" font-size="14.5" fill="var(--ink)">전문 검색, 번들 조립, 논지 추적</text>
-  <text x="30" y="94" font-family="var(--sans)" font-size="14.5" fill="var(--ink-2)">인용 우주, 공유 우주, 코호트 검증</text>
-  <line x1="175" y1="116" x2="175" y2="136" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arr-acc-m)"/>
-  <rect x="16" y="140" width="318" height="100" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
-  <text x="30" y="166" font-family="var(--mono)" font-size="15" font-weight="700" fill="var(--accent)">2. The Referee (외부 인용 수집기)</text>
-  <text x="30" y="192" font-family="var(--sans)" font-size="14.5" fill="var(--ink)">외부 저작과 피인용 19,000건 이상 수집</text>
-  <text x="30" y="218" font-family="var(--sans)" font-size="14.5" fill="var(--accent-ink)">다중 사상가 교차 분석, 교량 논문 탐색</text>
-  <line x1="175" y1="240" x2="175" y2="260" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#arr-ink-m)"/>
-  <rect x="16" y="264" width="318" height="100" fill="var(--bg)" stroke="var(--ink-2)" stroke-width="1" stroke-dasharray="3,3"/>
-  <text x="30" y="290" font-family="var(--mono)" font-size="15" font-weight="700" fill="var(--ink)">3. the-analyst (AI 분석 실행기)</text>
-  <text x="30" y="316" font-family="var(--sans)" font-size="14.5" fill="var(--ink)">인용 깊이 채점, memo lane 메모</text>
-  <text x="30" y="342" font-family="var(--sans)" font-size="14.5" fill="var(--ink-2)">심층 자료집 PDF, 연구 질문 트리아지</text>
-  <line x1="175" y1="364" x2="175" y2="384" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#arr-ink-m)"/>
-  <rect x="16" y="388" width="318" height="74" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
-  <text x="30" y="416" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--ink)">인간 연구자의 해석과 검증</text>
-  <text x="30" y="444" font-family="var(--sans)" font-size="14.5" fill="var(--ink-2)">큐레이션, PDF 대조, 가설 기각, 집필</text>
+  <rect width="350" height="486" fill="var(--bg-2)"/>
+  <rect x="16" y="16" width="318" height="102" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
+  <text x="28" y="45" font-family="var(--mono)" font-size="15" font-weight="700" fill="var(--ink)">1. Stacks (소장 원문 워크벤치)</text>
+  <text x="28" y="72" font-family="var(--sans)" font-size="15" fill="var(--ink)">전문 검색, 번들 조립, 논지 추적</text>
+  <text x="28" y="99" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">인용 우주, 공유 우주, 코호트 검증</text>
+  <line x1="175" y1="118" x2="175" y2="138" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arr-acc-m)"/>
+  <rect x="16" y="142" width="318" height="102" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="28" y="171" font-family="var(--mono)" font-size="15" font-weight="700" fill="var(--accent)">2. The Referee (외부 인용 수집기)</text>
+  <text x="28" y="198" font-family="var(--sans)" font-size="15" fill="var(--ink)">외부 저작과 피인용 19,000건 수집</text>
+  <text x="28" y="225" font-family="var(--sans)" font-size="15" fill="var(--accent-ink)">다중 사상가 교차, 교량 논문 탐색</text>
+  <line x1="175" y1="244" x2="175" y2="264" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#arr-ink-m)"/>
+  <rect x="16" y="268" width="318" height="102" fill="var(--bg)" stroke="var(--ink-2)" stroke-width="1" stroke-dasharray="3,3"/>
+  <text x="28" y="297" font-family="var(--mono)" font-size="15" font-weight="700" fill="var(--ink)">3. the-analyst (AI 분석 실행기)</text>
+  <text x="28" y="324" font-family="var(--sans)" font-size="15" fill="var(--ink)">인용 깊이 채점, memo lane 메모</text>
+  <text x="28" y="351" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">심층 자료집 PDF, 연구 질문 선별</text>
+  <line x1="175" y1="370" x2="175" y2="390" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#arr-ink-m)"/>
+  <rect x="16" y="394" width="318" height="76" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
+  <text x="28" y="423" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--ink)">인간 연구자의 해석과 검증</text>
+  <text x="28" y="451" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">큐레이션, PDF 대조, 가설 기각, 집필</text>
 </svg>
 <figcaption style="margin-top: 0.65rem; font-size: 0.85rem; color: var(--ink-2); text-align: center; line-height: 1.5;">스크린샷 22장에서 확인되는 3단 연구 생태계 연동 구조.</figcaption>
 </figure>
 
 화면 상단에 `OUTWARD FROM THE TEXTS WE HOLD`라는 부제를 단 `Stacks`는 연구자가 손수 확보한 PDF와 텍스트를 출발점으로 삼아 내부 인용망과 논지 변천을 추적한다. 반대로 `The Referee`는 외부 학술 DB에서 특정 사상가의 저작과 그 저작을 인용한 논문들을 수집해 2차 문헌을 역추적한다. `Stacks` 상단에는 `Referee thinker: 1080`, `Push to the Referee`, `the Referee knows 157 works, 42 of them held` 같은 표시가 있어 양쪽의 보유 현황을 확인하고 바로 동기화할 수 있다. 여기에 `the-analyst`와 경량 경로 `memo lane`이 AI 분석 백엔드로 붙어 사상가 쌍별 보고서와 심층 자료집(dossier)을 생성한다.
 
-| 구성요소 | 출발 데이터 | 핵심 역할 | 화면에서 확인되는 연동 표지 |
+| 도구 | 출발 데이터 | 핵심 역할 | 화면 연동 표지 |
 |---|---|---|---|
-| `Stacks` | 로컬 소장 원문 파일(PDF, 기사, 책, 인터뷰 등) | 전문 검색, 번들 조립, 저자 논지 추적, 인용 우주, 코호트 검증 | `Push to the Referee`, `Referee` 보유 열, `Held` 상태 링크 |
-| `The Referee` | 외부 학술 DB 및 구글 스칼라(`[GS]`) 수집 데이터 | 사상가 전체 저작 수집, 다중 엔티티 교차 분석, 교량 논문 발굴 | `170/171 WORKS HARVESTED 99%`, `Watching (Quarterly) +143`, `In DB` 필터 |
-| `the-analyst` / `memo lane` | `Stacks`와 `The Referee`가 추린 사상가 쌍과 원장 | 인용 깊이 평가, 경량 메모 및 심층 자료집 PDF 생성 | `Executor` 선택기, 건별 API 비용(0.56달러부터 2.69달러), 예산 상한(60달러) |
+| Stacks | 로컬 소장 원문(PDF, 기사, 책, 인터뷰) | 전문 검색, 번들 조립, 논지 추적, 인용 우주, 코호트 검증 | Push to the Referee, Referee 보유 열, Held 링크 |
+| Referee | 외부 학술 DB 및 구글 스칼라([GS]) 수집 자료 | 사상가 전체 저작 수집, 다중 엔티티 교차 분석, 교량 논문 발굴 | 170/171 WORKS HARVESTED 99%, Watching (Quarterly), In DB 필터 |
+| Analyst | Stacks와 The Referee가 추린 사상가 쌍과 원장 | the-analyst와 memo lane으로 인용 깊이 평가, 경량 메모, 심층 자료집 PDF 생성 | Executor 선택기, 건별 API 비용(0.56달러부터 2.69달러), 예산 상한 60달러 |
 
 ## Stacks: 소장 원문 서재, 논지 추적, 인용 우주
 
@@ -177,7 +177,7 @@ images:
 
 여기에 각 원을 세로선으로 **좌우 반원**으로 구분해, 왼쪽 반원은 브레너의 인용 깊이, 오른쪽 반원은 라흐만의 인용 깊이를 색 명도로 표현한다. 가령 애덤 스미스(브레너 57회, 라흐만 7회), 카를 마르크스(182회, 27회), 모리스 돕(44회, 24회), 폴 스위지(30회, 14회)는 왼쪽 반원이 밝은 하늘색(`Central`)인 반면 오른쪽 반원은 어둡다. 반대로 이매뉴얼 월러스틴(42회, 131회)은 양쪽 반원이 모두 밝고, 라흐만이 세 배 이상 자주 인용해 가로축 오른쪽에 표시된다. 하단에는 공통 인용 인물과 공통 인용 저작 표(`Shared persons`, `Shared works`)가 이어지며 클릭 시 양쪽 원장 서랍과 연동된다.
 
-### 5. 시계열(Timeline)과 학파 코호트(Cohorts) 가설 검증
+### 5. 시계열과 학파 코호트 가설 검증
 
 ![Stacks의 Timeline 탭. 상단에 브레너 저작의 연도별 총 인용 막대 그래프가, 하단에 상위 12명 인용 인물의 연도별 스몰 멀티플스 막대가 동일 시간축으로 정렬되어 있다.](https://img.seosoyoung.eiaserinnys.me/images/morozov-stacks-referee-research-software/08-stacks-timeline.jpg)
 *Timeline 탭: 연도별 총 인용(2003년 2,919건, 2006년 1,016건)과 상위 12인의 연도별 등장 패턴. 출처: [@evgenymorozov](https://x.com/evgenymorozov/status/2129533045451698184)*
@@ -221,13 +221,13 @@ images:
 
 모로조프의 소프트웨어는 상용 SaaS의 홍보용 대시보드와는 다른 설계 문법을 따른다. 전문 연구자 본인이 2년간 매일 쓰면서 개선한 도구답게, 22장의 스크린샷 전체에 다섯 가지 UI 설계 원칙이 일관되게 적용돼 있다. 설계 의도는 단순한 미관이 아닌 **연구 오류 방지**에 있다.
 
-| 설계 원칙 | 구체적 구현 사례 | 연구 워크플로우에 주는 효용 |
+| 원칙 | 구현 사례 | 연구 효용 |
 |---|---|---|
-| 1. 의미론적 색채 체계 | `Stacks`의 파란색 4단계 명도(인용 깊이), `The Referee`의 사상가별 5색 고정 토큰 | 칩, 미니 분포 바, 히트맵 열, 펼침 카드 테두리까지 한눈에 동일 인물을 추적 |
-| 2. 질문 맞춤형 다변수 시각화 | 4변수 극좌표 `Universe`, 좌우 반원 분할 `Shared Universe`, 동축 `Timeline` | 상용 차트로는 잡기 어려운 '누가 언제 얼마나 깊이 인용했는가'를 한 평면에 압축 |
-| 3. 원문까지의 점진적 드릴다운 | 요약 카드 → `Why this rank` 근거 문장 → `explain this citation` → `PDF p. 37 ↗` | AI 요약의 환각을 의심할 때마다 화면을 떠나지 않고 클릭 두 번으로 원문 쪽수를 검증 |
-| 4. 불완전성과 비용의 전면 노출 | `58 citations unresolved`, `1 gap`, `stale (rebuild)`, 0.04달러, 33.04달러, 상한 60달러 | 데이터의 누락 범위와 LLM 지출을 감추지 않아 분석 결과의 신뢰 한도를 스스로 통제 |
-| 5. 인간 큐레이션의 핵심 조작 요소 | `strike/keep` 취소선, `Accepted/Uncertain/Rejected`, `Re-read a claim` 입력창 | 기계의 전수 수집과 인간의 가설 판정을 조작 단계에서 분명히 구분 |
+| 1. 의미 색채 | Stacks 파란색 4단계 명도(인용 깊이), The Referee 사상가별 5색 토큰 | 칩, 분포 바, 히트맵 열, 펼침 카드까지 한눈에 동일 인물 추적 |
+| 2. 맞춤 시각화 | 4변수 극좌표 Universe, 반원 분할 Shared Universe, 동축 Timeline | 누가 언제 얼마나 깊이 인용했는지를 한 평면에 압축 |
+| 3. 점진 드릴다운 | 요약 카드에서 근거 문장, 각주 설명, PDF 쪽수 링크까지 2클릭 이동 | AI 요약의 환각이 의심될 때 화면을 떠나지 않고 원문 검증 |
+| 4. 상태와 비용 노출 | 미해결 인용 58건, 1 gap, stale 경고, 건당 0.04에서 2.69달러, 상한 60달러 | 데이터 누락 범위와 API 지출을 감추지 않아 신뢰 한도 통제 |
+| 5. 인간 큐레이션 | strike와 keep 취소선, Accepted와 Rejected 판정, Re-read 검증창 | 기계의 전수 수집과 인간의 가설 판정을 조작 단계에서 구분 |
 
 ![The Referee List View의 행 펼침 화면. 5색 누적 분포 바가 표시된 교량 논문 행을 펼치면 사상가별 고유 색 테두리 카드 5장이 가로로 배치되어 피인용 저작 전체를 한눈에 보여준다.](https://img.seosoyoung.eiaserinnys.me/images/morozov-stacks-referee-research-software/14-referee-listview-cards.jpg)
 *List View 행 펼침 화면: 상단 칩, 5색 미니 분포 바, 5열 피인용 저작 카드까지 동일한 사상가 색 토큰이 유지된다. 출처: [@evgenymorozov](https://x.com/evgenymorozov/status/2129533055127966005)*
