@@ -32,7 +32,7 @@ from verify_article_ui_checks import (
     A10_CONFIGS, A10_JS, A11_JS, A15_JS, A16_JS, A17_CONFIGS, A9_JS, a9_checks, a10_checks, a11_checks,
     a12_checks, a13_checks, a14_checks, a15_checks, a16_checks, a17_checks, a18_checks, a19_checks,
     a5_overflow_checks, a21_checks, a22_checks, a22_rule_checks, a23_checks, a23_synthetic_coverage, a24_checks,
-    a26_checks,
+    a26_checks, a3_checks,
     list_peek_css_row, list_peek_math_row, list_peek_row, list_peek_state_row, resized_sidenotes_ok, run_table_checks, sidenote_presence_ok, strict_lightbox_checks, summarize_checks,
 )
 
@@ -111,7 +111,6 @@ TOC_GAP = 32
 TOC_GAP_TOL = 1
 MIN_TABLE_COLS = 3
 MAX_SQUEEZE_TEST_COLS = 5
-SHORT_CELL_WIDTH_LIMIT = 100
 
 # A8: 줄바꿈 경로를 시험하도록 40자 넘는 인라인 코드가 든 2칸 표를 시험 안에서만 넣는다(글 내용은 그대로).
 # 붙임표·마침표 없이 이어진 한 낱말이라 overflow-wrap이 없으면 칸을 넘친다.
@@ -2724,11 +2723,6 @@ def capture_failed_image(browser, url, image_url, out_path):
     return result
 
 
-def short_first_cell(text):
-    value = (text or "").strip()
-    return len(value) <= 6 or bool(re.fullmatch(r"\d{4}", value))
-
-
 # A7: 820px 이상에서 6~7칸 표는 max-content가 래퍼에 들지 않아도, 눌린 칸이 모두 이 줄 수 이하면 통과한다.
 A7_MAX_SQUEEZE_LINES = 2
 
@@ -2757,18 +2751,8 @@ def path_checks(report, strict_lightbox=False):
                     f"overflowing={table['overflowing']} maxContent={table['maxContentWidth']}px "
                     f"wrap={table['wrapClient']}px width={table['tableRect']['w']}px height={table['tableRect']['h']}px")
 
-    for name in ("narrow-light", "wide-light"):
-        for table in configs[name]["tables"]:
-            if table["cols"] != 4:
-                continue
-            min_width = table["firstCellMinWidth"]
-            add("A3", min_width in ("auto", "0px", "0"),
-                f"{path} {name} table {table['i']} (4칸): minWidth={min_width} "
-                f"width={table['firstCellWidth']}px text={table['firstCellText']!r}")
-            if short_first_cell(table["firstCellText"]):
-                add("A3", table["firstCellWidth"] is not None and table["firstCellWidth"] <= SHORT_CELL_WIDTH_LIMIT,
-                    f"{path} {name} table {table['i']} (4칸, 짧은 첫 칸): "
-                    f"width={table['firstCellWidth']}px (기준 <= {SHORT_CELL_WIDTH_LIMIT}px)")
+    for entry in a3_checks(path, configs):
+        add("A3", entry["ok"], entry["detail"])
 
     wide = configs["wide-light"]
     mid = configs["mid-light"]

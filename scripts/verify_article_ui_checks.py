@@ -1866,7 +1866,41 @@ def a23_checks(path, rows):
     return entries
 
 
+SHORT_CELL_WIDTH_LIMIT = 100
+
+
+def short_first_cell(text):
+    value = (text or "").strip()
+    return len(value) <= 6 or bool(re.fullmatch(r"\d{4}", value))
+
+
+def a3_checks(path, configs):
+    """4칸 표 첫 칸 min-width는 모든 표가 auto여야 하고, 짧은 첫 칸의 100px 상한은
+    표 엔진이 첫 칸을 묶는 펼친 표(래퍼에 is-expanded)에만 건다."""
+    entries = []
+    for name in ("narrow-light", "wide-light"):
+        for table in configs[name]["tables"]:
+            if table["cols"] != 4:
+                continue
+            min_width = table["firstCellMinWidth"]
+            entries.append({"ok": min_width in ("auto", "0px", "0"),
+                            "detail": f"{path} {name} table {table['i']} (4칸): minWidth={min_width} "
+                                      f"width={table['firstCellWidth']}px text={table['firstCellText']!r}"})
+            if not short_first_cell(table["firstCellText"]):
+                continue
+            label = f"{path} {name} table {table['i']} (4칸, 짧은 첫 칸)"
+            if "is-expanded" not in (table.get("wrapper") or "").split():
+                entries.append({"ok": True,
+                                "detail": f"{label}: 펼친 표가 아니라 너비 단언을 생략 width={table['firstCellWidth']}px"})
+                continue
+            entries.append({"ok": table["firstCellWidth"] is not None and table["firstCellWidth"] <= SHORT_CELL_WIDTH_LIMIT,
+                            "detail": f"{label}: width={table['firstCellWidth']}px (기준 <= {SHORT_CELL_WIDTH_LIMIT}px)"})
+    return entries
+
+
 def a24_checks(path, rows):
+    if not rows:
+        return [{"ok": True, "na": True, "detail": f"{path}: 본문 그림 0건 (A24 해당 없음)"}]
     entries = []
     for row in rows:
         width, height = row.get('attrWidth'), row.get('attrHeight')
