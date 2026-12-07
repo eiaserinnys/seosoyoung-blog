@@ -28,7 +28,7 @@ images:
 | 영역 | 측정하는 문장 구조 신호 (12채널) |
 |---|---|
 | 문장 길이와 변화 (3) | 문장 단어 수 비율(25단어 기준), 16단어 이하 짧은 문장 여부, 직전 문장 대비 상대 길이 변화량 |
-| 어휘 형태와 명사 구문 (3) | 평균 단어 글자 수(7글자 기준), 문장 내 최장 연속 명사 수식열 길이, 명사화 어미(-tion, -ment 등)와 분사구문 비율 |
+| 어휘 형태와 명사 구문 (3) | 평균 단어 글자 수(7글자 기준), 문장 내 최장 연속 명사 수식열 길이, 명사화 어미(‑tion, ‑ment 등)와 분사구문 비율 |
 | 절 구조와 정보 밀도 (5) | 20단어당 절 구분 쉼표와 세미콜론 밀도, 수치와 괄호 쌍 밀도, 2글자 이상 대문자 약어 밀도, 종속 접속사 밀도, 전치사 밀도 |
 | 담화 위치 (1) | 소속 섹션 내 문장의 정규화 위치(0에서 1) |
 
@@ -55,21 +55,21 @@ images:
   <text x="32" y="158" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">1. 균일 격자 TCN (92.5k)</text>
   <text x="32" y="182" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">2. 스펙트럼 신경망 (16.5k)</text>
   <text x="32" y="206" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">3. 스칼라 GBDT (100트리)</text>
-  <text x="32" y="232" font-family="var(--mono)" font-size="13" fill="var(--ink-2)">128스텝 격자 + 20 스칼라</text>
+  <text x="32" y="232" font-family="var(--mono)" font-size="13" fill="var(--ink-2)" xml:space="preserve" style="white-space: pre">128스텝 격자 + 20 스칼라</text>
   <rect x="266" y="44" width="206" height="182" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
   <text x="280" y="72" font-family="var(--sans)" font-size="13" font-weight="700" fill="var(--accent-ink)">로짓 공간 게이트</text>
-  <text x="280" y="102" font-family="var(--mono)" font-size="13" fill="var(--accent-ink)">N &lt;= 24 : 단문 로짓</text>
-  <text x="280" y="130" font-family="var(--mono)" font-size="13" fill="var(--accent-ink)">25–71   : 선형 보간</text>
-  <text x="280" y="152" font-family="var(--mono)" font-size="13" fill="var(--accent-ink)">w = (N - 24) / 48</text>
-  <text x="280" y="182" font-family="var(--mono)" font-size="13" fill="var(--accent-ink)">N &gt;= 72 : 풀 스택 로짓</text>
+  <text x="280" y="102" font-family="var(--mono)" font-size="13" fill="var(--accent-ink)" xml:space="preserve" style="white-space: pre">N &lt;= 24 : 단문 로짓</text>
+  <text x="280" y="130" font-family="var(--mono)" font-size="13" fill="var(--accent-ink)" xml:space="preserve" style="white-space: pre">25–71   : 선형 보간</text>
+  <text x="280" y="152" font-family="var(--mono)" font-size="13" fill="var(--accent-ink)" xml:space="preserve" style="white-space: pre">w = (N - 24) / 48</text>
+  <text x="280" y="182" font-family="var(--mono)" font-size="13" fill="var(--accent-ink)" xml:space="preserve" style="white-space: pre">N &gt;= 72 : 풀 스택 로짓</text>
   <text x="280" y="208" font-family="var(--sans)" font-size="13" fill="var(--accent-ink)">4문장 미만: 길이 부족</text>
   <rect x="506" y="44" width="196" height="182" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
   <text x="520" y="72" font-family="var(--sans)" font-size="13" font-weight="700" fill="var(--ink)">길이 구간 임계값</text>
   <text x="520" y="96" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">비영어권 안전 1% / 5%</text>
-  <text x="520" y="126" font-family="var(--mono)" font-size="13" fill="var(--ink)">4–15   : 0.794 / 0.685</text>
-  <text x="520" y="152" font-family="var(--mono)" font-size="13" fill="var(--ink)">16–31  : 0.894 / 0.779</text>
-  <text x="520" y="178" font-family="var(--mono)" font-size="13" fill="var(--ink)">32–63  : 0.820 / 0.640</text>
-  <text x="520" y="204" font-family="var(--mono)" font-size="13" fill="var(--ink)">64+    : 0.593 / 0.308</text>
+  <text x="520" y="126" font-family="var(--mono)" font-size="13" fill="var(--ink)" xml:space="preserve" style="white-space: pre">4–15  : 0.794 / 0.685</text>
+  <text x="520" y="152" font-family="var(--mono)" font-size="13" fill="var(--ink)" xml:space="preserve" style="white-space: pre">16–31 : 0.894 / 0.779</text>
+  <text x="520" y="178" font-family="var(--mono)" font-size="13" fill="var(--ink)" xml:space="preserve" style="white-space: pre">32–63 : 0.820 / 0.640</text>
+  <text x="520" y="204" font-family="var(--mono)" font-size="13" fill="var(--ink)" xml:space="preserve" style="white-space: pre">64+   : 0.593 / 0.308</text>
   <line x1="232" y1="56" x2="262" y2="96" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#ps-arr-ink)"/>
   <line x1="232" y1="179" x2="262" y2="179" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#ps-arr-ink)"/>
   <line x1="472" y1="135" x2="502" y2="135" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#ps-arr-acc)"/>
@@ -88,16 +88,16 @@ images:
   <line x1="175" y1="134" x2="175" y2="158" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#ps-m-ink)"/>
   <rect x="16" y="162" width="318" height="126" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
   <text x="30" y="188" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--accent-ink)">2. 로짓 공간 게이트</text>
-  <text x="30" y="216" font-family="var(--mono)" font-size="15" fill="var(--accent-ink)">4–24문장  : 단문 로짓</text>
-  <text x="30" y="244" font-family="var(--mono)" font-size="15" fill="var(--accent-ink)">25–71문장 : 선형 보간 w=(N-24)/48</text>
-  <text x="30" y="272" font-family="var(--mono)" font-size="15" fill="var(--accent-ink)">72+문장   : 풀 스택 로짓</text>
+  <text x="30" y="216" font-family="var(--mono)" font-size="15" fill="var(--accent-ink)" xml:space="preserve" style="white-space: pre">4–24문장  : 단문 로짓</text>
+  <text x="30" y="244" font-family="var(--mono)" font-size="15" fill="var(--accent-ink)" xml:space="preserve" style="white-space: pre">25–71문장 : 선형 보간 w=(N-24)/48</text>
+  <text x="30" y="272" font-family="var(--mono)" font-size="15" fill="var(--accent-ink)" xml:space="preserve" style="white-space: pre">72+문장   : 풀 스택 로짓</text>
   <line x1="175" y1="288" x2="175" y2="312" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#ps-m-acc)"/>
   <rect x="16" y="316" width="318" height="148" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
   <text x="30" y="342" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--ink)">3. 4구간 안전 임계값 (1% / 5%)</text>
-  <text x="30" y="370" font-family="var(--mono)" font-size="15" fill="var(--ink)">4–15문장  : 0.794 / 0.685</text>
-  <text x="30" y="396" font-family="var(--mono)" font-size="15" fill="var(--ink)">16–31문장 : 0.894 / 0.779</text>
-  <text x="30" y="422" font-family="var(--mono)" font-size="15" fill="var(--ink)">32–63문장 : 0.820 / 0.640</text>
-  <text x="30" y="448" font-family="var(--mono)" font-size="15" fill="var(--ink)">64+문장   : 0.593 / 0.308</text>
+  <text x="30" y="370" font-family="var(--mono)" font-size="15" fill="var(--ink)" xml:space="preserve" style="white-space: pre">4–15문장  : 0.794 / 0.685</text>
+  <text x="30" y="396" font-family="var(--mono)" font-size="15" fill="var(--ink)" xml:space="preserve" style="white-space: pre">16–31문장 : 0.894 / 0.779</text>
+  <text x="30" y="422" font-family="var(--mono)" font-size="15" fill="var(--ink)" xml:space="preserve" style="white-space: pre">32–63문장 : 0.820 / 0.640</text>
+  <text x="30" y="448" font-family="var(--mono)" font-size="15" fill="var(--ink)" xml:space="preserve" style="white-space: pre">64+문장   : 0.593 / 0.308</text>
 </svg>
 <figcaption style="margin-top: 0.65rem; font-size: 0.85rem; color: var(--ink-2); text-align: center; line-height: 1.5;">문장 수 N에 따라 단문 모델과 3성분 풀 스택을 로짓 공간에서 전환하고, 4개 길이 구간별 1%와 5% 위양성 임계값을 적용하는 구조(<code>prose_shield_v22_router.json</code> 기준).</figcaption>
 </figure>

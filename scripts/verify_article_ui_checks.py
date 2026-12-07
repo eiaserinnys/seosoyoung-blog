@@ -302,7 +302,45 @@ A9_JS = r"""
       tildeResidues.push(n.nodeValue.trim().slice(0, 60));
     }
   }
-  return {codes: codes, loneCharCells: loneCharCells, durationBreaks: durationBreaks, bracketBreaks: bracketBreaks, dateBreaks: dateBreaks, hashBreaks: hashBreaks, pres: pres, headingBreaks: headingBreaks, productBreaks: productBreaks, tildeResidues: tildeResidues};
+  const affixBreaks = [];
+  wrappers.forEach((wrap, ti) => {
+    const table = wrap.querySelector(':scope > table');
+    if (!table) return;
+    const walker = document.createTreeWalker(table, NodeFilter.SHOW_TEXT, {
+      acceptNode(n) {
+        if (!n.parentElement || n.parentElement.closest('pre, svg, code, script, style, .katex, .table-header-clone')) {
+          return NodeFilter.FILTER_REJECT;
+        }
+        return /(?:^|[\s(,\[])[-‑][A-Za-z]{2,}/.test(n.nodeValue) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+      }
+    });
+    let n;
+    const affixRe = /(^|[\s(,\[])([-‑])([A-Za-z]{2,})/g;
+    while ((n = walker.nextNode())) {
+      affixRe.lastIndex = 0;
+      let m;
+      while ((m = affixRe.exec(n.nodeValue))) {
+        const dashIdx = m.index + m[1].length;
+        const rDash = document.createRange();
+        rDash.setStart(n, dashIdx);
+        rDash.setEnd(n, dashIdx + 1);
+        const rChar = document.createRange();
+        rChar.setStart(n, dashIdx + 1);
+        rChar.setEnd(n, dashIdx + 2);
+        const bDash = rDash.getClientRects()[0];
+        const bChar = rChar.getClientRects()[0];
+        if (!bDash || !bChar) continue;
+        if (Math.abs(bDash.top - bChar.top) > 4) {
+          affixBreaks.push({
+            table: ti + 1,
+            token: m[2] + m[3],
+            snippet: n.nodeValue.slice(Math.max(0, dashIdx - 6), dashIdx + m[2].length + m[3].length + 6),
+          });
+        }
+      }
+    }
+  });
+  return {codes: codes, loneCharCells: loneCharCells, durationBreaks: durationBreaks, bracketBreaks: bracketBreaks, dateBreaks: dateBreaks, hashBreaks: hashBreaks, pres: pres, headingBreaks: headingBreaks, productBreaks: productBreaks, tildeResidues: tildeResidues, affixBreaks: affixBreaks};
 }
 """
 
@@ -802,6 +840,41 @@ A16_JS = r"""
         }
       }
     });
+    const badMonoAlign = [];
+    const monoByBox = new Map();
+    Array.from(svg.querySelectorAll('text')).forEach((el) => {
+      if (!(el.getAttribute('font-family') || '').includes('mono')) return;
+      if (el.querySelector('tspan')) return;
+      const raw = el.textContent || '';
+      const nChars = el.getNumberOfChars();
+      const b = el.getBBox();
+      const enclosing = boxRects
+        .filter((rc) => rc.stroke && b.x >= rc.x - 0.5 && b.y >= rc.y - 0.5 && b.x < rc.x + rc.w && b.y < rc.y + rc.h)
+        .sort((a, c) => a.w * a.h - c.w * c.h)[0];
+      const boxKey = enclosing ? `${enclosing.x},${enclosing.y},${enclosing.w},${enclosing.h}` : 'root';
+      if (/\s{2,}/.test(raw) && nChars !== raw.length) {
+        badMonoAlign.push({kind: 'spaceCollapse', box: boxKey, text: raw.slice(0, 32), rawLen: raw.length, nChars});
+      }
+      if (raw.includes(':')) {
+        const collapsed = raw.replace(/\s+/g, ' ').trim();
+        const usable = nChars === collapsed.length ? collapsed : raw;
+        const ci = usable.indexOf(':');
+        const colonX = (ci >= 0 && ci < nChars) ? +(el.getStartPositionOfChar(ci).x * scale).toFixed(1) : null;
+        if (colonX !== null) {
+          if (!monoByBox.has(boxKey)) monoByBox.set(boxKey, []);
+          monoByBox.get(boxKey).push({raw: raw.slice(0, 32), colonX, hasMultiSpace: /\s{2,}/.test(raw)});
+        }
+      }
+    });
+    for (const [boxKey, rows] of monoByBox.entries()) {
+      if (rows.length >= 2 && rows.some((rw) => rw.hasMultiSpace)) {
+        const xs = rows.map((rw) => rw.colonX);
+        const spread = +(Math.max(...xs) - Math.min(...xs)).toFixed(1);
+        if (spread > 1.0) {
+          badMonoAlign.push({kind: 'colonMisalign', box: boxKey, spreadPx: spread, xs, texts: rows.map((rw) => rw.raw)});
+        }
+      }
+    }
     const effs = texts.map((t) => t.eff);
     return {
       fig: fi + 1,
@@ -822,6 +895,7 @@ A16_JS = r"""
       boxPads,
       badRightPads,
       badTspanGaps,
+      badMonoAlign,
       headerRow,
       deskDashedCount,
       mobDashedCount,
@@ -959,6 +1033,12 @@ def a9_checks(path, configs):
             entries.append({
                 "ok": False,
                 "detail": f"{path} {name}: 표 칸 시간 단위 줄바꿈 {len(duration_breaks)}건 {duration_breaks[:5]}",
+            })
+        affix_breaks = (((configs.get(name) or {}).get("a9") or {}).get("affixBreaks") or [])
+        if affix_breaks:
+            entries.append({
+                "ok": False,
+                "detail": f"{path} {name}: 표 칸 접사 하이픈 줄바꿈 {len(affix_breaks)}건 {affix_breaks[:5]}",
             })
     for name in A9_PRE_WIDE_CONFIGS:
         pres = (((configs.get(name) or {}).get("a9") or {}).get("pres") or [])
@@ -1496,13 +1576,15 @@ def a16_checks(path, configs):
             bad_pads = [b for b in box_pads if (b.get("padRatio") or 1) > DIAGRAM_BOX_PAD_RATIO_MAX]
             bad_right_pads = f.get("badRightPads") or []
             bad_tspan_gaps = f.get("badTspanGaps") or []
+            bad_mono_align = f.get("badMonoAlign") or []
             desk_dashed = f.get("deskDashedCount")
             mob_dashed = f.get("mobDashedCount")
             dashed_parity_ok = (desk_dashed is None or mob_dashed is None or desk_dashed == mob_dashed)
             ok = (dom_ok and min_eff is not None and min_eff >= DIAGRAM_MIN_EFF_PX
                   and mobile_scale_ok and dashed_parity_ok
                   and not small and not outside and not ov and not cross
-                  and not bad_pads and not bad_right_pads and not bad_tspan_gaps and hr_ok)
+                  and not bad_pads and not bad_right_pads and not bad_tspan_gaps
+                  and not bad_mono_align and hr_ok)
             entries.append({
                 "ok": ok,
                 "detail": (
@@ -1511,11 +1593,13 @@ def a16_checks(path, configs):
                     f"outside={len(outside)} ov={len(ov)} cross={len(cross)} "
                     f"badPads={len(bad_pads)} badRightPads={len(bad_right_pads)} "
                     f"badTspanGaps={len(bad_tspan_gaps)} "
+                    f"badMonoAlign={len(bad_mono_align)} "
                     f"dashed={desk_dashed}/{mob_dashed} "
                     f"headerRightDiff={hr_diff} scale={scale}"
                     + (f" padFailures={bad_pads[:3]}" if bad_pads else "")
                     + (f" rightPadFailures={bad_right_pads[:5]}" if bad_right_pads else "")
                     + (f" tspanGapFailures={bad_tspan_gaps[:5]}" if bad_tspan_gaps else "")
+                    + (f" monoAlignFailures={bad_mono_align[:5]}" if bad_mono_align else "")
                 ),
             })
             if hr:
