@@ -9,6 +9,13 @@
 --path를 여러 번 주면 글마다 <out_dir>/<slug>/ 아래에 산출하고, <out_dir>/metrics.json에
 전체 A1~A19 판정을 모은다. 분석 비콘(umami) 요청은 연결이 없는 환경에서 load 이벤트를
 막으므로 차단한다. 화면과 무관하다.
+
+한 번 실행이 호출 측 시간 제한을 넘으면 두 번에 나눠 부른다.
+  python3 scripts/verify_article_ui.py <build_dir> <out_dir> --path /digest/<slug>/ --stage configs
+  python3 scripts/verify_article_ui.py <build_dir> <out_dir> --path /digest/<slug>/ --stage rest --require A26
+configs는 구성별 캡처만 <out_dir>/<slug>/configs.json에 남기고 판정하지 않는다. rest가 그 파일을 읽어
+나머지 단계, metrics.json, --require 판정을 마친다. 두 번 모두 build_dir, out_dir, --path가 같아야 하고
+--strict-lightbox를 쓰면 두 번 모두 준다.
 """
 import argparse
 import io
@@ -352,18 +359,20 @@ MEASURE_JS = r"""
     };
     const colNeedWidths = [];
     for (let c = 0; c < cols; c++) {
-      let needW = 0;
+      let textLeft = Infinity;
+      let textRight = -Infinity;
+      let paddingLeft = 0;
       for (const row of rows) {
         const cell = row.children[c];
         if (!cell || (cell.colSpan || 1) !== 1) continue;
-        const cr = cell.getBoundingClientRect();
+        const cellLeft = cell.getBoundingClientRect().left;
         const rects = textRects(cell);
-        if (rects.length) {
-          const right = Math.max(...rects.map((x) => x.right));
-          needW = Math.max(needW, right - cr.left);
-        }
+        if (!rects.length) continue;
+        paddingLeft = Math.max(paddingLeft, parseFloat(getComputedStyle(cell).paddingLeft));
+        textLeft = Math.min(textLeft, ...rects.map((x) => x.left - cellLeft));
+        textRight = Math.max(textRight, ...rects.map((x) => x.right - cellLeft));
       }
-      colNeedWidths.push(Math.round(needW));
+      colNeedWidths.push(Number.isFinite(textRight) ? Math.round(textRight - textLeft + paddingLeft) : 0);
     }
     const isSticky = wrap ? wrap.classList.contains('is-sticky-first') : false;
     const firstColCell = (rows[1] && rows[1].children[0]) || firstBodyCell;
@@ -2951,6 +2960,17 @@ def scan_build_footnote_classes(build_dir: Path):
     }
 
 
+def configs_file(out_dir, path):
+    return out_dir / path.strip("/").split("/")[-1] / "configs.json"
+
+
+def capture_configs(browser, url, out_dir, path):
+    a10_path = path in MATH_PATHS
+    return {name: capture_config(browser, url, out_dir, name, w, h, dpr, scheme,
+                                 a10=a10_path and name in A10_CONFIGS)
+            for name, w, h, dpr, scheme in CONFIGS}
+
+
 def only_peek(args, port):
     base_url = f"http://127.0.0.1:{port}"
     failed = 0
@@ -3003,12 +3023,22 @@ def main():
     parser.add_argument("--operations-md", type=Path, default=None,
                         help="--only-peek일 때 조작 결과 파일을 쓸 경로.")
     parser.add_argument("--require", default="", help="쉼표로 구분한 검사 ID를 필수 판정한다.")
+    parser.add_argument("--stage", choices=("all", "configs", "rest"), default="all",
+                        help="configs는 구성별 캡처만 저장하고, rest는 그 저장분으로 나머지를 잰다.")
     args = parser.parse_args()
+    if args.only_peek and args.stage != "all":
+        parser.error('--only-peek는 --stage configs|rest와 함께 쓸 수 없다')
     required = [item.strip().upper() for item in args.require.split(',') if item.strip()]
     if any(item not in {f'A{i}' for i in range(1, 29)} for item in required):
         parser.error('--require에 알 수 없는 검사 ID가 있다')
 
     paths = args.path or DEFAULT_PATHS
+    if args.stage == "rest":
+        missing = [str(configs_file(args.out_dir, path)) for path in paths
+                   if (args.build_dir / path.strip("/") / "index.html").exists()
+                   and not configs_file(args.out_dir, path).exists()]
+        if missing:
+            sys.exit("configs.json이 없다. --stage configs를 먼저 돌린다: " + ", ".join(missing))
     args.out_dir.mkdir(parents=True, exist_ok=True)
     port = free_port()
     server = subprocess.Popen(
@@ -3045,12 +3075,15 @@ def main():
                     url = f"http://127.0.0.1:{port}{path}"
                     report = {"url": url, "path": path, "configs": {}, "interactions": {},
                               "tables_375": {}, "resize": {}, "heightResize": [], "lightbox": {}}
-                    a10_path = path in MATH_PATHS
-                    for name, w, h, dpr, scheme in CONFIGS:
-                        report["configs"][name] = capture_config(
-                            browser, url, path_out, name, w, h, dpr, scheme,
-                            a10=a10_path and name in A10_CONFIGS,
-                        )
+                    saved_configs = configs_file(args.out_dir, path)
+                    if args.stage == "rest":
+                        report["configs"] = json.loads(saved_configs.read_text(encoding="utf-8"))
+                    else:
+                        report["configs"] = capture_configs(browser, url, path_out, path)
+                    if args.stage == "configs":
+                        saved_configs.write_text(json.dumps(report["configs"], ensure_ascii=False), encoding="utf-8")
+                        print("wrote", saved_configs)
+                        continue
                     report["interactions"]["narrow"] = report["configs"]["narrow-light"].get("interaction")
                     report["interactions"]["wide"] = report["configs"]["wide-light"].get("interaction")
                     report["tables_375"] = capture_tables_375(browser, url, path_out)
@@ -3065,15 +3098,20 @@ def main():
                     report['listPeek'] = run_list_peek(browser, f"http://127.0.0.1:{port}", path, path_out)
                     report['peekMath'] = run_peek_math(browser, f"http://127.0.0.1:{port}", args.build_dir, path, path_out)
                     reports[path] = report
-                peek_states = run_peek_states(browser, f"http://127.0.0.1:{port}", args.out_dir)
-                code_paths = list(dict.fromkeys(list(reports) + CODE_SIZE_PATHS))
-                code_sizes = run_inline_code_sizes(browser, f"http://127.0.0.1:{port}", code_paths,
-                                                   args.out_dir / 'inline-code', svg_paths=tuple(reports))
+                if args.stage != "configs":
+                    peek_states = run_peek_states(browser, f"http://127.0.0.1:{port}", args.out_dir)
+                    code_paths = list(dict.fromkeys(list(reports) + CODE_SIZE_PATHS))
+                    code_sizes = run_inline_code_sizes(browser, f"http://127.0.0.1:{port}", code_paths,
+                                                       args.out_dir / 'inline-code', svg_paths=tuple(reports))
             finally:
                 browser.close()
     finally:
         server.terminate()
         server.wait(timeout=5)
+
+    if args.stage == "configs":
+        print("skipped:", skipped)
+        return
 
     combined = {"generatedAt": datetime.now(timezone.utc).isoformat(),
                 "buildDir": str(args.build_dir), "outDir": str(args.out_dir),

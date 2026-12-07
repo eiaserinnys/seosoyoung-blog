@@ -905,6 +905,30 @@ class RevisedBrowserChecksTest(unittest.TestCase):
     def tearDown(self):
         self.page.close()
 
+    def measure_right_aligned_column(self, text):
+        from verify_article_ui import MEASURE_JS
+        self.page.set_content(f'''<style>*{{box-sizing:border-box}} .table-scroll{{width:330px;overflow-x:auto}}
+          table{{width:max-content;border-collapse:collapse;font:16px/24px monospace}}
+          th,td{{padding:0 16px;white-space:nowrap}}
+          th:first-child,td:first-child{{position:sticky;left:0;min-width:180px;background:white}}
+          th:nth-child(2),td:nth-child(2){{min-width:200px;text-align:right}}
+          th:last-child,td:last-child{{min-width:100px}}</style>
+          <div class="post-content"><div class="table-scroll is-overflowing is-sticky-first"><table>
+          <thead><tr><th>A</th><th>B</th><th>C</th></tr></thead>
+          <tbody><tr><td>one</td><td>{text}</td><td>end</td></tr></tbody></table></div></div>''')
+        table = self.page.evaluate(MEASURE_JS)['tables'][0]
+        self.assertLess(table['visibleWidth'], table['colWidths'][1])
+        return table, a26_checks('/x/', {'narrow-light': {'tables': [table]}})
+
+    def test_a26_ignores_blank_space_left_of_right_aligned_text(self):
+        _, entries = self.measure_right_aligned_column('104.2')
+        self.assertEqual([e['detail'] for e in entries if not e['ok'] or e.get('na')], [])
+
+    def test_a26_keeps_failing_right_aligned_text_wider_than_visible(self):
+        table, entries = self.measure_right_aligned_column('abcdefghij' * 3)
+        self.assertGreater(table['colNeedWidths'][1], 250)
+        self.assertTrue([e for e in entries if not e['ok']])
+
     def test_a11_ignores_only_hidden_header_clone(self):
         self.page.set_content('''<style>.post-content{width:300px} table{width:200px;table-layout:fixed} th{padding:8px 16px}
           .katex{display:inline-block;width:30px}</style><div class="post-content">
