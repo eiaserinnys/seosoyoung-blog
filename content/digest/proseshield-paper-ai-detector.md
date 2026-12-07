@@ -25,20 +25,12 @@ images:
 
 특정 어휘나 표현 목록에 의존하는 기존 AI 텍스트 탐지 방식에는 두 가지 취약점이 따른다. 비영어권 연구자의 정형화된 문장을 AI 작성물로 오탐하기 쉽고, 철자를 조금만 변형한 난독화 문장에도 쉽게 우회된다. `paper-ai-detector`가 내장한 ProseShield v2.2는 단어를 직접 읽지 않는 어휘 비의존(lexicon-blind) 방식을 택했다. 영어 과학 논문의 서술 문장(초록, 서론, 결과, 고찰, 결론)을 문장당 12개 수치 채널로 변환한다. 이렇게 만든 1차원 시계열 텐서(12 x L)에서 구조적 리듬만 판별한다.[^1]
 
-| 구분 | 채널 이름 | 측정하는 문장 구조 신호 |
-|---|---|---|
-| 문장 길이와 변화 | `words_div25` | 문장 단어 수 / 25 |
-| | `short_le16` | 16단어 이하 짧은 문장 여부 (0 또는 1) |
-| | `relative_step` | 직전 문장 대비 상대 길이 변화량 |
-| 어휘 형태와 명사 구문 | `word_chars_div7` | 평균 단어 글자 수 / 7 |
-| | `noun_chain_div5` | 문장 내 최장 연속 명사 수식열 길이 / 5 |
-| | `nominal_participle_per_word` | 명사화 어미(-tion, -ment 등)와 분사구문 비율 |
-| 절 구조와 정보 밀도 | `clause_per20` | 절을 구분하는 쉼표와 세미콜론 밀도 (20단어당) |
-| | `num_paren_per20` | 수치 표기와 괄호 쌍 밀도 (20단어당) |
-| | `acronyms_per20` | 2글자 이상 대문자 약어 밀도 (20단어당) |
-| | `subordinate_marker_per20` | 종속 접속사(`which`, `although` 등) 밀도 (20단어당) |
-| | `prep_chain_per20` | 전치사(`of`, `in`, `for` 등) 밀도 (20단어당) |
-| 담화 위치 | `section_position` | 소속 섹션 내 문장의 정규화 위치 (0에서 1) |
+| 영역 | 측정하는 문장 구조 신호 (12채널) |
+|---|---|
+| 문장 길이와 변화 (3) | 문장 단어 수 비율(`words_div25`), 16단어 이하 짧은 문장 여부(`short_le16`), 직전 문장 대비 상대 길이 변화량(`relative_step`) |
+| 어휘 형태와 명사 구문 (3) | 평균 단어 글자 수(`word_chars_div7`), 문장 내 최장 연속 명사 수식열 길이(`noun_chain_div5`), 명사화 어미와 분사구문 비율(`nominal_participle_per_word`) |
+| 절 구조와 정보 밀도 (5) | 20단어당 절 구분 쉼표와 세미콜론(`clause_per20`), 수치와 괄호 쌍(`num_paren_per20`), 2글자 이상 대문자 약어(`acronyms_per20`), 종속 접속사(`subordinate_marker_per20`), 전치사(`prep_chain_per20`) 밀도 |
+| 담화 위치 (1) | 소속 섹션 내 문장의 정규화 위치 0에서 1(`section_position`) |
 
 12채널 시계열은 먼저 1x1 합성곱을 거쳐 48채널이 된다. 이어서 팽창 계수(dilation)가 1, 2, 4, 8, 16인 잔차 시간 합성곱(dilated TCN) 블록 5개를 통과한다. 각 블록은 3-탭 합성곱, 마스크드 배치 정규화, GELU 활성화, 드롭아웃(0.2)으로 구성된다. 블록 5개를 합치면 최대 63문장 범위의 지역 리듬을 포착한다.
 
@@ -56,8 +48,8 @@ images:
   </defs>
   <rect width="720" height="270" fill="var(--bg-2)"/>
   <rect x="18" y="20" width="214" height="72" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
-  <text x="32" y="45" font-family="var(--sans)" font-size="13" font-weight="700" fill="var(--ink)">단문 분기 (4–24문장)</text>
-  <text x="32" y="67" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">이산 TCN + 길이 보정 스칼라</text>
+  <text x="32" y="48" font-family="var(--sans)" font-size="13" font-weight="700" fill="var(--ink)">단문 분기 (4–24문장)</text>
+  <text x="32" y="70" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">이산 TCN + 길이 보정 스칼라</text>
   <rect x="18" y="108" width="214" height="142" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
   <text x="32" y="133" font-family="var(--sans)" font-size="13" font-weight="700" fill="var(--ink)">풀 스택 (72문장 이상)</text>
   <text x="32" y="158" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">1. 균일 격자 TCN (92.5k)</text>
@@ -82,30 +74,30 @@ images:
   <line x1="232" y1="179" x2="262" y2="179" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#ps-arr-ink)"/>
   <line x1="472" y1="135" x2="502" y2="135" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#ps-arr-acc)"/>
 </svg>
-<svg class="diagram-svg-mobile" viewBox="0 0 350 510" role="img" aria-label="ProseShield v2.2 문장 수 기반 3단계 라우팅과 4구간 임계값 캘리브레이션 흐름 (모바일)" xmlns="http://www.w3.org/2000/svg">
+<svg class="diagram-svg-mobile" viewBox="0 0 350 480" role="img" aria-label="ProseShield v2.2 문장 수 기반 3단계 라우팅과 4구간 임계값 캘리브레이션 흐름 (모바일)" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <marker id="ps-m-ink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--ink-2)"/></marker>
     <marker id="ps-m-acc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--accent)"/></marker>
   </defs>
-  <rect width="350" height="510" fill="var(--bg-2)"/>
-  <rect x="16" y="16" width="318" height="136" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
+  <rect width="350" height="480" fill="var(--bg-2)"/>
+  <rect x="16" y="16" width="318" height="118" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
   <text x="30" y="42" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--ink)">1. 두 분기 모델</text>
   <text x="30" y="68" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">단문: 이산 TCN + 길이 보정 스칼라</text>
   <text x="30" y="94" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">장문: 균일 격자 TCN (92.5k)</text>
   <text x="30" y="118" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">+ 스펙트럼망 (16.5k) + GBDT (100)</text>
-  <line x1="175" y1="152" x2="175" y2="176" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#ps-m-ink)"/>
-  <rect x="16" y="180" width="318" height="136" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
-  <text x="30" y="206" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--accent-ink)">2. 로짓 공간 게이트</text>
-  <text x="30" y="234" font-family="var(--mono)" font-size="15" fill="var(--accent-ink)">4–24문장  : 단문 로짓</text>
-  <text x="30" y="262" font-family="var(--mono)" font-size="15" fill="var(--accent-ink)">25–71문장 : 선형 보간 w=(N-24)/48</text>
-  <text x="30" y="290" font-family="var(--mono)" font-size="15" fill="var(--accent-ink)">72+문장   : 풀 스택 로짓</text>
-  <line x1="175" y1="316" x2="175" y2="340" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#ps-m-acc)"/>
-  <rect x="16" y="344" width="318" height="150" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
-  <text x="30" y="370" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--ink)">3. 4구간 안전 임계값 (1% / 5%)</text>
-  <text x="30" y="398" font-family="var(--mono)" font-size="15" fill="var(--ink)">4–15문장  : 0.794 / 0.685</text>
-  <text x="30" y="424" font-family="var(--mono)" font-size="15" fill="var(--ink)">16–31문장 : 0.894 / 0.779</text>
-  <text x="30" y="450" font-family="var(--mono)" font-size="15" fill="var(--ink)">32–63문장 : 0.820 / 0.640</text>
-  <text x="30" y="476" font-family="var(--mono)" font-size="15" fill="var(--ink)">64+문장   : 0.593 / 0.308</text>
+  <line x1="175" y1="134" x2="175" y2="158" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#ps-m-ink)"/>
+  <rect x="16" y="162" width="318" height="126" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="30" y="188" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--accent-ink)">2. 로짓 공간 게이트</text>
+  <text x="30" y="216" font-family="var(--mono)" font-size="15" fill="var(--accent-ink)">4–24문장  : 단문 로짓</text>
+  <text x="30" y="244" font-family="var(--mono)" font-size="15" fill="var(--accent-ink)">25–71문장 : 선형 보간 w=(N-24)/48</text>
+  <text x="30" y="272" font-family="var(--mono)" font-size="15" fill="var(--accent-ink)">72+문장   : 풀 스택 로짓</text>
+  <line x1="175" y1="288" x2="175" y2="312" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#ps-m-acc)"/>
+  <rect x="16" y="316" width="318" height="148" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
+  <text x="30" y="342" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--ink)">3. 4구간 안전 임계값 (1% / 5%)</text>
+  <text x="30" y="370" font-family="var(--mono)" font-size="15" fill="var(--ink)">4–15문장  : 0.794 / 0.685</text>
+  <text x="30" y="396" font-family="var(--mono)" font-size="15" fill="var(--ink)">16–31문장 : 0.894 / 0.779</text>
+  <text x="30" y="422" font-family="var(--mono)" font-size="15" fill="var(--ink)">32–63문장 : 0.820 / 0.640</text>
+  <text x="30" y="448" font-family="var(--mono)" font-size="15" fill="var(--ink)">64+문장   : 0.593 / 0.308</text>
 </svg>
 <figcaption style="margin-top: 0.65rem; font-size: 0.85rem; color: var(--ink-2); text-align: center; line-height: 1.5;">문장 수 N에 따라 단문 모델과 3성분 풀 스택을 로짓 공간에서 전환하고, 4개 길이 구간별 1%와 5% 위양성 임계값을 적용하는 구조(`prose_shield_v22_router.json` 기준).</figcaption>
 </figure>
@@ -130,7 +122,7 @@ images:
 
 90편 CPU 벤치마크는 2022년 이전 인간 STEM arXiv 논문 30편, Cosmopedia 합성 교과서 30편, 동일 길이 혼합 문서 30편으로 이루어졌다. 문서 전체 ROC-AUC는 0.951이었다. 인간 논문 오탐은 1%와 5% 임계값 모두 30편 중 0편이었고, 혼합 문서의 저자 전환점 추정 평균 절대 오차(MAE)는 2.73문장이었다.
 
-| 프리셋 | 윈도 / 보폭 | 적용 임계값 구간 | 감사(audit) 쌍 AUC (v2.2) | 문장 국소화 AUC | 정밀도 / 재현율 (1%) | 정밀도 / 재현율 (5%) | 인간 커버리지 (1% / 5%) | CPU 처리 시간 (초/편) |
+| 프리셋 | 윈도 / 보폭 | 임계값 구간 | 검증 쌍 AUC | 국소화 AUC | 정밀도 / 재현율 (1%) | 정밀도 / 재현율 (5%) | 인간 커버리지 (1% / 5%) | CPU (초/편) |
 |---|---:|---|---:|---:|---|---|---:|---:|
 | `floor` | 6 / 2 | 4–15 | 0.789 | 0.863 | 0.997 / 0.147 | 0.974 / 0.297 | 0.0% / 0.9% | 0.156 |
 | `fine` | 10 / 3 | 4–15 | 0.829 | 0.887 | 0.980 / 0.334 | 0.946 / 0.459 | 0.7% / 2.3% | 0.119 |
@@ -147,12 +139,12 @@ images:
 2. **Stdio MCP 서버**: `paper_ai_detector/mcp_server.py`는 외부 MCP SDK에 기대지 않고, 줄바꿈으로 메시지를 구분하는 JSON-RPC 2.0을 직접 구현했다. PyTorch는 첫 도구를 호출할 때까지 불러오지 않는 지연 로딩이라 콜드 핸드셰이크가 80 ms 미만이다. 글쓰기 에이전트가 바로 호출할 수 있는 도구는 4개다.
 3. **CLI**: 단일 스캔(`scan`), 폴더를 재귀 탐색하는 일괄 스캔(`batch`), 웹 서버 실행(`serve`), MCP 서버 실행(`mcp`) 네 가지 하위 명령을 제공한다.
 
-| MCP 도구 | 역할과 반환 항목 |
+| 기능 | MCP 도구와 반환 항목 |
 |---|---|
-| `scan_paper_ai_risk` | 전체 문서 위험 확률, 길이 구간 1%와 5% 임계값, 리듬 프로필, 동형 문자 검사 결과, 섹션별 점수, 저자 전환점, 상위 5개 IG 문장, 고위험 구간 목록과 HTML/JSON 저장 |
-| `localize_high_ai_segments` | 재작성이 필요한 고위험 구간만 추려 1부터 세는 문장과 문단 좌표, 발췌 원문, IG 기여 문장, 결정론적 문체 수정 힌트를 반환 |
-| `compare_revision_ai_risk` | 수정 전후 원고를 동일 설정으로 비교해 위험도와 리듬 변화량, 판정(`IMPROVED`, `MIXED`, `UNCHANGED`, `REGRESSED`), 과잉 윤문 경고를 출력 |
-| `batch_scan_papers` | 폴더 안 논문들을 CPU로 재귀 스캔해 위험도 순으로 정렬하고, `batch_summary.json`과 원하면 개별 HTML 리포트도 출력 |
+| 전체 스캔 | `scan_paper_ai_risk`: 전체 문서 위험 확률, 길이 구간 1%와 5% 임계값, 리듬 프로필, 동형 문자 검사 결과, 섹션별 점수, 저자 전환점, 상위 5개 IG 문장, 고위험 구간 목록과 HTML/JSON 저장 |
+| 구간 탐색 | `localize_high_ai_segments`: 재작성이 필요한 고위험 구간만 추려 1부터 세는 문장과 문단 좌표, 발췌 원문, IG 기여 문장, 결정론적 문체 수정 힌트를 반환 |
+| 수정 비교 | `compare_revision_ai_risk`: 수정 전후 원고를 동일 설정으로 비교해 위험도와 리듬 변화량, 판정(`IMPROVED`, `MIXED`, `UNCHANGED`, `REGRESSED`), 과잉 윤문 경고를 출력 |
+| 일괄 스캔 | `batch_scan_papers`: 폴더 안 논문들을 CPU로 재귀 스캔해 위험도 순으로 정렬하고, `batch_summary.json`과 원하면 개별 HTML 리포트도 출력 |
 
 현재 검증된 적용 범위는 영어 과학 논문과 설명문이며, 텍스트 레이어가 없는 이미지 스캔 PDF는 먼저 OCR을 거쳐야 한다. 도구가 계산하는 확률과 경고 구간 비율은 구조적 리듬 위험도를 나타내는 보조 지표일 뿐이며, README에서도 AI가 작성한 단어의 실제 비율이나 학술 부정행위의 단독 증거로 삼을 수 없다고 명시했다.
 
