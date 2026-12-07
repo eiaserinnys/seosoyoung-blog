@@ -207,7 +207,8 @@ $(2,2)$ 설정은 품질 격차를 줄이면서도 DE 기준 TPM이 일반 트�
 ## 출처
 
 - 주 자료: Yuma Ichikawa, Naoya Takagi, Takumi Nakagawa, Yuzi Kanazawa, Akira Sakai (Fujitsu Limited 외), *PHOTON: Hierarchical Autoregressive Modeling for Lightspeed and Memory-Efficient Language Generation*, arXiv:2512.20687v2
-  - 공개일: v1 2025년 12월 22일, v2 2026년 1월 8일
+  - v1 공개: 2025년 12월 22일
+  - v2 공개: 2026년 1월 8일
   - 원문: <https://arxiv.org/abs/2512.20687v2>
 - 추가 자료: Kiyoyuki Shingu, *富士通の新技術「PHOTON」を論文から自力で再現したら、LLMが6.4倍速くなった件！！！*, note.com
   - 공개일: 2026년 12월 6일
