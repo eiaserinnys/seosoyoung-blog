@@ -524,6 +524,22 @@ MEASURE_JS = r"""
         }
         return bad;
       })(),
+      firstColAdjacentRepeats: (() => {
+        const bodyRows = t.tBodies && t.tBodies.length
+          ? [...t.tBodies].flatMap((tb) => [...tb.rows])
+          : [...t.rows].slice(t.tHead ? 0 : 1);
+        const repeats = [];
+        let prev = null;
+        for (const row of bodyRows) {
+          const cell = row.cells && row.cells[0];
+          const val = cell ? cell.textContent.replace(/\s+/g, ' ').trim() : '';
+          if (val && prev !== null && val === prev) {
+            repeats.push(val);
+          }
+          prev = val;
+        }
+        return repeats;
+      })(),
       hasInlineCode: codeMetrics.length > 0, codeMetrics};
   });
 

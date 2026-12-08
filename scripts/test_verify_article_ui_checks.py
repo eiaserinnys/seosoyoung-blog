@@ -1332,6 +1332,23 @@ class A3A24ChecksTest(unittest.TestCase):
         missing_step = dict(base, mobStepNums=[1, 2, 3])
         self.assertFalse(a16_checks("/digest/x/", {"wide-light": {"diagrams": {"figs": [missing_step]}}})[0]["ok"])
 
+    def test_a26_sticky_first_col_adjacent_repeats(self):
+        base_table = {
+            "i": 2, "cols": 6, "overflowing": True, "sticky": True,
+            "wrapClient": 343, "firstCellWidth": 100, "visibleWidth": 243,
+            "colHeaders": ["분류", "모델", "Default", "Rewrite", "Delete", "Render"],
+            "colNeedWidths": [100, 140, 70, 70, 70, 70],
+            "lastColEndGap": 12.0, "firstColAdjacentRepeats": [],
+        }
+        pass_entries = a26_checks("/digest/x/", {"narrow-light": {"tables": [base_table]}})
+        self.assertTrue(all(e["ok"] for e in pass_entries))
+        bad_table = dict(base_table, firstColAdjacentRepeats=["이미지 편집", "영상 생성"])
+        fail_entries = a26_checks("/digest/x/", {"narrow-light": {"tables": [bad_table]}})
+        self.assertTrue(any((not e["ok"]) and "firstColAdjacentRepeats" in e["detail"] for e in fail_entries))
+        non_sticky_table = dict(bad_table, overflowing=False, sticky=False)
+        non_sticky_entries = a26_checks("/digest/x/", {"narrow-light": {"tables": [non_sticky_table]}})
+        self.assertTrue(all(e["ok"] for e in non_sticky_entries))
+
 
 if __name__ == '__main__':
     unittest.main()

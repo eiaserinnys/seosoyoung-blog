@@ -2132,6 +2132,11 @@ def a26_checks(path, configs):
                 entries.append({'ok': False,
                                 'detail': f"{path} {width} table {t.get('i')} ({t.get('cols')}칸): "
                                           f"표 칸 안 하이픈 낱말 줄바꿈 위반 tableHyphenBreaks={hyphen_breaks}"})
+            adj_repeats = t.get('firstColAdjacentRepeats') or []
+            if bool(t.get('sticky')) and adj_repeats:
+                entries.append({'ok': False,
+                                'detail': f"{path} {width} table {t.get('i')} ({t.get('cols')}칸): "
+                                          f"고정 첫 열 본문 값이 이웃한 줄끼리 중복됨 firstColAdjacentRepeats={adj_repeats}"})
 
     if not entries:
         return [{'ok': True, 'na': True,
