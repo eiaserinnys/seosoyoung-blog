@@ -653,8 +653,39 @@ A16_JS = r"""
     const deskSvg = fig.querySelector('svg.diagram-svg-desktop');
     const mobSvg = fig.querySelector('svg.diagram-svg-mobile');
     const countDashed = (s) => s ? s.querySelectorAll('line[stroke-dasharray], path[stroke-dasharray], polyline[stroke-dasharray]').length : null;
+    const countLeafBoxes = (s) => {
+      if (!s) return null;
+      const vbAttr = (s.getAttribute('viewBox') || '').trim().split(/[\s,]+/).map(Number);
+      const vbW = vbAttr[2] || 0, vbH = vbAttr[3] || 0;
+      const rs = [...s.querySelectorAll('rect')].map((rc) => ({
+        x: parseFloat(rc.getAttribute('x') || '0') || 0,
+        y: parseFloat(rc.getAttribute('y') || '0') || 0,
+        w: parseFloat(rc.getAttribute('width') || '0') || 0,
+        h: parseFloat(rc.getAttribute('height') || '0') || 0,
+        stroke: (rc.getAttribute('stroke') || '').trim(),
+      })).filter((rc) => rc.stroke && rc.stroke !== 'none' && rc.w > 40 && rc.h > 24 && !(vbW > 0 && rc.w >= vbW - 1 && rc.h >= vbH - 1));
+      return rs.filter((rc) => !rs.some((other) => other !== rc
+        && other.x >= rc.x - 0.5 && other.x + other.w <= rc.x + rc.w + 0.5
+        && other.y >= rc.y - 0.5 && other.y + other.h <= rc.y + rc.h + 0.5)).length;
+    };
+    const extractStepNums = (s) => {
+      if (!s) return null;
+      const nums = new Set();
+      const re = /(?:^|[^\d.])(\d+)\.\s/g;
+      for (const t of s.querySelectorAll('text')) {
+        const txt = t.textContent || '';
+        re.lastIndex = 0;
+        let m;
+        while ((m = re.exec(txt))) nums.add(Number(m[1]));
+      }
+      return [...nums].sort((a, b) => a - b);
+    };
     const deskDashedCount = countDashed(deskSvg);
     const mobDashedCount = countDashed(mobSvg);
+    const deskLeafBoxCount = countLeafBoxes(deskSvg);
+    const mobLeafBoxCount = countLeafBoxes(mobSvg);
+    const deskStepNums = extractStepNums(deskSvg);
+    const mobStepNums = extractStepNums(mobSvg);
     const visibleSvgs = [...fig.querySelectorAll('svg')].filter(
       (s) => getComputedStyle(s).display !== 'none'
     );
@@ -899,6 +930,10 @@ A16_JS = r"""
       headerRow,
       deskDashedCount,
       mobDashedCount,
+      deskLeafBoxCount,
+      mobLeafBoxCount,
+      deskStepNums,
+      mobStepNums,
       caption: fig.querySelector('figcaption') ? fig.querySelector('figcaption').textContent.trim() : null,
     };
   });
@@ -1580,8 +1615,15 @@ def a16_checks(path, configs):
             desk_dashed = f.get("deskDashedCount")
             mob_dashed = f.get("mobDashedCount")
             dashed_parity_ok = (desk_dashed is None or mob_dashed is None or desk_dashed == mob_dashed)
+            desk_leaf_boxes = f.get("deskLeafBoxCount")
+            mob_leaf_boxes = f.get("mobLeafBoxCount")
+            leaf_box_parity_ok = (desk_leaf_boxes is None or mob_leaf_boxes is None or desk_leaf_boxes == mob_leaf_boxes)
+            desk_step_nums = f.get("deskStepNums")
+            mob_step_nums = f.get("mobStepNums")
+            step_nums_parity_ok = (desk_step_nums is None or mob_step_nums is None or desk_step_nums == mob_step_nums)
             ok = (dom_ok and min_eff is not None and min_eff >= DIAGRAM_MIN_EFF_PX
                   and mobile_scale_ok and dashed_parity_ok
+                  and leaf_box_parity_ok and step_nums_parity_ok
                   and not small and not outside and not ov and not cross
                   and not bad_pads and not bad_right_pads and not bad_tspan_gaps
                   and not bad_mono_align and hr_ok)
@@ -1595,6 +1637,8 @@ def a16_checks(path, configs):
                     f"badTspanGaps={len(bad_tspan_gaps)} "
                     f"badMonoAlign={len(bad_mono_align)} "
                     f"dashed={desk_dashed}/{mob_dashed} "
+                    f"leafBoxes={desk_leaf_boxes}/{mob_leaf_boxes} "
+                    f"stepNums={desk_step_nums}/{mob_step_nums} "
                     f"headerRightDiff={hr_diff} scale={scale}"
                     + (f" padFailures={bad_pads[:3]}" if bad_pads else "")
                     + (f" rightPadFailures={bad_right_pads[:5]}" if bad_right_pads else "")

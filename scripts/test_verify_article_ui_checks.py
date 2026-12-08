@@ -1316,6 +1316,22 @@ class A3A24ChecksTest(unittest.TestCase):
         self.assertGreaterEqual(summary["na"], 1)
         self.assertEqual(summary["checked"], 0)
 
+    def test_a16_desktop_mobile_leaf_box_and_step_number_parity(self):
+        base = {
+            "fig": 1, "visibleSvgCount": 1, "pInside": 0, "brInside": 0,
+            "cls": "diagram-svg-desktop", "scale": 1.0, "minEff": 13.0, "maxEff": 13.5,
+            "small": [], "outside": [], "ov": [], "cross": [], "boxPads": [],
+            "badRightPads": [], "badTspanGaps": [], "badMonoAlign": [], "headerRow": None,
+            "deskDashedCount": 0, "mobDashedCount": 0,
+            "deskLeafBoxCount": 9, "mobLeafBoxCount": 9,
+            "deskStepNums": [1, 2, 3, 4, 5, 6], "mobStepNums": [1, 2, 3, 4, 5, 6],
+        }
+        self.assertTrue(a16_checks("/digest/x/", {"wide-light": {"diagrams": {"figs": [base]}}})[0]["ok"])
+        missing_box = dict(base, mobLeafBoxCount=8)
+        self.assertFalse(a16_checks("/digest/x/", {"wide-light": {"diagrams": {"figs": [missing_box]}}})[0]["ok"])
+        missing_step = dict(base, mobStepNums=[1, 2, 3])
+        self.assertFalse(a16_checks("/digest/x/", {"wide-light": {"diagrams": {"figs": [missing_step]}}})[0]["ok"])
+
 
 if __name__ == '__main__':
     unittest.main()

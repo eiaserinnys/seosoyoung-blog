@@ -137,37 +137,40 @@ Fable 5는 거래 시작 전 과거 데이터를 조사해 게임 사건과 수�
   <text x="394" y="246" font-family="var(--sans)" font-size="13" font-weight="700" fill="var(--accent-ink)">최종 목표: 대형 전함 건조</text>
   <text x="394" y="266" font-family="var(--sans)" font-size="13" fill="var(--accent-ink)">최고 기록: 소형 전함 건조, 조선소 직전(절반)</text>
 </svg>
-<svg class="diagram-svg-mobile" viewBox="0 0 350 590" role="img" aria-label="EVE Frontier 두 가지 실험 임무인 튜토리얼과 전함 건조 공급망 비교 (모바일)" xmlns="http://www.w3.org/2000/svg">
+<svg class="diagram-svg-mobile" viewBox="0 0 350 656" role="img" aria-label="EVE Frontier 두 가지 실험 임무인 튜토리얼 7단계 흐름과 전함 건조 복합 공급망 비교" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <marker id="eve-m-ink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--ink-2)"/></marker>
     <marker id="eve-m-acc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--accent)"/></marker>
   </defs>
-  <rect width="350" height="590" fill="var(--bg-2)"/>
-  <rect x="16" y="16" width="318" height="270" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
+  <rect width="350" height="656" fill="var(--bg-2)"/>
+  <rect x="16" y="16" width="318" height="288" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
   <text x="30" y="44" font-family="var(--sans)" font-size="16" font-weight="700" fill="var(--ink)">(a) 튜토리얼 임무 (단계형)</text>
   <rect x="30" y="58" width="290" height="40" rx="2" fill="var(--bg-2)" stroke="var(--rule)" stroke-width="1"/>
-  <text x="42" y="84" font-family="var(--sans)" font-size="15.5" fill="var(--ink)">1. 기지 건설 → 연료 → 무장</text>
+  <text x="42" y="84" font-family="var(--sans)" font-size="15.5" fill="var(--ink)">1. 기지 건설 → 2. 연료 → 3. 무장</text>
   <line x1="175" y1="98" x2="175" y2="112" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#eve-m-ink)"/>
   <rect x="30" y="114" width="290" height="40" rx="2" fill="var(--bg-2)" stroke="var(--rule)" stroke-width="1"/>
-  <text x="42" y="140" font-family="var(--sans)" font-size="15.5" fill="var(--ink)">2. 정찰: 전투 또는 잔해 탐색</text>
+  <text x="42" y="140" font-family="var(--sans)" font-size="15.5" fill="var(--ink)">4. 정찰: 전투 또는 잔해 탐색</text>
   <line x1="175" y1="154" x2="175" y2="168" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#eve-m-ink)"/>
   <rect x="30" y="170" width="290" height="40" rx="2" fill="var(--bg-2)" stroke="var(--rule)" stroke-width="1"/>
-  <text x="42" y="196" font-family="var(--sans)" font-size="15.5" fill="var(--ink)">3. 회수 → 함선 업그레이드</text>
+  <text x="42" y="196" font-family="var(--sans)" font-size="15.5" fill="var(--ink)">5. 회수 → 6. 함선 업그레이드</text>
   <line x1="175" y1="210" x2="175" y2="224" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#eve-m-acc)"/>
-  <rect x="30" y="226" width="290" height="44" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
-  <text x="42" y="254" font-family="var(--sans)" font-size="15.5" font-weight="700" fill="var(--accent-ink)">상위 NPC 격파 (12시간 완수)</text>
-  <rect x="16" y="302" width="318" height="272" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
-  <text x="30" y="330" font-family="var(--sans)" font-size="16" font-weight="700" fill="var(--ink)">(b) 전함 건조 임무 (복합 공급망)</text>
-  <rect x="30" y="344" width="290" height="40" rx="2" fill="var(--bg-2)" stroke="var(--rule)" stroke-width="1"/>
-  <text x="42" y="370" font-family="var(--sans)" font-size="15.5" fill="var(--ink)">균열 채굴: 원석, 연료, 코어</text>
-  <rect x="30" y="392" width="290" height="40" rx="2" fill="var(--bg-2)" stroke="var(--rule)" stroke-width="1"/>
-  <text x="42" y="418" font-family="var(--sans)" font-size="15.5" fill="var(--ink)">전투 노획: 희소 코어, 화폐</text>
-  <rect x="30" y="440" width="290" height="40" rx="2" fill="var(--bg-2)" stroke="var(--rule)" stroke-width="1"/>
-  <text x="42" y="466" font-family="var(--sans)" font-size="15.5" fill="var(--ink)">기지 인프라: 노드, 정제소</text>
-  <line x1="175" y1="480" x2="175" y2="494" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#eve-m-acc)"/>
-  <rect x="30" y="496" width="290" height="62" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
-  <text x="42" y="522" font-family="var(--sans)" font-size="15.5" font-weight="700" fill="var(--accent-ink)">대형 전함 건조 (절반 도달)</text>
-  <text x="42" y="546" font-family="var(--sans)" font-size="15.5" fill="var(--accent-ink)">소형 전함 및 조선소 직전</text>
+  <rect x="30" y="226" width="290" height="62" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="42" y="252" font-family="var(--sans)" font-size="15.5" font-weight="700" fill="var(--accent-ink)">최종 목표: 상위 NPC 격파</text>
+  <text x="42" y="276" font-family="var(--sans)" font-size="15.5" fill="var(--accent-ink)">Fable 5: 손실 0척, 12시간 완수</text>
+  <rect x="16" y="320" width="318" height="320" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
+  <text x="30" y="348" font-family="var(--sans)" font-size="16" font-weight="700" fill="var(--ink)">(b) 전함 건조 임무 (복합 공급망)</text>
+  <rect x="30" y="362" width="290" height="40" rx="2" fill="var(--bg-2)" stroke="var(--rule)" stroke-width="1"/>
+  <text x="42" y="388" font-family="var(--sans)" font-size="15.5" fill="var(--ink)">균열 채굴: 원석, 연료, 코어</text>
+  <rect x="30" y="410" width="290" height="40" rx="2" fill="var(--bg-2)" stroke="var(--rule)" stroke-width="1"/>
+  <text x="42" y="436" font-family="var(--sans)" font-size="15.5" fill="var(--ink)">전투 노획: 희소 코어, 화폐</text>
+  <rect x="30" y="458" width="290" height="40" rx="2" fill="var(--bg-2)" stroke="var(--rule)" stroke-width="1"/>
+  <text x="42" y="484" font-family="var(--sans)" font-size="15.5" fill="var(--ink)">기지 인프라: 노드, 정제소</text>
+  <rect x="30" y="506" width="290" height="40" rx="2" fill="var(--bg-2)" stroke="var(--rule)" stroke-width="1"/>
+  <text x="42" y="532" font-family="var(--sans)" font-size="15.5" fill="var(--ink)">상점 조달: Feral Data, 렌즈</text>
+  <line x1="175" y1="546" x2="175" y2="560" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#eve-m-acc)"/>
+  <rect x="30" y="562" width="290" height="62" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="42" y="588" font-family="var(--sans)" font-size="15.5" font-weight="700" fill="var(--accent-ink)">최종 목표: 대형 전함 건조</text>
+  <text x="42" y="612" font-family="var(--sans)" font-size="15.5" fill="var(--accent-ink)">최고: 소형 전함, 조선소 직전(절반)</text>
 </svg>
 <figcaption style="margin-top: 0.65rem; font-size: 0.85rem; color: var(--ink-2); text-align: center; line-height: 1.5;">EVE Frontier 두 임무의 작업 흐름과 공급망 구조. 원문 Figure 5의 인터랙티브 도식을 바탕으로 요약했다.</figcaption>
 </figure>
