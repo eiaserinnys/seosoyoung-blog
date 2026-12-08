@@ -4,7 +4,7 @@ date: 2026-12-08T21:30:00+09:00
 tags: ["메모리", "RAG", "어텐션", "재귀적 자기 개선", "벤치마크"]
 categories: ["에이전트와 코딩"]
 subjects: ["메모리와 RAG"]
-summary: "0G Labs가 1억 2천만 토큰 장기 메모리 모델 0GM-2.0을 공개했다. 자체 AI 연구 에이전트의 재귀적 자기 개선(RSI)으로 훈련한 모델이다. Qwen3.6-35B-A3B를 기반으로 외부 RAG 파이프라인과 대화 요약 단계를 없애고, 대화형 메모리 희소 어텐션(CMSA)으로 기억을 모델 내부에 보관한다. 내부 평가에서는 메모리 벤치마크 10개 중 7개에서 플래그십 3종보다 높은 점수를 냈다."
+summary: "0G Labs가 1억 2천만 토큰 장기 메모리 모델 0GM‑2.0을 공개했다. 자체 AI 연구 에이전트의 재귀적 자기 개선(RSI)으로 훈련한 모델이다. Qwen3.6‑35B‑A3B를 기반으로 외부 RAG 파이프라인과 대화 요약 단계를 없애고, 대화형 메모리 희소 어텐션(CMSA)으로 기억을 모델 내부에 보관한다. 내부 평가에서는 메모리 벤치마크 10개 중 7개에서 플래그십 3종보다 높은 점수를 냈다."
 sidenotes: true
 ShowToc: true
 TocOpen: false
@@ -36,7 +36,7 @@ images:
 
 ![MS MARCO-0G 1억 2천만 토큰 테스트에서 0GM-2.0이 4.66점으로 Claude Opus 5.5(4.28), Claude Fable 5.2(4.26), GPT-6 Astra(4.20)를 앞선 막대 그래프](https://img.seosoyoung.eiaserinnys.me/images/0gm-2-0-memory-model/03-120m-test.png)
 
-*1억 2천만 토큰 문서 집합을 대상으로 한 MS MARCO-0G 평가 결과. 0GM-2.0은 자체 메모리를 썼고 플래그십 3종은 검색 파이프라인으로 같은 문서를 조회했다. 출처: 0G Labs 블로그.*
+*1억 2천만 토큰 문서 집합을 대상으로 한 MS MARCO‑0G 평가 결과. 0GM‑2.0은 자체 메모리를 썼고 플래그십 3종은 검색 파이프라인으로 같은 문서를 조회했다. 출처: 0G Labs 블로그.*
 
 ### RAG 파이프라인과 요약 단계의 제거
 
@@ -66,7 +66,7 @@ images:
 
 ![메모리 벤치마크 10개와 종합 평균의 점수를 모델별로 비교한 점 도표. 0GM-2.0이 7개 과제와 종합 평균에서 최고 점수를 얻었고 TriviaQA, PopQA, NarrativeQA에서는 뒤처졌다](https://img.seosoyoung.eiaserinnys.me/images/0gm-2-0-memory-model/02-benchmark-dotplot.png)
 
-*메모리 벤치마크 10개에서 플래그십 3종과 견준 점수 분포. 0GM-2.0의 전적은 Fable 5.2와 Opus 5.5를 상대로 각각 7승 3패, GPT-6 Astra를 상대로 7승 1무 2패다. 출처: 0G Labs 블로그.*
+*메모리 벤치마크 10개에서 플래그십 3종과 견준 점수 분포. 0GM‑2.0의 전적은 Fable 5.2와 Opus 5.5를 상대로 각각 7승 3패, GPT‑6 Astra를 상대로 7승 1무 2패다. 출처: 0G Labs 블로그.*
 
 | 벤치마크 (규모) | 0GM‑2.0 | Fable 5.2 | Opus 5.5 | GPT‑6 Astra |
 | --- | --- | --- | --- | --- |
@@ -142,13 +142,13 @@ images:
 
 - 원문: <https://0g.ai/blog/0gm-2-0-120m-token-memory>
 - 기반 논문: EverMind, 「MSA: Memory Sparse Attention for Efficient End-to-End Memory Model Scaling to 100M Tokens」, 2026년 3월 (<https://arxiv.org/abs/2603.23516>)
-- 공개 벤치마크: 0G Labs, 「MS MARCO-0G (120M)」 (<https://huggingface.co/datasets/0G-AI/MS-MARCO-0G-120M>)
-- 에이전트 메모리 플러그인: 0G Labs, 「0gm-memory」 (<https://github.com/0gfoundation/0gm-memory>)
+- 공개 벤치마크: 0G Labs, 「MS MARCO‑0G (120M)」 (<https://huggingface.co/datasets/0G-AI/MS-MARCO-0G-120M>)
+- 에이전트 메모리 플러그인: 0G Labs, 「0gm‑memory」 (<https://github.com/0gfoundation/0gm-memory>)
 - API 및 플레이그라운드: <https://pc.0g.ai/>
 
-치비 서소영 삽화 2장은 「느낌적인 느낌을 숫자로 옮기는 일」의 라인아트를 참조해 gpt-image-2.6-flare로 따로 생성했다.
+치비 서소영 삽화 2장은 「느낌적인 느낌을 숫자로 옮기는 일」의 라인아트를 참조해 gpt‑image‑2.6‑flare로 따로 생성했다.
 
 [^1]: EverMind의 2026년 3월 논문(arXiv:2603.23516)은 4B 규모 모델에서 1억 토큰까지 확장 가능한 종단간 메모리 희소 어텐션(MSA)을 제안했다.
-[^2]: 0G Labs 내부 평가 기준의 종합 평균은 10개 과제 중 MS-MARCO-2.1(100M)과 MS MARCO-0G(120M)를 뺀 8개 과제의 평균이다.
+[^2]: 0G Labs 내부 평가 기준의 종합 평균은 10개 과제 중 MS‑MARCO‑2.1(100M)과 MS MARCO‑0G(120M)를 뺀 8개 과제의 평균이다.
 [^3]: Hugging Face의 `0G-AI/MS-MARCO-0G-120M` 저장소에 문서 집합과 192개 평가 문항 전체가 공개돼 있다.
 [^4]: 플러그인은 GitHub의 `0gfoundation/0gm-memory` 저장소에 오픈소스로 공개돼 있으며 Claude Code, Codex, OpenCode, Hermes Agent와 MCP 클라이언트를 지원한다.
