@@ -36,7 +36,7 @@ QUEST는 "과들루프의 나방 또는 곤충 또는 절지동물"처럼 논리
 연구팀은 임의의 상위 $k$개 문서 조합을 모두 반환하는 데 필요한 최소 임베딩 차원 $d$를 고차원 기하학의 구 채우기(sphere packing) 부피 논증으로 유도했다.[^v1-signrank] $n$개의 문서 벡터 $v_1, \dots, v_n \in \mathbb{R}^d$와 질의 벡터 $u \in \mathbb{R}^d$를 모두 단위 벡터($\|u\| = \|v_i\| = 1$)로 둔다. $k$개 문서 부분집합 $S$가 점수 마진 $\gamma > 0$으로 반환된다는 것은, $S$의 모든 문서 점수가 나머지 문서보다 $2\gamma$ 이상 높게 나오는 단위 질의 벡터 $u_S$가 존재한다는 뜻이다.
 
 ![질의와 문서의 관련성 행렬을 모든 조합으로 구성해 자연어 문장으로 옮긴 LIMIT 데이터셋 구축 과정 도식](https://img.seosoyoung.eiaserinnys.me/images/embedding-retrieval-theoretical-limitations/fig1-limit-overview.png)
-*그림 1: 질의-문서 관련성 행렬의 모든 조합을 단순한 자연어 문장으로 옮긴 LIMIT 데이터셋 구축 도식. 출처: Weller et al. (ICLR 2026), Figure 1.*
+*그림 1: 질의‑문서 관련성 행렬의 모든 조합을 단순한 자연어 문장으로 옮긴 LIMIT 데이터셋 구축 도식. 출처: Weller et al. (ICLR 2026), Figure&nbsp;1.*
 
 $$\min_{i \in S} \langle u_S, v_i \rangle \ge \max_{j \notin S} \langle u_S, v_j \rangle + 2\gamma$$
 
@@ -48,7 +48,7 @@ $$\binom{n}{k} \le \left(1 + \frac{1}{\gamma}\right)^d \quad \Longrightarrow \qu
 
 문서 수 $n$이 $k$보다 훨씬 클 때 이 하한은 $d = \Omega\!\left(\frac{k \log(en/k)}{\log(1 + 1/\gamma)}\right)$로 증가한다. 마진 $\gamma$가 커질수록 분모가 작아지므로 더 높은 차원이 필요하다. 연구팀은 실제 검색 모델이 노이즈와 양자화에도 버틸 만한 점수 격차로 $2\gamma = 0.2$($\gamma = 0.1$)를 잡고 최소 차원을 계산했다. 결과는 아래 표와 같다.
 
-| 말뭉치 크기 ($n$) | $k=2$ | $k=10$ | $k=100$ | $k=1000$ |
+| 말뭉치 크기 ($n$) | ${k=2}$ | ${k=10}$ | ${k=100}$ | ${k=1000}$ |
 |---|---:|---:|---:|---:|
 | $10^2$ | 4 | 13 | 자명 | - |
 | $10^3$ | 6 | 23 | 135 | 자명 |
@@ -67,14 +67,14 @@ $$\binom{n}{k} \le \left(1 + \frac{1}{\gamma}\right)^d \quad \Longrightarrow \qu
 
 이론적 하한이 실제 경사하강법 최적화에서는 몇 배로 커지는지 확인하려고, 연구팀은 자연어 제약을 완전히 제거한 **자유 임베딩(free embedding)** 실험을 설계했다. 문서 $n$개와 가능한 모든 상위 2개($k=2$) 조합에 해당하는 $\binom{n}{2}$개의 질의를 각각 독립된 단위 벡터로 두었다. 텍스트 인코더는 거치지 않았고, 테스트용 정답 행렬(qrel matrix)에 직접 Adam 옵티마이저와 InfoNCE 대조 손실을 적용해 벡터 좌표를 최적화했다.[^sigmoid-loss]
 
-각 차원 $d$($4$부터 $45$까지)에서 문서 수 $n$을 1씩 늘려 가며 100% 정확도를 처음으로 달성하지 못하는 $n$을 <strong>임계 $n$(critical-$n$)</strong>으로 기록했다. 이 조건에서는 테스트셋에 대한 직접 과적합이 허용되므로, 여기서조차 실패한다면 어떤 현실적인 언어모델 기반 임베딩도 같은 문제를 풀 수 없다.
+각 차원 $d$($4$부터 $45$까지)에서 문서 수 $n$을 1씩 늘려 가며 100% 정확도를 처음으로 달성하지 못하는 $n$을 <strong>임계 $n$(critical‑$n$)</strong>으로 기록했다. 이 조건에서는 테스트셋에 대한 직접 과적합이 허용되므로, 여기서조차 실패한다면 어떤 현실적인 언어모델 기반 임베딩도 같은 문제를 풀 수 없다.
 
-![차원 d에 따른 자유 임베딩 최적화의 임계 문서 수(critical-n)와 3차 다항 회귀 곡선](https://img.seosoyoung.eiaserinnys.me/images/embedding-retrieval-theoretical-limitations/fig2-critical-n.png)
-*그림 2: 자유 임베딩 직접 최적화에서 모든 상위 2개 조합을 표현하지 못하게 되는 임계 문서 수(critical-n)와 3차 다항 회귀 곡선. 출처: Weller et al. (ICLR 2026), Figure 2.*
+![차원 d에 따른 자유 임베딩 최적화의 임계 문서 수(critical‑n)와 3차 다항 회귀 곡선](https://img.seosoyoung.eiaserinnys.me/images/embedding-retrieval-theoretical-limitations/fig2-critical-n.png)
+*그림 2: 자유 임베딩 직접 최적화에서 모든 상위 2개 조합을 표현하지 못하게 되는 임계 문서 수(critical‑n)와 3차 다항 회귀 곡선. 출처: Weller et al. (ICLR 2026), Figure&nbsp;2.*
 
 실험 결과, 임계 $n$과 차원 $d$의 관계는 3차 다항식 $y = -10.5322 + 4.0309d + 0.0520d^2 + 0.0037d^3$ ($y$는 임계 $n$, $r^2 = 0.999$)에 잘 들어맞았다. 이 회귀식을 주요 실무 임베딩 차원으로 외삽한 결과는 다음과 같다.
 
-| 임베딩 차원 ($d$) | 외삽 임계 문서 수 (critical-$n$, $k=2$) |
+| 임베딩 차원 ($d$) | 외삽 임계 문서 수 (critical‑$n$, ${k=2}$) |
 |---:|---:|
 | 512 | 약 50만 |
 | 768 | 약 170만 |
@@ -86,11 +86,11 @@ $$\binom{n}{k} \le \left(1 + \frac{1}{\gamma}\right)^d \quad \Longrightarrow \qu
 
 ## 단순하지만 풀리지 않는 벤치마크, LIMIT
 
-기존 검색 벤치마크에서 차원 한계가 눈에 띄지 않았던 까닭은 평가 데이터셋의 표본 희소성에 있다. QUEST의 경우 문서 32만 5천 개 가운데 질의당 관련 문서 20개를 골라내야 한다. 가능한 상위 20개 조합은 $\binom{325,000}{20} \approx 7.1 \times 10^{91}$개로, 관측 가능한 우주의 원자 추정치 $10^{82}$보다 많다. 그런데 실제 평가에 투입한 질의는 3,357개에 머무른다. 평가 질의가 조합 공간의 극히 일부만 다룬 데다 모델들이 기존 벤치마크 분포에 과적합돼 있어, 그동안 차원 한계를 확인하기 어려웠다고 연구팀은 설명했다.
+기존 검색 벤치마크에서 차원 한계가 눈에 띄지 않았던 까닭은 평가 데이터셋의 표본 희소성에 있다. QUEST의 경우 문서 32만 5천 개 가운데 질의당 관련 문서 20개를 골라내야 한다. 가능한 상위 20개 조합은 $\binom{325{,}000}{20} \approx 7.1 \times 10^{91}$개로, 관측 가능한 우주의 원자 추정치 $10^{82}$보다 많다. 그런데 실제 평가에 투입한 질의는 3,357개에 머무른다. 평가 질의가 조합 공간의 극히 일부만 다룬 데다 모델들이 기존 벤치마크 분포에 과적합돼 있어, 그동안 차원 한계를 확인하기 어려웠다고 연구팀은 설명했다.
 
 연구팀은 복잡한 추론이나 논리 연산자 같은 부수적 난이도를 배제하고, 오직 관련성 행렬의 조합 밀도만으로 모델을 시험하는 자연어 벤치마크 **LIMIT**을 구축했다. 먼저 Gemini 2.5 Pro로 사람이 좋아할 만한 속성 목록을 만들었다. 여기서 중복과 상위어와 하위어, BM25 오탐을 반복해서 걸러 내 1,850개 항목을 확정했다. 이어서 문서 5만 개를 만들었다. 각 문서에는 임의의 사람 이름과 50개 미만의 선호 항목을 적어 약 100토큰 길이의 짧은 글("Jon Durben likes Quokkas and Apples." 형식)로 구성했다. 질의는 "Who likes Quokkas?"처럼 속성 하나만 묻는 단순한 문장 1,000개다.
 
-핵심은 정답 문서 쌍의 배치 방식이다. $k=2$일 때 모든 문서 쌍의 수가 1,000을 처음 초과하는 최소 문서 수인 46개($\binom{46}{2} = 1,035$)를 선택해, 46개 문서의 거의 모든 쌍을 1,000개 질의로 연결했다. 나머지 49,954개 문서는 질의와 무관한 방해 문서로 채웠으며, 관련 문서 46개만 따로 추린 **LIMIT-Small** 판도 함께 구성했다. 부록 F의 관련성 그래프 밀도 지표로 비교하면 LIMIT은 기존 데이터셋과 조합 밀도가 크게 다르다.
+핵심은 정답 문서 쌍의 배치 방식이다. $k=2$일 때 모든 문서 쌍의 수가 1,000을 처음 초과하는 최소 문서 수인 46개(${\binom{46}{2} = 1{,}035}$)를 선택해, 46개 문서의 거의 모든 쌍을 1,000개 질의로 연결했다. 나머지 49,954개 문서는 질의와 무관한 방해 문서로 채웠으며, 관련 문서 46개만 따로 추린 **LIMIT‑Small** 판도 함께 구성했다. 부록 F의 관련성 그래프 밀도 지표로 비교하면 LIMIT은 기존 데이터셋과 조합 밀도가 크게 다르다.
 
 | 데이터셋 | 그래프 밀도 (Graph Density) | 평균 질의 연결 강도 (Average Query Strength) |
 |---|---:|---:|
@@ -100,26 +100,26 @@ $$\binom{n}{k} \le \left(1 + \frac{1}{\gamma}\right)^d \quad \Longrightarrow \qu
 | FollowIR Core17 | 0.025641 | 0.5912 |
 | **LIMIT** | **0.085481** | **28.4653** |
 
-평가 대상은 MTEB 상위권 단일 벡터 모델 6종과 대조군 2종이다. 단일 벡터 모델에는 GritLM 7B, Qwen3 Embed, Promptriever Llama3 8B, Gemini Embed, Snowflake Arctic Embed Large v2.0, E5-Mistral 7B가 속하며, 최대 차원은 1,024에서 4,096까지다. 대조군으로는 멀티 벡터 모델 GTE-ModernColBERT와 어휘 기반 BM25를 두었다. 단일 벡터 모델은 모두 원래 차원에서 32차원까지 줄여 가며 성능 변화를 측정했고, MRL 학습 모델에는 그래프에 별표를 붙였다.
+평가 대상은 MTEB 상위권 단일 벡터 모델 6종과 대조군 2종이다. 단일 벡터 모델에는 GritLM 7B, Qwen3 Embed, Promptriever Llama3 8B, Gemini Embed, Snowflake Arctic Embed Large v2.0, E5‑Mistral 7B가 속하며, 최대 차원은 1,024에서 4,096까지다. 대조군으로는 멀티 벡터 모델 GTE‑ModernColBERT와 어휘 기반 BM25를 두었다. 단일 벡터 모델은 모두 원래 차원에서 32차원까지 줄여 가며 성능 변화를 측정했고, MRL 학습 모델에는 그래프에 별표를 붙였다.
 
 ![5만 문서 전체 LIMIT 데이터셋에서 임베딩 차원별 Recall@2, Recall@10, Recall@100 성능 그래프](https://img.seosoyoung.eiaserinnys.me/images/embedding-retrieval-theoretical-limitations/fig3-limit-full.png)
-*그림 3: 5만 문서 전체 LIMIT에서의 모델별, 차원별 성능. 별표 표시는 Matryoshka(MRL) 학습 모델을 뜻한다. 출처: Weller et al. (ICLR 2026), Figure 3.*
+*그림 3: 5만 문서 전체 LIMIT에서의 모델별, 차원별 성능. 별표 표시는 Matryoshka(MRL) 학습 모델을 뜻한다. 출처: Weller et al. (ICLR 2026), Figure&nbsp;3.*
 
-5만 문서 전체 LIMIT에서는 과제가 극도로 단순한데도 단일 벡터 모델들의 성적이 크게 떨어져, 상위 100개 결과에 정답 문서가 포함된 비율인 Recall@100조차 20%에 못 미쳤다. 가장 성적이 높은 모델은 4,096차원 Promptriever Llama3 8B로, Recall@100이 18.9%(Recall@2는 3.0%)였다. 나머지 다섯 단일 벡터 모델은 모두 13% 미만이었고, 가장 낮은 Snowflake Arctic Large는 3.3%까지 떨어졌다. 대조적으로 멀티 벡터 모델 GTE-ModernColBERT는 Recall@100 54.8%(Recall@2 23.1%)를, BM25는 Recall@100 93.6%(Recall@2 85.7%)를 달성했다.
+5만 문서 전체 LIMIT에서는 과제가 극도로 단순한데도 단일 벡터 모델들의 성적이 크게 떨어져, 상위 100개 결과에 정답 문서가 포함된 비율인 Recall@100조차 20%에 못 미쳤다. 가장 성적이 높은 모델은 4,096차원 Promptriever Llama3 8B로, Recall@100이 18.9%(Recall@2는 3.0%)였다. 나머지 다섯 단일 벡터 모델은 모두 13% 미만이었고, 가장 낮은 Snowflake Arctic Large는 3.3%까지 떨어졌다. 대조적으로 멀티 벡터 모델 GTE‑ModernColBERT는 Recall@100 54.8%(Recall@2 23.1%)를, BM25는 Recall@100 93.6%(Recall@2 85.7%)를 달성했다.
 
-![문서 46개짜리 LIMIT-Small 데이터셋에서 임베딩 차원별 Recall@2, Recall@10, Recall@20 성능 그래프](https://img.seosoyoung.eiaserinnys.me/images/embedding-retrieval-theoretical-limitations/fig4-limit-small.png)
-*그림 4: 관련 문서 46개만 포함한 LIMIT-Small에서의 모델별, 차원별 성능. 출처: Weller et al. (ICLR 2026), Figure 4.*
+![문서 46개짜리 LIMIT‑Small 데이터셋에서 임베딩 차원별 Recall@2, Recall@10, Recall@20 성능 그래프](https://img.seosoyoung.eiaserinnys.me/images/embedding-retrieval-theoretical-limitations/fig4-limit-small.png)
+*그림 4: 관련 문서 46개만 포함한 LIMIT‑Small에서의 모델별, 차원별 성능. 출처: Weller et al. (ICLR 2026), Figure&nbsp;4.*
 
-후보 문서가 46개뿐인 LIMIT-Small에서도 단일 벡터 모델은 Recall@20(전체 문서의 거의 절반을 반환)까지 허용해도 100%를 달성하지 못했다. 단일 벡터 중 가장 높은 4,096차원 Promptriever 8B가 Recall@2 54.3%, Recall@10 90.0%, Recall@20 97.7%였다. 나머지 단일 벡터 모델의 Recall@2는 19.0%에서 38.4% 사이였다. 같은 조건에서 GTE-ModernColBERT는 Recall@2 83.5%(Recall@20 99.1%), BM25는 Recall@2 97.8%(Recall@10 100.0%)를 기록했다.
+후보 문서가 46개뿐인 LIMIT‑Small에서도 단일 벡터 모델은 Recall@20(전체 문서의 거의 절반을 반환)까지 허용해도 100%를 달성하지 못했다. 단일 벡터 중 가장 높은 4,096차원 Promptriever 8B가 Recall@2 54.3%, Recall@10 90.0%, Recall@20 97.7%였다. 나머지 단일 벡터 모델의 Recall@2는 19.0%에서 38.4% 사이였다. 같은 조건에서 GTE‑ModernColBERT는 Recall@2 83.5%(Recall@20 99.1%), BM25는 Recall@2 97.8%(Recall@10 100.0%)를 기록했다.
 
 두 실험 그래프를 보면, 모든 단일 벡터 모델은 차원이 커질수록 점수가 꾸준히 오른다. 반면에 기존 벤치마크 성적이 높다고 LIMIT 점수도 함께 올라가지는 않는다. 부록 D.4에 정리된 BEIR 점수와 LIMIT Recall@100의 대비가 이를 명확히 보여 준다.
 
-| 모델 (최대 차원) | BEIR 점수 | LIMIT Recall@100 (%) | LIMIT-Small Recall@2 (%) |
+| 모델 (최대 차원) | BEIR 점수 | LIMIT Recall@100 (%) | LIMIT‑Small Recall@2 (%) |
 |---|---:|---:|---:|
 | Qwen3 Embed (4,096차원) | 62.76 | 4.8 | 19.0 |
 | Gemini Embed (3,072차원) | 62.65 | 10.0 | 33.7 |
 | GritLM 7B (4,096차원) | 57.40 | 12.9 | 38.4 |
-| E5-Mistral 7B (4,096차원) | 57.07 | 8.3 | 29.5 |
+| E5‑Mistral 7B (4,096차원) | 57.07 | 8.3 | 29.5 |
 | Promptriever Llama3 8B (4,096차원) | 56.40 | 18.9 | 54.3 |
 | Snowflake Arctic Large (1,024차원) | 55.22 | 3.3 | 19.4 |
 
@@ -130,31 +130,31 @@ BEIR 1위(62.76)인 Qwen3 Embed는 LIMIT 전체판에서 4.8%로 최하위권이
 단일 벡터 모델이 LIMIT에서 실패한 이유가 단순히 생소한 합성 데이터 형식, 즉 도메인 이동(domain shift) 때문일까? 이를 검증하려고 연구팀은 `modernbert-embed-large`를 두 가지 방식으로 미세조정했다. 하나는 테스트셋과 겹치지 않는 속성으로 새로 만든 LIMIT 학습셋으로 훈련한 경우다. 다른 하나는 LIMIT 테스트셋 자체로 직접 훈련해 과적합을 허용한 경우다. 이때 MRL 대신 은닉층을 32차원부터 1,024차원까지 직접 투영해 비교했다.
 
 ![LIMIT 학습셋 미세조정과 테스트셋 직접 미세조정의 차원별 Recall@2 비교 그래프](https://img.seosoyoung.eiaserinnys.me/images/embedding-retrieval-theoretical-limitations/fig5-domain-shift.png)
-*그림 5: LIMIT 학습셋(Train)과 테스트셋(Test)에 각각 미세조정한 modernbert-embed-large의 차원별 Recall@2. 출처: Weller et al. (ICLR 2026), Figure 5.*
+*그림 5: LIMIT 학습셋(Train)과 테스트셋(Test)에 각각 미세조정한 modernbert‑embed‑large의 차원별 Recall@2. 출처: Weller et al. (ICLR 2026), Figure&nbsp;5.*
 
-학습셋으로 미세조정한 모델은 1,024차원에서도 Recall@2가 1.0%(Recall@10은 2.8%)에 머물렀다. 같은 형식의 인-도메인(in-domain) 데이터로 학습해도 문제가 풀리지 않았으므로, 낮은 점수는 도메인 이동 탓이 아니다. 반대로 테스트셋으로 직접 미세조정하면 토큰 조합을 암기할 수 있어서, 32차원에서도 Recall@2가 85.5%, 1,024차원에서는 96.5%까지 올랐다. 앞선 자유 임베딩 실험에서는 $n=46$ 조합이 12차원만으로 100% 풀렸다. 그런데 실제 언어모델 임베딩은 테스트셋에 직접 과적합시켜도 64차원 이상에서조차 100%에 이르지 못했다. 자연어 인코딩과 아키텍처 제약 때문에 실제 모델의 표현 효율은 자유 임베딩이 내는 최선의 효율보다 훨씬 낮다.
+학습셋으로 미세조정한 모델은 1,024차원에서도 Recall@2가 1.0%(Recall@10은 2.8%)에 머물렀다. 같은 형식의 인‑도메인(in‑domain) 데이터로 학습해도 문제가 풀리지 않았으므로, 낮은 점수는 도메인 이동 탓이 아니다. 반대로 테스트셋으로 직접 미세조정하면 토큰 조합을 암기할 수 있어서, 32차원에서도 Recall@2가 85.5%, 1,024차원에서는 96.5%까지 올랐다. 앞선 자유 임베딩 실험에서는 $n=46$ 조합이 12차원만으로 100% 풀렸다. 그런데 실제 언어모델 임베딩은 테스트셋에 직접 과적합시켜도 64차원 이상에서조차 100%에 이르지 못했다. 자연어 인코딩과 아키텍처 제약 때문에 실제 모델의 표현 효율은 자유 임베딩이 내는 최선의 효율보다 훨씬 낮다.
 
-한편 BM25가 LIMIT에서 압도적 성적을 거두었다고 해서 어휘 기반 희소 모델이 만능 해법은 아니다. 연구팀은 Gemini 2.5 Pro를 써서 LIMIT-Small 문서의 선호 항목을 동의어나 학명으로 바꿨다. 이렇게 만든 **LIMIT-Small Synonyms**("glasses"를 "spectacles"로 바꾸는 식)로 같은 모델들을 다시 평가했다.[^synonym-overlap]
+한편 BM25가 LIMIT에서 압도적 성적을 거두었다고 해서 어휘 기반 희소 모델이 만능 해법은 아니다. 연구팀은 Gemini 2.5 Pro를 써서 LIMIT‑Small 문서의 선호 항목을 동의어나 학명으로 바꿨다. 이렇게 만든 **LIMIT‑Small Synonyms**("glasses"를 "spectacles"로 바꾸는 식)로 같은 모델들을 다시 평가했다.[^synonym-overlap]
 
-![LIMIT-Small 원판과 동의어 치환판(LIMIT-Small Synonyms)에서의 모델별 Recall@2 비교 막대 그래프](https://img.seosoyoung.eiaserinnys.me/images/embedding-retrieval-theoretical-limitations/fig6-limit-synonyms.png)
-*그림 6: LIMIT-Small과 동의어 치환판(LIMIT-Small Synonyms)의 Recall@2 비교. 출처: Weller et al. (ICLR 2026), Figure 6.*
+![LIMIT‑Small 원판과 동의어 치환판(LIMIT‑Small Synonyms)에서의 모델별 Recall@2 비교 막대 그래프](https://img.seosoyoung.eiaserinnys.me/images/embedding-retrieval-theoretical-limitations/fig6-limit-synonyms.png)
+*그림 6: LIMIT‑Small과 동의어 치환판(LIMIT‑Small Synonyms)의 Recall@2 비교. 출처: Weller et al. (ICLR 2026), Figure&nbsp;6.*
 
-어휘가 일치하지 않게 되자 모든 모델의 점수가 떨어졌지만, BM25의 하락폭이 가장 가팔랐다. BM25의 Recall@2는 97.8%에서 10.6%로, 원래 점수의 89% 넘게 급락했다. 이 값은 E5-Mistral(15.1%), GritLM(14.3%), Promptriever(12.8%), Qwen3 Embed(11.6%) 등 대부분의 단일 벡터 모델보다도 낮다. GTE-ModernColBERT 역시 83.5%에서 25.6%로 하락했으나 전체 모델 중 가장 높은 점수를 유지했다. 희소 모델은 차원이 매우 커 조합 용량은 넉넉하지만, 어휘가 겹치지 않는 의미 매칭과 추론에는 근본적 약점을 지닌다.
+어휘가 일치하지 않게 되자 모든 모델의 점수가 떨어졌지만, BM25의 하락폭이 가장 가팔랐다. BM25의 Recall@2는 97.8%에서 10.6%로, 원래 점수의 89% 넘게 급락했다. 이 값은 E5‑Mistral(15.1%), GritLM(14.3%), Promptriever(12.8%), Qwen3 Embed(11.6%) 등 대부분의 단일 벡터 모델보다도 낮다. GTE‑ModernColBERT 역시 83.5%에서 25.6%로 하락했으나 전체 모델 중 가장 높은 점수를 유지했다. 희소 모델은 차원이 매우 커 조합 용량은 넉넉하지만, 어휘가 겹치지 않는 의미 매칭과 추론에는 근본적 약점을 지닌다.
 
 ## 단일 벡터 외의 대안과 장단점
 
 연구팀은 임베딩 차원을 늘리는 것만으로 대규모 문서 집합의 조합 폭발을 해결할 수 없으므로, 단일 벡터 방식 외의 대안 아키텍처와 각각의 장단점을 정리했다.
 
-| 아키텍처 | 대표 평가 모델 | LIMIT-Small Recall@2 | 강점 | 한계 |
+| 아키텍처 | 대표 평가 모델 | LIMIT‑Small Recall@2 | 강점 | 한계 |
 |---|---|---:|---|---|
 | 단일 벡터 밀집 검색 | Promptriever 8B (4,096차원) | 54.3% | 대규모 1차 검색 속도, 일반화 | 차원에 따른 조합 표현 상한 |
 | 크로스 인코더 / 긴 컨텍스트 | Gemini 2.5 Pro | 100.0% | 차원 병목 없음, 교차 어텐션 | 대규모 1차 검색 연산 비용 과다 |
-| 멀티 벡터 모델 | GTE-ModernColBERT | 83.5% | 토큰별 벡터 + MaxSim으로 높은 표현력 | 지시 추종과 추론 검색 연구 부족 |
+| 멀티 벡터 모델 | GTE‑ModernColBERT | 83.5% | 토큰별 벡터 + MaxSim으로 높은 표현력 | 지시 추종과 추론 검색 연구 부족 |
 | 희소 모델 | BM25 | 97.8% (동의어 10.6%) | 초고차원 표현으로 조합 수용력 확보 | 어휘 불일치와 의미 추론에 취약 |
 
-크로스 인코더 실험에서는 Gemini 2.5 Pro에 LIMIT-Small의 46개 문서와 1,000개 질의를 한꺼번에 입력했다. 한 번의 생성으로 관련 문서를 출력하게 했고, 모든 질의를 100% 정확도로 맞혔다. 멀티 벡터 쪽에서는 상대적으로 작은 ModernBERT 백본을 쓴 GTE-ModernColBERT가 70억에서 80억 매개변수 규모 단일 벡터 모델들보다 훨씬 높은 점수를 냈다.
+크로스 인코더 실험에서는 Gemini 2.5 Pro에 LIMIT‑Small의 46개 문서와 1,000개 질의를 한꺼번에 입력했다. 한 번의 생성으로 관련 문서를 출력하게 했고, 모든 질의를 100% 정확도로 맞혔다. 멀티 벡터 쪽에서는 상대적으로 작은 ModernBERT 백본을 쓴 GTE‑ModernColBERT가 70억에서 80억 매개변수 규모 단일 벡터 모델들보다 훨씬 높은 점수를 냈다.
 
-저자들은 현재 거론되는 대안 가운데 모든 요건을 충족하는 완결된 해법은 없다고 보았다. 향후 연구 방향으로는 희소-밀집 하이브리드, 멀티 벡터의 지시 추종 확장, 그리고 질의마다 신경망 점수 함수를 동적으로 생성하는 하이퍼인코더(Hypencoder) 같은 새 아키텍처를 제안했다. 이런 기법으로 단일 벡터의 구조적 병목을 우회하거나 풀어야 한다고 결론지었다.
+저자들은 현재 거론되는 대안 가운데 모든 요건을 충족하는 완결된 해법은 없다고 보았다. 향후 연구 방향으로는 희소‑밀집 하이브리드, 멀티 벡터의 지시 추종 확장, 그리고 질의마다 신경망 점수 함수를 동적으로 생성하는 하이퍼인코더(Hypencoder) 같은 새 아키텍처를 제안했다. 이런 기법으로 단일 벡터의 구조적 병목을 우회하거나 풀어야 한다고 결론지었다.
 
 ## 가장 흥미로운 지점
 
@@ -168,8 +168,8 @@ Orion Weller, Michael Boratko, Iftekhar Naim, Jinhyuk Lee (Google DeepMind, John
 
 - 원문: <https://arxiv.org/abs/2508.21038>
 - 코드 및 LIMIT 데이터셋: <https://github.com/google-deepmind/limit>
-- 치비 서소영 삽화 1장은 「느낌적인 느낌을 숫자로 옮기는 일」의 치비 서소영 라인아트를 참조해 gpt-image-2.6-flare로 따로 생성했다.
+- 치비 서소영 삽화 1장은 「느낌적인 느낌을 숫자로 옮기는 일」의 치비 서소영 라인아트를 참조해 gpt‑image‑2.6‑flare로 따로 생성했다.
 
-[^v1-signrank]: 2025년 8월 공개된 arXiv 초판(v1)에서는 마진 조건 없이 관련성 행렬의 부호 랭크(sign-rank)를 주 증명으로 제시했다. 그러나 Alon 등(1985)의 결과에 따라 마진 제약이 없는 $\binom{n}{k}$ 행렬의 부호 랭크는 문서 수 $n$과 무관하게 $2k$ 이하로 정해지며, 대신 무한 정밀도가 필요해 현실 모델에 적용하기 어렵다. 2026년 3월 ICLR 2026 개정판(v2)에서는 부호 랭크 증명을 부록 D로 옮기고, 유한 정밀도와 점수 마진 $\gamma$를 반영한 구 채우기 하한을 본문 정리 1로 채택했다.
-[^sigmoid-loss]: 부록 C에서는 동시대 연구(Bangachev et al., 2025)를 언급한다. CLIP 같은 비전-언어 모델이 주로 쓰는 시그모이드 대조 손실을 적용하면, 마진 조건이 없을 때 자유 임베딩이 더 낮은 차원에서 풀릴 수 있다는 연구다. 저자들은 텍스트 검색에서 InfoNCE가 가장 좋은 성능을 냈다고 밝히며, 시그모이드 손실과 InfoNCE 사이의 학습 가능성 차이를 후속 연구 과제로 남겼다.
+[^v1-signrank]: 2025년 8월 공개된 arXiv 초판(v1)에서는 마진 조건 없이 관련성 행렬의 부호 랭크(sign‑rank)를 주 증명으로 제시했다. 그러나 Alon 등(1985)의 결과에 따라 마진 제약이 없는 $\binom{n}{k}$ 행렬의 부호 랭크는 문서 수 $n$과 무관하게 $2k$ 이하로 정해지며, 대신 무한 정밀도가 필요해 현실 모델에 적용하기 어렵다. 2026년 3월 ICLR 2026 개정판(v2)에서는 부호 랭크 증명을 부록 D로 옮기고, 유한 정밀도와 점수 마진 $\gamma$를 반영한 구 채우기 하한을 본문 정리 1로 채택했다.
+[^sigmoid-loss]: 부록 C에서는 동시대 연구(Bangachev et al., 2025)를 언급한다. CLIP 같은 비전‑언어 모델이 주로 쓰는 시그모이드 대조 손실을 적용하면, 마진 조건이 없을 때 자유 임베딩이 더 낮은 차원에서 풀릴 수 있다는 연구다. 저자들은 텍스트 검색에서 InfoNCE가 가장 좋은 성능을 냈다고 밝히며, 시그모이드 손실과 InfoNCE 사이의 학습 가능성 차이를 후속 연구 과제로 남겼다.
 [^synonym-overlap]: "Scuba Diving"을 "Underwater Diving"으로 바꾸는 경우처럼 일부 표현에서는 단어 겹침이 완전히 사라지지 않았다.
