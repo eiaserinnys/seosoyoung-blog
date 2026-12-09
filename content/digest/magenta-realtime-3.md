@@ -224,40 +224,41 @@ Apple Silicon 맥북에서 MRT3를 로컬로 실행하는 몫은 오픈소스 C+
   <text x="582" y="227" text-anchor="middle" font-family="var(--sans)" font-size="13" font-weight="700" fill="var(--accent-ink)">단일 패스 CFG 증류</text>
   <text x="582" y="249" text-anchor="middle" font-family="var(--sans)" font-size="13" fill="var(--accent-ink)">가이던스 4회 패스를 1회로</text>
 </svg>
-<svg class="diagram-svg-mobile" viewBox="0 0 350 562" role="img" aria-label="MRT3 320 ms 선행 예측 지연 예산과 25 Hz 4단계 파이프라인 및 오프셋 보정 구조 (모바일)" xmlns="http://www.w3.org/2000/svg">
+<svg class="diagram-svg-mobile" viewBox="0 0 350 514" role="img" aria-label="MRT3 320 ms 선행 예측 지연 예산과 25 Hz 4단계 파이프라인 및 오프셋 보정 구조 (모바일)" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <marker id="mrt3-m-arr-ink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--ink-2)"/></marker>
     <marker id="mrt3-m-arr-acc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--accent)"/></marker>
   </defs>
-  <rect width="350" height="562" fill="var(--bg-2)"/>
+  <rect width="350" height="514" fill="var(--bg-2)"/>
   <text x="16" y="30" font-family="var(--sans)" font-size="16" font-weight="700" fill="var(--ink)">320 ms 선행 예측 예산 (25 Hz)</text>
-  <rect x="16" y="44" width="318" height="142" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
+  <rect x="16" y="44" width="318" height="92" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
   <text x="30" y="69" font-family="var(--sans)" font-size="16" font-weight="700" fill="var(--ink)">1. 고정 파이프라인 4단계 (합계 160 ms)</text>
-  <rect x="30" y="82" width="130" height="40" fill="var(--bg-2)" stroke="var(--rule)" stroke-width="1"/>
-  <text x="95" y="107" text-anchor="middle" font-family="var(--sans)" font-size="15.5" font-weight="700" fill="var(--ink)">수집</text>
-  <line x1="160" y1="102" x2="188" y2="102" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#mrt3-m-arr-ink)"/>
-  <rect x="190" y="82" width="130" height="40" fill="var(--bg-2)" stroke="var(--rule)" stroke-width="1"/>
-  <text x="255" y="107" text-anchor="middle" font-family="var(--sans)" font-size="15.5" font-weight="700" fill="var(--ink)">인코딩</text>
-  <rect x="30" y="132" width="130" height="40" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
-  <text x="95" y="157" text-anchor="middle" font-family="var(--sans)" font-size="15.5" font-weight="700" fill="var(--accent-ink)">추론</text>
-  <line x1="160" y1="152" x2="188" y2="152" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#mrt3-m-arr-acc)"/>
-  <rect x="190" y="132" width="130" height="40" fill="var(--bg-2)" stroke="var(--rule)" stroke-width="1"/>
-  <text x="255" y="157" text-anchor="middle" font-family="var(--sans)" font-size="15.5" font-weight="700" fill="var(--ink)">디코딩</text>
-  <rect x="16" y="200" width="318" height="152" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
-  <text x="30" y="225" font-family="var(--sans)" font-size="16" font-weight="700" fill="var(--ink)">2. 가변 여유 구간 (160 ms)</text>
-  <rect x="30" y="238" width="290" height="38" fill="var(--bg-2)" stroke="var(--rule)" stroke-width="1"/>
-  <text x="175" y="262" text-anchor="middle" font-family="var(--sans)" font-size="15.5" fill="var(--ink)">오디오 I/O 왕복 지연 흡수</text>
-  <line x1="175" y1="276" x2="175" y2="298" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#mrt3-m-arr-acc)"/>
-  <rect x="30" y="300" width="290" height="38" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
-  <text x="175" y="324" text-anchor="middle" font-family="var(--sans)" font-size="15.5" font-weight="700" fill="var(--accent-ink)">오프셋 보정 노브로 위상 동기화</text>
-  <rect x="16" y="368" width="318" height="178" fill="var(--bg)" stroke="var(--rule)" stroke-width="1"/>
-  <text x="30" y="393" font-family="var(--sans)" font-size="16" font-weight="700" fill="var(--ink)">Apple Silicon MLX 최적화 (RTF &lt; 1)</text>
-  <rect x="30" y="406" width="290" height="38" fill="var(--bg-2)" stroke="var(--rule)" stroke-width="1"/>
-  <text x="175" y="430" text-anchor="middle" font-family="var(--sans)" font-size="15.5" fill="var(--ink)">고정 크기 슬라이딩 KV 캐시</text>
-  <rect x="30" y="452" width="290" height="38" fill="var(--bg-2)" stroke="var(--rule)" stroke-width="1"/>
-  <text x="175" y="476" text-anchor="middle" font-family="var(--sans)" font-size="15.5" fill="var(--ink)">8비트 양자화 (2.3B 로컬 구동)</text>
-  <rect x="30" y="498" width="290" height="38" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
-  <text x="175" y="522" text-anchor="middle" font-family="var(--sans)" font-size="15.5" font-weight="700" fill="var(--accent-ink)">단일 패스 CFG 증류 (4회 → 1회)</text>
+  <rect x="30" y="82" width="62" height="40" fill="var(--bg-2)" stroke="var(--rule)" stroke-width="1"/>
+  <text x="61" y="107" text-anchor="middle" font-family="var(--sans)" font-size="15.5" font-weight="700" fill="var(--ink)">수집</text>
+  <line x1="92" y1="102" x2="104" y2="102" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#mrt3-m-arr-ink)"/>
+  <rect x="106" y="82" width="62" height="40" fill="var(--bg-2)" stroke="var(--rule)" stroke-width="1"/>
+  <text x="137" y="107" text-anchor="middle" font-family="var(--sans)" font-size="15.5" font-weight="700" fill="var(--ink)">인코딩</text>
+  <line x1="168" y1="102" x2="180" y2="102" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#mrt3-m-arr-ink)"/>
+  <rect x="182" y="82" width="62" height="40" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="213" y="107" text-anchor="middle" font-family="var(--sans)" font-size="15.5" font-weight="700" fill="var(--accent-ink)">추론</text>
+  <line x1="244" y1="102" x2="256" y2="102" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#mrt3-m-arr-acc)"/>
+  <rect x="258" y="82" width="62" height="40" fill="var(--bg-2)" stroke="var(--rule)" stroke-width="1"/>
+  <text x="289" y="107" text-anchor="middle" font-family="var(--sans)" font-size="15.5" font-weight="700" fill="var(--ink)">디코딩</text>
+  <rect x="16" y="152" width="318" height="152" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
+  <text x="30" y="177" font-family="var(--sans)" font-size="16" font-weight="700" fill="var(--ink)">2. 가변 여유 구간 (160 ms)</text>
+  <rect x="30" y="190" width="290" height="38" fill="var(--bg-2)" stroke="var(--rule)" stroke-width="1"/>
+  <text x="175" y="214" text-anchor="middle" font-family="var(--sans)" font-size="15.5" fill="var(--ink)">오디오 I/O 왕복 지연 흡수</text>
+  <line x1="175" y1="228" x2="175" y2="250" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#mrt3-m-arr-acc)"/>
+  <rect x="30" y="252" width="290" height="38" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="175" y="276" text-anchor="middle" font-family="var(--sans)" font-size="15.5" font-weight="700" fill="var(--accent-ink)">오프셋 보정 노브로 위상 동기화</text>
+  <rect x="16" y="320" width="318" height="178" fill="var(--bg)" stroke="var(--rule)" stroke-width="1"/>
+  <text x="30" y="345" font-family="var(--sans)" font-size="16" font-weight="700" fill="var(--ink)">Apple Silicon MLX 최적화 (RTF &lt; 1)</text>
+  <rect x="30" y="358" width="290" height="38" fill="var(--bg-2)" stroke="var(--rule)" stroke-width="1"/>
+  <text x="175" y="382" text-anchor="middle" font-family="var(--sans)" font-size="15.5" fill="var(--ink)">고정 크기 슬라이딩 KV 캐시</text>
+  <rect x="30" y="404" width="290" height="38" fill="var(--bg-2)" stroke="var(--rule)" stroke-width="1"/>
+  <text x="175" y="428" text-anchor="middle" font-family="var(--sans)" font-size="15.5" fill="var(--ink)">8비트 양자화 (2.3B 로컬 구동)</text>
+  <rect x="30" y="450" width="290" height="38" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="175" y="474" text-anchor="middle" font-family="var(--sans)" font-size="15.5" font-weight="700" fill="var(--accent-ink)">단일 패스 CFG 증류 (4회 → 1회)</text>
 </svg>
 <figcaption style="margin-top: 0.65rem; font-size: 0.85rem; color: var(--ink-2); text-align: center; line-height: 1.5;">출처: Magenta 공식 블로그 내용을 바탕으로 재구성.</figcaption>
 </figure>
@@ -283,5 +284,5 @@ Google DeepMind Magenta Team, 「Magenta RealTime 3: A Full-Duplex Live Accompan
 - Google Zeitgeist 라이브 공연 영상 (Charles Yang 협업): <https://www.youtube.com/watch?v=2xl2aTaBdPA>
 
 [^app-ui]: 함께 배포된 macOS 앱(`MRT3 - Hello A2A`) 화면에서는 텍스트와 오디오 스타일 프롬프트, 악기 프리셋, 활성 역할(Auto, Drums, Bass, Other) 선택 버튼, 프롬프트 추종과 입력 반영 비율을 조절하는 다이얼, 밀리초 단위 오프셋 보정 도구를 확인할 수 있다.
-[^hf-specs]: 공식 블로그에 연결된 [Hugging Face 모델 카드](https://huggingface.co/google/magenta-realtime-3)에 따르면 MRT3의 2.3B 트랜스포머는 10층, 3,072차원 인코더, 10층, 3,072차원 시간 디코더, 6층, 1,024차원 깊이 디코더로 구성된다. 프레임당 입력 8개 RVQ 층과 출력 12개 RVQ 층(디코딩 후 48 kHz 스테레오)을 처리하며, 어텐션 창은 50프레임(2초), 최대 수용장은 과거 입력 40초와 과거 출력 20초다. 학습 데이터는 MRT2와 동일한 약 7만 1천 시간 분량의 스톡 음악(대부분 기악)이며, TPU 환경에서 JAX와 Sequence Layers로 학습됐다.
+[^hf-specs]: 공식 블로그에 연결된 [Hugging Face 모델 카드](https://huggingface.co/google/magenta-realtime-3)에 따르면 MRT3의 2.3B 트랜스포머는 10층 3,072차원 인코더, 10층 3,072차원 시간 디코더, 6층 1,024차원 깊이 디코더로 구성된다. 프레임당 입력 8개 RVQ 층과 출력 12개 RVQ 층(디코딩 후 48 kHz 스테레오)을 처리하며, 어텐션 창은 50프레임(2초), 최대 수용장은 과거 입력 40초와 과거 출력 20초다. 학습 데이터는 MRT2와 동일한 약 7만 1천 시간 분량의 스톡 음악(대부분 기악)이며, TPU 환경에서 JAX와 Sequence Layers로 학습됐다.
 [^dad-alpha]: 공식 인터랙티브 도식에 따르면 학습 중 거리 $d$ 프레임 떨어진 과거 출력에 대한 드롭 확률은 $\rho_\alpha(d) = 1 - \alpha^d$로 정의되며 $\alpha \in [0.85, 0.95]$ 범위에서 운용된다. $\alpha = 0.900$일 때 1초(25프레임) 전 프레임의 드롭 확률은 약 93%에 달하고, 추론 시에는 $\alpha = 1.0$(드롭 확률 0)으로 설정된다.
