@@ -301,7 +301,7 @@
               var cellWidth = cell.getBoundingClientRect().width;
               var need = index === restCells.length - 1
                 ? cellWidth - parseFloat(st.paddingInlineStart) + LAST_COLUMN_GAP_PX
-                : cellWidth - parseFloat(st.paddingInlineStart) - parseFloat(st.paddingInlineEnd);
+                : cellWidth - parseFloat(st.paddingInlineEnd);
               return need <= visible;
             });
             if (!ok) item.wrapper.classList.remove("is-sticky-first");
@@ -330,7 +330,7 @@
               var cellWidth = cell.getBoundingClientRect().width;
               var need = index === checkCells.length - 1
                 ? cellWidth - parseFloat(st.paddingInlineStart) + LAST_COLUMN_GAP_PX
-                : cellWidth - parseFloat(st.paddingInlineStart) - parseFloat(st.paddingInlineEnd);
+                : cellWidth - parseFloat(st.paddingInlineEnd);
               if (need > maxRestNeed) maxRestNeed = need;
             });
             var maxFirst = Math.floor(item.wrapper.clientWidth - Math.max(fontSize * MIN_COLUMN_EM, maxRestNeed));
