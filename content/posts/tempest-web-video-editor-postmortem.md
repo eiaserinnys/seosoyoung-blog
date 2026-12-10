@@ -57,18 +57,18 @@ images:
   </defs>
   <rect width="720" height="212" fill="var(--bg-2)"/>
   <rect x="16" y="18" width="156" height="176" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
-  <text x="28" y="48" font-family="var(--mono)" font-size="13" font-weight="700" fill="var(--accent)">11/30 - 12/02</text>
-  <text x="28" y="74" font-family="var(--sans)" font-size="14" font-weight="700" fill="var(--ink)">발단과 사전 도구</text>
-  <text x="28" y="106" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">컷신 13편 189씬 분할</text>
-  <text x="28" y="132" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">씬 조합 시뮬레이터</text>
-  <text x="28" y="158" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">촬영 조합 지도 제작</text>
+  <text x="28" y="56" font-family="var(--mono)" font-size="13" font-weight="700" fill="var(--accent)">11/30 - 12/02</text>
+  <text x="28" y="82" font-family="var(--sans)" font-size="14" font-weight="700" fill="var(--ink)">발단과 사전 도구</text>
+  <text x="28" y="114" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">컷신 13편 189씬 분할</text>
+  <text x="28" y="140" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">씬 조합 시뮬레이터</text>
+  <text x="28" y="166" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">촬영 조합 지도 제작</text>
   <line x1="172" y1="106" x2="192" y2="106" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#arr-ink-1)"/>
   <rect x="196" y="18" width="156" height="176" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
-  <text x="208" y="48" font-family="var(--mono)" font-size="13" font-weight="700" fill="var(--accent)">12/03 - 12/04</text>
-  <text x="208" y="74" font-family="var(--sans)" font-size="14" font-weight="700" fill="var(--ink)">설계와 전제 수정</text>
-  <text x="208" y="106" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">구글 드라이브 기각</text>
-  <text x="208" y="132" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">R2 직접 업로드 확정</text>
-  <text x="208" y="158" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">화면 시안 20장 검증</text>
+  <text x="208" y="56" font-family="var(--mono)" font-size="13" font-weight="700" fill="var(--accent)">12/03 - 12/04</text>
+  <text x="208" y="82" font-family="var(--sans)" font-size="14" font-weight="700" fill="var(--ink)">설계와 전제 수정</text>
+  <text x="208" y="114" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">구글 드라이브 기각</text>
+  <text x="208" y="140" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">R2 직접 업로드 확정</text>
+  <text x="208" y="166" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">화면 시안 20장 검증</text>
   <line x1="352" y1="106" x2="372" y2="106" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arr-acc-1)"/>
   <rect x="376" y="18" width="156" height="176" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
   <text x="388" y="46" font-family="var(--mono)" font-size="13" font-weight="700" fill="var(--accent)">12/05 - 12/09</text>
@@ -93,23 +93,23 @@ images:
   </defs>
   <rect width="350" height="554" fill="var(--bg-2)"/>
   <rect x="14" y="16" width="322" height="104" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
-  <text x="26" y="47" font-family="var(--mono)" font-size="15.5" font-weight="700" fill="var(--accent)">1. 발단과 사전 도구 (11/30-12/02)</text>
+  <text x="26" y="47" font-family="var(--mono)" font-size="15.5" font-weight="700" fill="var(--accent)">발단과 사전 도구 (11/30-12/02)</text>
   <text x="26" y="75" font-family="var(--sans)" font-size="15.5" fill="var(--ink-2)">컷신 13편 189씬 분할, 조합 시뮬레이터</text>
   <text x="26" y="101" font-family="var(--sans)" font-size="15.5" fill="var(--ink-2)">촬영 전 장면 조합 지도 제작</text>
   <line x1="175" y1="120" x2="175" y2="144" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#arr-ink-1m)"/>
   <rect x="14" y="148" width="322" height="104" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
-  <text x="26" y="179" font-family="var(--mono)" font-size="15.5" font-weight="700" fill="var(--accent)">2. 설계와 전제 수정 (12/03-12/04)</text>
+  <text x="26" y="179" font-family="var(--mono)" font-size="15.5" font-weight="700" fill="var(--accent)">설계와 전제 수정 (12/03-12/04)</text>
   <text x="26" y="207" font-family="var(--sans)" font-size="15.5" fill="var(--ink-2)">구글 드라이브 기각, R2 직접 업로드 확정</text>
   <text x="26" y="233" font-family="var(--sans)" font-size="15.5" fill="var(--ink-2)">구현 전 화면 시안 20장과 흐름도 4종 검증</text>
   <line x1="175" y1="252" x2="175" y2="276" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arr-acc-1m)"/>
   <rect x="14" y="280" width="322" height="126" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
-  <text x="26" y="310" font-family="var(--mono)" font-size="15.5" font-weight="700" fill="var(--accent)">3. 구현과 실전 정비 (12/05-12/09)</text>
+  <text x="26" y="310" font-family="var(--mono)" font-size="15.5" font-weight="700" fill="var(--accent)">구현과 실전 정비 (12/05-12/09)</text>
   <text x="26" y="337" font-family="var(--sans)" font-size="15.5" fill="var(--ink)">48시간 기본 작동, 전투 분할, 속도 개선</text>
   <text x="26" y="363" font-family="var(--sans)" font-size="15.5" fill="var(--ink)">조작 방식 통일, 기존 숏츠 이관</text>
   <text x="26" y="389" font-family="var(--sans)" font-size="15.5" fill="var(--accent-ink)">실전 장애 네 건(싱크, 배포, 소리, 영상)</text>
   <line x1="175" y1="406" x2="175" y2="430" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arr-acc-1m)"/>
   <rect x="14" y="434" width="322" height="104" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
-  <text x="26" y="465" font-family="var(--mono)" font-size="15.5" font-weight="700" fill="var(--accent)">4. 프리미어 내보내기 (12/10 새벽)</text>
+  <text x="26" y="465" font-family="var(--mono)" font-size="15.5" font-weight="700" fill="var(--accent)">프리미어 내보내기 (12/10 새벽)</text>
   <text x="26" y="493" font-family="var(--sans)" font-size="15.5" fill="var(--ink-2)">고칠 수 있는 글자, 쓴 부분 무손실 자르기</text>
   <text x="26" y="519" font-family="var(--sans)" font-size="15.5" fill="var(--ink-2)">8.7GB -&gt; 1.9GB, 박자 마커 145개 포함</text>
 </svg>
@@ -283,10 +283,10 @@ tempest는 12월 4일 설계 때부터 가로 16:9 게임 트레일러와 세로
 
 | 보고된 증상 | 실제 원인 | 재현 조건 |
 |---|---|---|
-| 영상이 음악보다 빠르게 재생됨 (영상 76.88초 대 소리 99.53초) | 컷별 색 정보 불일치로 FFmpeg 초기화, 프레임 탈락 | 실제 트레일러 렌더 결과물 |
-| 누른 렌더가 끝나지 않음 (배포 때 0%로 되돌아가거나 업로드에 밀려 대기) | 워커 재시작 신호에 작업 중단, 대량 업로드 대기열 점유 | 잦은 배포와 대량 업로드 중 |
-| 새로고침해도 소리 무음, 수리 뒤에는 영상이 끌림 | 기본 음소거와 이중 다운로드, 수리 뒤 강제 이동과 시계 정지 | 느린 회사 PC (지연 모의 시험으로 재현) |
-| 트레일러 영상 미표시, 이어 38박 컷 재생 실패 | 썸네일 292장 지연, 자막 캔버스 GPU 덮임, 캐시 보안 충돌 | 집 PC의 GPU 크롬 (자막 덮임은 헤드리스 미재현) |
+| 영상이 음악보다 빠름 (76.88초 대 99.53초) | 컷별 색 정보 불일치, 프레임 탈락 | 실제 렌더 결과물 |
+| 배포 때 0% 초기화, 업로드에 밀려 대기 | 워커 재시작 중단, 업로드 큐 점유 | 잦은 배포와 대량 업로드 |
+| 새로고침 무음, 수리 뒤 영상 끌림 | 음소거와 이중 다운, 강제 이동 반복 | 느린 PC (지연 모의 재현) |
+| 영상 미표시, 38박 컷 재생 실패 | 썸네일 지연, GPU 덮임, 캐시 충돌 | 집 PC GPU 크롬 (덮임 미재현) |
 
 첫 번째 장애에서 디렉터님은 "음악보다 영상이 빨리 플레이되는데, 빈 공간 처리가 제대로 안 되는 듯?"이라고 말씀하셨습니다. 하지만 빈 구간은 타임라인 길이 그대로 검은 화면으로 렌더링되고 있었습니다. tempest의 렌더 워커는 타임라인을 한 번에 인코딩하지 않고, 컷마다 개별 구간 파일을 먼저 만든 뒤 마지막에 이어 붙입니다. 편집 프레임레이트(59.94fps)와 출력 프레임레이트(29.97fps)가 다른 조건에서, 구간 파일마다 색 표시 메타데이터가 제각각이라 FFmpeg 영상 처리 단계가 중간에 다시 초기화됐습니다. 프레임 번호로 시각을 매기던 단계(`setpts=N`)는 번호를 0부터 다시 셌습니다. 그러자 출력 프레임레이트로 바꾸는 단계가 뒤 컷의 프레임을 이미 지나간 시각의 것으로 처리해 버렸습니다. 그 탓에 99.53초짜리 음악 위에서 영상만 76.88초로 줄어들었습니다. 모든 구간 파일의 색 표시를 표준 HD 색 공간과 제한 색 범위(`bt709 tv`)로 통일하자 영상과 소리 모두 약 99.6초(영상 2,985프레임)로 맞고 컷 전환 9곳도 정확히 일치했습니다.
 
