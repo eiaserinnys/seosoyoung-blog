@@ -39,7 +39,7 @@ images:
 
 | 단계 | 입력 자료 | AI에 요청하는 작업 | 산출물과 확인 기준 |
 | --- | --- | --- | --- |
-| 1차 인터뷰 프롬프트 | 같은 화풍의 참고 그림 3\~5장 | 바로 그림을 생성하지 말고 등신 비율, 선 질감, 채색 방식, 배색 특징만 추출한 뒤 한 번에 질문 하나씩 인터뷰 진행 | 콘텐츠 주제와 성격, 큰 실루엣 1개와 고정 기억 요소 2개, 주색/보조색/강조색과 금지 요소를 담은 캐릭터 설정 규격서 |
+| 1차 인터뷰 프롬프트 | 같은 화풍의 참고 그림 3\~5장 | 바로 그림을 생성하지 말고 등신 비율, 선 질감, 채색 방식, 배색 특징만 추출한 뒤 한 번에 질문 하나씩 인터뷰 진행 | 콘텐츠 주제와 성격, 큰 실루엣 1개와 고정 기억 요소 2개, 주색, 보조색, 강조색과 금지 요소를 담은 캐릭터 설정 규격서 |
 | 설정 시트 검증 | 확정된 캐릭터 설정 규격서 | 자주 쓰는 표정 3\~4종과 삼면도가 포함된 캐릭터 설정 시트 생성 | 작은 크기로 줄여도 어떤 캐릭터인지 알아볼 수 있는지 확인 |
 | 2차 표준 일러스트 프롬프트 | 검증된 캐릭터 설정 시트(Nano Banana 3에 참고 이미지로 업로드) | Live2D 파츠 분리에 적합한 눈높이 정면 반신 표준 일러스트 생성 | 눈높이 정면, 좌우 대칭, 입을 다문 자연스러운 미소, 단색 배경 충족 여부 확인 |
 
@@ -67,7 +67,7 @@ Live2D의 작동 원리는 전통적인 그림자극과 같다. 캐릭터가 카
 
 Nano Banana 3로 수십 장의 투명 PNG 레이어를 확보해도 마지막 작업 단계가 남는다. 일반 사용자라면 Live2D Cubism과 VTube Studio의 복잡한 파라미터 패널을 보자마자 리깅과 연동 단계에서 포기하기 쉽다. 앞서 소개한 오픈소스 도구 NanoLive2D Studio가 이 마지막 단계의 진입 부담을 줄여 준다. 소스 코드는 MIT 라이선스로 GitHub 저장소에 올라가 있으며, Cloudflare Workers 기반 온라인 데모도 함께 제공된다.[^repo-note]
 
-[^repo-note]: 온라인 데모 주소는 `https://nano-live2d-studio.nano-live2d-studio.workers.dev`이며, 전체 소스 코드는 `https://github.com/Return7-T/nano-live2d-studio`에 공개되어 있다. 아래 기술 아키텍처 표의 세부 사양(38개 레이어 구성, `gemini-nano-banana-3` 및 `gemini-4-hydrogen` 호출, WebGL2 Stencil과 4×4 베지어 메시 엔진, 52-ARKit 로컬 추적, SSE 동기화 버스와 OBS 투명 브라우저 소스 쿼리 `?overlay=1&bg=transparent`)은 원문 아티클과, 거기에 연결된 저자의 공식 GitHub README 문서를 함께 참조해 정리했다.
+[^repo-note]: 아래 기술 아키텍처 표는 원문 아티클과 저자의 GitHub README를 함께 참조해 정리했다. 파츠 분해는 `gemini-nano-banana-3`과 `gemini-4-hydrogen`을 호출하며, OBS 투명 소스는 `?overlay=1&bg=transparent` 쿼리로 연결한다.
 
 ![NanoLive2D Studio 웹 작업실 화면. 중앙에 07 소녀 Live2D 모델이 있다. 우측에는 38개 레이어와 3D 머리 자세, 눈, 표정의 실시간 파라미터 패널이, 하단에는 표정, 동작, 얼굴 추적, 머리 미세 조정 도구가 보인다](https://img.seosoyoung.eiaserinnys.me/images/nano-banana-3-live2d-vtuber/fig4-studio-ui.png)
 *NanoLive2D Studio 웹 작업실 화면. 우측 패널에서 38개 레이어와 실시간 60 FPS 동작 파라미터를 확인할 수 있다. 출처: 저자의 GitHub 저장소 README*
@@ -80,7 +80,7 @@ NanoLive2D Studio는 설치 없이 온라인 데모로 바로 체험하면 된�
 | --- | --- | --- |
 | AI 파츠 분해 | Google Gemini(Nano Banana 3 분해, Gemini 4 키포인트 인식)와 픽셀 후처리로 38개 RGBA 레이어 생성 | 수작업 레이어 분리 없이 `.psd`와 `.zip` 실시간 실행 패키지 즉시 출력 |
 | 렌더링과 물리 | 자체 WebGL2 Stencil 3채널 마스크, 4×4 베지어 메시 변형(60 FPS), 다단 감쇠 진자 물리 연산 | 눈동자가 흰자 영역에만 그려지도록 마스킹되며 앞머리, 양갈래 머리, 양팔이 자연스럽게 흔들림 |
-| 로컬 얼굴 추적 | 브라우저 내 MediaPipe Face Landmarker(ARKit 52종 표정, One Euro 필터)와 Web Audio 마이크 립싱크 | 카메라 영상이 외부 서버로 전송되지 않아 프라이버시가 유지되며 마이크만으로도 입 모양 동기화 가능 |
+| 로컬 얼굴 추적 | 브라우저 내 MediaPipe Face Landmarker(ARKit 52종 표정, One Euro 필터), Web Audio 마이크 립싱크 | 카메라 영상이 외부 서버로 전송되지 않아 프라이버시가 유지되며 마이크만으로도 입 모양 동기화 가능 |
 | 단일 웹캠 연동 | 메인 웹 콘솔에서 한 번 캡처한 동작 데이터를 로컬 SSE 동기화 버스로 투명 데스크톱 펫과 OBS 투명 소스에 동시 전달 | Windows 웹캠 중복 점유 충돌을 막고 크로마키 필터 없이 화면 녹화와 라이브 송출 지원 |
 
 한편 원문 스레드 댓글에서는 추가 활용법도 언급됐다. NanoLive2D Studio는 음성 입력에 맞춰 입 모양을 움직인다. 여기에 실시간 음성 대화 모델을 연결하면 자신이 설계한 아바타와 마주 보고 영어 회화를 연습할 수도 있다는 제안이었다.
@@ -99,4 +99,4 @@ NanoLive2D Studio는 설치 없이 온라인 데모로 바로 체험하면 된�
 - 원문 X 아티클: <https://x.com/i/article/2130756724776931328>
 - NanoLive2D Studio 오픈소스 저장소 (MIT 라이선스): <https://github.com/Return7-T/nano-live2d-studio>
 - NanoLive2D Studio 온라인 데모: <https://nano-live2d-studio.nano-live2d-studio.workers.dev>
-- 이미지 출처: 대표 이미지와 그림 1, 그림 2는 원문 X 아티클에서, 그림 3은 원문 아티클의 레이어 분해 시연 영상에서 추출했고, 그림 4는 저자의 GitHub 저장소 README에서 인용했다.
+- 대표 이미지: 원문 X 아티클
