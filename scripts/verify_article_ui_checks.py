@@ -2165,7 +2165,8 @@ def a26_checks(path, configs):
 
     for width, cfg_name in ((360, 'min360-light'), (375, 'narrow-light'),
                             (390, 'min390-light'), (414, 'min414-light'),
-                            (768, 'tablet-light'), (1024, 'mid-light'),
+                            (600, 'phablet-light'), (768, 'tablet-light'),
+                            (820, 'tablet820-light'), (1024, 'mid-light'),
                             (1440, 'wide-light')):
         cfg = configs.get(cfg_name) or {}
         for t in (cfg.get('tables') or []):
@@ -2174,6 +2175,11 @@ def a26_checks(path, configs):
                 entries.append({'ok': False,
                                 'detail': f"{path} {width} table {t.get('i')} ({t.get('cols')}칸): "
                                           f"표 칸 안 하이픈 낱말 줄바꿈 위반 tableHyphenBreaks={hyphen_breaks}"})
+            paren_breaks = t.get('tableParenTagBreaks') or []
+            if paren_breaks:
+                entries.append({'ok': False,
+                                'detail': f"{path} {width} table {t.get('i')} ({t.get('cols')}칸): "
+                                          f"표 칸 안 괄호 표지 줄바꿈 위반 tableParenTagBreaks={paren_breaks}"})
             adj_repeats = t.get('firstColAdjacentRepeats') or []
             if bool(t.get('sticky')) and adj_repeats:
                 entries.append({'ok': False,

@@ -524,6 +524,48 @@ MEASURE_JS = r"""
         }
         return bad;
       })(),
+      tableParenTagBreaks: (() => {
+        const bad = [];
+        for (const cell of t.querySelectorAll('th, td')) {
+          const walker = document.createTreeWalker(cell, NodeFilter.SHOW_TEXT);
+          const chars = [];
+          let n;
+          while ((n = walker.nextNode())) {
+            const p = n.parentElement;
+            if (!p || p.closest('.katex, code, pre, script, style')) continue;
+            for (let k = 0; k < n.data.length; k++) {
+              chars.push({n, k, c: n.data[k]});
+            }
+          }
+          const getTop = (item) => {
+            const r = document.createRange();
+            r.setStart(item.n, item.k);
+            r.setEnd(item.n, item.k + 1);
+            const rects = r.getClientRects();
+            return rects.length ? rects[0].top : null;
+          };
+          for (let i = 1; i < chars.length; i++) {
+            if (chars[i].c !== '(') continue;
+            let p = i - 1;
+            while (p >= 0 && chars[p].c === '\u2060') p--;
+            if (p < 0 || /\s/.test(chars[p].c)) continue;
+            const rest = chars.slice(i, i + 40).map(x => x.c).join('');
+            const m = rest.match(/^\(([^()]+)\)/);
+            if (!m) continue;
+            const inner = m[1].trim();
+            const isNumList = /^\d+(?:\s*,\s*\d+)*$/.test(inner);
+            const isSingleWord = !/\s/.test(inner);
+            if (!isNumList && !isSingleWord) continue;
+            const prevTop = getTop(chars[p]);
+            const curTop = getTop(chars[i]);
+            if (prevTop !== null && curTop !== null && curTop - prevTop > 4) {
+              const before = chars.slice(Math.max(0, p - 7), p + 1).map(x => x.c).join('').replace(/\u2060/g, '');
+              bad.push(before + '⏎' + m[0]);
+            }
+          }
+        }
+        return bad;
+      })(),
       firstColAdjacentRepeats: (() => {
         const bodyRows = t.tBodies && t.tBodies.length
           ? [...t.tBodies].flatMap((tb) => [...tb.rows])
