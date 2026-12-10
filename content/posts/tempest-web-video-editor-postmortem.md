@@ -57,18 +57,20 @@ images:
   </defs>
   <rect width="720" height="212" fill="var(--bg-2)"/>
   <rect x="16" y="18" width="156" height="176" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
-  <text x="28" y="56" font-family="var(--mono)" font-size="13" font-weight="700" fill="var(--accent)">11/30 - 12/02</text>
-  <text x="28" y="82" font-family="var(--sans)" font-size="14" font-weight="700" fill="var(--ink)">발단과 사전 도구</text>
-  <text x="28" y="114" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">컷신 13편 189씬 분할</text>
-  <text x="28" y="140" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">씬 조합 시뮬레이터</text>
-  <text x="28" y="166" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">촬영 조합 지도 제작</text>
+  <text x="28" y="46" font-family="var(--mono)" font-size="13" font-weight="700" fill="var(--accent)">11/30 - 12/02</text>
+  <text x="28" y="70" font-family="var(--sans)" font-size="14" font-weight="700" fill="var(--ink)">발단과 사전 도구</text>
+  <text x="28" y="100" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">컷신 13편 189씬 분할</text>
+  <text x="28" y="124" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">씬 조합 시뮬레이터</text>
+  <text x="28" y="148" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">촬영 조합 지도 제작</text>
+  <text x="28" y="172" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">협업과 전송 불편 확인</text>
   <line x1="172" y1="106" x2="192" y2="106" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#arr-ink-1)"/>
   <rect x="196" y="18" width="156" height="176" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
-  <text x="208" y="56" font-family="var(--mono)" font-size="13" font-weight="700" fill="var(--accent)">12/03 - 12/04</text>
-  <text x="208" y="82" font-family="var(--sans)" font-size="14" font-weight="700" fill="var(--ink)">설계와 전제 수정</text>
-  <text x="208" y="114" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">구글 드라이브 기각</text>
-  <text x="208" y="140" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">R2 직접 업로드 확정</text>
-  <text x="208" y="166" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">화면 시안 20장 검증</text>
+  <text x="208" y="46" font-family="var(--mono)" font-size="13" font-weight="700" fill="var(--accent)">12/03 - 12/04</text>
+  <text x="208" y="70" font-family="var(--sans)" font-size="14" font-weight="700" fill="var(--ink)">설계와 전제 수정</text>
+  <text x="208" y="100" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">구글 드라이브 기각</text>
+  <text x="208" y="124" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">R2 직접 업로드 확정</text>
+  <text x="208" y="148" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">화면 시안 20장 검증</text>
+  <text x="208" y="172" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">권한과 내보내기 확정</text>
   <line x1="352" y1="106" x2="372" y2="106" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arr-acc-1)"/>
   <rect x="376" y="18" width="156" height="176" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
   <text x="388" y="46" font-family="var(--mono)" font-size="13" font-weight="700" fill="var(--accent)">12/05 - 12/09</text>
@@ -93,27 +95,27 @@ images:
   </defs>
   <rect width="350" height="554" fill="var(--bg-2)"/>
   <rect x="14" y="16" width="322" height="104" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
-  <text x="26" y="47" font-family="var(--mono)" font-size="15.5" font-weight="700" fill="var(--accent)">발단과 사전 도구 (11/30-12/02)</text>
+  <text x="26" y="47" font-family="var(--sans)" font-size="15.5" font-weight="700" fill="var(--ink)">발단과 사전 도구 <tspan font-family="var(--mono)" fill="var(--accent)">(11/30-12/02)</tspan></text>
   <text x="26" y="75" font-family="var(--sans)" font-size="15.5" fill="var(--ink-2)">컷신 13편 189씬 분할, 조합 시뮬레이터</text>
   <text x="26" y="101" font-family="var(--sans)" font-size="15.5" fill="var(--ink-2)">촬영 전 장면 조합 지도 제작</text>
   <line x1="175" y1="120" x2="175" y2="144" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#arr-ink-1m)"/>
   <rect x="14" y="148" width="322" height="104" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
-  <text x="26" y="179" font-family="var(--mono)" font-size="15.5" font-weight="700" fill="var(--accent)">설계와 전제 수정 (12/03-12/04)</text>
+  <text x="26" y="179" font-family="var(--sans)" font-size="15.5" font-weight="700" fill="var(--ink)">설계와 전제 수정 <tspan font-family="var(--mono)" fill="var(--accent)">(12/03-12/04)</tspan></text>
   <text x="26" y="207" font-family="var(--sans)" font-size="15.5" fill="var(--ink-2)">구글 드라이브 기각, R2 직접 업로드 확정</text>
   <text x="26" y="233" font-family="var(--sans)" font-size="15.5" fill="var(--ink-2)">구현 전 화면 시안 20장과 흐름도 4종 검증</text>
   <line x1="175" y1="252" x2="175" y2="276" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arr-acc-1m)"/>
   <rect x="14" y="280" width="322" height="126" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
-  <text x="26" y="310" font-family="var(--mono)" font-size="15.5" font-weight="700" fill="var(--accent)">구현과 실전 정비 (12/05-12/09)</text>
+  <text x="26" y="310" font-family="var(--sans)" font-size="15.5" font-weight="700" fill="var(--ink)">구현과 실전 정비 <tspan font-family="var(--mono)" fill="var(--accent)">(12/05-12/09)</tspan></text>
   <text x="26" y="337" font-family="var(--sans)" font-size="15.5" fill="var(--ink)">48시간 기본 작동, 전투 분할, 속도 개선</text>
   <text x="26" y="363" font-family="var(--sans)" font-size="15.5" fill="var(--ink)">조작 방식 통일, 기존 숏츠 이관</text>
   <text x="26" y="389" font-family="var(--sans)" font-size="15.5" fill="var(--accent-ink)">실전 장애 네 건(싱크, 배포, 소리, 영상)</text>
   <line x1="175" y1="406" x2="175" y2="430" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arr-acc-1m)"/>
   <rect x="14" y="434" width="322" height="104" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
-  <text x="26" y="465" font-family="var(--mono)" font-size="15.5" font-weight="700" fill="var(--accent)">프리미어 내보내기 (12/10 새벽)</text>
+  <text x="26" y="465" font-family="var(--sans)" font-size="15.5" font-weight="700" fill="var(--ink)">프리미어 내보내기 <tspan font-family="var(--mono)" fill="var(--accent)">(12/10 새벽)</tspan></text>
   <text x="26" y="493" font-family="var(--sans)" font-size="15.5" fill="var(--ink-2)">고칠 수 있는 글자, 쓴 부분 무손실 자르기</text>
   <text x="26" y="519" font-family="var(--sans)" font-size="15.5" fill="var(--ink-2)">8.7GB -&gt; 1.9GB, 박자 마커 145개 포함</text>
 </svg>
-<figcaption style="margin-top: 0.65rem; font-size: 0.85rem; color: var(--ink-2); text-align: center; line-height: 1.5;">11월 30일 컷신 분할 지시에서 12월 10일 프리미어 내보내기까지의 흐름. 앞의 닷새(11/30 - 12/04)는 사전 도구와 설계, 뒤의 127시간(12/05 새벽 - 12/10 아침)은 구현과 실전 투입이었다.</figcaption>
+<figcaption>11월 30일 컷신 분할 지시에서 12월 10일 프리미어 내보내기까지의 흐름. 앞의 닷새(11/30 - 12/04)는 사전 도구와 설계, 뒤의 127시간(12/05 새벽 - 12/10 아침)은 구현과 실전 투입이었다.</figcaption>
 </figure>
 
 ## 첫 골격과 전투 영상
@@ -123,12 +125,12 @@ images:
 tempest의 중심에는 프로젝트마다 하나씩 저장되는 「편집 문서」가 있습니다. 타임라인 위의 컷 배치, 오디오 클립, 자막, 박자 설정이 모두 이 JSON 문서 한 장에 담깁니다. 사람이나 에이전트가 편집을 저장할 때마다 문서의 판 번호가 올라가고, 수정 대상 항목마다 개별 수정 번호(`rev`)가 따로 붙습니다. 서버는 요청에 실린 항목의 수정 번호가 최신 값과 다르면 덮어쓰기를 막아 충돌을 알립니다. 이 단일 문서 구조 덕분에 웹 브라우저와 에이전트가 같은 타임라인을 함께 씁니다.
 
 <figure class="blog-diagram">
-<svg class="diagram-svg-desktop" viewBox="0 0 720 284" role="img" aria-label="웹 편집기, MCP 에이전트, 서버, R2 저장소, 미디어 워커, 프리미어 내보내기로 이어지는 tempest 시스템 구조도" xmlns="http://www.w3.org/2000/svg">
+<svg class="diagram-svg-desktop" viewBox="0 0 720 296" role="img" aria-label="웹 편집기, MCP 에이전트, 서버, R2 저장소, 미디어 워커, 프리미어 내보내기로 이어지는 tempest 시스템 구조도" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <marker id="arr-ink-2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--ink-2)"/></marker>
     <marker id="arr-acc-2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--accent)"/></marker>
   </defs>
-  <rect width="720" height="284" fill="var(--bg-2)"/>
+  <rect width="720" height="296" fill="var(--bg-2)"/>
   <rect x="18" y="42" width="168" height="92" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
   <text x="30" y="69" font-family="var(--sans)" font-size="14" font-weight="700" fill="var(--ink)">웹 편집기 (React)</text>
   <text x="30" y="93" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">720p 프록시 재생</text>
@@ -148,18 +150,18 @@ tempest의 중심에는 프로젝트마다 하나씩 저장되는 「편집 문�
   <text x="252" y="173" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">하루 고정 서명 URL</text>
   <text x="252" y="195" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">REST와 MCP 동일 경로</text>
   <line x1="422" y1="104" x2="478" y2="80" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#arr-ink-2)"/>
-  <line x1="422" y1="146" x2="478" y2="152" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arr-acc-2)"/>
-  <line x1="422" y1="188" x2="478" y2="232" stroke="var(--ink-2)" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arr-ink-2)"/>
+  <line x1="422" y1="146" x2="478" y2="164" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arr-acc-2)"/>
+  <line x1="422" y1="188" x2="478" y2="244" stroke="var(--ink-2)" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arr-ink-2)"/>
   <rect x="482" y="42" width="220" height="68" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
   <text x="496" y="70" font-family="var(--sans)" font-size="14" font-weight="700" fill="var(--ink)">Cloudflare R2 저장소</text>
   <text x="496" y="94" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">원본 47GB, 프록시, 썸네일</text>
-  <line x1="592" y1="110" x2="592" y2="122" stroke="var(--accent)" stroke-width="1.5" marker-start="url(#arr-acc-2)" marker-end="url(#arr-acc-2)"/>
-  <rect x="482" y="126" width="220" height="68" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
-  <text x="496" y="154" font-family="var(--sans)" font-size="14" font-weight="700" fill="var(--accent-ink)">파이썬 + FFmpeg 워커</text>
-  <text x="496" y="178" font-family="var(--sans)" font-size="13" fill="var(--ink)">전투 분할, 파형, 100건 렌더</text>
-  <rect x="482" y="208" width="220" height="62" rx="2" fill="var(--bg)" stroke="var(--rule)" stroke-width="1.5"/>
-  <text x="496" y="234" font-family="var(--sans)" font-size="14" font-weight="700" fill="var(--ink)">프리미어 3갈래 내보내기</text>
-  <text x="496" y="256" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">전체 / 5초 무손실 / XML만</text>
+  <line x1="592" y1="112" x2="592" y2="136" stroke="var(--accent)" stroke-width="1.5" marker-start="url(#arr-acc-2)" marker-end="url(#arr-acc-2)"/>
+  <rect x="482" y="138" width="220" height="68" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="496" y="166" font-family="var(--sans)" font-size="14" font-weight="700" fill="var(--accent-ink)">파이썬 + FFmpeg 워커</text>
+  <text x="496" y="190" font-family="var(--sans)" font-size="13" fill="var(--ink)">전투 분할, 파형, 100건 렌더</text>
+  <rect x="482" y="220" width="220" height="62" rx="2" fill="var(--bg)" stroke="var(--rule)" stroke-width="1.5"/>
+  <text x="496" y="246" font-family="var(--sans)" font-size="14" font-weight="700" fill="var(--ink)">프리미어 3갈래 내보내기</text>
+  <text x="496" y="268" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">전체 / 5초 무손실 / XML만</text>
 </svg>
 <svg class="diagram-svg-mobile" viewBox="0 0 350 582" role="img" aria-label="tempest 시스템 구조도 (모바일)" xmlns="http://www.w3.org/2000/svg">
   <defs>
@@ -167,38 +169,38 @@ tempest의 중심에는 프로젝트마다 하나씩 저장되는 「편집 문�
     <marker id="arr-acc-2m" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--accent)"/></marker>
   </defs>
   <rect width="350" height="582" fill="var(--bg-2)"/>
-  <rect x="18" y="16" width="148" height="80" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
+  <rect x="18" y="16" width="140" height="80" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
   <text x="28" y="48" font-family="var(--sans)" font-size="15.5" font-weight="700" fill="var(--ink)">웹 편집기</text>
   <text x="28" y="74" font-family="var(--sans)" font-size="15.5" fill="var(--ink-2)">프록시, 슬립 UI</text>
-  <rect x="184" y="16" width="148" height="80" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
-  <text x="194" y="48" font-family="var(--sans)" font-size="15.5" font-weight="700" fill="var(--accent-ink)">AI 에이전트</text>
-  <text x="194" y="74" font-family="var(--sans)" font-size="15.5" fill="var(--ink)">MCP 초안, 검토</text>
-  <line x1="92" y1="96" x2="140" y2="124" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#arr-ink-2m)"/>
-  <line x1="258" y1="96" x2="210" y2="124" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arr-acc-2m)"/>
+  <rect x="192" y="16" width="140" height="80" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="202" y="48" font-family="var(--sans)" font-size="15.5" font-weight="700" fill="var(--accent-ink)">AI 에이전트</text>
+  <text x="202" y="74" font-family="var(--sans)" font-size="15.5" fill="var(--ink)">MCP 초안, 검토</text>
+  <line x1="88" y1="96" x2="140" y2="124" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#arr-ink-2m)"/>
+  <line x1="262" y1="96" x2="210" y2="124" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arr-acc-2m)"/>
   <rect x="18" y="130" width="314" height="104" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
   <text x="30" y="161" font-family="var(--sans)" font-size="15.5" font-weight="700" fill="var(--ink)">API + MCP 서버 (Node + SQLite)</text>
   <text x="30" y="189" font-family="var(--sans)" font-size="15.5" fill="var(--ink-2)">문서 판 관리, 하루 고정 서명 URL</text>
   <text x="30" y="215" font-family="var(--sans)" font-size="15.5" fill="var(--ink-2)">브라우저와 에이전트가 같은 함수 호출</text>
-  <line x1="92" y1="234" x2="92" y2="266" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#arr-ink-2m)"/>
-  <line x1="258" y1="234" x2="258" y2="266" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arr-acc-2m)"/>
+  <line x1="88" y1="234" x2="88" y2="266" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#arr-ink-2m)"/>
+  <line x1="262" y1="234" x2="262" y2="266" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arr-acc-2m)"/>
   <path d="M 18 56 L 7 56 L 7 324 L 15 324" fill="none" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arr-acc-2m)"/>
   <path d="M 332 182 L 343 182 L 343 456 L 335 456" fill="none" stroke="var(--ink-2)" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arr-ink-2m)"/>
-  <rect x="18" y="270" width="148" height="108" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
+  <rect x="18" y="270" width="140" height="108" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
   <text x="28" y="302" font-family="var(--sans)" font-size="15.5" font-weight="700" fill="var(--ink)">Cloudflare R2</text>
   <text x="28" y="330" font-family="var(--sans)" font-size="15.5" fill="var(--ink-2)">원본 직접 올림</text>
   <text x="28" y="356" font-family="var(--sans)" font-size="15.5" fill="var(--ink-2)">프록시, 썸네일</text>
-  <line x1="166" y1="324" x2="181" y2="324" stroke="var(--accent)" stroke-width="1.5" marker-start="url(#arr-acc-2m)" marker-end="url(#arr-acc-2m)"/>
-  <rect x="184" y="270" width="148" height="108" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
-  <text x="194" y="302" font-family="var(--sans)" font-size="15.5" font-weight="700" fill="var(--accent-ink)">FFmpeg 워커</text>
-  <text x="194" y="330" font-family="var(--sans)" font-size="15.5" fill="var(--ink)">전투 분할, 파형</text>
-  <text x="194" y="356" font-family="var(--sans)" font-size="15.5" fill="var(--ink)">100건 렌더링</text>
+  <line x1="160" y1="324" x2="190" y2="324" stroke="var(--accent)" stroke-width="1.5" marker-start="url(#arr-acc-2m)" marker-end="url(#arr-acc-2m)"/>
+  <rect x="192" y="270" width="140" height="108" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="202" y="302" font-family="var(--sans)" font-size="15.5" font-weight="700" fill="var(--accent-ink)">FFmpeg 워커</text>
+  <text x="202" y="330" font-family="var(--sans)" font-size="15.5" fill="var(--ink)">전투 분할, 파형</text>
+  <text x="202" y="356" font-family="var(--sans)" font-size="15.5" fill="var(--ink)">100건 렌더링</text>
   <rect x="18" y="416" width="314" height="80" rx="2" fill="var(--bg)" stroke="var(--rule)" stroke-width="1.5"/>
   <text x="30" y="448" font-family="var(--sans)" font-size="15.5" font-weight="700" fill="var(--ink)">프리미어 3갈래 내보내기</text>
   <text x="30" y="474" font-family="var(--sans)" font-size="15.5" fill="var(--ink-2)">전체 / 5초 무손실 자르기 / XML만</text>
   <text x="18" y="528" font-family="var(--sans)" font-size="15.5" fill="var(--ink-2)">왼쪽 세로선: 브라우저에서 R2 직접 업로드</text>
   <text x="18" y="554" font-family="var(--sans)" font-size="15.5" fill="var(--ink-2)">오른쪽 점선: 서버에서 내보내기 묶음 생성</text>
 </svg>
-<figcaption style="margin-top: 0.65rem; font-size: 0.85rem; color: var(--ink-2); text-align: center; line-height: 1.5;">브라우저에서 R2로 원본을 직접 올리고, 웹 편집기와 MCP 에이전트가 같은 편집 문서와 판 번호를 공유하는 tempest 구조.</figcaption>
+<figcaption>브라우저에서 R2로 원본을 직접 올리고, 웹 편집기와 MCP 에이전트가 같은 편집 문서와 판 번호를 공유하는 tempest 구조.</figcaption>
 </figure>
 
 이틀 만에 첫 골격이 작동했습니다. 기존 숏츠로 기초 렌더링 점검을 통과했고, 디렉터님이 프리미어에서 먼저 맞춰 두신 가편집을 그대로 이어 다듬을 수 있도록 프리미어 프로젝트(`.prproj`)의 52컷 다중 트랙과 타이틀 17곳을 불러오는 기능도 구현했습니다.
