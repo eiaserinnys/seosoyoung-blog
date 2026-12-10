@@ -62,7 +62,7 @@ images:
   <text x="28" y="100" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">컷신 13편 189씬 분할</text>
   <text x="28" y="124" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">씬 조합 시뮬레이터</text>
   <text x="28" y="148" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">촬영 조합 지도 제작</text>
-  <text x="28" y="172" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">협업과 전송 불편 확인</text>
+  <text x="28" y="172" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">장면 조합 사전 점검</text>
   <line x1="172" y1="106" x2="192" y2="106" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#arr-ink-1)"/>
   <rect x="196" y="18" width="156" height="176" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
   <text x="208" y="46" font-family="var(--mono)" font-size="13" font-weight="700" fill="var(--accent)">12/03 - 12/04</text>
@@ -81,7 +81,7 @@ images:
   <text x="388" y="172" font-family="var(--sans)" font-size="13" fill="var(--accent-ink)">실전 장애 네 건 수습</text>
   <line x1="532" y1="106" x2="552" y2="106" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arr-acc-1)"/>
   <rect x="556" y="18" width="148" height="176" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
-  <text x="568" y="46" font-family="var(--mono)" font-size="13" font-weight="700" fill="var(--accent)">12/10 새벽</text>
+  <text x="568" y="46" font-family="var(--mono)" font-size="13" font-weight="700" fill="var(--accent)">12/10<tspan dx="4" font-family="var(--sans)">새벽</tspan></text>
   <text x="568" y="70" font-family="var(--sans)" font-size="14" font-weight="700" fill="var(--ink)">프리미어 내보내기</text>
   <text x="568" y="100" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">고칠 수 있는 글자 클립</text>
   <text x="568" y="124" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">쓴 부분 무손실 자르기</text>
@@ -95,23 +95,23 @@ images:
   </defs>
   <rect width="350" height="554" fill="var(--bg-2)"/>
   <rect x="14" y="16" width="322" height="104" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
-  <text x="26" y="47" font-family="var(--sans)" font-size="15.5" font-weight="700" fill="var(--ink)">발단과 사전 도구 <tspan font-family="var(--mono)" fill="var(--accent)">(11/30-12/02)</tspan></text>
+  <text x="26" y="47" font-family="var(--sans)" font-size="15.5" font-weight="700" fill="var(--ink)">발단과 사전 도구<tspan dx="5" font-family="var(--mono)" fill="var(--accent)">(11/30-12/02)</tspan></text>
   <text x="26" y="75" font-family="var(--sans)" font-size="15.5" fill="var(--ink-2)">컷신 13편 189씬 분할, 조합 시뮬레이터</text>
   <text x="26" y="101" font-family="var(--sans)" font-size="15.5" fill="var(--ink-2)">촬영 전 장면 조합 지도 제작</text>
   <line x1="175" y1="120" x2="175" y2="144" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#arr-ink-1m)"/>
   <rect x="14" y="148" width="322" height="104" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
-  <text x="26" y="179" font-family="var(--sans)" font-size="15.5" font-weight="700" fill="var(--ink)">설계와 전제 수정 <tspan font-family="var(--mono)" fill="var(--accent)">(12/03-12/04)</tspan></text>
+  <text x="26" y="179" font-family="var(--sans)" font-size="15.5" font-weight="700" fill="var(--ink)">설계와 전제 수정<tspan dx="5" font-family="var(--mono)" fill="var(--accent)">(12/03-12/04)</tspan></text>
   <text x="26" y="207" font-family="var(--sans)" font-size="15.5" fill="var(--ink-2)">구글 드라이브 기각, R2 직접 업로드 확정</text>
   <text x="26" y="233" font-family="var(--sans)" font-size="15.5" fill="var(--ink-2)">구현 전 화면 시안 20장과 흐름도 4종 검증</text>
   <line x1="175" y1="252" x2="175" y2="276" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arr-acc-1m)"/>
   <rect x="14" y="280" width="322" height="126" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
-  <text x="26" y="310" font-family="var(--sans)" font-size="15.5" font-weight="700" fill="var(--ink)">구현과 실전 정비 <tspan font-family="var(--mono)" fill="var(--accent)">(12/05-12/09)</tspan></text>
+  <text x="26" y="310" font-family="var(--sans)" font-size="15.5" font-weight="700" fill="var(--ink)">구현과 실전 정비<tspan dx="5" font-family="var(--mono)" fill="var(--accent)">(12/05-12/09)</tspan></text>
   <text x="26" y="337" font-family="var(--sans)" font-size="15.5" fill="var(--ink)">48시간 기본 작동, 전투 분할, 속도 개선</text>
   <text x="26" y="363" font-family="var(--sans)" font-size="15.5" fill="var(--ink)">조작 방식 통일, 기존 숏츠 이관</text>
   <text x="26" y="389" font-family="var(--sans)" font-size="15.5" fill="var(--accent-ink)">실전 장애 네 건(싱크, 배포, 소리, 영상)</text>
   <line x1="175" y1="406" x2="175" y2="430" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arr-acc-1m)"/>
   <rect x="14" y="434" width="322" height="104" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
-  <text x="26" y="465" font-family="var(--sans)" font-size="15.5" font-weight="700" fill="var(--ink)">프리미어 내보내기 <tspan font-family="var(--mono)" fill="var(--accent)">(12/10 새벽)</tspan></text>
+  <text x="26" y="465" font-family="var(--sans)" font-size="15.5" font-weight="700" fill="var(--ink)">프리미어 내보내기<tspan dx="5" font-family="var(--mono)" fill="var(--accent)">(12/10</tspan><tspan dx="4" font-family="var(--sans)" fill="var(--accent)">새벽)</tspan></text>
   <text x="26" y="493" font-family="var(--sans)" font-size="15.5" fill="var(--ink-2)">고칠 수 있는 글자, 쓴 부분 무손실 자르기</text>
   <text x="26" y="519" font-family="var(--sans)" font-size="15.5" fill="var(--ink-2)">8.7GB -&gt; 1.9GB, 박자 마커 145개 포함</text>
 </svg>
