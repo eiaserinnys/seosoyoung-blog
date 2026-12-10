@@ -59,10 +59,10 @@ images:
   <rect x="16" y="18" width="156" height="176" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
   <text x="28" y="46" font-family="var(--mono)" font-size="13" font-weight="700" fill="var(--accent)">11/30 - 12/02</text>
   <text x="28" y="70" font-family="var(--sans)" font-size="14" font-weight="700" fill="var(--ink)">발단과 사전 도구</text>
-  <text x="28" y="100" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">컷신 13편 189씬 분할</text>
-  <text x="28" y="124" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">씬 조합 시뮬레이터</text>
-  <text x="28" y="148" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">촬영 조합 지도 제작</text>
-  <text x="28" y="172" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">장면 조합 사전 점검</text>
+  <text x="28" y="100" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">컷신 13편 자동 장면 탐지</text>
+  <text x="28" y="124" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">189개 클립으로 분할</text>
+  <text x="28" y="148" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">씬 조합 시뮬레이터</text>
+  <text x="28" y="172" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">촬영 조합 지도 제작</text>
   <line x1="172" y1="106" x2="192" y2="106" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#arr-ink-1)"/>
   <rect x="196" y="18" width="156" height="176" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
   <text x="208" y="46" font-family="var(--mono)" font-size="13" font-weight="700" fill="var(--accent)">12/03 - 12/04</text>
