@@ -45,13 +45,13 @@ Google DeepMind 팀이 함께 공개한 인터랙티브 데모는 뉴욕 워싱�
 - **상품 이미지 한 장에서 입체 랜딩 페이지 제작**(`@shota7180`): Nano Banana 3로 레몬 탄산수 상품 이미지를 생성한 뒤, 음료 캔, 레몬 조각, 얼음, 민트 잎, 물보라를 개별 레이어 이미지로 분해했다. 이어 이 소재들을 Codex에 넘겨 요소마다 이동 속도와 움직임을 다르게 설정한 입체 랜딩 페이지를 완성했다.[^shota]
 
 ![Nano Banana 3로 생성한 레몬 탄산수 이미지를 캔, 레몬 조각, 얼음, 민트 잎, 물보라 레이어로 분해한 뒤 Codex로 입체 움직임을 구현한 랜딩 페이지 화면](https://img.seosoyoung.eiaserinnys.me/images/nano-banana-3-use-cases/01-shota-lemon-lp.jpg)
-*레몬 탄산수 상품 이미지 한 장을 개별 소재 레이어로 분해해 Codex로 조립한 랜딩 페이지 데모 (출처: `@shota7180`, <https://x.com/shota7180/status/2130588530330198102>)*
+*레몬 탄산수 상품 이미지 한 장을 개별 소재 레이어로 분해해 Codex로 조립한 랜딩 페이지 데모 (출처: `@shota7180`)*
 
 - **Liquid Glass 브라우저 UI 생성 후 픽셀 단위 구현**(`@Layton_Gott`): 참고할 웹사이트 몇 곳을 Nano Banana 3에 보여주고 글꼴과 HEX 색상을 지정해 애플 Liquid Glass풍 브라우저 UI 시안을 뽑았다. 그 이미지를 Codex에 넘겨 실제 UI 컴포넌트와 애니메이션을 구현하게 하고, Playwright로 완성 화면과 원본 시안을 비교하며 일치할 때까지 반복 수정하도록 지시했다.[^layton]
 - **법선과 깊이 맵을 결합한 12종 인터랙티브 웹 디자인**(`@boringmarketer`): Nano Banana 3로 맞춤 그래픽을 만들고, 여기에 1대1로 대응하는 3D 법선 맵[^normal-map]과 깊이 맵[^depth-map]을 생성했다. 레이아웃 구조와 GLSL 셰이더, 실시간 인터랙션은 Gemini Neon 4가 짰다. 이렇게 3D 메시 없이도 빛과 시점에 반응하는 웹사이트 12종을 구축했다. 화면 품질 검수에는 Playwright를, 시각적 참고 자료 조회에는 Mobbin MCP를 함께 붙였다.[^boring]
 
 ![Nano Banana 3로 생성한 Liquid Glass풍 브라우저 UI 시안을 Codex와 Playwright 반복 비교로 구현한 인터랙티브 웹사이트 화면](https://img.seosoyoung.eiaserinnys.me/images/nano-banana-3-use-cases/07-layton-liquid-glass.jpg)
-*Nano Banana 3로 UI 시안을 생성한 뒤 Codex와 Playwright로 픽셀 단위까지 맞춰 구현한 브라우저 UI 데모 (출처: `@Layton_Gott`, <https://x.com/Layton_Gott/status/2130424968366211390>)*
+*Nano Banana 3로 UI 시안을 생성한 뒤 Codex와 Playwright로 픽셀 단위까지 맞춰 구현한 브라우저 UI 데모 (출처: `@Layton_Gott`)*
 
 ## 레이어 분해, 편집 가능한 SVG, 목업
 
@@ -60,14 +60,14 @@ Google DeepMind 팀이 함께 공개한 인터랙티브 데모는 뉴욕 워싱�
 - **텍스트와 반사 효과까지 편집하는 레이어 SVG**(`@cobley_ben`): 젖은 밤거리 간판의 "OPEN" 네온사인을 편집 가능한 SVG로 출력한 데모다. 문구를 수정할 수 있고, 간판의 발광과 빗물 웅덩이에 비친 반사 효과까지 레이어 구조로 유지된다. 이 기능은 API와 Flow에서 모두 사용할 수 있다.[^cobley]
 
 ![젖은 밤거리의 붉은 OPEN 네온사인 간판과 빗물 웅덩이 반사까지 편집 가능한 레이어 SVG로 출력한 데모 화면](https://img.seosoyoung.eiaserinnys.me/images/nano-banana-3-use-cases/08-cobley-layered-svg.jpg)
-*문구를 고쳐도 간판의 발광과 빗물 반사 효과가 레이어 구조로 유지되는 편집 가능 SVG 데모 (출처: `@cobley_ben`, <https://x.com/cobley_ben/status/2130371720196321429>)*
+*문구를 고쳐도 간판의 발광과 빗물 반사 효과가 레이어 구조로 유지되는 편집 가능 SVG 데모 (출처: `@cobley_ben`)*
 
 - **래스터 배경과 벡터 테두리가 공존하는 API SVG 출력**(`@nyapan_mohy`): Gemini Developer API에서 `imageConfig.task = "SVG_LAYERING"` 설정으로 캐릭터 카페 포스터를 생성했다. 출력된 SVG는 11.4MB였다. 내부를 뜯어보니 총 5개 그룹(`<g>`)으로 깔끔하게 분리되어 있었다. 카페 배경(독립 래스터), 캐릭터 본체(투명 PNG 래스터), 외곽 이중 금색 테두리(벡터 `<rect>`), 제목과 장식선(벡터와 편집 가능 `<text>`), 하단 배지다. 일러스트레이터나 피그마에서 글자를 바꾸거나 옮겨도 배경과 캐릭터가 망가지지 않는다.[^nyapan]
 - **생성 직후 레이어 변환 조작**(`@kristofcreative`): 이미지를 먼저 생성한 다음 "convert to layers" 기능을 한 번 실행해 장면 속 요소들을 개별 레이어로 분리해 조작하는 워크플로우를 시연했다.[^kristof]
 - **실사와 3D 스마트폰, 손을 분리한 브랜드 목업**(`@rahulbhadoriiya`): 한 번의 프롬프트로 끝내지 않고 다단계 실무 파이프라인에 Nano Banana 3를 통합한 사례다. 실제 사진에서 구도와 조명을 참고해 3D 스마트폰을 같은 각도로 렌더링하고, Seedream 5.5로 손 모양을 보정한 뒤, 마지막에 Nano Banana 3로 손만 최상단 레이어로 분리했다. 이렇게 배경, 3D 스마트폰, 손이 별도 레이어로 분리되어 앱 스크린샷을 언제든 원하는 화면으로 교체할 수 있는 브랜드 목업이 완성되었다.[^rahul]
 
 ![Gemini Developer API의 SVG_LAYERING 옵션으로 생성한 카페 포스터와 5개 SVG 레이어 구조 분석 화면](https://img.seosoyoung.eiaserinnys.me/images/nano-banana-3-use-cases/02-nyapan-svg-layers.jpg)
-*API 응답으로 반환된 계층형 SVG 포스터와 내부 5개 레이어(`layer-background`, `layer-character`, `layer-frame`, `layer-typography`, `layer-badge`) 구조 (출처: `@nyapan_mohy`, <https://x.com/nyapan_mohy/status/2130346727555395975>)*
+*API 응답으로 반환된 계층형 SVG 포스터와 내부 5개 레이어(`layer-background`, `layer-character`, `layer-frame`, `layer-typography`, `layer-badge`) 구조 (출처: `@nyapan_mohy`)*
 
 ## 3D 변환, 법선과 깊이 맵 재조명, 픽셀 아트
 
@@ -78,7 +78,7 @@ Nano Banana 3는 장면의 3차원 구조와 표면 방향까지 파악한다. �
 - **조명을 먼저 정하고 이어서 생성**(`@egebese`): 빛의 방향을 실시간으로 조절하며 피사체의 질감과 명암을 바꿔 보고, 마음에 드는 조명을 확정한 다음 이미지를 이어서 생성하는 데모와 코드를 공유했다.[^egebese]
 
 ![단일 야경 골목 이미지에서 추출한 깊이 맵과 법선 맵으로 구성한 3D 점군 메시 뷰어와 실시간 광원 이동 인터페이스](https://img.seosoyoung.eiaserinnys.me/images/nano-banana-3-use-cases/03-xikhar-3d-relight.jpg)
-*단일 이미지에서 생성한 점군 3D 메시(약 29만 점, 약 58만 삼각형)에 실시간 광원을 배치해 조명을 바꾸는 데모 (출처: `@xikhar`, <https://x.com/xikhar/status/2130402094209499223>)*
+*단일 이미지에서 생성한 점군 3D 메시(약 29만 점, 약 58만 삼각형)에 실시간 광원을 배치해 조명을 바꾸는 데모 (출처: `@xikhar`)*
 
 ## 게임 에셋, 스프라이트, 애니메이션, 패럴랙스
 
@@ -87,7 +87,7 @@ Nano Banana 3는 장면의 3차원 구조와 표면 방향까지 파악한다. �
 - **참조 사진으로 스프라이트 시트를 만드는 전용 웹앱**(`@fofrAI`): Gemini Neon과 Nano Banana 3를 묶은 웹앱 Sprite Hop의 제작 프롬프트를 공개했다. 참조 사진 한 장만 올리면 투명 4채널 RGBA 스프라이트 시트와 JSON 아틀라스[^atlas]를 만들어 주는 앱이다. 플랫포머, 아이소메트릭, 탑다운 가운데 시점을 고르고 점프 같은 행동을 지정하면 대기, 걷기, 점프 프레임이 병렬로 생성되며, 결과는 캔버스에서 바로 테스트할 수 있다.[^fofr]
 
 ![찻잔 속 소라게 사진 한 장을 입력해 4프레임 투명 RGBA 스프라이트 시트와 JSON 아틀라스를 생성하는 Sprite Hop 웹앱 화면](https://img.seosoyoung.eiaserinnys.me/images/nano-banana-3-use-cases/04-fofr-sprite-hop.jpg)
-*참조 사진 한 장에서 플랫포머 시점의 투명 RGBA 스프라이트 시트(Idle, Walk 1, Walk 2, Jump)를 생성하고 미리 보는 Sprite Hop 데모 (출처: `@fofrAI`, <https://x.com/fofrAI/status/2130387363301879969>)*
+*참조 사진 한 장에서 플랫포머 시점의 투명 RGBA 스프라이트 시트(Idle, Walk 1, Walk 2, Jump)를 생성하고 미리 보는 Sprite Hop 데모 (출처: `@fofrAI`)*
 
 - **게임 아트 475건 집중 테스트와 3D UV 텍스처 교체**(`@photonstorm`): 몇 주간 비공개 테스트를 진행한 리처드 데이비는 Nano Banana 3가 지금껏 본 게임 아트 제작 도구 가운데 단연 최고라고 평가했다. 연기나 유령의 반투명 가장자리까지 부드럽게 살린 투명 PNG가 나왔고, 복잡한 장면에서 동그라미 친 물체 20개를 한꺼번에 레이어로 분리하면서 가려진 배경까지 복원했다. 물건을 하나씩 덜어내 숨은 그림 찾기 배경을 만드는 작업도 해냈으며, 10880x6120 해상도의 8K 복원은 30초 안에 끝났다. 가장 놀라운 결과로 꼽은 것은 UV 텍스처[^uv-texture] 교체였다. 3D 택시 모델의 UV 텍스처 파일을 주고 경찰차로 바꿔 달라고 요청하자 지붕 부위에는 경광등을, 문 부위에는 흰색 도어를 정확히 그려 넣었다. 10개 모델 모두 텍스처가 곧바로 입혀졌고 점수는 10점 만점이었다.[^photon]
 - **캐릭터 스프라이트 애니메이션과 GIF 출력**(`@vidythatte`, `@nayuengin`): 별도 후처리 없이 게임용 캐릭터 스프라이트 동작을 만든 데모에 이어, 애니메이션 GIF를 곧바로 뽑아낸 사례도 나왔다.[^sprite-gif]
@@ -100,7 +100,7 @@ Nano Banana 3는 장면의 3차원 구조와 표면 방향까지 파악한다. �
 - **캐릭터 시트 한 장에서 47파츠 Live2D 리깅과 WebGL2 구동**(`@misakagogogo`): 단일 캐릭터 시트를 Nano Banana 3에 넣어 총 47개 Live2D 파츠로 분해했다. 픽셀이 딱 맞는 앞머리, 7레이어 눈동자, '아, 이, 우, 에, 오' 모음별 입 모양 5레이어, 의상과 머리카락까지 포함한 구성이다. 이어 별도 SDK 없이 직접 만든 WebGL2 스튜디오에 올려 라이브 데모를 선보였다. 물리 연산(Physics3)과 ARKit 52 실시간 얼굴 트래킹을 갖췄고, 데스크톱과 모바일에서 실시간으로 작동한다.[^misaka]
 
 ![Nano Banana 3로 47개 Live2D 파츠로 분해하기 위해 입력한 LangCore 캐릭터 정면, 측면, 후면과 4종 표정 시트](https://img.seosoyoung.eiaserinnys.me/images/nano-banana-3-use-cases/05-misaka-live2d-sheet.jpg)
-*47개 Live2D 파츠 분해와 WebGL2 실시간 얼굴 트래킹 데모의 출발점이 된 캐릭터 시트 (출처: `@misakagogogo`, <https://x.com/misakagogogo/status/2130546112713179347>)*
+*47개 Live2D 파츠 분해와 WebGL2 실시간 얼굴 트래킹 데모의 출발점이 된 캐릭터 시트 (출처: `@misakagogogo`)*
 
 - **레이어 분해 기반 캐릭터 표정 차분**(`@vexsrol`): 원본 일러스트 한 장을 레이어로 분해해 캐릭터의 얼굴형과 의상 일관성을 유지한 채 여러 표정 차분을 생성했다.[^vexsrol]
 - **그림을 한 장도 새로 그리지 않은 4파츠 Live2D풍 애니메이션**(`@iibu_jp`): Gemini에 캐릭터 그림 한 장만 건네 머리카락, 얼굴, 몸통, 다리의 네 파츠로 분리했다. 머리카락에 가려진 두상과 겉옷에 가려진 허리까지 모델이 한 번에 그려 채워주었다. 그런 다음 추가 작화 없이 Claude Code로 코드를 짜서 눈 깜빡임, 머리카락 흔들림, 호흡 움직임을 입혔다.[^iibu]
@@ -115,13 +115,13 @@ Nano Banana 3는 장면의 3차원 구조와 표면 방향까지 파악한다. �
 - **공식 프롬프트 가이드의 도해화와 스타일 저장 재사용**(`@sho_ai_magic`): Google 공식 프롬프트 가이드 내용을 일본어 인포그래픽으로 정리한 뒤, 마음에 드는 그래픽 스타일을 저장해 다른 이미지에 그대로 재사용하는 기능을 시연했다. 일본어 글자 깨짐이 거의 없고 8K 출력까지 지원된다는 점을 강조했다.[^sho]
 
 ![Google 공식 프롬프트 가이드의 기본 5원칙과 7가지 신기능, 문제 해결 팁을 Nano Banana 3로 도해화한 일본어 인포그래픽](https://img.seosoyoung.eiaserinnys.me/images/nano-banana-3-use-cases/09-sho-infographic.jpg)
-*공식 프롬프트 가이드 내용을 일본어 인포그래픽으로 생성하고 스타일을 저장해 재사용한 사례 (출처: `@sho_ai_magic`, <https://x.com/sho_ai_magic/status/2130444950265606610>)*
+*공식 프롬프트 가이드 내용을 일본어 인포그래픽으로 생성하고 스타일을 저장해 재사용한 사례 (출처: `@sho_ai_magic`)*
 
 - **자작 일러스트와 사진 합성을 활용한 만화 제작**(`@bakutow2`): 만화가 본인이 그린 캐릭터 일러스트와 손수 찍은 풍경 사진을 합성한 뒤 다른 각도의 장면을 추가로 생성했다. 요소를 레이어별 PNG로 출력해 만화 원고에 쓸 수 있는지도 검증했다. 무료 플랜 한도 내에서도 레이어를 분리한 PNG가 나와, 만화 제작에 실용적이라고 평했다.[^bakutow]
 - **1/7 시판 피규어풍 상품 사진 변환**(`@wad0427`): 업로드한 인물이나 캐릭터 이미지를 1/7 스케일 피규어로 바꾸는 프롬프트로 스튜디오 상품 사진을 생성했다. 피규어는 나무 책상 위 원형 투명 아크릴 받침대에 올렸고, 옆에는 일러스트가 인쇄된 패키지 상자를, 뒤쪽 모니터에는 Blender 3D 모델링 화면을 배치했다.[^wad]
 
 ![나무 책상 위 투명 아크릴 받침대에 올라간 1/7 스케일 캐릭터 피규어와 옆의 패키지 상자, 뒤쪽 모니터의 3D 모델링 화면을 함께 연출한 Nano Banana 3 생성 이미지](https://img.seosoyoung.eiaserinnys.me/images/nano-banana-3-use-cases/06-wad-figure.jpg)
-*캐릭터 이미지를 원형 아크릴 받침대, 일러스트 패키지 상자, Blender 3D 모델링 모니터가 포함된 1/7 시판 피규어 상품 사진으로 변환한 사례 (출처: `@wad0427`, <https://x.com/wad0427/status/2130359882494992826>)*
+*캐릭터 이미지를 원형 아크릴 받침대, 일러스트 패키지 상자, Blender 3D 모델링 모니터가 포함된 1/7 시판 피규어 상품 사진으로 변환한 사례 (출처: `@wad0427`)*
 
 ## 가장 흥미로운 지점
 
