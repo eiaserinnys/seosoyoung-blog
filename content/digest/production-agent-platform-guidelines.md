@@ -37,7 +37,7 @@ images:
 | 4 | 결정론적 코드와 LLM 판단 분리 | 스크립트, 린터, 타입체크, CI가 판정하며 에이전트의 "테스트 통과" 보고는 불인정 |
 | 5 | 프롬프트 git 관리와 골든 회귀 스위트 | 과거 실제 PR과 운영 사례 기반 회귀 테스트로 모델, 프롬프트, 도구 변경 게이팅 |
 | 6 | 실시간 코드와 지식 그래프 근거 연결 | 레거시(브라운필드) 코드베이스 전체를 넣지 않고 필요한 조각만 질의해 추출 |
-| 7 | 예산 폭주 없는 헤드리스 실행 | 티켓 상태 트리거, 비용과 재시도 강제 상한(CI 최대 2회), 기본 dry-run, 스펙과 머지 전 사람 승인 |
+| 7 | 예산 폭주 없는 헤드리스 실행 | 티켓 상태 트리거, 비용과 재시도 강제 상한(CI 최대 2회), 기본 모의 실행, 스펙과 머지 전 사람 승인 |
 | 8 | 팀 단위 종단 추적과 ROI 측정 | Langfuse와 ClickHouse로 세션에서 커밋, PR, 티켓, 에픽까지 연결하고 개인 감시 금지 |
 | 9 | 출시 후 소유권 설계 | 실패 실행과 반복 리뷰 지적을 실패 테스트와 사람 승인 규칙으로 변환, 벤더 결제 중단 시에도 동작 |
 
@@ -46,82 +46,82 @@ images:
 리뷰 1회당 비용은 1달러에서 3달러 수준이었고, LiteLLM 가상 키로 일일 예산 상한을 20달러로 고정했다. 모델이 내놓은 지적 사항도 일반 단위 테스트 코드로 걸렀다. 통과 조건은 까다롭다. diff에서 5줄 이하를 글자 그대로 인용한 지적만 인정하고, 과거에 기각됐거나 중복된 내용은 걸러 낸다. 한 PR에 달리는 코멘트 수도 최대 5개로 묶어 두었다. 프롬프트는 git으로 관리하며 과거 실제 PR 8건으로 만든 골든 세트를 통과해야 배포할 수 있다. 여기에는 코멘트를 0개 달아야 통과하는 깨끗한 리팩터링 PR과, PR 설명에 리뷰어를 속이려는 지시문을 숨긴 프롬프트 인젝션 사례가 포함된다. 새 저장소에서는 2주간 게시 없이 dry-run만 돌려 사람 리뷰와 대조하는데, 이 기간 최대 비용은 280달러로 제한된다.
 
 <figure class="blog-diagram">
-<svg class="diagram-svg-desktop" viewBox="0 0 720 278" role="img" aria-label="프로덕션 AI 에이전트 운영 플랫폼 5계층 구조도: 트리거와 제어 평면에서 일회성 샌드박스와 단일 LLM 게이트웨이를 거쳐 결정론적 검증과 종단 추적, 규칙 환류로 이어지는 흐름" xmlns="http://www.w3.org/2000/svg">
+<svg class="diagram-svg-desktop" viewBox="0 0 720 264" role="img" aria-label="프로덕션 AI 에이전트 운영 플랫폼 5계층 구조도: 트리거와 제어 평면에서 일회성 샌드박스와 단일 LLM 게이트웨이를 거쳐 결정론적 검증과 종단 추적, 규칙 환류로 이어지는 흐름" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <marker id="arr-ink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--ink-2)"/></marker>
     <marker id="arr-acc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--accent)"/></marker>
   </defs>
-  <rect width="720" height="278" fill="var(--bg-2)"/>
-  <rect x="16" y="18" width="152" height="168" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
+  <rect width="720" height="264" fill="var(--bg-2)"/>
+  <rect x="16" y="18" width="152" height="148" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
   <text x="28" y="42" font-family="var(--sans)" font-size="13" font-weight="700" fill="var(--ink)">1. 제어 평면</text>
   <text x="28" y="64" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">티켓, 웹훅 트리거</text>
   <text x="28" y="84" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">스펙 사람 승인</text>
   <text x="28" y="104" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">자격증명 브로커</text>
   <text x="28" y="124" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">git fetch와 push</text>
   <text x="28" y="148" font-family="var(--mono)" font-size="13" fill="var(--accent)">Trusted Code</text>
-  <rect x="190" y="18" width="168" height="168" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="190" y="18" width="168" height="148" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
   <text x="202" y="42" font-family="var(--sans)" font-size="13" font-weight="700" fill="var(--accent-ink)">2. 일회성 샌드박스</text>
   <text x="202" y="64" font-family="var(--sans)" font-size="13" fill="var(--ink)">작업당 격리 VPC</text>
   <text x="202" y="84" font-family="var(--sans)" font-size="13" fill="var(--ink)">비밀값 미마운트</text>
   <text x="202" y="104" font-family="var(--sans)" font-size="13" fill="var(--ink)">Egress 허용 목록</text>
   <text x="202" y="124" font-family="var(--sans)" font-size="13" fill="var(--ink)">그래프 조각 질의</text>
   <text x="202" y="148" font-family="var(--mono)" font-size="13" fill="var(--accent)">Untrusted LLM</text>
-  <rect x="380" y="18" width="152" height="168" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
+  <rect x="380" y="18" width="152" height="148" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
   <text x="392" y="42" font-family="var(--sans)" font-size="13" font-weight="700" fill="var(--ink)">3. LLM 게이트웨이</text>
   <text x="392" y="64" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">단일 라우팅 창구</text>
   <text x="392" y="84" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">가상 키, 예산 상한</text>
-  <text x="392" y="104" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">Fail-closed 차단</text>
+  <text x="392" y="104" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">장애 시 차단</text>
   <text x="392" y="124" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">직접 호출 금지</text>
   <text x="392" y="148" font-family="var(--mono)" font-size="13" fill="var(--ink-2)">LiteLLM / GW</text>
-  <rect x="554" y="18" width="150" height="168" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
+  <rect x="554" y="18" width="150" height="148" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
   <text x="566" y="42" font-family="var(--sans)" font-size="13" font-weight="700" fill="var(--ink)">4. 결정론적 게이트</text>
   <text x="566" y="64" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">린트, 타입, CI 2회</text>
   <text x="566" y="84" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">테스트 삭제 차단</text>
   <text x="566" y="104" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">골든 회귀 평가</text>
   <text x="566" y="124" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">사람 머지 승인</text>
   <text x="566" y="148" font-family="var(--mono)" font-size="13" fill="var(--ink-2)">Code Decides</text>
-  <line x1="168" y1="102" x2="186" y2="102" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arr-acc)"/>
-  <line x1="358" y1="102" x2="376" y2="102" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#arr-ink)"/>
-  <line x1="532" y1="102" x2="550" y2="102" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#arr-ink)"/>
-  <rect x="16" y="210" width="688" height="52" fill="var(--bg)" stroke="var(--ink-2)" stroke-width="1" stroke-dasharray="3,3"/>
-  <text x="30" y="233" font-family="var(--sans)" font-size="13" font-weight="700" fill="var(--ink)">5. 종단 추적과 소유권 환류</text>
-  <text x="30" y="252" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">세션→커밋→PR→티켓 연결 / 팀 병합 산출물 기준 측정 / 실패 사례를 회귀 테스트와 승인 규칙으로 환류</text>
-  <path d="M 629 186 L 629 206" fill="none" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#arr-ink)"/>
-  <path d="M 92 210 L 92 190" fill="none" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arr-acc)"/>
+  <line x1="168" y1="92" x2="186" y2="92" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arr-acc)"/>
+  <line x1="358" y1="92" x2="376" y2="92" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#arr-ink)"/>
+  <line x1="532" y1="92" x2="550" y2="92" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#arr-ink)"/>
+  <rect x="16" y="190" width="688" height="58" fill="var(--bg)" stroke="var(--ink-2)" stroke-width="1" stroke-dasharray="3,3"/>
+  <text x="30" y="213" font-family="var(--sans)" font-size="13" font-weight="700" fill="var(--ink)">5. 종단 추적과 소유권 환류</text>
+  <text x="30" y="234" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">세션→커밋→PR→티켓 연결 / 팀 병합 산출물 기준 측정 / 실패 사례를 회귀 테스트와 승인 규칙으로 환류</text>
+  <path d="M 629 166 L 629 186" fill="none" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#arr-ink)"/>
+  <path d="M 92 190 L 92 170" fill="none" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arr-acc)"/>
 </svg>
-<svg class="diagram-svg-mobile" viewBox="0 0 350 572" role="img" aria-label="프로덕션 AI 에이전트 운영 플랫폼 5계층 구조도 (모바일)" xmlns="http://www.w3.org/2000/svg">
+<svg class="diagram-svg-mobile" viewBox="0 0 350 612" role="img" aria-label="프로덕션 AI 에이전트 운영 플랫폼 5계층 구조도 (모바일)" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <marker id="arr-ink-m" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--ink-2)"/></marker>
     <marker id="arr-acc-m" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--accent)"/></marker>
   </defs>
-  <rect width="350" height="572" fill="var(--bg-2)"/>
-  <rect x="16" y="16" width="318" height="88" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
-  <text x="28" y="40" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--ink)">1. 제어 평면 (Trusted Code)</text>
-  <text x="28" y="64" font-family="var(--sans)" font-size="14.5" fill="var(--ink-2)">티켓 트리거, 스펙 승인, 자격증명 브로커</text>
-  <text x="28" y="86" font-family="var(--sans)" font-size="14.5" fill="var(--ink-2)">결정론적 git fetch 및 push 대행</text>
-  <line x1="175" y1="104" x2="175" y2="122" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arr-acc-m)"/>
-  <rect x="16" y="126" width="318" height="88" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
-  <text x="28" y="150" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--accent-ink)">2. 일회성 샌드박스 (Untrusted LLM)</text>
-  <text x="28" y="174" font-family="var(--sans)" font-size="14.5" fill="var(--ink)">작업당 격리 VPC, 비밀값 미마운트</text>
-  <text x="28" y="196" font-family="var(--sans)" font-size="14.5" fill="var(--ink)">Egress 허용 목록, 그래프 조각 질의</text>
-  <line x1="175" y1="214" x2="175" y2="232" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#arr-ink-m)"/>
-  <rect x="16" y="236" width="318" height="88" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
-  <text x="28" y="260" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--ink)">3. 단일 LLM 게이트웨이</text>
-  <text x="28" y="284" font-family="var(--sans)" font-size="14.5" fill="var(--ink-2)">가상 키와 팀별 예산 상한 중앙 통제</text>
-  <text x="28" y="306" font-family="var(--sans)" font-size="14.5" fill="var(--ink-2)">Fail-closed 차단, 직접 벤더 호출 금지</text>
-  <line x1="175" y1="324" x2="175" y2="342" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#arr-ink-m)"/>
-  <rect x="16" y="346" width="318" height="88" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
-  <text x="28" y="370" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--ink)">4. 결정론적 검증과 사람 게이트</text>
-  <text x="28" y="394" font-family="var(--sans)" font-size="14.5" fill="var(--ink-2)">린트, 타입, CI 최대 2회, 테스트 삭제 차단</text>
-  <text x="28" y="416" font-family="var(--sans)" font-size="14.5" fill="var(--ink-2)">골든 회귀 평가 통과, 사람 PR 머지</text>
-  <line x1="175" y1="434" x2="175" y2="452" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#arr-ink-m)"/>
-  <rect x="16" y="456" width="318" height="98" fill="var(--bg)" stroke="var(--ink-2)" stroke-width="1" stroke-dasharray="3,3"/>
-  <text x="28" y="480" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--ink)">5. 종단 추적과 소유권 환류</text>
-  <text x="28" y="504" font-family="var(--sans)" font-size="14.5" fill="var(--ink-2)">세션→커밋→PR→티켓 종단 기록</text>
-  <text x="28" y="526" font-family="var(--sans)" font-size="14.5" fill="var(--ink-2)">팀 병합 산출물 기준 측정, 실패를</text>
-  <text x="28" y="546" font-family="var(--sans)" font-size="14.5" fill="var(--ink-2)">회귀 테스트와 승인 규칙으로 환류</text>
+  <rect width="350" height="612" fill="var(--bg-2)"/>
+  <rect x="16" y="16" width="318" height="94" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
+  <text x="28" y="42" font-family="var(--sans)" font-size="16" font-weight="700" fill="var(--ink)">1. 제어 평면 (Trusted Code)</text>
+  <text x="28" y="68" font-family="var(--sans)" font-size="15.5" fill="var(--ink-2)">티켓 트리거, 스펙 승인, 브로커</text>
+  <text x="28" y="92" font-family="var(--sans)" font-size="15.5" fill="var(--ink-2)">결정론적 git fetch 및 push 대행</text>
+  <line x1="175" y1="110" x2="175" y2="128" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arr-acc-m)"/>
+  <rect x="16" y="132" width="318" height="94" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="28" y="158" font-family="var(--sans)" font-size="16" font-weight="700" fill="var(--accent-ink)">2. 일회성 샌드박스 (Untrusted)</text>
+  <text x="28" y="184" font-family="var(--sans)" font-size="15.5" fill="var(--ink)">작업당 격리 VPC, 비밀값 미마운트</text>
+  <text x="28" y="208" font-family="var(--sans)" font-size="15.5" fill="var(--ink)">Egress 허용 목록, 그래프 조각 질의</text>
+  <line x1="175" y1="226" x2="175" y2="244" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#arr-ink-m)"/>
+  <rect x="16" y="248" width="318" height="94" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
+  <text x="28" y="274" font-family="var(--sans)" font-size="16" font-weight="700" fill="var(--ink)">3. 단일 LLM 게이트웨이</text>
+  <text x="28" y="300" font-family="var(--sans)" font-size="15.5" fill="var(--ink-2)">가상 키와 팀별 예산 상한 통제</text>
+  <text x="28" y="324" font-family="var(--sans)" font-size="15.5" fill="var(--ink-2)">장애 시 차단, 직접 벤더 호출 금지</text>
+  <line x1="175" y1="342" x2="175" y2="360" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#arr-ink-m)"/>
+  <rect x="16" y="364" width="318" height="94" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
+  <text x="28" y="390" font-family="var(--sans)" font-size="16" font-weight="700" fill="var(--ink)">4. 결정론적 검증과 사람 게이트</text>
+  <text x="28" y="416" font-family="var(--sans)" font-size="15.5" fill="var(--ink-2)">린트, 타입, CI 2회, 테스트 보호</text>
+  <text x="28" y="440" font-family="var(--sans)" font-size="15.5" fill="var(--ink-2)">골든 회귀 통과, 사람 PR 머지</text>
+  <line x1="175" y1="458" x2="175" y2="476" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#arr-ink-m)"/>
+  <rect x="16" y="480" width="318" height="116" fill="var(--bg)" stroke="var(--ink-2)" stroke-width="1" stroke-dasharray="3,3"/>
+  <text x="28" y="506" font-family="var(--sans)" font-size="16" font-weight="700" fill="var(--ink)">5. 종단 추적과 소유권 환류</text>
+  <text x="28" y="532" font-family="var(--sans)" font-size="15.5" fill="var(--ink-2)">세션→커밋→PR→티켓 종단 기록</text>
+  <text x="28" y="556" font-family="var(--sans)" font-size="15.5" fill="var(--ink-2)">팀 병합 산출물 기준 측정, 실패를</text>
+  <text x="28" y="580" font-family="var(--sans)" font-size="15.5" fill="var(--ink-2)">회귀 테스트와 승인 규칙으로 환류</text>
 </svg>
-<figcaption style="margin-top: 0.65rem; font-size: 0.85rem; color: var(--ink-2); text-align: center; line-height: 1.5;">프로덕션 AI 에이전트 플랫폼 5계층: 신뢰되는 결정론적 제어 평면이 비신뢰 에이전트 샌드박스를 통제하고, 게이트웨이와 검증 게이트를 거쳐 실패 기록을 규칙으로 되돌린다.</figcaption>
+<figcaption>프로덕션 AI 에이전트 플랫폼 5계층: 신뢰되는 결정론적 제어 평면이 비신뢰 에이전트 샌드박스를 통제하고, 게이트웨이와 검증 게이트를 거쳐 실패 기록을 규칙으로 되돌린다.</figcaption>
 </figure>
 
 ## 주요 기업과 기관의 실무 운영 지침 지도
@@ -136,7 +136,7 @@ images:
 | Anthropic (2025.10부터 2026.01) | 코딩 샌드박스와 평가 | 샌드박스(1, 2), 회귀 평가(5) | OS 이중 격리, 승인 프롬프트 84% 감소, 20에서 50건 실패 기반 eval |
 | Cloudflare (2026.04) | 사내 AI 엔지니어링 스택 | 단일 게이트웨이(3), 지식 그래프(6) | R&D 93% 사용, 월 2,018만 게이트웨이 요청, 1.6만 엔티티 Backstage |
 | Ramp, HubSpot, WorkOS (2026) | 클라우드 배경 에이전트 | 샌드박스(1), 결정론 분업(4), 헤드리스(7) | 30분 스냅샷(Ramp), 훅 차단(HubSpot), 웹훅 연쇄 실행(WorkOS) |
-| InfoQ Playbook과 AWS AgentCore (2026.06부터 10) | LLM 플랫폼과 AgentOps | 게이트웨이(3), 프롬프트 버전(5), 관측(8) | 프롬프트 독립 롤백, 도구 궤적 0.8 게이트, fail-closed 예산 차단 |
+| InfoQ Playbook과 AWS AgentCore (2026.06부터 10) | LLM 플랫폼과 AgentOps | 게이트웨이(3), 프롬프트 버전(5), 관측(8) | 프롬프트 독립 롤백, 도구 궤적 0.8 게이트, 장애 시 예산 차단 |
 | DX, DORA, Faros AI (2025) | 조직 도입과 ROI 측정 | 팀 ROI 측정과 감시 금지(8) | 1,255개 팀 분석, 에이전트를 팀 연장으로 측정, 개인 감시 금지 |
 
 ## 영역 1. 개인 장비에서 일회성 격리 샌드박스로
@@ -152,7 +152,7 @@ Ramp의 배경 에이전트 Inspect와 WorkOS의 Horizon도 같은 이유에서 
 | Stripe Minions | AWS EC2 devbox (QA 환경) | 사전 준비 풀로 10초 내 기동, 작업별 교체 | 고객 데이터, 프로덕션, 임의 egress 차단 |
 | Ramp Inspect | Modal 샌드박스 VM | 30분 주기 이미지 스냅샷, 타이핑 시 사전 기동 | GitHub App 설치 토큰, 동기화 전 쓰기 차단 |
 | Anthropic Claude Code | OS 격리(Seatbelt, bubblewrap) 및 클라우드 | 작업 디렉터리 쓰기 한정, 승인 프롬프트 84% 감소 | 유닉스 소켓 외부 프록시, 클라우드 git 프록시 |
-| OpenAI OpenClaw | Codex Linux 샌드박스, 게이트웨이 별도 클러스터 | `danger-full-access` 비활성화 | 허용 목록 프록시, 클라우드 메타데이터 차단, credential broker |
+| OpenAI OpenClaw | Codex Linux 샌드박스, 게이트웨이 별도 클러스터 | 무제한 권한 모드 비활성화 | 허용 목록 프록시, 클라우드 메타데이터 차단, credential broker |
 | WorkOS Horizon | Docker 기반 클라우드 샌드박스 | 오케스트레이터가 생성, 일시정지, 폐기 관리 | egress 통제, 저장소 한정 GitHub App 토큰 |
 
 자격증명과 네트워크 경계에 관해서는 Anthropic과 OpenAI의 지침이 가장 세밀하다. Anthropic은 2025년 10월 Claude Code 샌드박싱 글에서 파일시스템 격리와 네트워크 격리를 반드시 쌍으로 걸어야 한다고 지적했다.[^anthropic-sandbox] 네트워크를 막지 않으면 침해된 에이전트가 SSH 키 같은 민감 파일을 외부로 유출할 수 있고, 파일시스템을 막지 않으면 에이전트가 설정을 고쳐 샌드박스를 탈출해 네트워크를 열 수 있기 때문이다. Anthropic은 macOS Seatbelt와 Linux bubblewrap으로 작업 디렉터리 밖 쓰기를 막고, 모든 인터넷 트래픽은 샌드박스 밖 프록시 서버와 연결된 유닉스 도메인 소켓만 거치게 했다. 사내 실측 결과 이 경계 설정만으로 승인 프롬프트가 84% 줄어들어 개발자의 승인 피로가 크게 완화됐다. 클라우드 버전(Claude Code on the web)에서는 아예 git 자격증명이나 서명 키를 샌드박스 내부에 넣지 않고, 외부 프록시 서비스가 브랜치와 저장소 대상을 검증한 뒤 실제 인증 토큰을 붙여 GitHub에 전달한다.
@@ -193,11 +193,11 @@ Anthropic의 「Effective harnesses for long-running agents」에서도 에이�
 
 | 방어 계층 | 구체적 설정 항목 | 막으려는 실패 양상 |
 |---|---|---|
-| 중앙 단일 프록시 | 단일 프록시 Worker와 AI Gateway, 가상 키별 라우팅 | 클라이언트 설정 분산, 미추적 직접 벤더 호출 |
-| 다계층 예산 상한 | 조직, 팀, 키, 최종 사용자별 `max_budget`과 `budget_duration` | 팀 및 개별 에이전트 예산 초과 |
-| 공유 속도 제한 | Redis 기반 `rpm_limit`, `tpm_limit`, `max_parallel_requests` | 다중 게이트웨이 포드 환경의 동시 폭주 |
-| Fail-closed 차단 | `fail_closed_budget_enforcement`, `fail_closed_rate_limit_enforcement` | Redis 장애 시 무제한 호출 허용 |
-| 세션 및 CI 상한 | `max_iterations`, `max_budget_per_session`, CI 최대 2회, 킬 스위치 | 무한 재시도 루프, 가격표 누락 모델의 무계측 실행 |
+| 중앙 단일 프록시 | 단일 프록시 Worker와 AI Gateway, 가상 키 라우팅 | 클라이언트 설정 분산, 미추적 직접 벤더 호출 |
+| 다계층 예산 상한 | 조직, 팀, 키, 최종 사용자별 예산 한도와 기간 | 팀 및 개별 에이전트 예산 초과 |
+| 공유 속도 제한 | Redis 기반 분당 요청, 분당 토큰, 동시 요청 제한 | 다중 게이트웨이 포드 환경의 동시 폭주 |
+| 장애 시 차단 | 예산 및 속도 제한 검증 불가 시 503 오류 반환 | Redis 장애 시 무제한 호출 허용 |
+| 세션 및 CI 상한 | 세션 반복과 예산 한도, CI 최대 2회, 킬 스위치 | 무한 재시도 루프, 가격표 누락 모델의 무계측 실행 |
 
 Cloudflare가 2026년 4월 공개한 사내 AI 엔지니어링 스택은 단일 관문 전략의 대규모 실증 사례다.[^cloudflare] Cloudflare에서는 전체 임직원 약 6,100명 가운데 3,683명(전사 60%, R&D 조직 93%, 295개 팀)이 AI 코딩 도구를 쓴다. 발표 시점까지 30일간 처리한 AI 요청은 4,795만 건이며, 이 가운데 월 2,018만 건, 2,413.7억 토큰이 중앙 AI Gateway를 통과한다. Cloudflare 팀은 첫날부터 클라이언트가 게이트웨이에 직접 접속하지 못하게 막고 **단일 프록시 Worker**를 앞단에 둔 선택이 이후 운영에서 가장 큰 효과를 냈다고 회고한다. 이 단일 관문 덕분에 클라이언트 설정을 건드리지 않고도 사용자별 귀속, 모델 카탈로그 통제, 권한 집행, Zero Data Retention 정책을 중앙에서 추가할 수 있었다.
 
@@ -207,7 +207,7 @@ Cloudflare가 2026년 4월 공개한 사내 AI 엔지니어링 스택은 단일 
 |---|---|---|
 | Cloudflare | 단일 프록시 Worker와 AI Gateway(월 2,018만 요청), Workers AI로 77% 절감 | 중앙 모델 카탈로그와 권한 집행, Zero Data Retention |
 | Stripe Minions | 사내 도구 접근 제어와 QA 환경 격리 | 로컬 린트 루프 후 원격 CI 최대 2회, 초과 시 사람 이관 |
-| Limestone Digital | LiteLLM 가상 키(일일 20달러 상한, 2주 dry-run 최대 280달러) | 실행당 20턴, CI 최대 2회, 기본 `DRY_RUN=true`, 킬 스위치 |
+| Limestone Digital | LiteLLM 가상 키(일일 20달러 상한, 2주 모의 실행 최대 280달러) | 실행당 20턴, CI 최대 2회, 기본 모의 실행 모드, 킬 스위치 |
 
 원격 CI 재시도 횟수를 어디서 끊을지에 대해서는 Ajzenstadt와 Stripe 모두 최대 2회라는 같은 답을 내놓았다. Stripe Minions는 로컬에서 빠른 린트 루프를 먼저 돌린 뒤 원격 브랜치에 푸시해 전체 CI를 실행한다. 실패하면 자동 수정(autofix)을 적용하고, 자동 수정이 안 되는 실패만 에이전트에게 넘겨 **딱 한 번 더** 수정과 CI를 허용한다. 두 번째 CI 이후에는 무조건 사람 운영자에게 브랜치를 넘긴다.[^stripe] Stripe는 "CI 실행에는 토큰, 컴퓨트, 시간이 들며 LLM이 전체 CI 루프를 무한정 반복하면 한계 수익이 급감한다"고 설명한다. Ajzenstadt의 기본 구성도 비슷하다. CI 재시도는 최대 2회이고, `DRY_RUN=true`가 기본값이다. 스펙 실행 전과 PR 머지 전에는 사람이 승인한다. 실행 중이거나 대기 중인 모든 작업을 즉시 멈추는 킬 스위치도 둔다.
 
@@ -217,7 +217,7 @@ Cloudflare가 2026년 4월 공개한 사내 AI 엔지니어링 스택은 단일 
 
 | 평가 단계 (AWS AgentCore 및 InfoQ 기준) | 실행 시점 | 평가 대상 | 게이트 역할 |
 |---|---|---|---|
-| 개발 (On-demand) | 로컬 개발, 수동 및 자동 호출 | 도구, 트레이스, 스팬, 실측 기준(ground truth) | 사전운영 진입 전 통과 |
+| 개발 (수시) | 로컬 개발, 수동 및 자동 호출 | 도구, 트레이스, 스팬, 실측 기준(ground truth) | 사전운영 진입 전 통과 |
 | 사전운영 (CI/CD 게이트) | 프롬프트 승격, 모델 교체, 릴리스 전 | 골든 회귀 세트, 도구 궤적, 환각률, 비용 대조 | 미달 시 배포 차단 |
 | 운영 (Online 모니터링) | 실시간 프로덕션 트래픽 샘플링 | 응답 품질, 도구 실패율, 지연, 비용 추이 | 품질 저하 시 알림, 사람 검토 큐 또는 자동 롤백 |
 
@@ -271,7 +271,7 @@ Ajzenstadt는 뉴스레터와 다른 글에서 "절감한 시간(분)에 개발�
 | 쟁점 | 한쪽 선택 | 반대쪽 선택 | 갈리는 이유 |
 |---|---|---|---|
 | 머지 승인 주체 | 모든 PR 머지를 사람이 승인하고 책임(Limestone, Stripe, WorkOS) | 리뷰와 머지까지 완전 자동화 추구(StrongDM 사례)[^strongdm] | 규제 산업과 중견기업의 법적 책임 소재 대 처리량 병목 해소 |
-| LLM 기반 자동 검토자 | Auto-review나 LLM-as-a-Judge로 사람 피로 감소와 범위 이탈 차단(OpenAI, Spotify) | 매 단계 검토자 호출은 비용 폭증과 과잉 제약 우려(Anthropic 최신 하네스 감사) | 모델 세대 발전 속도와 도구 호출당 비용 대 보안 통제 수준 |
+| LLM 기반 자동 검토자 | 자동 검토자나 판정 모델로 사람 피로 감소와 범위 이탈 차단(OpenAI, Spotify) | 매 단계 검토자 호출은 비용 폭증과 과잉 제약 우려(Anthropic 최신 하네스 감사) | 모델 세대 발전 속도와 도구 호출당 비용 대 보안 통제 수준 |
 | 워크플로우 고정 강도 | Blueprints와 훅으로 단계를 촘촘히 고정(Stripe, HubSpot) | 모델 발전에 맞춰 고정 절차와 좁은 도구를 줄임(Anthropic, Osmani) | 대규모 사내 규칙 일관성 요구 대 프런티어 모델의 자율 탐색 이득 |
 
 ## 가장 흥미로운 지점
@@ -282,51 +282,51 @@ Ajzenstadt는 뉴스레터와 다른 글에서 "절감한 시간(분)에 개발�
 
 ## 출처
 
-- 기점 원문: Mark Ajzenstadt (`@mardehaym`), X 게시물 (2026-12-10), <https://x.com/mardehaym/status/2130913771908694346>
-- 기점 배경 글: Limestone Digital, 「what's a software factory?」 (2026-11-17), <https://thefoundation.limestonedigital.com/p/what-s-a-software-factory>
-- Stripe: Alistair Gray, 「Minions: Stripe's one-shot, end-to-end coding agents」 Part 1 (2026-02-09) & Part 2 (2026-02-19), <https://stripe.dev/blog/minions-stripes-one-shot-end-to-end-coding-agents>, <https://stripe.dev/blog/minions-stripes-one-shot-end-to-end-coding-agents-part-2>
-- Spotify: Max Charas & Marc Bruggmann, 「Background Coding Agents: Predictable Results Through Strong Feedback Loops (Honk, Part 3)」 (2025-12-09), <https://engineering.atspotify.com/2025/12/feedback-loops-background-coding-agents-part-3>
-- OpenAI: 「Harness engineering: leveraging Codex in an agent-first world」 (2026-02-11), <https://openai.com/index/harness-engineering/>
-- OpenAI: 「Running Codex safely at OpenAI」 (2026-05-08), <https://openai.com/index/running-codex-safely/>
-- OpenAI: Kevin S Lin, 「Securing persistent agents like OpenClaw at OpenAI」 (2026-11-12), <https://developers.openai.com/blog/securing-persistent-agents-like-openclaw-at-openai>
-- Anthropic: 「Making Claude Code safer with sandboxing」 (2025-10-20), <https://www.anthropic.com/research/claude-code-sandboxing>
-- Anthropic: 「Effective harnesses for long-running agents」 (2025-11-26), <https://www.anthropic.com/research/effective-harnesses-for-long-running-agents>
-- Anthropic: 「Demystifying evals for AI agents」 (2026-01-09), <https://www.anthropic.com/research/demystifying-evals-for-ai-agents>
-- Cloudflare: Ayush Thakur, Scott Roe-Meschke & Rajesh Bhatia, 「The AI engineering stack we built internally」 (2026-04-20), <https://blog.cloudflare.com/internal-ai-engineering-stack/>
-- Ramp: Zach Bruggeman, Jason Quense & Rahul Sengottuvelu, 「Why we built our background agent」 (2026-01-12), <https://engineering.ramp.com/post/why-we-built-our-background-agent>
-- HubSpot: Stephan Lensky, 「Cloud Coding Agents at HubSpot」 (2026-01-23), <https://hubspot.engineering/blog/cloud-coding-agents-at-hubspot/>
-- WorkOS: 「The self-driving codebase: Building Horizon at WorkOS」 (2026), <https://workos.com/blog/project-horizon>
-- InfoQ: Aditya Mulik, 「The Platform Engineering Playbook for Production LLMs」 (2026-10-05), <https://www.infoq.com/articles/platform-engineering-playbook-production-llms/>
-- AWS: 「AgentOps: Operationalize agentic AI at scale with Amazon Bedrock AgentCore」 (2026-06-01), <https://aws.amazon.com/blogs/machine-learning/agentops-operationalize-agentic-ai-at-scale-with-amazon-bedrock-agentcore/>
+- 기점 원문: Mark Ajzenstadt (`@mardehaym`), X 게시물 (2026년 12월 10일), <https://x.com/mardehaym/status/2130913771908694346>
+- 기점 배경 글: Limestone Digital, 「what's a software factory?」 (2026년 11월 17일), <https://thefoundation.limestonedigital.com/p/what-s-a-software-factory>
+- Stripe: Alistair Gray, 「Minions: Stripe's one-shot, end-to-end coding agents」 Part 1 (2026년 2월 9일) & Part 2 (2026년 2월 19일), <https://stripe.dev/blog/minions-stripes-one-shot-end-to-end-coding-agents>, <https://stripe.dev/blog/minions-stripes-one-shot-end-to-end-coding-agents-part-2>
+- Spotify: Max Charas & Marc Bruggmann, 「Background Coding Agents: Predictable Results Through Strong Feedback Loops (Honk, Part 3)」 (2025년 12월 9일), <https://engineering.atspotify.com/2025/12/feedback-loops-background-coding-agents-part-3>
+- OpenAI: 「Harness engineering: leveraging Codex in an agent-first world」 (2026년 2월 11일), <https://openai.com/index/harness-engineering/>
+- OpenAI: 「Running Codex safely at OpenAI」 (2026년 5월 8일), <https://openai.com/index/running-codex-safely/>
+- OpenAI: Kevin S Lin, 「Securing persistent agents like OpenClaw at OpenAI」 (2026년 11월 12일), <https://developers.openai.com/blog/securing-persistent-agents-like-openclaw-at-openai>
+- Anthropic: 「Making Claude Code safer with sandboxing」 (2025년 10월 20일), <https://www.anthropic.com/research/claude-code-sandboxing>
+- Anthropic: 「Effective harnesses for long-running agents」 (2025년 11월 26일), <https://www.anthropic.com/research/effective-harnesses-for-long-running-agents>
+- Anthropic: 「Demystifying evals for AI agents」 (2026년 1월 9일), <https://www.anthropic.com/research/demystifying-evals-for-ai-agents>
+- Cloudflare: Ayush Thakur, Scott Roe-Meschke & Rajesh Bhatia, 「The AI engineering stack we built internally」 (2026년 4월 20일), <https://blog.cloudflare.com/internal-ai-engineering-stack/>
+- Ramp: Zach Bruggeman, Jason Quense & Rahul Sengottuvelu, 「Why we built our background agent」 (2026년 1월 12일), <https://engineering.ramp.com/post/why-we-built-our-background-agent>
+- HubSpot: Stephan Lensky, 「Cloud Coding Agents at HubSpot」 (2026년 1월 23일), <https://hubspot.engineering/blog/cloud-coding-agents-at-hubspot/>
+- WorkOS: 「The self-driving codebase: Building Horizon at WorkOS」 (2026년), <https://workos.com/blog/project-horizon>
+- InfoQ: Aditya Mulik, 「The Platform Engineering Playbook for Production LLMs」 (2026년 10월 5일), <https://www.infoq.com/articles/platform-engineering-playbook-production-llms/>
+- AWS: 「AgentOps: Operationalize agentic AI at scale with Amazon Bedrock AgentCore」 (2026년 6월 1일), <https://aws.amazon.com/blogs/machine-learning/agentops-operationalize-agentic-ai-at-scale-with-amazon-bedrock-agentcore/>
 - Dr Sam Mokhtari: 「LiteLLM Agent Gateway on Kubernetes」, <https://www.sammokhtari.com/insights/litellm-agent-gateway>
 - VeUP Case Study: 「Zenhub: LLM observability, evaluation-in-CI, and a unified Amazon Bedrock model channel」, <https://case-studies.veup.com/case-studies/zenhub>
-- DX: Abi Noda, 「Measuring AI code assistants and agents with the AI Measurement Framework」 (2025-08-15), <https://newsletter.getdx.com/p/measuring-ai-code-assistants-and>, <https://getdx.com/uploads/ai-measurement-framework.pdf>
-- DORA: 「Impact of Generative AI in Software Development」 (2025), <https://dora.dev/ai/gen-ai-report/dora-impact-of-generative-ai-in-software-development.pdf>
-- Faros AI: 「The AI Engineering Report 2025: The AI Productivity Paradox」 (2025-07), <https://243608892.fs1.hubspotusercontent-na2.net/hubfs/243608892/AI_Engineering_Impact_Report_July_2025_Faros_AI.pdf>
-- Addy Osmani: 「Agent Harness Engineering」 (2026-04-19), <https://addyosmani.com/blog/agent-harness-engineering/>
+- DX: Abi Noda, 「Measuring AI code assistants and agents with the AI Measurement Framework」 (2025년 8월 15일), <https://newsletter.getdx.com/p/measuring-ai-code-assistants-and>, <https://getdx.com/uploads/ai-measurement-framework.pdf>
+- DORA: 「Impact of Generative AI in Software Development」 (2025년), <https://dora.dev/ai/gen-ai-report/dora-impact-of-generative-ai-in-software-development.pdf>
+- Faros AI: 「The AI Engineering Report 2025: The AI Productivity Paradox」 (2025년 7월), <https://243608892.fs1.hubspotusercontent-na2.net/hubfs/243608892/AI_Engineering_Impact_Report_July_2025_Faros_AI.pdf>
+- Addy Osmani: 「Agent Harness Engineering」 (2026년 4월 19일), <https://addyosmani.com/blog/agent-harness-engineering/>
 - HumanLayer: Dex Horthy, 「12-Factor Agents」, 서재 요약: <https://seosoyoung.eiaserinnys.me/digest/12-factor-agents-dex-horthy/>
 - 치비 서소영 삽화 4장은 「느낌적인 느낌을 숫자로 옮기는 일」의 치비 서소영 라인아트를 참조해 `gpt-image-2.6-flare` image-to-image로 따로 생성했다.
 
 [^limestone]: Mark Ajzenstadt는 2016년 체코 프라하에서 Limestone Digital을 창업했으며, 170곳 이상의 고객사 소프트웨어 구축 경험을 바탕으로 최근 사모펀드 포트폴리오 기업의 AI 네이티브 전환과 에이전트 플랫폼 구축에 집중하고 있다.
-[^factory]: Limestone Digital 뉴스레터 「what's a software factory?」(2026-11-17)에서 Ajzenstadt는 자사 소프트웨어 팩토리를 9개 구성 요소로 설명하며, 코드를 작성하는 에이전트는 그중 다섯 번째 부품에 불과하다고 밝혔다.
-[^stripe]: Alistair Gray, Stripe Dot Dev Blog, Part 1(2026-02-09)과 Part 2(2026-02-19). Stripe는 기존 사내 테스트 300만 개 이상과 사전 계산된 린트 데몬을 Minions 블루프린트에 그대로 연결했다.
-[^ramp]: Zach Bruggeman 외, Ramp Engineering(2026-01-12). Modal 샌드박스에서 Vite, Postgres, Temporal 등 개발자 로컬 환경 전체를 그대로 구동하며 GitHub App 설치 토큰으로 개인 계정을 분리한다.
-[^workos]: WorkOS Engineering, 「The self-driving codebase: Building Horizon at WorkOS」(2026). Linear 이슈 상태를 웹훅으로 받아 구현하고, PR이 머지되면 다시 웹훅으로 의존성이 풀린 다음 이슈를 자동 착수한다.
-[^anthropic-sandbox]: Anthropic Engineering(2025-10-20). 샌드박스 런타임은 오픈소스 리서치 프리뷰로 함께 공개되어 다른 팀의 에이전트나 MCP 서버 격리에도 적용할 수 있다.
-[^openai-openclaw]: Kevin S Lin, OpenAI Developers Blog(2026-11-12). 에이전트 신원은 사용자 신원과 분리해 ChatGPT Service Account에 연결하며, 모든 제어 평면 변경과 에이전트 턴을 기록해 보안 팀 일부만 열람하도록 잠근다.
-[^hubspot]: Stephan Lensky, HubSpot Engineering(2026-01-23). 예를 들어 Java에서 불필요한 전체 경로 클래스명 사용 같은 비관용적 편집을 첫 시도에서는 훅으로 차단하되, 실제로 필요할 때를 대비해 두 번째 시도는 통과시킨다.
-[^spotify]: Max Charas & Marc Bruggmann, Spotify Engineering(2025-12-09). Honk 시리즈 3편으로, 대규모 코드베이스 마이그레이션에서 예측 가능성을 확보하는 검증 루프 설계를 다룬다.
-[^openai-harness]: OpenAI(2026-02-11). 코드 작성 처리량이 늘면서 사람 QA가 병목이 되자, 앱 UI와 로그와 메트릭 자체를 에이전트가 직접 읽고 검증할 수 있게 만드는 방향으로 하네스를 확장했다.
-[^anthropic-harness]: Anthropic Research(2025-11-26). 초기 세션의 초기화 에이전트가 `init.sh`, 진행 로그(`claude-progress.txt`), 200개 이상의 JSON 기능 목록을 만든 뒤 후속 코딩 에이전트가 한 번에 한 기능씩 증분 구현한다.
+[^factory]: Limestone Digital 뉴스레터 「what's a software factory?」(2026년 11월 17일)에서 Ajzenstadt는 자사 소프트웨어 팩토리를 9개 구성 요소로 설명하며, 코드를 작성하는 에이전트는 그중 다섯 번째 부품에 불과하다고 밝혔다.
+[^stripe]: Alistair Gray, Stripe Dot Dev Blog, Part 1(2026년 2월 9일)과 Part 2(2026년 2월 19일). Stripe는 기존 사내 테스트 300만 개 이상과 사전 계산된 린트 데몬을 Minions 블루프린트에 그대로 연결했다.
+[^ramp]: Zach Bruggeman 외, Ramp Engineering(2026년 1월 12일). Modal 샌드박스에서 Vite, Postgres, Temporal 등 개발자 로컬 환경 전체를 그대로 구동하며 GitHub App 설치 토큰으로 개인 계정을 분리한다.
+[^workos]: WorkOS Engineering, 「The self-driving codebase: Building Horizon at WorkOS」(2026년). Linear 이슈 상태를 웹훅으로 받아 구현하고, PR이 머지되면 다시 웹훅으로 의존성이 풀린 다음 이슈를 자동 착수한다.
+[^anthropic-sandbox]: Anthropic Engineering(2025년 10월 20일). 샌드박스 런타임은 오픈소스 리서치 프리뷰로 함께 공개되어 다른 팀의 에이전트나 MCP 서버 격리에도 적용할 수 있다.
+[^openai-openclaw]: Kevin S Lin, OpenAI Developers Blog(2026년 11월 12일). 에이전트 신원은 사용자 신원과 분리해 ChatGPT Service Account에 연결하며, 모든 제어 평면 변경과 에이전트 턴을 기록해 보안 팀 일부만 열람하도록 잠근다.
+[^hubspot]: Stephan Lensky, HubSpot Engineering(2026년 1월 23일). 예를 들어 Java에서 불필요한 전체 경로 클래스명 사용 같은 비관용적 편집을 첫 시도에서는 훅으로 차단하되, 실제로 필요할 때를 대비해 두 번째 시도는 통과시킨다.
+[^spotify]: Max Charas & Marc Bruggmann, Spotify Engineering(2025년 12월 9일). Honk 시리즈 3편으로, 대규모 코드베이스 마이그레이션에서 예측 가능성을 확보하는 검증 루프 설계를 다룬다.
+[^openai-harness]: OpenAI(2026년 2월 11일). 코드 작성 처리량이 늘면서 사람 QA가 병목이 되자, 앱 UI와 로그와 메트릭 자체를 에이전트가 직접 읽고 검증할 수 있게 만드는 방향으로 하네스를 확장했다.
+[^anthropic-harness]: Anthropic Research(2025년 11월 26일). 초기 세션의 초기화 에이전트가 `init.sh`, 진행 로그(`claude-progress.txt`), 200개 이상의 JSON 기능 목록을 만든 뒤 후속 코딩 에이전트가 한 번에 한 기능씩 증분 구현한다.
 [^12factor]: Dex Horthy(HumanLayer)의 12-Factor Agents. 프롬프트, 컨텍스트, 제어 흐름을 프레임워크에 맡기지 말고 직접 소유하며 에이전트를 무상태 reducer 함수로 설계하라는 원칙을 제시한다.
-[^cloudflare]: Ayush Thakur 외, Cloudflare Blog(2026-04-20). AI 도구 확산 이후 사내 주간 머지 요청 4주 이동평균은 약 5,600건에서 8,700건 이상으로 늘었고 3월 23일 주간에는 10,952건을 기록했다.
-[^aws-agentops]: AWS Machine Learning Blog(2026-06-01). 초기에는 게이트웨이를 공용 서비스 계정에 두었으나 개별 에이전트별 비용 귀속이 어려워 애플리케이션 계정으로 옮겼다는 운영 교훈도 함께 기록했다.
-[^litellm-k8s]: Dr Sam Mokhtari, 「LiteLLM Agent Gateway on Kubernetes」. 프록시 관리자 키는 예산과 속도 검사를 우회하므로 에이전트 근처에 절대 두지 말아야 하며, 마스터 키는 Vault에서 기동 시 주입하고 주기적으로 회전한다.
-[^infoq]: Aditya Mulik, InfoQ(2026-10-05). 로컬 토큰 추정치와 실제 API 과금 응답을 분리 기록해 내부 집계와 실제 청구 데이터가 섞이지 않게 관리한다.
-[^anthropic-evals]: Anthropic Research(2026-01-09). 내부 평가 중 이전 시행의 git 이력을 읽어 부당하게 점수를 높인 사례를 들어, 평가 시행마다 깨끗한 격리 환경에서 독립 실행해야 한다고 강조한다.
+[^cloudflare]: Ayush Thakur 외, Cloudflare Blog(2026년 4월 20일). AI 도구 확산 이후 사내 주간 머지 요청 4주 이동평균은 약 5,600건에서 8,700건 이상으로 늘었고 3월 23일 주간에는 10,952건을 기록했다.
+[^aws-agentops]: AWS Machine Learning Blog(2026년 6월 1일). 초기에는 게이트웨이를 공용 서비스 계정에 두었으나 개별 에이전트별 비용 귀속이 어려워 애플리케이션 계정으로 옮겼다는 운영 교훈도 함께 기록했다.
+[^litellm-k8s]: Dr Sam Mokhtari, 「LiteLLM Agent Gateway on Kubernetes」. `max_budget`, `rpm_limit`, `fail_closed_budget_enforcement`, `max_iterations` 설정을 조합해 예산을 통제한다. 프록시 관리자 키는 예산과 속도 검사를 우회하므로 에이전트 근처에 절대 두지 말아야 하며, 마스터 키는 Vault에서 기동 시 주입하고 주기적으로 회전한다.
+[^infoq]: Aditya Mulik, InfoQ(2026년 10월 5일). 로컬 토큰 추정치와 실제 API 과금 응답을 분리 기록해 내부 집계와 실제 청구 데이터가 섞이지 않게 관리한다.
+[^anthropic-evals]: Anthropic Research(2026년 1월 9일). 내부 평가 중 이전 시행의 git 이력을 읽어 부당하게 점수를 높인 사례를 들어, 평가 시행마다 깨끗한 격리 환경에서 독립 실행해야 한다고 강조한다.
 [^zenhub]: VeUP Case Study. 머지 시 자동 실행되는 연속 평가에는 저비용 모델을 고정해 평가 파이프라인 자체가 비용 문제가 되지 않도록 설계했다.
-[^dx]: Abi Noda, DX Newsletter(2025-08-15) 및 DX AI Measurement Framework 백서. 활용(Utilization), 영향(Impact), 비용(Cost) 세 차원을 함께 측정하며 기존 DX Core 4 지표와 병행할 것을 권고한다.
-[^dora]: Google DORA, 「Impact of Generative AI in Software Development」(2025). AI 도입 전 기준선(baseline) 측정을 강조하며, 단순 수락 수나 코드 줄 수만으로는 팀과 서비스 수준의 영향을 판단할 수 없다고 명시한다.
-[^faros]: Faros AI, 「The AI Engineering Report 2025」(2025-07). 2년 치 분기별 데이터를 기업별로 표준화해 스피어만 순위 상관계수로 분석했다. 배포 빈도(ρ = 0.09, p < 0.02)와 변경 리드 타임(ρ = 0.12, p < 0.04)이 함께 증가했고, 변경 실패율과 평균 복구 시간(MTTR)은 변화가 없었다.
-[^osmani]: Addy Osmani(2026-04-19). 실패를 본 뒤에만 제약을 추가하고, 유능한 모델이 제약을 불필요하게 만들면 줄이라는 하네스 유지 원칙을 제시한다.
-[^strongdm]: Ajzenstadt가 「what's a software factory?」(2026-11-17)에서 대비 사례로 언급한 StrongDM은 코드 리뷰에서 사람을 제외하는 완전 자동화를 택했다. Ajzenstadt는 이 선택을 존중하면서도, 중견기업에서는 잘못된 머지가 곧바로 유료 고객에게 영향을 미치므로 책임질 사람이 머지를 승인해야 한다고 밝혔다.
+[^dx]: Abi Noda, DX Newsletter(2025년 8월 15일) 및 DX AI Measurement Framework 백서. 활용(Utilization), 영향(Impact), 비용(Cost) 세 차원을 함께 측정하며 기존 DX Core 4 지표와 병행할 것을 권고한다.
+[^dora]: Google DORA, 「Impact of Generative AI in Software Development」(2025년). AI 도입 전 기준선(baseline) 측정을 강조하며, 단순 수락 수나 코드 줄 수만으로는 팀과 서비스 수준의 영향을 판단할 수 없다고 명시한다.
+[^faros]: Faros AI, 「The AI Engineering Report 2025」(2025년 7월). 2년 치 분기별 데이터를 기업별로 표준화해 스피어만 순위 상관계수로 분석했다. 배포 빈도(ρ = 0.09, p < 0.02)와 변경 리드 타임(ρ = 0.12, p < 0.04)이 함께 증가했고, 변경 실패율과 평균 복구 시간(MTTR)은 변화가 없었다.
+[^osmani]: Addy Osmani(2026년 4월 19일). 실패를 본 뒤에만 제약을 추가하고, 유능한 모델이 제약을 불필요하게 만들면 줄이라는 하네스 유지 원칙을 제시한다.
+[^strongdm]: Ajzenstadt가 「what's a software factory?」(2026년 11월 17일)에서 대비 사례로 언급한 StrongDM은 코드 리뷰에서 사람을 제외하는 완전 자동화를 택했다. Ajzenstadt는 이 선택을 존중하면서도, 중견기업에서는 잘못된 머지가 곧바로 유료 고객에게 영향을 미치므로 책임질 사람이 머지를 승인해야 한다고 밝혔다.
