@@ -2097,6 +2097,23 @@ def a29_checks(path, configs):
     return entries
 
 
+def a30_checks(path, configs):
+    entries = []
+    for name, config in configs.items():
+        for table in config["tables"]:
+            if table["overflowing"]:
+                continue
+            for code in table.get("codeMetrics") or []:
+                if not code["inline"] or code["textLength"] > 24:
+                    continue
+                entries.append({"ok": code["rectCount"] <= 1,
+                                "detail": f"{path} {name}@{config['viewport']['w']}px table {table['i']}: "
+                                          f"code={code['text']!r} rects={code['rectCount']}"})
+    if not entries:
+        return [{"ok": True, "na": True, "detail": f"{path}: 검사할 짧은 인라인 코드 없음 (A30 해당 없음)"}]
+    return entries
+
+
 def a26_checks(path, configs):
     """375px에서 넘치는 3칸 이상 표는 첫 열이 고정되고, 둘째 열부터 각 열의 글 폭이 남는 폭 안에 들어온다.
     또한 360/375/390/414px에서 첫 열이 고정된 넘치는 표를 오른쪽 끝까지 밀었을 때 마지막 열 글이 고정 열 오른쪽에서

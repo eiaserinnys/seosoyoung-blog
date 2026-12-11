@@ -143,7 +143,7 @@ class ArticleUiChecksTest(unittest.TestCase):
         report = {"path": "/digest/x/", "configs": configs, "resize": {}, "heightResize": [],
                   "lightbox": {}}
         summary, checks = path_checks(report)
-        for key in ("A2", "A3", "A7", "A8", "A10", "A11", "A20", "A29"):
+        for key in ("A2", "A3", "A7", "A8", "A10", "A11", "A20", "A29", "A30"):
             self.assertEqual(len(checks[key]), 1, key)
             self.assertTrue(checks[key][0]["na"], key)
             self.assertTrue(checks[key][0]["ok"], key)
@@ -1306,6 +1306,38 @@ def table_configs(wrapper, width):
     table = {"i": 1, "cols": 4, "wrapper": wrapper, "firstCellMinWidth": "auto",
              "firstCellWidth": width, "firstCellText": "항목"}
     return {"narrow-light": {"tables": [table]}, "wide-light": {"tables": []}}
+
+
+class A30ChecksTest(unittest.TestCase):
+    def test_short_code_split_in_nonoverflowing_table_fails(self):
+        from verify_article_ui_checks import a30_checks
+
+        configs = {"phablet640-light": {"viewport": {"w": 640}, "tables": [{
+            "i": 1, "overflowing": False, "codeMetrics": [
+                {"text": "short-code", "textLength": 10, "rectCount": 2, "inline": True},
+            ],
+        }]}}
+        entry = a30_checks("/p/", configs)[0]
+        self.assertFalse(entry["ok"])
+        self.assertIn("short-code", entry["detail"])
+        self.assertIn("640", entry["detail"])
+
+    def test_single_line_long_code_and_overflowing_table_pass(self):
+        from verify_article_ui_checks import a30_checks
+
+        cases = (
+            (False, {"text": "short-code", "textLength": 10, "rectCount": 1, "inline": True}),
+            (False, {"text": "x" * 25, "textLength": 25, "rectCount": 2, "inline": True}),
+            (True, {"text": "short-code", "textLength": 10, "rectCount": 2, "inline": True}),
+        )
+        for overflowing, code in cases:
+            with self.subTest(overflowing=overflowing, code=code):
+                configs = {"phablet640-light": {"viewport": {"w": 640}, "tables": [{
+                    "i": 1, "overflowing": overflowing, "codeMetrics": [code],
+                }]}}
+                entries = a30_checks("/p/", configs)
+                self.assertTrue(entries)
+                self.assertTrue(all(entry["ok"] for entry in entries))
 
 
 class A29ChecksTest(unittest.TestCase):
