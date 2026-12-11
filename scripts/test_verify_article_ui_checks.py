@@ -1,6 +1,11 @@
 """Exercise the math layout checks against passing and failing rendered content."""
 
+import json
+import subprocess
+import sys
+import tempfile
 import unittest
+from pathlib import Path
 
 from playwright.sync_api import sync_playwright
 
@@ -143,7 +148,7 @@ class ArticleUiChecksTest(unittest.TestCase):
         report = {"path": "/digest/x/", "configs": configs, "resize": {}, "heightResize": [],
                   "lightbox": {}}
         summary, checks = path_checks(report)
-        for key in ("A2", "A3", "A7", "A8", "A10", "A11", "A20"):
+        for key in ("A2", "A3", "A7", "A8", "A10", "A11", "A20", "A29", "A30"):
             self.assertEqual(len(checks[key]), 1, key)
             self.assertTrue(checks[key][0]["na"], key)
             self.assertTrue(checks[key][0]["ok"], key)
@@ -599,7 +604,7 @@ class ArticleUiChecksTest(unittest.TestCase):
                     "tocGap": 32,
                     "tables": [{
                         "i": 1, "cols": 6, "overflowing": overflowing,
-                        "maxContentWidth": max_content, "wrapClient": wrap,
+                        "maxContentWidth": max_content, "wrapClient": wrap, "wrapScroll": wrap,
                         "linesBefore": wide_lines if is_wide else 2, "linesBeforeText": "MoE 35B-A3B",
                         "tableRect": {"w": max(wrap, max_content) if overflowing else wrap, "h": 300},
                     }],
@@ -620,6 +625,13 @@ class ArticleUiChecksTest(unittest.TestCase):
 
         good_summary, _ = run(712, False)
         self.assertTrue(good_summary["A7"]["pass"])
+        self.assertEqual(good_summary["A29"]["checked"], 1)
+
+        configs = make_configs(712, False)
+        configs["wide-light"]["tables"][0]["wrapScroll"] += 20
+        comparison, _ = path_checks({"path": "/digest/x/", "configs": configs, "resize": {},
+                                     "heightResize": [], "lightbox": {}})
+        self.assertFalse(comparison["A29"]["pass"])
 
         # 눌린 6칸 표: 칸이 2줄 이하로만 꺾이면 통과, 3줄 이상 꺾이면 실패한다.
         squeezed_ok, squeezed_ok_checks = run(896, False, wide_lines=2)
@@ -1299,6 +1311,103 @@ def table_configs(wrapper, width):
     table = {"i": 1, "cols": 4, "wrapper": wrapper, "firstCellMinWidth": "auto",
              "firstCellWidth": width, "firstCellText": "항목"}
     return {"narrow-light": {"tables": [table]}, "wide-light": {"tables": []}}
+
+
+class A30ChecksTest(unittest.TestCase):
+    def test_short_code_without_client_rects_fails(self):
+        from verify_article_ui_checks import a30_checks
+
+        configs = {"wide-light": {"viewport": {"w": 1440}, "tables": [{
+            "i": 1, "overflowing": False, "codeMetrics": [
+                {"text": "short-code", "textLength": 10, "rectCount": 0, "inline": True},
+            ],
+        }]}}
+        entry = a30_checks("/p/", configs)[0]
+        self.assertFalse(entry["ok"])
+        self.assertIn("rects=0", entry["detail"])
+
+    def test_rest_rejects_old_configs_with_rerun_instruction(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            page = root / "build" / "digest" / "example" / "index.html"
+            page.parent.mkdir(parents=True)
+            page.write_text("", encoding="utf-8")
+            saved = root / "out" / "example" / "configs.json"
+            saved.parent.mkdir(parents=True)
+            configs = {"wide-light": {"tables": [{"overflowing": False, "codeMetrics": [
+                {"text": "short-code", "lines": 1},
+            ]}]}}
+            saved.write_text(json.dumps(configs), encoding="utf-8")
+            result = subprocess.run(
+                [sys.executable, str(Path(__file__).with_name("verify_article_ui.py")),
+                 str(root / "build"), str(root / "out"), "--path", "/digest/example/", "--stage", "rest"],
+                capture_output=True, text=True, timeout=30,
+            )
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("--stage configs", result.stderr)
+            self.assertNotIn("KeyError", result.stderr)
+
+    def test_short_code_split_in_nonoverflowing_table_fails(self):
+        from verify_article_ui_checks import a30_checks
+
+        configs = {"phablet640-light": {"viewport": {"w": 640}, "tables": [{
+            "i": 1, "overflowing": False, "codeMetrics": [
+                {"text": "short-code", "textLength": 10, "rectCount": 2, "inline": True},
+            ],
+        }]}}
+        entry = a30_checks("/p/", configs)[0]
+        self.assertFalse(entry["ok"])
+        self.assertIn("short-code", entry["detail"])
+        self.assertIn("640", entry["detail"])
+
+    def test_single_line_long_code_and_overflowing_table_pass(self):
+        from verify_article_ui_checks import a30_checks
+
+        cases = (
+            (False, {"text": "short-code", "textLength": 10, "rectCount": 1, "inline": True}),
+            (False, {"text": "x" * 25, "textLength": 25, "rectCount": 2, "inline": True}),
+            (True, {"text": "short-code", "textLength": 10, "rectCount": 2, "inline": True}),
+        )
+        for overflowing, code in cases:
+            with self.subTest(overflowing=overflowing, code=code):
+                configs = {"phablet640-light": {"viewport": {"w": 640}, "tables": [{
+                    "i": 1, "overflowing": overflowing, "codeMetrics": [code],
+                }]}}
+                entries = a30_checks("/p/", configs)
+                self.assertTrue(entries)
+                self.assertTrue(all(entry["ok"] for entry in entries))
+
+
+class A29ChecksTest(unittest.TestCase):
+    def test_wide_hidden_width_greater_than_tablet_fails(self):
+        from verify_article_ui_checks import a29_checks
+
+        configs = {
+            "wide-light": {"tables": [{"i": 1, "wrapClient": 720, "wrapScroll": 1419}]},
+            "tablet-light": {"tables": [{"i": 1, "wrapClient": 672, "wrapScroll": 810}]},
+        }
+        entry = a29_checks("/p/", configs)[0]
+        self.assertFalse(entry["ok"])
+        self.assertIn("699", entry["detail"])
+        self.assertIn("138", entry["detail"])
+
+    def test_wide_hidden_width_at_most_tablet_passes(self):
+        from verify_article_ui_checks import a29_checks
+
+        configs = {
+            "wide-light": {"tables": [
+                {"i": 1, "wrapClient": 720, "wrapScroll": 720},
+                {"i": 2, "wrapClient": 720, "wrapScroll": 720},
+            ]},
+            "tablet-light": {"tables": [
+                {"i": 2, "wrapClient": 672, "wrapScroll": 672},
+                {"i": 1, "wrapClient": 672, "wrapScroll": 810},
+            ]},
+        }
+        entries = a29_checks("/p/", configs)
+        self.assertEqual(len(entries), 2)
+        self.assertTrue(all(entry["ok"] for entry in entries))
+        self.assertIn("138", entries[0]["detail"])
 
 
 class A3A24ChecksTest(unittest.TestCase):

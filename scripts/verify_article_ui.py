@@ -39,7 +39,7 @@ from verify_article_ui_checks import (
     A10_CONFIGS, A10_JS, A11_JS, A15_JS, A16_JS, A17_CONFIGS, A9_JS, a9_checks, a10_checks, a11_checks,
     a12_checks, a13_checks, a14_checks, a15_checks, a16_checks, a17_checks, a18_checks, a19_checks,
     a5_overflow_checks, a21_checks, a22_checks, a22_rule_checks, a23_checks, a23_synthetic_coverage, a24_checks,
-    a26_checks, a3_checks,
+    a26_checks, a29_checks, a30_checks, a3_checks,
     list_peek_css_row, list_peek_math_row, list_peek_row, list_peek_state_row, resized_sidenotes_ok, run_table_checks, sidenote_presence_ok, strict_lightbox_checks, summarize_checks,
 )
 
@@ -49,6 +49,7 @@ CONFIGS = [
     ("mid-light", 1024, 800, 1, "light"),
     ("tablet820-light", 820, 1180, 2, "light"),
     ("tablet-light", 768, 1024, 2, "light"),
+    ("phablet640-light", 640, 960, 2, "light"),
     ("phablet-light", 600, 960, 2, "light"),
     ("narrow-light", 375, 812, 2, "light"),
     ("narrow-dark", 375, 812, 2, "dark"),
@@ -58,7 +59,7 @@ CONFIGS = [
 ]
 
 # 태블릿·큰 폰은 겹쳐 뜨는 스크롤바를 쓰는 터치 기기라 데스크톱 스크롤바가 폭을 먹지 않는다.
-TOUCH_CONFIGS = {"phablet-light", "tablet-light", "tablet820-light"}
+TOUCH_CONFIGS = {"phablet-light", "phablet640-light", "tablet-light", "tablet820-light"}
 
 # lightbox.js의 prepareLightboxImages가 isLightboxImage인 그림에만 aria-haspopup을 단다.
 # 링크로 감싼 그림은 누르면 링크로 가는 것이 의도된 동작이라 대상이 아니다.
@@ -338,7 +339,8 @@ MEASURE_JS = r"""
         cellContentRight = +(cell.getBoundingClientRect().right - parseFloat(ccs.paddingRight) - parseFloat(ccs.borderRightWidth)).toFixed(1);
       }
       return {text: c.textContent.trim().slice(0, 48), lines: lineHeight > 0 ? +(b.height / lineHeight).toFixed(2) : null,
-              right: +b.right.toFixed(1), cellContentRight};
+              textLength: [...c.textContent.trim()].length, rectCount: c.getClientRects().length,
+              inline: !c.closest('pre'), right: +b.right.toFixed(1), cellContentRight};
     });
     const colWidths = [...t.querySelectorAll('tbody tr:first-child td')].map((c) => Math.round(c.getBoundingClientRect().width));
     const dataRows = (t.tBodies[0] ? [...t.tBodies[0].rows] : rows.slice(t.tHead ? t.tHead.rows.length : 1)).filter((row) => [...row.children].every((c) => (c.colSpan || 1) === 1));
@@ -2795,7 +2797,7 @@ A7_MAX_SQUEEZE_LINES = 2
 
 
 def path_checks(report, strict_lightbox=False):
-    checks = {key: [] for key in ("A1", "A2", "A3", "A4", "A5", "A6", "A7", "A8", "A9", "A10", "A11", "A12", "A13", "A14", "A15", "A16", "A17", "A18", "A19", "A20", "A21", "A22", "A23", "A24", "A26", "A27")}
+    checks = {key: [] for key in ("A1", "A2", "A3", "A4", "A5", "A6", "A7", "A8", "A9", "A10", "A11", "A12", "A13", "A14", "A15", "A16", "A17", "A18", "A19", "A20", "A21", "A22", "A23", "A24", "A26", "A27", "A29", "A30")}
 
     def add(key, ok, detail, na=False):
         checks[key].append({"ok": bool(ok), "na": na, "detail": detail})
@@ -2961,7 +2963,9 @@ def path_checks(report, strict_lightbox=False):
     for key, entries in (('A21', a21_checks(path, lengths, mobile_counts)), ('A22', a22_checks(path, report.get('headers', [])) + a22_rule_checks(path, report.get('headerRules', []))),
                          ('A23', a23_checks(path + ' 1440', table_rows) + a23_checks(path + ' 375', configs['narrow-light'].get('lineTables', [])) + a23_checks(path + ' synthetic', report.get('synthetic', []))),
                          ('A24', a24_checks(path, report.get('imageReservation', []))),
-                         ('A26', a26_checks(path, configs))):
+                         ('A26', a26_checks(path, configs)),
+                         ('A29', a29_checks(path, configs)),
+                         ('A30', a30_checks(path, configs))):
         for entry in entries:
             add(key, entry['ok'], entry['detail'], na=entry.get('na', False))
 
@@ -3087,16 +3091,27 @@ def main():
     if args.only_peek and args.stage != "all":
         parser.error('--only-peek는 --stage configs|rest와 함께 쓸 수 없다')
     required = [item.strip().upper() for item in args.require.split(',') if item.strip()]
-    if any(item not in {f'A{i}' for i in range(1, 29)} for item in required):
+    if any(item not in {f'A{i}' for i in range(1, 31)} for item in required):
         parser.error('--require에 알 수 없는 검사 ID가 있다')
 
     paths = args.path or DEFAULT_PATHS
+    saved_by_path = {}
     if args.stage == "rest":
         missing = [str(configs_file(args.out_dir, path)) for path in paths
                    if (args.build_dir / path.strip("/") / "index.html").exists()
                    and not configs_file(args.out_dir, path).exists()]
         if missing:
             sys.exit("configs.json이 없다. --stage configs를 먼저 돌린다: " + ", ".join(missing))
+        for path in paths:
+            if not (args.build_dir / path.strip("/") / "index.html").exists():
+                continue
+            saved_file = configs_file(args.out_dir, path)
+            configs = json.loads(saved_file.read_text(encoding="utf-8"))
+            if any(not {"inline", "textLength", "rectCount"}.issubset(code)
+                   for config in configs.values() for table in config["tables"]
+                   for code in table.get("codeMetrics") or []):
+                sys.exit(f"{saved_file}: 이전 형식의 코드 측정값이다. --stage configs를 다시 실행한다.")
+            saved_by_path[path] = configs
     args.out_dir.mkdir(parents=True, exist_ok=True)
     port = free_port()
     server = subprocess.Popen(
@@ -3135,7 +3150,7 @@ def main():
                               "tables_375": {}, "resize": {}, "heightResize": [], "lightbox": {}}
                     saved_configs = configs_file(args.out_dir, path)
                     if args.stage == "rest":
-                        report["configs"] = json.loads(saved_configs.read_text(encoding="utf-8"))
+                        report["configs"] = saved_by_path[path]
                     else:
                         report["configs"] = capture_configs(browser, url, path_out, path)
                     if args.stage == "configs":
@@ -3176,7 +3191,7 @@ def main():
                 "configs": [{"name": c[0], "width": c[1], "height": c[2], "dpr": c[3], "colorScheme": c[4]}
                             for c in CONFIGS],
                 "skipped": skipped, "paths": reports, "summary": {}}
-    aggregate = {key: [] for key in ("A1", "A2", "A3", "A4", "A5", "A6", "A7", "A8", "A9", "A10", "A11", "A12", "A13", "A14", "A15", "A16", "A17", "A18", "A19", "A20", "A21", "A22", "A23", "A24", "A25", "A26", "A27", "A28")}
+    aggregate = {key: [] for key in ("A1", "A2", "A3", "A4", "A5", "A6", "A7", "A8", "A9", "A10", "A11", "A12", "A13", "A14", "A15", "A16", "A17", "A18", "A19", "A20", "A21", "A22", "A23", "A24", "A25", "A26", "A27", "A28", "A29", "A30")}
     aggregate["A4"].append(scan_build_footnote_classes(args.build_dir))
     for row in peek_states:
         aggregate['A28'].append({'ok': row['ok'], 'na': False,
