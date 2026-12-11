@@ -3053,12 +3053,23 @@ def main():
         parser.error('--require에 알 수 없는 검사 ID가 있다')
 
     paths = args.path or DEFAULT_PATHS
+    saved_by_path = {}
     if args.stage == "rest":
         missing = [str(configs_file(args.out_dir, path)) for path in paths
                    if (args.build_dir / path.strip("/") / "index.html").exists()
                    and not configs_file(args.out_dir, path).exists()]
         if missing:
             sys.exit("configs.json이 없다. --stage configs를 먼저 돌린다: " + ", ".join(missing))
+        for path in paths:
+            if not (args.build_dir / path.strip("/") / "index.html").exists():
+                continue
+            saved_file = configs_file(args.out_dir, path)
+            configs = json.loads(saved_file.read_text(encoding="utf-8"))
+            if any(not {"inline", "textLength", "rectCount"}.issubset(code)
+                   for config in configs.values() for table in config["tables"]
+                   for code in table.get("codeMetrics") or []):
+                sys.exit(f"{saved_file}: 이전 형식의 코드 측정값이다. --stage configs를 다시 실행한다.")
+            saved_by_path[path] = configs
     args.out_dir.mkdir(parents=True, exist_ok=True)
     port = free_port()
     server = subprocess.Popen(
@@ -3097,7 +3108,7 @@ def main():
                               "tables_375": {}, "resize": {}, "heightResize": [], "lightbox": {}}
                     saved_configs = configs_file(args.out_dir, path)
                     if args.stage == "rest":
-                        report["configs"] = json.loads(saved_configs.read_text(encoding="utf-8"))
+                        report["configs"] = saved_by_path[path]
                     else:
                         report["configs"] = capture_configs(browser, url, path_out, path)
                     if args.stage == "configs":

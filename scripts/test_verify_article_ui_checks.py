@@ -1,6 +1,11 @@
 """Exercise the math layout checks against passing and failing rendered content."""
 
+import json
+import subprocess
+import sys
+import tempfile
 import unittest
+from pathlib import Path
 
 from playwright.sync_api import sync_playwright
 
@@ -1309,6 +1314,39 @@ def table_configs(wrapper, width):
 
 
 class A30ChecksTest(unittest.TestCase):
+    def test_short_code_without_client_rects_fails(self):
+        from verify_article_ui_checks import a30_checks
+
+        configs = {"wide-light": {"viewport": {"w": 1440}, "tables": [{
+            "i": 1, "overflowing": False, "codeMetrics": [
+                {"text": "short-code", "textLength": 10, "rectCount": 0, "inline": True},
+            ],
+        }]}}
+        entry = a30_checks("/p/", configs)[0]
+        self.assertFalse(entry["ok"])
+        self.assertIn("rects=0", entry["detail"])
+
+    def test_rest_rejects_old_configs_with_rerun_instruction(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            page = root / "build" / "digest" / "example" / "index.html"
+            page.parent.mkdir(parents=True)
+            page.write_text("", encoding="utf-8")
+            saved = root / "out" / "example" / "configs.json"
+            saved.parent.mkdir(parents=True)
+            configs = {"wide-light": {"tables": [{"overflowing": False, "codeMetrics": [
+                {"text": "short-code", "lines": 1},
+            ]}]}}
+            saved.write_text(json.dumps(configs), encoding="utf-8")
+            result = subprocess.run(
+                [sys.executable, str(Path(__file__).with_name("verify_article_ui.py")),
+                 str(root / "build"), str(root / "out"), "--path", "/digest/example/", "--stage", "rest"],
+                capture_output=True, text=True, timeout=30,
+            )
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("--stage configs", result.stderr)
+            self.assertNotIn("KeyError", result.stderr)
+
     def test_short_code_split_in_nonoverflowing_table_fails(self):
         from verify_article_ui_checks import a30_checks
 

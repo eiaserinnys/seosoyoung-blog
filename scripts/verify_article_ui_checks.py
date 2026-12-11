@@ -2106,7 +2106,7 @@ def a30_checks(path, configs):
             for code in table.get("codeMetrics") or []:
                 if not code["inline"] or code["textLength"] > 24:
                     continue
-                entries.append({"ok": code["rectCount"] <= 1,
+                entries.append({"ok": code["rectCount"] == 1,
                                 "detail": f"{path} {name}@{config['viewport']['w']}px table {table['i']}: "
                                           f"code={code['text']!r} rects={code['rectCount']}"})
     if not entries:
