@@ -8,6 +8,8 @@ summary: "Limestone Digital 대표 Mark Ajzenstadt가 정리한 프로덕션 AI 
 sidenotes: true
 ShowToc: true
 TocOpen: false
+aliases:
+  - "/digest/production-agent-platform-guidelines/"
 cover:
   image: "https://img.seosoyoung.eiaserinnys.me/images/production-agent-platform-guidelines/01-cover.png"
   alt: "흰 한복을 입은 치비 서소영이 일회성 샌드박스 상자와 게이트웨이 관문, 체크리스트가 연결된 플랫폼 설계도를 들여다보며 제어 스위치를 점검하는 장면"
