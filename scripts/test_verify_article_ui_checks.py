@@ -143,7 +143,7 @@ class ArticleUiChecksTest(unittest.TestCase):
         report = {"path": "/digest/x/", "configs": configs, "resize": {}, "heightResize": [],
                   "lightbox": {}}
         summary, checks = path_checks(report)
-        for key in ("A2", "A3", "A7", "A8", "A10", "A11", "A20"):
+        for key in ("A2", "A3", "A7", "A8", "A10", "A11", "A20", "A29"):
             self.assertEqual(len(checks[key]), 1, key)
             self.assertTrue(checks[key][0]["na"], key)
             self.assertTrue(checks[key][0]["ok"], key)
@@ -599,7 +599,7 @@ class ArticleUiChecksTest(unittest.TestCase):
                     "tocGap": 32,
                     "tables": [{
                         "i": 1, "cols": 6, "overflowing": overflowing,
-                        "maxContentWidth": max_content, "wrapClient": wrap,
+                        "maxContentWidth": max_content, "wrapClient": wrap, "wrapScroll": wrap,
                         "linesBefore": wide_lines if is_wide else 2, "linesBeforeText": "MoE 35B-A3B",
                         "tableRect": {"w": max(wrap, max_content) if overflowing else wrap, "h": 300},
                     }],
@@ -620,6 +620,13 @@ class ArticleUiChecksTest(unittest.TestCase):
 
         good_summary, _ = run(712, False)
         self.assertTrue(good_summary["A7"]["pass"])
+        self.assertEqual(good_summary["A29"]["checked"], 1)
+
+        configs = make_configs(712, False)
+        configs["wide-light"]["tables"][0]["wrapScroll"] += 20
+        comparison, _ = path_checks({"path": "/digest/x/", "configs": configs, "resize": {},
+                                     "heightResize": [], "lightbox": {}})
+        self.assertFalse(comparison["A29"]["pass"])
 
         # 눌린 6칸 표: 칸이 2줄 이하로만 꺾이면 통과, 3줄 이상 꺾이면 실패한다.
         squeezed_ok, squeezed_ok_checks = run(896, False, wide_lines=2)
@@ -1299,6 +1306,38 @@ def table_configs(wrapper, width):
     table = {"i": 1, "cols": 4, "wrapper": wrapper, "firstCellMinWidth": "auto",
              "firstCellWidth": width, "firstCellText": "항목"}
     return {"narrow-light": {"tables": [table]}, "wide-light": {"tables": []}}
+
+
+class A29ChecksTest(unittest.TestCase):
+    def test_wide_hidden_width_greater_than_tablet_fails(self):
+        from verify_article_ui_checks import a29_checks
+
+        configs = {
+            "wide-light": {"tables": [{"i": 1, "wrapClient": 720, "wrapScroll": 1419}]},
+            "tablet-light": {"tables": [{"i": 1, "wrapClient": 672, "wrapScroll": 810}]},
+        }
+        entry = a29_checks("/p/", configs)[0]
+        self.assertFalse(entry["ok"])
+        self.assertIn("699", entry["detail"])
+        self.assertIn("138", entry["detail"])
+
+    def test_wide_hidden_width_at_most_tablet_passes(self):
+        from verify_article_ui_checks import a29_checks
+
+        configs = {
+            "wide-light": {"tables": [
+                {"i": 1, "wrapClient": 720, "wrapScroll": 720},
+                {"i": 2, "wrapClient": 720, "wrapScroll": 720},
+            ]},
+            "tablet-light": {"tables": [
+                {"i": 2, "wrapClient": 672, "wrapScroll": 672},
+                {"i": 1, "wrapClient": 672, "wrapScroll": 810},
+            ]},
+        }
+        entries = a29_checks("/p/", configs)
+        self.assertEqual(len(entries), 2)
+        self.assertTrue(all(entry["ok"] for entry in entries))
+        self.assertIn("138", entries[0]["detail"])
 
 
 class A3A24ChecksTest(unittest.TestCase):
