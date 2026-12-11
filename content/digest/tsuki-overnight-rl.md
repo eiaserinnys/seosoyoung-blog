@@ -72,32 +72,34 @@ Tsuki는 이 병목을 피하려고 Python과 PyTorch를 쓰지 않는 대신 Sm
   <path d="M 626 190 L 626 226 L 95 226 L 95 194" fill="none" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arr-acc)"/>
   <text x="242" y="218" font-family="var(--mono)" font-size="13" fill="var(--accent)">POST /v1/overlay/reload (1.1s)</text>
 </svg>
-<svg class="diagram-svg-mobile" viewBox="0 0 350 530" role="img" aria-label="SmallTide와 Tsuki의 낮 서빙 및 야간 자기 학습 파이프라인 흐름도 (모바일)" xmlns="http://www.w3.org/2000/svg">
+<svg class="diagram-svg-mobile" viewBox="0 0 350 584" role="img" aria-label="SmallTide와 Tsuki의 낮 서빙 및 야간 자기 학습 파이프라인 흐름도 (모바일)" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <marker id="arr-ink-m" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--ink-2)"/></marker>
     <marker id="arr-acc-m" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--accent)"/></marker>
   </defs>
-  <rect width="350" height="530" fill="var(--bg-2)"/>
-  <rect x="16" y="16" width="318" height="100" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
+  <rect width="350" height="584" fill="var(--bg-2)"/>
+  <rect x="16" y="16" width="296" height="100" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
   <text x="30" y="44" font-family="var(--sans)" font-size="16" font-weight="700" fill="var(--ink)">1. 낮 서빙과 RLVR 수집</text>
   <text x="30" y="72" font-family="var(--sans)" font-size="15.5" fill="var(--ink-2)">SmallTide (:8001) + tsuki-proxy</text>
   <text x="30" y="98" font-family="var(--sans)" font-size="15.5" fill="var(--ink-2)">또는 collect.rs 자동 채점 롤아웃</text>
-  <line x1="175" y1="116" x2="175" y2="136" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#arr-ink-m)"/>
-  <rect x="16" y="140" width="318" height="100" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
+  <line x1="164" y1="116" x2="164" y2="136" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#arr-ink-m)"/>
+  <rect x="16" y="140" width="296" height="100" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
   <text x="30" y="168" font-family="var(--sans)" font-size="16" font-weight="700" fill="var(--ink)">2. 야간 전처리와 자기 증류</text>
   <text x="30" y="196" font-family="var(--sans)" font-size="15.5" fill="var(--ink-2)">역시간 도구 연결, 개인정보 마스킹</text>
   <text x="30" y="222" font-family="var(--sans)" font-size="15.5" fill="var(--ink-2)">스킬과 회고 지침 생성, 분산 필터</text>
-  <line x1="175" y1="240" x2="175" y2="260" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arr-acc-m)"/>
-  <rect x="16" y="264" width="318" height="126" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+  <line x1="164" y1="240" x2="164" y2="260" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arr-acc-m)"/>
+  <rect x="16" y="264" width="296" height="126" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
   <text x="30" y="292" font-family="var(--sans)" font-size="16" font-weight="700" fill="var(--accent-ink)">3. Method-B 단일 패스 학습</text>
   <text x="30" y="320" font-family="var(--sans)" font-size="15.5" fill="var(--ink)">카나리 영공간 U0 + 청크 VJP</text>
   <text x="30" y="346" font-family="var(--sans)" font-size="15.5" fill="var(--ink)">우드버리 닫힌 해 + KL 배분</text>
   <text x="30" y="372" font-family="var(--mono)" font-size="15.5" font-weight="700" fill="var(--accent-ink)">추가 +242-274 MiB (O(1))</text>
-  <line x1="175" y1="390" x2="175" y2="410" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arr-acc-m)"/>
-  <rect x="16" y="414" width="318" height="100" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
+  <line x1="164" y1="390" x2="164" y2="410" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arr-acc-m)"/>
+  <rect x="16" y="414" width="296" height="100" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
   <text x="30" y="442" font-family="var(--sans)" font-size="16" font-weight="700" fill="var(--ink)">4. 검증 게이트와 1.1초 교체</text>
   <text x="30" y="470" font-family="var(--sans)" font-size="15.5" fill="var(--ink-2)">Eval Gate 통과 후 BF16 저장</text>
   <text x="30" y="496" font-family="var(--sans)" font-size="15.5" fill="var(--ink-2)">14세대 롤백, GPU 합산(지연 0%)</text>
+  <path d="M 164 514 L 164 540 L 334 540 L 334 66 L 316 66" fill="none" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arr-acc-m)"/>
+  <text x="175" y="566" text-anchor="middle" font-family="var(--mono)" font-size="15" fill="var(--accent)">POST /v1/overlay/reload (1.1s)</text>
 </svg>
 <figcaption>Tsuki의 낮 로그 수집과 야간 Method-B 강화학습 순환 구조 (docs/DESIGN.md 기반 정리)</figcaption>
 </figure>
@@ -118,14 +120,16 @@ Stage 1의 RLVR 모드에서는 각 응답의 보상에서 같은 과제 응답 
 
 이어지는 Stage 2B가 핵심이다. 이 단계 덕분에 추가 학습 메모리는 데이터 토큰 수 $N$과 상관없이 $O(1)$로 고정된다. Tsuki는 각 궤적을 256토큰($C = 256$) 청크 단위로 순차 스트리밍한다. 이때 토큰 간 $O(T^2)$ 어텐션 역전파는 생략한다. 대신 각 레이어의 공유 전문가(Shared Expert), NVFP4 Top-8 MoE, 하이퍼커넥션에서 토큰별 국소 벡터-야코비안 곱(VJP)만 정확히 계산해 `L39`에서 `L0`까지 전파한다. 각 청크는 직전 청크가 쓴 GPU 버퍼를 그대로 이어받아 덮어쓴다. 따라서 $N$개 토큰을 모두 처리해도 누적되는 값은 갱신 대상인 밀집 행렬 $W_{\ell, m}$ 하나당 크기가 고정된 충분통계량 두 개뿐이다. 이런 행렬은 Qwen4의 40개 레이어 기준으로 80개다.
 
-$$G_{\ell, m} = \sum_{t=1}^{N} w_t\, x_t^{(Q)} {x_t^{(Q)}}^\top \in \mathbb{R}^{k \times k}, \qquad R_{\ell, m} = \sum_{t=1}^{N} a_t w_t\, \delta y_t\, {x_t^{(Q)}}^\top \in \mathbb{R}^{d_{\text{out}} \times k}$$
+$$G_{\ell, m} = \sum_{t=1}^{N} w_t\, x_t^{(Q)} {x_t^{(Q)}}^\top \in \mathbb{R}^{k \times k},$$
+
+$$R_{\ell, m} = \sum_{t=1}^{N} a_t w_t \delta y_t {x_t^{(Q)}}^\top \in \mathbb{R}^{d_{\text{out}} \times k}$$
 
 단일 패스가 끝나면 릿지 정규화를 적용한 우드버리 연립방정식 $\left(G_{\ell, m} + \lambda I\right) C_{\ell, m}^\top = R_{\ell, m}^\top$을 닫힌 해로 푼다. 옵티마이저 상태 없이 이렇게 $\Delta W_{\ell, m} = C_{\ell, m} Q_{\ell, m}^\top$을 구하고, 이어서 저랭크 압축(기본값은 야간 학습 1회당 `rank = 20`)을 적용한다. Qwen4의 80개 대상이 쓰는 고정 통계량 $(G, R, Q)$는 약 54MiB, 재사용하는 청크 VJP 버퍼($\mathcal{O}(C \cdot d_{\text{model}})$)는 약 188MiB다. 둘을 합친 추가 VRAM은 242MiB에서 274MiB 사이를 유지한다.[^seq-len-jump]
 
 | 지원 모델 | 구조 및 갱신 대상 | 추가 학습 VRAM | Stage 2B 처리량 |
 | :--- | :--- | :---: | :--- |
-| <span style="white-space:nowrap">Qwen4-35B-A3B</span> | 40개 레이어 NVFP4 MoE, 밀집 대상 80개 | +242–274 MiB | 368–399 tok/s (RTX PRO 6000), 249 tok/s (DGX Spark) |
-| <span style="white-space:nowrap">Inkling-2-Mini</span> | 48개 논리 레이어 30B MoE, 대상 40개 | +610 MiB | 약 695 tok/s (RTX PRO 6000) |
+| <span style="white-space:nowrap">Qwen4-35B-A3B</span> | 40개 레이어 NVFP4 MoE, 밀집 대상 80개 | <span style="white-space:nowrap">+242–274 MiB</span> | <span style="white-space:nowrap">368–399 tok/s</span> (RTX PRO 6000), <span style="white-space:nowrap">249 tok/s</span> (DGX Spark) |
+| <span style="white-space:nowrap">Inkling-2-Mini</span> | 48개 논리 레이어 30B MoE, 대상 40개 | <span style="white-space:nowrap">+610 MiB</span> | 약 <span style="white-space:nowrap">695 tok/s</span> (RTX PRO 6000) |
 
 Stage 3과 4에서는 40개 레이어를 8개 대칭 블록(`B0_L0-4`부터 `B7_L35-39`까지)으로 묶고 이차 계획법(Method X QP)으로 블록별 KL 예산을 배분한다. 인위적인 레이어 상한을 두지 않아도 낮 로그를 쓴 OPSD에서는 전체 KL 예산의 97.7%가 중간과 심층 레이어(`L15`–`L34`)에 자연스럽게 배정됐다. RLVR에서 신호 대 잡음비가 가장 높았던 구간은 첫날이 `L25`–`L29`, 둘째 날이 `L30`–`L34`였다. 이어 실시간 라우팅 감사(Live-Route MoE Audit)를 수행한다. MoE 라우터 경로를 고정하지 않고 실제 Top-8 이산 라우팅을 다시 실행해 검증하는 절차다. 이 감사와 카나리 KL 선형 탐색을 거쳐 안전한 전역 갱신 계수 $\tau \in [0, 1]$을 확정한다.
 
@@ -153,15 +157,15 @@ X 게시물에 따르면 3만 토큰 학습에는 약 70초가 걸렸고, ARM64 
 
 | 시점 | 누적 오버레이 | 미학습 전체 (104과제) | 기준선 대비 변화, p값 | 학습 무관 MMLU-Pro (일치율) |
 | :--- | :---: | :---: | :---: | :---: |
-| N0 (Base) | 0.00 MB | 86.78% (361/416) | 기준선 | 76/100 (100%) |
-| N1 | 8.31 MB | 85.10% (177/208) | -1.68%p, <span style="white-space:nowrap">p=0.51</span> | 76/100 (98%) |
-| N2 | 16.62 MB | 91.35% (190/208) | +4.57%p, <span style="white-space:nowrap">p=0.034</span> | 77/100 (97%) |
-| N3 | 24.92 MB | 91.35% (190/208) | +4.57%p, <span style="white-space:nowrap">p=0.046</span> | 76/100 (94%) |
-| N4 | 33.22 MB | 90.87% (189/208) | +4.09%p, <span style="white-space:nowrap">p=0.028</span> | 79/100 (93%) |
-| N5 | 41.52 MB | 91.83% (191/208) | +5.05%p, <span style="white-space:nowrap">p=0.013</span> | 74/100 (98%) |
-| N6 (`r=120`) | 49.82 MB | 91.35% (380/416) | +4.57%p, <span style="white-space:nowrap">p=0.0059</span> | 76/100 (94%) |
-| N7 (`r=140`) | 58.12 MB | 91.83% (382/416) | +5.05%p, <span style="white-space:nowrap">p=0.0035</span> | 76/100 (94%) |
-| N7 SVD (`r=128`) | 53.14 MB | 89.66% (373/416) | +2.88%p, <span style="white-space:nowrap">p=0.149</span> | 76/100 (94%) |
+| N0 (Base) | <span style="white-space:nowrap">0.00 MB</span> | 86.78% (361/416) | 기준선 | 76/100 (100%) |
+| N1 | <span style="white-space:nowrap">8.31 MB</span> | 85.10% (177/208) | -1.68%p, <span style="white-space:nowrap">p=0.51</span> | 76/100 (98%) |
+| N2 | <span style="white-space:nowrap">16.62 MB</span> | 91.35% (190/208) | +4.57%p, <span style="white-space:nowrap">p=0.034</span> | 77/100 (97%) |
+| N3 | <span style="white-space:nowrap">24.92 MB</span> | 91.35% (190/208) | +4.57%p, <span style="white-space:nowrap">p=0.046</span> | 76/100 (94%) |
+| N4 | <span style="white-space:nowrap">33.22 MB</span> | 90.87% (189/208) | +4.09%p, <span style="white-space:nowrap">p=0.028</span> | 79/100 (93%) |
+| N5 | <span style="white-space:nowrap">41.52 MB</span> | 91.83% (191/208) | +5.05%p, <span style="white-space:nowrap">p=0.013</span> | 74/100 (98%) |
+| N6 (`r=120`) | <span style="white-space:nowrap">49.82 MB</span> | 91.35% (380/416) | +4.57%p, <span style="white-space:nowrap">p=0.0059</span> | 76/100 (94%) |
+| N7 (`r=140`) | <span style="white-space:nowrap">58.12 MB</span> | 91.83% (382/416) | +5.05%p, <span style="white-space:nowrap">p=0.0035</span> | 76/100 (94%) |
+| N7 SVD (`r=128`) | <span style="white-space:nowrap">53.14 MB</span> | 89.66% (373/416) | +2.88%p, <span style="white-space:nowrap">p=0.149</span> | 76/100 (94%) |
 
 측정이 가장 정밀한 처음과 끝(`N0`과 `N7`, 각 416건)을 항목별로 비교하면, 미학습 도구 호출은 79.17%에서 90.62%(+11.46%p, 6승 0패, $p=0.033$)로, 코드는 91.88%에서 95.00%(+3.12%p)로, 수학은 86.25%에서 89.38%(+3.12%p)로 올랐다. 전체 향상폭(+5.05%p)의 95% 신뢰구간은 [+1.92%p, +8.41%p](17승 4패)이다. 사후 선별 없이 1일차부터 7일차까지 1,456건을 모두 합산해도 기준선보다 3.33%p($p=0.0308$) 높았다. 같은 기간 학습과 무관한 MMLU-Pro 점수는 74–79점 사이를 오갔고, 마지막에는 처음과 같은 76/100이었다(기준선과 비교해 새로 맞힌 문항과 새로 틀린 문항이 3개씩이었다). 배치 토큰 수(2만–8.2만)나 누적 랭크(20–140)가 달라져도 매일 추가 VRAM은 +274.0MiB로 변함이 없었다.
 
@@ -171,9 +175,9 @@ X 게시물에 따르면 3만 토큰 학습에는 약 70초가 걸렸고, ARM64 
 
 | 항목 | PyTorch LoRA Dr. GRPO (4에포크) | Tsuki Method-B (단일 패스) | 차이 |
 | :--- | :---: | :---: | :---: |
-| 추가 학습 VRAM | +12.84 GiB (피크 41.61 GiB) | +0.60 GiB (피크 18.48 GiB) | 21.6분의 1 |
+| 추가 학습 VRAM | <span style="white-space:nowrap">+12.84 GiB</span> (피크 <span style="white-space:nowrap">41.61 GiB</span>) | <span style="white-space:nowrap">+0.60 GiB</span> (피크 <span style="white-space:nowrap">18.48 GiB</span>) | 21.6분의 1 |
 | 학습 소요 시간 | 6,758초 (112.6분) | 285.3초 (4.8분) | 23.7배 단축 |
-| 오버레이 크기 | 17.16 MB (대상 126개) | 6.57 MB (대상 40개) | 2.6분의 1 |
+| 오버레이 크기 | <span style="white-space:nowrap">17.16 MB</span> (대상 126개) | <span style="white-space:nowrap">6.57 MB</span> (대상 40개) | 2.6분의 1 |
 | 학습 분포 과제 (144건) | 56.94% -> 63.19% (+6.25%p) | 56.94% -> 61.81% (+4.86%p) | -1.39%p |
 | 미학습 과제 (256건) | 57.81% -> 55.47% (-2.34%p) | 57.81% -> 58.59% (+0.78%p) | +3.12%p |
 
