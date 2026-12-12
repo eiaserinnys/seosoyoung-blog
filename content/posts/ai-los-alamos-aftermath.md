@@ -26,7 +26,7 @@ images:
 
 연구진은 여러 벤치마크를 하나로 묶은 Anthropic 내부 역량 지수(AECI)를 살펴봤습니다. 상승 속도가 2025년 10월을 기점으로 두 배 넘게 뛰었습니다. 이전에는 한 해 15.3점씩 오르던 지수가 그 뒤로 연 32.3점씩 치솟은 것입니다. 모델이 다음 세대 AI 연구개발에 직접 보탬이 되면서, 재귀적 자기 개선이 이론에서 실측 수치로 확인되기 시작했습니다.[^metr]
 
-논문은 216개 주요 시나리오로 계산해 현재 186점 수준인 지수가 언제 300점을 돌파하는지 따졌습니다. 연구진에 따르면 300점은 2019년 GPT-2에서 지금 최상위 모델까지 올라온 폭만큼 한 번 더 올라간 수준입니다. 2028년이 끝나기 전에 300점에 도달하는 경우는 아무런 속도 조절이 없을 때 216개 시나리오 중 69%, 연구비 안에서 연산 자원 비중이 갈수록 커지는 조건까지 넣으면 94%에 이릅니다. 저자 여섯 명은 2028년이 끝나기 전에 AI가 코딩과 수학, 생물학, 칩 설계, 경제학을 포함한 인지 업무 대부분에서 인간 최고 전문가를 크게 앞설 확률이 50%가 넘는다고 판단했습니다.[^rsi-caveat]
+논문은 216개 주요 시나리오로 계산해 현재 186점 수준인 지수가 언제 300점을 돌파하는지 따졌습니다. 연구진에 따르면 300점은 2019년 GPT&#8209;2에서 지금 최상위 모델까지 올라온 폭만큼 한 번 더 올라간 수준입니다. 2028년이 끝나기 전에 300점에 도달하는 경우는 아무런 속도 조절이 없을 때 216개 시나리오 중 69%, 연구비 안에서 연산 자원 비중이 갈수록 커지는 조건까지 넣으면 94%에 이릅니다. 저자 여섯 명은 2028년이 끝나기 전에 AI가 코딩과 수학, 생물학, 칩 설계, 경제학을 포함한 인지 업무 대부분에서 인간 최고 전문가를 크게 앞설 확률이 50%가 넘는다고 판단했습니다.[^rsi-caveat]
 
 연구진은 인력과 연산 자원 투입을 현재 수준에서 아예 동결하는 극단적 조치를 모형에 적용해 봤습니다. 그 결과 300점 도달 시점은 전체 중앙값으로 약 1년, 폭발적 가속 시나리오에서는 고작 **3개월가량** 늦춰졌을 뿐입니다. 이 모형에서 지능 폭발을 멈추려면 투입을 동결하는 정도로는 부족하고, 연산 자원과 연구 인력을 해마다 지수적으로 줄여 나가야 합니다.
 
@@ -35,43 +35,41 @@ images:
 외부 연구진의 계산은 더 짧습니다. AI Futures Project와 독립 연구자들은 60일 대기가 인간 최고 연구자를 능가하는 AI의 등장을 약 2개월, 초지능 도달을 약 4개월, 정확히는 126일 늦춘다고 봤습니다. Anthropic이 직접 꺼내 든 14일 대기 실험으로는 고작 37일, 한 달 남짓밖에 벌지 못합니다.[^wait-sim] 새 모델을 잠깐 묶어 두는 사이에도 연구소는 바로 직전 세대 모델로 연구를 계속 돌리기 때문입니다.
 
 <figure class="blog-diagram">
-<svg class="diagram-svg-desktop" viewBox="0 0 720 278" role="img" aria-label="정책 개입별 초지능 도달 지연 기간 비교 막대 도식" xmlns="http://www.w3.org/2000/svg">
-  <rect width="720" height="278" fill="var(--bg-2)"/>
+<svg class="diagram-svg-desktop" viewBox="0 0 720 272" role="img" aria-label="정책 개입별 초지능 도달 지연 기간 비교 막대 도식" xmlns="http://www.w3.org/2000/svg">
+  <rect width="720" height="272" fill="var(--bg-2)"/>
   <text x="24" y="34" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--ink)">브레이크를 밟으면 초지능 도달이 몇 달 늦어지나</text>
-  <text x="24" y="54" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">Anthropic 경제학 모형(AECI 300)과 외부 AIFM 시뮬레이션 지연 기간 비교</text>
-  <line x1="24" y1="68" x2="696" y2="68" stroke="var(--rule)" stroke-width="1"/>
-  <text x="24" y="102" font-family="var(--sans)" font-size="13" font-weight="700" fill="var(--ink)">인력과 연산 전면 동결 (전체 중앙값)</text>
-  <rect x="270" y="84" width="330" height="28" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
-  <text x="612" y="103" font-family="var(--mono)" font-size="13" font-weight="700" fill="var(--ink)">약 12개월</text>
-  <text x="24" y="148" font-family="var(--sans)" font-size="13" font-weight="700" fill="var(--ink)">60일 대기 입법안 (외부 AIFM 모형)</text>
-  <rect x="270" y="130" width="116" height="28" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
-  <text x="398" y="149" font-family="var(--mono)" font-size="13" font-weight="700" fill="var(--ink)">4.2개월 (126일)</text>
-  <text x="24" y="194" font-family="var(--sans)" font-size="13" font-weight="700" fill="var(--accent)">인력과 연산 전면 동결 (폭발 시나리오)</text>
-  <rect x="270" y="176" width="83" height="28" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
-  <text x="365" y="195" font-family="var(--mono)" font-size="13" font-weight="700" fill="var(--accent)">약 3개월</text>
-  <text x="24" y="240" font-family="var(--sans)" font-size="13" font-weight="700" fill="var(--accent)">14일 대기 실험 (Anthropic 적용)</text>
-  <rect x="270" y="222" width="34" height="28" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
-  <text x="316" y="241" font-family="var(--mono)" font-size="13" font-weight="700" fill="var(--accent)">1.2개월 (37일)</text>
+  <text x="24" y="55" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">Anthropic 경제학 모형(AECI 300)과 외부 AIFM 시뮬레이션 지연 기간 비교</text>
+  <text x="24" y="98" font-family="var(--sans)" font-size="13" font-weight="700" fill="var(--ink)">인력과 연산 전면 동결 (전체 중앙값)</text>
+  <rect x="276" y="80" width="320" height="28" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
+  <text x="608" y="99" font-family="var(--mono)" font-size="13" font-weight="700" fill="var(--ink)">약 12개월</text>
+  <text x="24" y="144" font-family="var(--sans)" font-size="13" font-weight="700" fill="var(--ink)">60일 대기 입법안 (외부 AIFM 모형)</text>
+  <rect x="276" y="126" width="112" height="28" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
+  <text x="400" y="145" font-family="var(--mono)" font-size="13" font-weight="700" fill="var(--ink)">4.2개월 (126일)</text>
+  <text x="24" y="190" font-family="var(--sans)" font-size="13" font-weight="700" fill="var(--accent)">인력과 연산 전면 동결 (폭발 시나리오)</text>
+  <rect x="276" y="172" width="80" height="28" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="368" y="191" font-family="var(--mono)" font-size="13" font-weight="700" fill="var(--accent)">약 3개월</text>
+  <text x="24" y="236" font-family="var(--sans)" font-size="13" font-weight="700" fill="var(--accent)">14일 대기 실험 (Anthropic 적용)</text>
+  <rect x="276" y="218" width="32" height="28" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="320" y="237" font-family="var(--mono)" font-size="13" font-weight="700" fill="var(--accent)">1.2개월 (37일)</text>
 </svg>
-<svg class="diagram-svg-mobile" viewBox="0 0 350 368" role="img" aria-label="정책 개입별 초지능 도달 지연 기간 비교 막대 도식 (모바일)" xmlns="http://www.w3.org/2000/svg">
-  <rect width="350" height="368" fill="var(--bg-2)"/>
-  <text x="16" y="30" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--ink)">브레이크별 초지능 도달 지연</text>
-  <text x="16" y="50" font-family="var(--sans)" font-size="14.5" fill="var(--ink-2)">Anthropic 모형과 외부 AIFM 비교</text>
-  <line x1="16" y1="62" x2="334" y2="62" stroke="var(--rule)" stroke-width="1"/>
-  <text x="16" y="88" font-family="var(--sans)" font-size="14.5" font-weight="700" fill="var(--ink)">인력과 연산 동결 (전체 중앙값)</text>
-  <rect x="16" y="98" width="210" height="26" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
-  <text x="236" y="117" font-family="var(--mono)" font-size="14.5" font-weight="700" fill="var(--ink)">약 12개월</text>
-  <text x="16" y="156" font-family="var(--sans)" font-size="14.5" font-weight="700" fill="var(--ink)">60일 대기 입법안 (외부 모형)</text>
-  <rect x="16" y="166" width="74" height="26" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
-  <text x="100" y="185" font-family="var(--mono)" font-size="14.5" font-weight="700" fill="var(--ink)">4.2개월 (126일)</text>
-  <text x="16" y="224" font-family="var(--sans)" font-size="14.5" font-weight="700" fill="var(--accent)">인력과 연산 동결 (폭발 시나리오)</text>
-  <rect x="16" y="234" width="53" height="26" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
-  <text x="79" y="253" font-family="var(--mono)" font-size="14.5" font-weight="700" fill="var(--accent)">약 3개월</text>
-  <text x="16" y="292" font-family="var(--sans)" font-size="14.5" font-weight="700" fill="var(--accent)">14일 대기 실험 (Anthropic)</text>
-  <rect x="16" y="302" width="22" height="26" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
-  <text x="48" y="321" font-family="var(--mono)" font-size="14.5" font-weight="700" fill="var(--accent)">1.2개월 (37일)</text>
+<svg class="diagram-svg-mobile" viewBox="0 0 350 384" role="img" aria-label="정책 개입별 초지능 도달 지연 기간 비교 막대 도식 (모바일)" xmlns="http://www.w3.org/2000/svg">
+  <rect width="350" height="384" fill="var(--bg-2)"/>
+  <text x="16" y="32" font-family="var(--sans)" font-size="16" font-weight="700" fill="var(--ink)">브레이크별 초지능 도달 지연</text>
+  <text x="16" y="54" font-family="var(--sans)" font-size="15.5" fill="var(--ink-2)">Anthropic 모형과 외부 AIFM 비교</text>
+  <text x="16" y="92" font-family="var(--sans)" font-size="15.5" font-weight="700" fill="var(--ink)">인력과 연산 동결 (전체 중앙값)</text>
+  <rect x="16" y="102" width="204" height="26" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
+  <text x="230" y="121" font-family="var(--mono)" font-size="15.5" font-weight="700" fill="var(--ink)">약 12개월</text>
+  <text x="16" y="162" font-family="var(--sans)" font-size="15.5" font-weight="700" fill="var(--ink)">60일 대기 입법안 (외부 모형)</text>
+  <rect x="16" y="172" width="72" height="26" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
+  <text x="98" y="191" font-family="var(--mono)" font-size="15.5" font-weight="700" fill="var(--ink)">4.2개월 (126일)</text>
+  <text x="16" y="232" font-family="var(--sans)" font-size="15.5" font-weight="700" fill="var(--accent)">인력과 연산 동결 (폭발 시나리오)</text>
+  <rect x="16" y="242" width="52" height="26" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="78" y="261" font-family="var(--mono)" font-size="15.5" font-weight="700" fill="var(--accent)">약 3개월</text>
+  <text x="16" y="302" font-family="var(--sans)" font-size="15.5" font-weight="700" fill="var(--accent)">14일 대기 실험 (Anthropic)</text>
+  <rect x="16" y="312" width="22" height="26" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="48" y="331" font-family="var(--mono)" font-size="15.5" font-weight="700" fill="var(--accent)">1.2개월 (37일)</text>
 </svg>
-<figcaption style="margin-top: 0.65rem; font-size: 0.85rem; color: var(--ink-2); text-align: center; line-height: 1.5;">Anthropic 경제학 논문(2026년 12월 10일)과 외부 AIFM 시뮬레이션(Gould &amp; Bostock, 12월 2일) 기준 지연 기간.</figcaption>
+<figcaption>Anthropic 경제학 논문(2026년 12월 10일)과 외부 AIFM 시뮬레이션(Gould &amp; Bostock, 12월 2일) 기준 지연 기간.</figcaption>
 </figure>
 
 법으로 막든 스스로 늦추든 브레이크는 몇 달에서 길어야 1년 안팎을 버는 데 그칩니다. 연구소 안의 계산도, 바깥 연구진의 계산도 같습니다. 속도를 누구도 정할 수 없다면 남는 질문은 둘입니다. 그 충격을 누가 먼저 알고, 그 수익을 누가 받는가.
@@ -85,70 +83,66 @@ images:
 뉴욕타임스가 12월 8일 전한 내막은 더 구체적입니다.[^nyt-ecc] 문제가 된 표준은 온라인 뱅킹과 암호화폐, 메신저, 웹 통신의 바탕을 이루는 <strong>타원곡선 암호(ECC)</strong>였습니다. 약점을 처음 찾아낸 것은 10월의 Anthropic이었고, 한 달 뒤 OpenAI가 그 결과를 재현했습니다. 관계자들은 이 약점이 이론에 그치지 않고 양자 컴퓨터 없이도 공격에 쓸 수 있다고 전했습니다. 공교롭게도 정부 성명 이틀 전인 11월 30일, Anthropic은 격자 암호에 관한 이론 논문 네 편을 별도로 내놓았습니다.[^lattice] 차세대 양자 내성 암호 표준의 기반인 격자 암호에서도 이론적 약점을 찾았다는 내용입니다. 그 논문들이 보인 약점은 실제 키 크기에서는 계산량이 너무 커서 당장 공격에 쓸 수 없고, 타원곡선 암호의 약점과도 별개입니다. 그래도 AI가 암호학의 수학적 토대까지 탐색하기 시작했다는 것은 분명해졌습니다.
 
 <figure class="blog-diagram">
-<svg class="diagram-svg-desktop" viewBox="0 0 720 326" role="img" aria-label="암호 취약점 발견에서 공개와 전환 시한까지 3개 주체별 타임라인" xmlns="http://www.w3.org/2000/svg">
+<svg class="diagram-svg-desktop" viewBox="0 0 720 264" role="img" aria-label="암호 취약점 발견에서 공개와 전환 시한까지 3단계 정보 시차 도식" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <marker id="arr-ink-t" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--ink-2)"/></marker>
     <marker id="arr-acc-t" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--accent)"/></marker>
   </defs>
-  <rect width="720" height="326" fill="var(--bg-2)"/>
-  <text x="24" y="34" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--ink)">암호 취약점, 누가 언제 알았나 (2026년 10월에서 12월)</text>
-  <line x1="24" y1="48" x2="696" y2="48" stroke="var(--rule)" stroke-width="1"/>
-  <rect x="24" y="64" width="110" height="62" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
-  <text x="36" y="99" font-family="var(--sans)" font-size="13" font-weight="700" fill="var(--accent)">미 AI 연구소</text>
-  <rect x="150" y="64" width="160" height="62" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
-  <text x="162" y="88" font-family="var(--mono)" font-size="13" font-weight="700" fill="var(--ink)">10월, 11월</text>
-  <text x="162" y="109" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">ECC 약점 발견과 재현</text>
-  <line x1="310" y1="95" x2="342" y2="95" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arr-acc-t)"/>
-  <rect x="348" y="64" width="348" height="62" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
-  <text x="362" y="88" font-family="var(--mono)" font-size="13" font-weight="700" fill="var(--accent)">12월 5일 공동 성명</text>
-  <text x="362" y="109" font-family="var(--sans)" font-size="13" fill="var(--ink)">방법 비공개, 자사 전환 2027년 상반기로 단축</text>
-  <rect x="24" y="144" width="110" height="62" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
-  <text x="36" y="179" font-family="var(--sans)" font-size="13" font-weight="700" fill="var(--ink)">미국 정부</text>
-  <rect x="150" y="144" width="160" height="62" rx="2" fill="var(--bg)" stroke="var(--rule)" stroke-width="1"/>
-  <text x="162" y="168" font-family="var(--mono)" font-size="13" font-weight="700" fill="var(--ink)">10월, 11월</text>
-  <text x="162" y="189" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">연구소 선제 통보 수신</text>
-  <line x1="230" y1="126" x2="230" y2="140" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arr-acc-t)"/>
-  <line x1="310" y1="175" x2="342" y2="175" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#arr-ink-t)"/>
-  <rect x="348" y="144" width="348" height="62" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
-  <text x="362" y="168" font-family="var(--mono)" font-size="13" font-weight="700" fill="var(--ink)">12월 2일 NSA, CISA 경보</text>
-  <text x="362" y="189" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">국가안보시스템 즉각 전환 권고, 보안 인가 검토</text>
-  <rect x="24" y="224" width="110" height="72" rx="2" fill="var(--bg)" stroke="var(--ink-2)" stroke-width="1" stroke-dasharray="3,3"/>
-  <text x="32" y="264" font-family="var(--sans)" font-size="13" font-weight="700" fill="var(--ink-2)">공개와 제3국</text>
-  <rect x="150" y="224" width="160" height="72" rx="2" fill="var(--bg)" stroke="var(--rule)" stroke-width="1" stroke-dasharray="3,3"/>
-  <text x="162" y="250" font-family="var(--mono)" font-size="13" font-weight="700" fill="var(--ink-2)">11월 (경보 전)</text>
-  <text x="162" y="272" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">한국 전환 목표 2031년</text>
-  <line x1="310" y1="260" x2="342" y2="260" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#arr-ink-t)"/>
-  <rect x="348" y="224" width="348" height="72" rx="2" fill="var(--bg)" stroke="var(--rule)" stroke-width="1"/>
-  <text x="362" y="250" font-family="var(--mono)" font-size="13" font-weight="700" fill="var(--ink)">12월 2일 성명, 8일 NYT 보도</text>
-  <text x="362" y="272" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">뒤늦게 ECC 약점 인지, 세부 방법론은 미공개</text>
+  <rect width="720" height="264" fill="var(--bg-2)"/>
+  <text x="20" y="34" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--ink)">암호 취약점, 누가 언제 알았나 (2026년 10월에서 12월)</text>
+  <rect x="20" y="54" width="208" height="190" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="34" y="82" font-family="var(--sans)" font-size="14" font-weight="700" fill="var(--accent)">1. 미 AI 연구소</text>
+  <text x="34" y="108" font-family="var(--mono)" font-size="13" font-weight="700" fill="var(--ink)">10월, 11월</text>
+  <text x="34" y="130" font-family="var(--sans)" font-size="13" fill="var(--ink)">Anthropic ECC 약점 발견</text>
+  <text x="34" y="150" font-family="var(--sans)" font-size="13" fill="var(--ink)">OpenAI 11월 재현</text>
+  <text x="34" y="178" font-family="var(--mono)" font-size="13" font-weight="700" fill="var(--accent)">12월 5일 공동 성명</text>
+  <text x="34" y="200" font-family="var(--sans)" font-size="13" fill="var(--ink)">방법 비공개 유지</text>
+  <text x="34" y="220" font-family="var(--sans)" font-size="13" fill="var(--ink)">2027년 상반기 전환</text>
+  <line x1="228" y1="149" x2="252" y2="149" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arr-acc-t)"/>
+  <rect x="256" y="54" width="208" height="190" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
+  <text x="270" y="82" font-family="var(--sans)" font-size="14" font-weight="700" fill="var(--ink)">2. 미국 정부</text>
+  <text x="270" y="108" font-family="var(--mono)" font-size="13" font-weight="700" fill="var(--ink)">10월, 11월 선제 수신</text>
+  <text x="270" y="130" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">연구소 비공개 보고 접수</text>
+  <text x="270" y="150" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">연방 전환 시한 2030년 말</text>
+  <text x="270" y="178" font-family="var(--mono)" font-size="13" font-weight="700" fill="var(--ink)">12월 2일, 6일</text>
+  <text x="270" y="200" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">NSA 즉각 전환 권고</text>
+  <text x="270" y="220" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">암호 연구 보안 인가 검토</text>
+  <line x1="464" y1="149" x2="488" y2="149" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#arr-ink-t)"/>
+  <rect x="492" y="54" width="208" height="190" rx="2" fill="var(--bg)" stroke="var(--ink-2)" stroke-width="1" stroke-dasharray="3,3"/>
+  <text x="506" y="82" font-family="var(--sans)" font-size="14" font-weight="700" fill="var(--ink)">3. 공개와 제3국</text>
+  <text x="506" y="108" font-family="var(--mono)" font-size="13" font-weight="700" fill="var(--ink-2)">11월 (경보 이전)</text>
+  <text x="506" y="130" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">한국 국정원 목표 조정</text>
+  <text x="506" y="150" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">2035년에서 2031년으로</text>
+  <text x="506" y="178" font-family="var(--mono)" font-size="13" font-weight="700" fill="var(--ink)">12월 2일, 8일</text>
+  <text x="506" y="200" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">공개 성명과 NYT 보도</text>
+  <text x="506" y="220" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">세부 공격 방법은 미공개</text>
 </svg>
-<svg class="diagram-svg-mobile" viewBox="0 0 350 472" role="img" aria-label="암호 취약점 발견에서 공개와 전환 시한까지 3개 주체별 타임라인 (모바일)" xmlns="http://www.w3.org/2000/svg">
+<svg class="diagram-svg-mobile" viewBox="0 0 350 518" role="img" aria-label="암호 취약점 발견에서 공개와 전환 시한까지 3단계 정보 시차 도식 (모바일)" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <marker id="arr-acc-m" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--accent)"/></marker>
     <marker id="arr-ink-m" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--ink-2)"/></marker>
   </defs>
-  <rect width="350" height="472" fill="var(--bg-2)"/>
-  <text x="16" y="30" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--ink)">암호 취약점, 누가 언제 알았나</text>
-  <line x1="16" y1="42" x2="334" y2="42" stroke="var(--rule)" stroke-width="1"/>
-  <rect x="16" y="54" width="318" height="114" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
-  <text x="28" y="80" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--accent)">1. 미 AI 연구소 (10월, 11월 발견)</text>
-  <text x="28" y="106" font-family="var(--sans)" font-size="14.5" fill="var(--ink)">Anthropic 10월 ECC 약점 발견, OpenAI 재현</text>
-  <text x="28" y="130" font-family="var(--sans)" font-size="14.5" fill="var(--ink)">12/5 성명: 방법 비공개, 2027 상반기 전환</text>
-  <text x="28" y="154" font-family="var(--sans)" font-size="14.5" fill="var(--ink-2)">→ 미국 정보기관에 우선 보고</text>
-  <line x1="175" y1="168" x2="175" y2="192" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arr-acc-m)"/>
-  <rect x="16" y="198" width="318" height="106" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
-  <text x="28" y="224" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--ink)">2. 미국 정부 (선제 통보 및 경보)</text>
-  <text x="28" y="250" font-family="var(--sans)" font-size="14.5" fill="var(--ink-2)">12/2 NSA, CISA 국가안보망 즉각 전환 권고</text>
-  <text x="28" y="274" font-family="var(--sans)" font-size="14.5" fill="var(--ink-2)">12/6 NSA 암호 연구 보안 인가와 열람 검토</text>
-  <text x="28" y="294" font-family="var(--sans)" font-size="14.5" fill="var(--ink-2)">연방 핵심 자산 전환 시한 2030년 말(EO 14412)</text>
-  <line x1="175" y1="304" x2="175" y2="328" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#arr-ink-m)"/>
-  <rect x="16" y="334" width="318" height="118" rx="2" fill="var(--bg)" stroke="var(--ink-2)" stroke-width="1" stroke-dasharray="3,3"/>
-  <text x="28" y="360" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--ink)">3. 공개와 제3국 (사후 인지)</text>
-  <text x="28" y="386" font-family="var(--sans)" font-size="14.5" fill="var(--ink-2)">11월 한국 국정원 목표 2031년 조정(경보 전)</text>
-  <text x="28" y="410" font-family="var(--sans)" font-size="14.5" fill="var(--ink-2)">12/2 공개 성명과 12/8 NYT 보도로 뒤늦게 인지</text>
-  <text x="28" y="434" font-family="var(--sans)" font-size="14.5" fill="var(--ink-2)">구체적 약점과 공격 방법은 여전히 비공개</text>
+  <rect width="350" height="518" fill="var(--bg-2)"/>
+  <text x="16" y="32" font-family="var(--sans)" font-size="16" font-weight="700" fill="var(--ink)">암호 취약점, 누가 언제 알았나</text>
+  <rect x="16" y="48" width="318" height="132" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="28" y="76" font-family="var(--sans)" font-size="15.5" font-weight="700" fill="var(--accent)">1. 미 AI 연구소 (10월, 11월)</text>
+  <text x="28" y="104" font-family="var(--sans)" font-size="15.5" fill="var(--ink)">Anthropic ECC 발견, OpenAI 재현</text>
+  <text x="28" y="130" font-family="var(--sans)" font-size="15.5" fill="var(--ink)">12/5 방법 비공개, 2027 상반기 전환</text>
+  <text x="28" y="156" font-family="var(--sans)" font-size="15.5" fill="var(--ink-2)">미국 정보기관에 우선 보고</text>
+  <line x1="175" y1="180" x2="175" y2="204" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arr-acc-m)"/>
+  <rect x="16" y="210" width="318" height="132" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
+  <text x="28" y="238" font-family="var(--sans)" font-size="15.5" font-weight="700" fill="var(--ink)">2. 미국 정부 (선제 통보)</text>
+  <text x="28" y="266" font-family="var(--sans)" font-size="15.5" fill="var(--ink-2)">12/2 NSA 국가안보망 즉각 전환 권고</text>
+  <text x="28" y="292" font-family="var(--sans)" font-size="15.5" fill="var(--ink-2)">12/6 암호 연구 보안 인가 검토</text>
+  <text x="28" y="318" font-family="var(--sans)" font-size="15.5" fill="var(--ink-2)">연방 전환 시한 2030년 말(EO 14412)</text>
+  <line x1="175" y1="342" x2="175" y2="366" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#arr-ink-m)"/>
+  <rect x="16" y="372" width="318" height="132" rx="2" fill="var(--bg)" stroke="var(--ink-2)" stroke-width="1" stroke-dasharray="3,3"/>
+  <text x="28" y="400" font-family="var(--sans)" font-size="15.5" font-weight="700" fill="var(--ink)">3. 공개와 제3국 (사후 인지)</text>
+  <text x="28" y="428" font-family="var(--sans)" font-size="15.5" fill="var(--ink-2)">11월 한국 국정원 목표 2031년 조정</text>
+  <text x="28" y="454" font-family="var(--sans)" font-size="15.5" fill="var(--ink-2)">12/2 성명과 12/8 NYT 보도로 인지</text>
+  <text x="28" y="480" font-family="var(--sans)" font-size="15.5" fill="var(--ink-2)">구체적 약점과 방법은 미공개</text>
 </svg>
-<figcaption style="margin-top: 0.65rem; font-size: 0.85rem; color: var(--ink-2); text-align: center; line-height: 1.5;">2026년 10월 타원곡선 암호(ECC) 약점 발견부터 12월 공개까지의 정보 시차와 전환 시한 대비.</figcaption>
+<figcaption>2026년 10월 타원곡선 암호(ECC) 약점 발견부터 12월 공개까지의 정보 시차와 전환 시한 대비.</figcaption>
 </figure>
 
 패치가 나오기 전에 공개하면 공격자에게 먼저 알려 주는 셈이니 처음에는 비공개로 둘 수밖에 없습니다. 문제는 그사이 누구에게 먼저 알렸느냐입니다. 미국 연구소가 10월에 발견한 약점은 미국 정보기관에만 먼저 보고됐습니다. OpenAI와 Anthropic은 발견 방법과 세부 시점을 공개하지 않은 채, 자사 시스템의 전환 시한을 수년 뒤에서 **2027년 상반기**로 앞당겼습니다.[^joint-crypto] 12월 6일 로이터 보도에 따르면 NSA는 앞으로 주요 암호 해독 연구를 가장 먼저 보고받고 연구 인력에게 미국 보안 인가를 요구하는 방안을 검토했습니다. 미국 연구소에서 일하는 비미국인 암호학자가, 자신이 한 연구가 기밀로 지정돼 접근하지 못하게 될 수 있다는 우려도 나왔습니다.[^reuters-nsa] 보안 전문가 크리스토퍼 소고이안은 NSA가 암호 연구를 독점하면 모두의 보안이 더 약해진다고 비판했습니다.[^nyt-ecc][^reuters-nsa] 한국 국가정보원은 11월에 공공과 핵심 인프라 전환 목표를 2035년에서 **2031년**으로 4년 앞당겼지만, 12월 경보가 나오기 전의 정보로 정한 시한입니다.[^cisa-nsa][^eo14412][^korea-hack]
