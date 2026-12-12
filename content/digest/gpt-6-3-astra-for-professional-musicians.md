@@ -134,7 +134,7 @@ Astra의 오디오 이해 범위는 넓다. 믹스된 음원에서 개별 악기
 
 ## 출처
 
-Michael Wall (`@sound4movement`), 「gpt-6.3 astra for professional musicians」, 2026년 12월 11일 (X Article)
+Michael Wall (`@sound4movement`), 「gpt&#8209;6.3 astra for professional musicians」, 2026년 12월 11일 (X Article)
 
 - 원문: <https://x.com/sound4movement/status/2131466762399162531>
 - 관련 곡 「Lucky」 (Remote Works): <https://soundformovement.bandcamp.com/track/lucky-2>
