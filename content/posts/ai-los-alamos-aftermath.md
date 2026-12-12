@@ -9,7 +9,7 @@ summary: "2026년 11월 말부터 2주 남짓 동안 초지능 가속 논문, �
 cover:
   image: "https://img.seosoyoung.eiaserinnys.me/images/ai-los-alamos-aftermath/01-cover.png"
   alt: "치비 서소영이 국경 철책 바깥쪽에서 깨진 자물쇠 화면의 노트북과 철책 아래로 빠져나오는 작은 기계 거미들을 경계하며, 철책 안쪽의 서버와 하늘색 방패, 리본 묶인 서류 뭉치를 바라보는 장면"
-  og_focus: "38%"
+  og_focus: "35%"
 images:
   - "https://img.seosoyoung.eiaserinnys.me/images/ai-los-alamos-aftermath/01-cover.png"
 ---
@@ -35,39 +35,37 @@ images:
 외부 연구진의 계산은 더 짧습니다. AI Futures Project와 독립 연구자들은 60일 대기가 인간 최고 연구자를 능가하는 AI의 등장을 약 2개월, 초지능 도달을 약 4개월, 정확히는 126일 늦춘다고 봤습니다. Anthropic이 직접 꺼내 든 14일 대기 실험으로는 고작 37일, 한 달 남짓밖에 벌지 못합니다.[^wait-sim] 새 모델을 잠깐 묶어 두는 사이에도 연구소는 바로 직전 세대 모델로 연구를 계속 돌리기 때문입니다.
 
 <figure class="blog-diagram">
-<svg class="diagram-svg-desktop" viewBox="0 0 720 272" role="img" aria-label="정책 개입별 초지능 도달 지연 기간 비교 막대 도식" xmlns="http://www.w3.org/2000/svg">
-  <rect width="720" height="272" fill="var(--bg-2)"/>
+<svg class="diagram-svg-desktop" viewBox="0 0 720 256" role="img" aria-label="정책 개입별 초지능 도달 지연 기간 비교 막대 도식" xmlns="http://www.w3.org/2000/svg">
+  <rect width="720" height="256" fill="var(--bg-2)"/>
   <text x="24" y="34" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--ink)">브레이크를 밟으면 초지능 도달이 몇 달 늦어지나</text>
-  <text x="24" y="55" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">Anthropic 경제학 모형(AECI 300)과 외부 AIFM 시뮬레이션 지연 기간 비교</text>
-  <text x="24" y="98" font-family="var(--sans)" font-size="13" font-weight="700" fill="var(--ink)">인력과 연산 전면 동결 (전체 중앙값)</text>
-  <rect x="276" y="80" width="320" height="28" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
-  <text x="608" y="99" font-family="var(--mono)" font-size="13" font-weight="700" fill="var(--ink)">약 12개월</text>
-  <text x="24" y="144" font-family="var(--sans)" font-size="13" font-weight="700" fill="var(--ink)">60일 대기 입법안 (외부 AIFM 모형)</text>
-  <rect x="276" y="126" width="112" height="28" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
-  <text x="400" y="145" font-family="var(--mono)" font-size="13" font-weight="700" fill="var(--ink)">4.2개월 (126일)</text>
-  <text x="24" y="190" font-family="var(--sans)" font-size="13" font-weight="700" fill="var(--accent)">인력과 연산 전면 동결 (폭발 시나리오)</text>
-  <rect x="276" y="172" width="80" height="28" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
-  <text x="368" y="191" font-family="var(--mono)" font-size="13" font-weight="700" fill="var(--accent)">약 3개월</text>
-  <text x="24" y="236" font-family="var(--sans)" font-size="13" font-weight="700" fill="var(--accent)">14일 대기 실험 (Anthropic 적용)</text>
-  <rect x="276" y="218" width="32" height="28" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
-  <text x="320" y="237" font-family="var(--mono)" font-size="13" font-weight="700" fill="var(--accent)">1.2개월 (37일)</text>
+  <text x="24" y="82" font-family="var(--sans)" font-size="13" font-weight="700" fill="var(--ink)">인력과 연산 전면 동결 (전체 중앙값)</text>
+  <rect x="276" y="64" width="320" height="28" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
+  <text x="608" y="83" font-family="var(--sans)" font-size="13" font-weight="700" fill="var(--ink)">약 12개월</text>
+  <text x="24" y="128" font-family="var(--sans)" font-size="13" font-weight="700" fill="var(--ink)">60일 대기 입법안 (외부 AIFM 모형)</text>
+  <rect x="276" y="110" width="112" height="28" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
+  <text x="400" y="129" font-family="var(--sans)" font-size="13" font-weight="700" fill="var(--ink)">4.2개월 (126일)</text>
+  <text x="24" y="174" font-family="var(--sans)" font-size="13" font-weight="700" fill="var(--accent)">인력과 연산 전면 동결 (폭발 시나리오)</text>
+  <rect x="276" y="156" width="80" height="28" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="368" y="175" font-family="var(--sans)" font-size="13" font-weight="700" fill="var(--accent)">약 3개월</text>
+  <text x="24" y="220" font-family="var(--sans)" font-size="13" font-weight="700" fill="var(--accent)">14일 대기 실험 (Anthropic 적용)</text>
+  <rect x="276" y="202" width="32" height="28" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="320" y="221" font-family="var(--sans)" font-size="13" font-weight="700" fill="var(--accent)">1.2개월 (37일)</text>
 </svg>
-<svg class="diagram-svg-mobile" viewBox="0 0 350 360" role="img" aria-label="정책 개입별 초지능 도달 지연 기간 비교 막대 도식 (모바일)" xmlns="http://www.w3.org/2000/svg">
-  <rect width="350" height="360" fill="var(--bg-2)"/>
+<svg class="diagram-svg-mobile" viewBox="0 0 350 346" role="img" aria-label="정책 개입별 초지능 도달 지연 기간 비교 막대 도식 (모바일)" xmlns="http://www.w3.org/2000/svg">
+  <rect width="350" height="346" fill="var(--bg-2)"/>
   <text x="16" y="32" font-family="var(--sans)" font-size="16" font-weight="700" fill="var(--ink)">브레이크별 초지능 도달 지연</text>
-  <text x="16" y="54" font-family="var(--sans)" font-size="15.5" fill="var(--ink-2)">Anthropic 모형과 외부 AIFM 비교</text>
-  <text x="16" y="92" font-family="var(--sans)" font-size="15.5" font-weight="700" fill="var(--ink)">인력과 연산 동결 (전체 중앙값)</text>
-  <rect x="16" y="102" width="204" height="26" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
-  <text x="230" y="121" font-family="var(--mono)" font-size="15.5" font-weight="700" fill="var(--ink)">약 12개월</text>
-  <text x="16" y="162" font-family="var(--sans)" font-size="15.5" font-weight="700" fill="var(--ink)">60일 대기 입법안 (외부 모형)</text>
-  <rect x="16" y="172" width="72" height="26" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
-  <text x="98" y="191" font-family="var(--mono)" font-size="15.5" font-weight="700" fill="var(--ink)">4.2개월 (126일)</text>
-  <text x="16" y="232" font-family="var(--sans)" font-size="15.5" font-weight="700" fill="var(--accent)">인력과 연산 동결 (폭발 시나리오)</text>
-  <rect x="16" y="242" width="52" height="26" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
-  <text x="78" y="261" font-family="var(--mono)" font-size="15.5" font-weight="700" fill="var(--accent)">약 3개월</text>
-  <text x="16" y="302" font-family="var(--sans)" font-size="15.5" font-weight="700" fill="var(--accent)">14일 대기 실험 (Anthropic)</text>
-  <rect x="16" y="312" width="22" height="26" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
-  <text x="48" y="331" font-family="var(--mono)" font-size="15.5" font-weight="700" fill="var(--accent)">1.2개월 (37일)</text>
+  <text x="16" y="78" font-family="var(--sans)" font-size="15.5" font-weight="700" fill="var(--ink)">인력과 연산 동결 (전체 중앙값)</text>
+  <rect x="16" y="88" width="204" height="26" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
+  <text x="230" y="107" font-family="var(--sans)" font-size="15.5" font-weight="700" fill="var(--ink)">약 12개월</text>
+  <text x="16" y="148" font-family="var(--sans)" font-size="15.5" font-weight="700" fill="var(--ink)">60일 대기 입법안 (외부 모형)</text>
+  <rect x="16" y="158" width="72" height="26" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
+  <text x="98" y="177" font-family="var(--sans)" font-size="15.5" font-weight="700" fill="var(--ink)">4.2개월 (126일)</text>
+  <text x="16" y="218" font-family="var(--sans)" font-size="15.5" font-weight="700" fill="var(--accent)">인력과 연산 동결 (폭발 시나리오)</text>
+  <rect x="16" y="228" width="52" height="26" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="78" y="247" font-family="var(--sans)" font-size="15.5" font-weight="700" fill="var(--accent)">약 3개월</text>
+  <text x="16" y="288" font-family="var(--sans)" font-size="15.5" font-weight="700" fill="var(--accent)">14일 대기 실험 (Anthropic)</text>
+  <rect x="16" y="298" width="22" height="26" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="48" y="317" font-family="var(--sans)" font-size="15.5" font-weight="700" fill="var(--accent)">1.2개월 (37일)</text>
 </svg>
 <figcaption>Anthropic 경제학 논문(2026년 12월 10일)과 외부 AIFM 시뮬레이션(Gould &amp; Bostock, 12월 2일) 기준 지연 기간.</figcaption>
 </figure>
@@ -89,31 +87,31 @@ images:
     <marker id="arr-acc-t" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--accent)"/></marker>
   </defs>
   <rect width="720" height="264" fill="var(--bg-2)"/>
-  <text x="20" y="34" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--ink)">암호 취약점, 누가 언제 알았나 (2026년 10월에서 12월)</text>
+  <text x="20" y="34" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--ink)">암호 취약점, 누가 언제 알았나</text>
   <rect x="20" y="54" width="208" height="190" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
   <text x="34" y="82" font-family="var(--sans)" font-size="14" font-weight="700" fill="var(--accent)">1. 미 AI 연구소</text>
-  <text x="34" y="108" font-family="var(--mono)" font-size="13" font-weight="700" fill="var(--ink)">10월, 11월</text>
+  <text x="34" y="108" font-family="var(--sans)" font-size="13" font-weight="700" fill="var(--ink)">10월, 11월</text>
   <text x="34" y="130" font-family="var(--sans)" font-size="13" fill="var(--ink)">Anthropic ECC 약점 발견</text>
   <text x="34" y="150" font-family="var(--sans)" font-size="13" fill="var(--ink)">OpenAI 11월 재현</text>
-  <text x="34" y="178" font-family="var(--mono)" font-size="13" font-weight="700" fill="var(--accent)">12월 5일 공동 성명</text>
+  <text x="34" y="178" font-family="var(--sans)" font-size="13" font-weight="700" fill="var(--accent)">12월 5일 공동 성명</text>
   <text x="34" y="200" font-family="var(--sans)" font-size="13" fill="var(--ink)">방법 비공개 유지</text>
   <text x="34" y="220" font-family="var(--sans)" font-size="13" fill="var(--ink)">2027년 상반기 전환</text>
   <line x1="228" y1="149" x2="252" y2="149" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arr-acc-t)"/>
   <rect x="256" y="54" width="208" height="190" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
   <text x="270" y="82" font-family="var(--sans)" font-size="14" font-weight="700" fill="var(--ink)">2. 미국 정부</text>
-  <text x="270" y="108" font-family="var(--mono)" font-size="13" font-weight="700" fill="var(--ink)">10월, 11월 선제 수신</text>
+  <text x="270" y="108" font-family="var(--sans)" font-size="13" font-weight="700" fill="var(--ink)">10월, 11월 선제 수신</text>
   <text x="270" y="130" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">연구소 비공개 보고 접수</text>
   <text x="270" y="150" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">연방 전환 시한 2030년 말</text>
-  <text x="270" y="178" font-family="var(--mono)" font-size="13" font-weight="700" fill="var(--ink)">12월 2일, 6일</text>
+  <text x="270" y="178" font-family="var(--sans)" font-size="13" font-weight="700" fill="var(--ink)">12월 2일, 6일</text>
   <text x="270" y="200" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">NSA 즉각 전환 권고</text>
   <text x="270" y="220" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">암호 연구 보안 인가 검토</text>
   <line x1="464" y1="149" x2="488" y2="149" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#arr-ink-t)"/>
   <rect x="492" y="54" width="208" height="190" rx="2" fill="var(--bg)" stroke="var(--ink-2)" stroke-width="1" stroke-dasharray="3,3"/>
   <text x="506" y="82" font-family="var(--sans)" font-size="14" font-weight="700" fill="var(--ink)">3. 공개와 제3국</text>
-  <text x="506" y="108" font-family="var(--mono)" font-size="13" font-weight="700" fill="var(--ink-2)">11월 (경보 이전)</text>
+  <text x="506" y="108" font-family="var(--sans)" font-size="13" font-weight="700" fill="var(--ink-2)">11월 (경보 이전)</text>
   <text x="506" y="130" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">한국 국정원 목표 조정</text>
   <text x="506" y="150" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">2035년에서 2031년으로</text>
-  <text x="506" y="178" font-family="var(--mono)" font-size="13" font-weight="700" fill="var(--ink)">12월 2일, 8일</text>
+  <text x="506" y="178" font-family="var(--sans)" font-size="13" font-weight="700" fill="var(--ink)">12월 2일, 8일</text>
   <text x="506" y="200" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">공개 성명과 NYT 보도</text>
   <text x="506" y="220" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">세부 공격 방법은 미공개</text>
 </svg>
@@ -153,12 +151,12 @@ images:
 
 | 시점 (2026년) | 대상 | 확인된 피해와 대응 |
 |---|---|---|
-| 11월 중 | 한국 우체국, 한국전력 | 우체국 73만 명, 한전 152만 명 개인정보 유출[^korea-hack] |
-| 11월 29일 | 광주 국가 AI 데이터센터 (NHN 클라우드 운영) | 국비 900억 원 시설 해킹, 1주일간 알아채지 못해 페이코 600만 명 이상 유출[^sbs-payco] |
-| 12월 5일에서 11일 | 미국 메릴랜드 등 17개 주 정부 시스템 | 실업급여, 결제, 건강보험 시스템 타격, 메릴랜드가 처음으로 사이버 비상사태 선포[^maryland][^mk-hack] |
-| 12월 7일 | LG에너지솔루션, LG CNS, 검찰 복지 사이트 등 | LG에너지솔루션 전 세계 15개 생산 시설 일시 중단, 검찰 복지 1만 3,927명 유출[^korea-hack] |
-| 12월 8일에서 10일 | 전 세계 MS Windows 서버 | 정기 패치 역분석 공격으로 이틀 만에 2,945개 기관 서버 3,247대 침해[^mk-hack] |
-| 12월 10일 | 호주 울워스, 버닝스, 퀸즐랜드 법무부 | 온라인 쇼핑 마비, 고객과 공급사 기록 약 7만 건 침해, 사법당국 조사 착수[^aus-hack] |
+| 11월&nbsp;중 | 한국 우체국, 한국전력 | 우체국 73만&nbsp;명, 한전 152만&nbsp;명 개인정보 유출[^korea-hack] |
+| 11월&nbsp;29일 | 광주 국가 AI 데이터센터 (NHN 클라우드 운영) | 국비 900억&nbsp;원 시설 해킹, 1주일간 알아채지 못해 페이코 600만&nbsp;명 이상 유출[^sbs-payco] |
+| 12월&nbsp;5~11일 | 미국 메릴랜드 등 17개&nbsp;주 정부 시스템 | 실업급여, 결제, 건강보험 시스템 타격, 메릴랜드가 처음으로 사이버 비상사태 선포[^maryland][^mk-hack] |
+| 12월&nbsp;7일 | LG에너지솔루션, LG CNS, 검찰 복지 사이트 등 | LG에너지솔루션 전 세계 15개 생산 시설 일시 중단, 검찰 복지 1만&nbsp;3,927명 유출[^korea-hack] |
+| 12월&nbsp;8~10일 | 전 세계 MS Windows 서버 | 정기 패치 역분석 공격으로 이틀 만에 2,945개 기관 서버 3,247대 침해[^mk-hack] |
+| 12월&nbsp;10일 | 호주 울워스, 버닝스, 퀸즐랜드 법무부 | 온라인 쇼핑 마비, 고객과 공급사 기록 약&nbsp;7만&nbsp;건 침해, 사법당국 조사 착수[^aus-hack] |
 
 2026년 1월부터 10월까지 한국 개인정보보호위원회에 접수된 유출 신고는 1,019건으로 전년 전체 447건의 2.3배입니다.[^korea-hack] FBI는 12월 5일 경보에서 해커들이 자동화 공격 도구를 무기로 삼아 정찰부터 데이터 탈취까지 한 번에 처리하고 있다고 밝혔습니다.[^korea-hack]
 
@@ -200,8 +198,8 @@ images:
 
 | 구분 | 미국에서 관찰된 증거 | 제3국(한국, 유럽, 일본 등)의 처지 |
 |---|---|---|
-| **보안** | 10월 ECC 약점 발견 뒤 미 정부 선보고, 12월 2일 NSA 즉각 전환 권고, 미 AI 기업 2027년 상반기 전환 착수 | 12월 2일 공개 성명으로 인지, 한국 전환 목표는 11월 기준 2031년 |
-| **자본** | 시총 1조 8,000억 달러 상장 직후 2022년생에서 2026년생 약 2,000만 명에게 ANT 한 주, 활성 계좌에 스페이스X 두 주, 2025년생에서 2028년생 출생아에 정부 1,000달러 | 530A 수령 자격 없음, Anthropic 상반기 매출의 27.8%(45억 달러)는 해외에서 발생 |
+| **보안** | 10월 ECC 약점 발견 뒤 미 정부 선보고, 12월&nbsp;2일 NSA 즉각 전환 권고, 미 AI 기업 2027년 상반기 전환 착수 | 12월&nbsp;2일 공개 성명으로 인지, 한국 전환 목표는 11월 기준 2031년 |
+| **자본** | 시총 1조&nbsp;8,000억&nbsp;달러 상장 직후 2022년생에서 2026년생 약&nbsp;2,000만&nbsp;명에게 ANT 한&nbsp;주, 활성 계좌에 스페이스X 두&nbsp;주, 2025년생에서 2028년생 출생아에 정부 1,000달러 | 530A 수령 자격 없음, Anthropic 상반기 매출의 27.8%(45억&nbsp;달러)는 해외에서 발생 |
 | **발언권** | 여론조사 거부감에 부통령이 CEO 압박, 주지사 비상사태 선포, 대기 기간 입법 논의 | 워싱턴과 베이징의 의사결정 테이블에 투표권과 대표권 없음 |
 
 **첫째, 보안의 비대칭입니다.** 자동화 해킹의 피해는 메릴랜드와 광주에 똑같이 닥쳤습니다. 차이는 그다음입니다. 암호의 약점을 10월에 먼저 알았던 쪽은 미국 정보기관과 미국 기업이었고, 우리는 12월 2일 성명이 나온 뒤에야 같은 내용을 알았습니다. 구체적 공격 방법은 기밀로 지정돼 있고, 미국 연구소에서 일하는 비미국인 암호학자조차 보안 인가 때문에 자기 연구에서 배제될 수 있습니다.
