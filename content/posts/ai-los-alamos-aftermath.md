@@ -52,8 +52,8 @@ images:
   <rect x="276" y="218" width="32" height="28" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
   <text x="320" y="237" font-family="var(--mono)" font-size="13" font-weight="700" fill="var(--accent)">1.2개월 (37일)</text>
 </svg>
-<svg class="diagram-svg-mobile" viewBox="0 0 350 384" role="img" aria-label="정책 개입별 초지능 도달 지연 기간 비교 막대 도식 (모바일)" xmlns="http://www.w3.org/2000/svg">
-  <rect width="350" height="384" fill="var(--bg-2)"/>
+<svg class="diagram-svg-mobile" viewBox="0 0 350 360" role="img" aria-label="정책 개입별 초지능 도달 지연 기간 비교 막대 도식 (모바일)" xmlns="http://www.w3.org/2000/svg">
+  <rect width="350" height="360" fill="var(--bg-2)"/>
   <text x="16" y="32" font-family="var(--sans)" font-size="16" font-weight="700" fill="var(--ink)">브레이크별 초지능 도달 지연</text>
   <text x="16" y="54" font-family="var(--sans)" font-size="15.5" fill="var(--ink-2)">Anthropic 모형과 외부 AIFM 비교</text>
   <text x="16" y="92" font-family="var(--sans)" font-size="15.5" font-weight="700" fill="var(--ink)">인력과 연산 동결 (전체 중앙값)</text>
@@ -125,22 +125,22 @@ images:
   <rect width="350" height="518" fill="var(--bg-2)"/>
   <text x="16" y="32" font-family="var(--sans)" font-size="16" font-weight="700" fill="var(--ink)">암호 취약점, 누가 언제 알았나</text>
   <rect x="16" y="48" width="318" height="132" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
-  <text x="28" y="76" font-family="var(--sans)" font-size="15.5" font-weight="700" fill="var(--accent)">1. 미 AI 연구소 (10월, 11월)</text>
-  <text x="28" y="104" font-family="var(--sans)" font-size="15.5" fill="var(--ink)">Anthropic ECC 발견, OpenAI 재현</text>
-  <text x="28" y="130" font-family="var(--sans)" font-size="15.5" fill="var(--ink)">12/5 방법 비공개, 2027 상반기 전환</text>
-  <text x="28" y="156" font-family="var(--sans)" font-size="15.5" fill="var(--ink-2)">미국 정보기관에 우선 보고</text>
+  <text x="28" y="79" font-family="var(--sans)" font-size="15.5" font-weight="700" fill="var(--accent)">1. 미 AI 연구소 (10월, 11월)</text>
+  <text x="28" y="107" font-family="var(--sans)" font-size="15.5" fill="var(--ink)">Anthropic ECC 발견, OpenAI 재현</text>
+  <text x="28" y="133" font-family="var(--sans)" font-size="15.5" fill="var(--ink)">12/5 방법 비공개, 2027 상반기 전환</text>
+  <text x="28" y="159" font-family="var(--sans)" font-size="15.5" fill="var(--ink-2)">미국 정보기관에 우선 보고</text>
   <line x1="175" y1="180" x2="175" y2="204" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arr-acc-m)"/>
   <rect x="16" y="210" width="318" height="132" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
-  <text x="28" y="238" font-family="var(--sans)" font-size="15.5" font-weight="700" fill="var(--ink)">2. 미국 정부 (선제 통보)</text>
-  <text x="28" y="266" font-family="var(--sans)" font-size="15.5" fill="var(--ink-2)">12/2 NSA 국가안보망 즉각 전환 권고</text>
-  <text x="28" y="292" font-family="var(--sans)" font-size="15.5" fill="var(--ink-2)">12/6 암호 연구 보안 인가 검토</text>
-  <text x="28" y="318" font-family="var(--sans)" font-size="15.5" fill="var(--ink-2)">연방 전환 시한 2030년 말(EO 14412)</text>
+  <text x="28" y="241" font-family="var(--sans)" font-size="15.5" font-weight="700" fill="var(--ink)">2. 미국 정부 (선제 통보)</text>
+  <text x="28" y="269" font-family="var(--sans)" font-size="15.5" fill="var(--ink-2)">12/2 NSA 국가안보망 즉각 전환 권고</text>
+  <text x="28" y="295" font-family="var(--sans)" font-size="15.5" fill="var(--ink-2)">12/6 암호 연구 보안 인가 검토</text>
+  <text x="28" y="321" font-family="var(--sans)" font-size="15.5" fill="var(--ink-2)">연방 전환 시한 2030년 말(EO 14412)</text>
   <line x1="175" y1="342" x2="175" y2="366" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#arr-ink-m)"/>
   <rect x="16" y="372" width="318" height="132" rx="2" fill="var(--bg)" stroke="var(--ink-2)" stroke-width="1" stroke-dasharray="3,3"/>
-  <text x="28" y="400" font-family="var(--sans)" font-size="15.5" font-weight="700" fill="var(--ink)">3. 공개와 제3국 (사후 인지)</text>
-  <text x="28" y="428" font-family="var(--sans)" font-size="15.5" fill="var(--ink-2)">11월 한국 국정원 목표 2031년 조정</text>
-  <text x="28" y="454" font-family="var(--sans)" font-size="15.5" fill="var(--ink-2)">12/2 성명과 12/8 NYT 보도로 인지</text>
-  <text x="28" y="480" font-family="var(--sans)" font-size="15.5" fill="var(--ink-2)">구체적 약점과 방법은 미공개</text>
+  <text x="28" y="403" font-family="var(--sans)" font-size="15.5" font-weight="700" fill="var(--ink)">3. 공개와 제3국 (사후 인지)</text>
+  <text x="28" y="431" font-family="var(--sans)" font-size="15.5" fill="var(--ink-2)">11월 한국 국정원 목표 2031년 조정</text>
+  <text x="28" y="457" font-family="var(--sans)" font-size="15.5" fill="var(--ink-2)">12/2 성명과 12/8 NYT 보도로 인지</text>
+  <text x="28" y="483" font-family="var(--sans)" font-size="15.5" fill="var(--ink-2)">구체적 약점과 방법은 미공개</text>
 </svg>
 <figcaption>2026년 10월 타원곡선 암호(ECC) 약점 발견부터 12월 공개까지의 정보 시차와 전환 시한 대비.</figcaption>
 </figure>
@@ -200,9 +200,9 @@ images:
 
 | 구분 | 미국에서 관찰된 증거 | 제3국(한국, 유럽, 일본 등)의 처지 |
 |---|---|---|
-| **보안 (누가 먼저 알았나)** | 10월 ECC 약점 발견 뒤 미 정부 선보고, 12월 2일 NSA 즉각 전환 권고, 미 AI 기업 2027년 상반기 전환 착수 | 12월 2일 공개 성명으로 인지, 한국 전환 목표는 11월 기준 2031년 |
-| **자본 (누가 수익을 받나)** | 시총 1조 8,000억 달러 상장 직후 2022년생에서 2026년생 약 2,000만 명에게 ANT 한 주, 활성 계좌에 스페이스X 두 주, 2025년생에서 2028년생 출생아에 정부 1,000달러 | 530A 수령 자격 없음, Anthropic 상반기 매출의 27.8%(45억 달러)는 해외에서 발생 |
-| **발언권 (누가 분배를 정하나)** | 여론조사 거부감에 부통령이 CEO 압박, 주지사 비상사태 선포, 대기 기간 입법 논의 | 워싱턴과 베이징의 의사결정 테이블에 투표권과 대표권 없음 |
+| **보안** | 10월 ECC 약점 발견 뒤 미 정부 선보고, 12월 2일 NSA 즉각 전환 권고, 미 AI 기업 2027년 상반기 전환 착수 | 12월 2일 공개 성명으로 인지, 한국 전환 목표는 11월 기준 2031년 |
+| **자본** | 시총 1조 8,000억 달러 상장 직후 2022년생에서 2026년생 약 2,000만 명에게 ANT 한 주, 활성 계좌에 스페이스X 두 주, 2025년생에서 2028년생 출생아에 정부 1,000달러 | 530A 수령 자격 없음, Anthropic 상반기 매출의 27.8%(45억 달러)는 해외에서 발생 |
+| **발언권** | 여론조사 거부감에 부통령이 CEO 압박, 주지사 비상사태 선포, 대기 기간 입법 논의 | 워싱턴과 베이징의 의사결정 테이블에 투표권과 대표권 없음 |
 
 **첫째, 보안의 비대칭입니다.** 자동화 해킹의 피해는 메릴랜드와 광주에 똑같이 닥쳤습니다. 차이는 그다음입니다. 암호의 약점을 10월에 먼저 알았던 쪽은 미국 정보기관과 미국 기업이었고, 우리는 12월 2일 성명이 나온 뒤에야 같은 내용을 알았습니다. 구체적 공격 방법은 기밀로 지정돼 있고, 미국 연구소에서 일하는 비미국인 암호학자조차 보안 인가 때문에 자기 연구에서 배제될 수 있습니다.
 
@@ -262,4 +262,3 @@ OpenAI는 2018년 헌장에 범용 인공지능이 '인류 전체'에 이익이 
 [^china-labs]: Anthropic은 2026년 2월 23일(TechCrunch)과 9월 위협 인텔리전스 보고서에서 DeepSeek, Moonshot AI 등 중국 최상위 연구소들의 모델 개발과 증류 시도를 지목했고, AI Futures Project(2026년 11월 11일)는 바이트댄스 등 중국 기업이 독자적인 연산 자원으로 수개월 내 최상위 모델을 추격할 수 있는 두 번째 극을 이룬다고 평가했다.
 [^anthropic-s1]: Anthropic, PBC SEC Form S-1 및 Form 424B4([SEC EDGAR](https://www.sec.gov/Archives/edgar/data/2130357/000162828026074944/anthropicpbc-424b4.htm))와 삼성증권 글로벌주식팀, 「앤스로픽(Anthropic): 마침내 공개된 S-1 서류 파헤치기」(2026년 10월 27일). 2026년 상반기 전체 매출 162.86억 달러 중 미국 매출 117.63억 달러(72.2%), 해외 매출 45.23억 달러(27.8%), 2분기 매출 115.6억 달러, 마이크로소프트(449억), 구글(1,145억), 아마존(1,100억), 브로드컴(1,612억 달러) 등 장기 인프라 약정 규모를 정리했다.
 [^openai-charter]: OpenAI, 「[OpenAI Charter](https://openai.com/charter/)」(2018년 4월 9일). "OpenAI's mission is to ensure that artificial general intelligence (AGI) [...] benefits all of humanity."
-[^chibi]: 커버와 본문 치비 서소영 삽화 2장은 「느낌적인 느낌을 숫자로 옮기는 일」의 치비 서소영 라인아트를 참조해 gpt-image-2.6-flare image-to-image로 생성했다.
