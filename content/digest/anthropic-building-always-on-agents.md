@@ -11,6 +11,7 @@ TocOpen: false
 cover:
   image: "https://img.seosoyoung.eiaserinnys.me/images/anthropic-building-always-on-agents/00-og.png"
   alt: "베이지색 바탕 중앙의 흰 말풍선 내부에 검은 파형 선이 그려진 Anthropic Building always-on agents 아티클 대표 일러스트"
+  og_focus: "56%"
 images:
   - "https://img.seosoyoung.eiaserinnys.me/images/anthropic-building-always-on-agents/00-og.png"
 ---
@@ -164,7 +165,7 @@ Anthropic은 자사의 **Claude Managed Agents**로 상시 에이전트를 만�
 Anthropic, William Hu (기여: Rodrigo Olivares, Michael Segner), 2026-11-13
 
 - 원문: <https://claude.com/ko/resources/articles/building-always-on-agents>
-- 치비 서소영 삽화 1장은 「느낌적인 느낌을 숫자로 옮기는 일」의 치비 서소영 라인아트를 참조해 gpt-image-2.6-flare로 따로 생성했다.
+- 치비 서소영 삽화 1장은 「느낌적인 느낌을 숫자로 옮기는 일」의 치비 서소영 라인아트를 참조해 `gpt-image-2.6-flare`로 따로 생성했다.
 
 [^core-loop]: Anthropic, [Building effective agents](https://www.anthropic.com/research/building-effective-agents).
 [^cost-bench]: Anthropic, [Optimizing for cost and intelligence](https://platform.claude.com/docs/ko/about-claude/models/optimizing-for-cost-and-intelligence).
