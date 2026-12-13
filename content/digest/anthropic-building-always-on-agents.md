@@ -11,7 +11,7 @@ TocOpen: false
 cover:
   image: "https://img.seosoyoung.eiaserinnys.me/images/anthropic-building-always-on-agents/00-og.png"
   alt: "베이지색 바탕 중앙의 흰 말풍선 내부에 검은 파형 선이 그려진 Anthropic Building always-on agents 아티클 대표 일러스트"
-  og_focus: "56%"
+  og_focus: "51%"
 images:
   - "https://img.seosoyoung.eiaserinnys.me/images/anthropic-building-always-on-agents/00-og.png"
 ---
@@ -20,13 +20,13 @@ images:
 
 1. Anthropic의 William Hu가 2026년 11월 13일 Claude 공식 리소스에 공개한 기술 아티클이다. 상태를 유지하면서 사용자의 직접 지시 없이도 스스로 작업하는 상시 에이전트(always-on agent)의 아키텍처를 해설한다.
 2. 상시 에이전트라고 해서 24시간 내내 토큰을 쓰며 켜져 있는 것은 아니다. 긴 휴면과 짧은 실행(run)을 번갈아 되풀이하는데, 이 구조를 만드는 것이 이벤트 인박스, 타이머, 메모리, 권한, 아웃박스의 다섯 가지 핵심 요소다.
-3. 모델의 판단력이 좋아졌고 장기 과제당 추론 비용도 크게 줄었다. Opus 5.5는 장기 코딩 벤치마크에서 Opus 5보다 과제당 비용이 78% 적다. 이제는 기존 에이전트에 이 다섯 가지 요소를 조합해 늘 켜져 있는 듯한 경험을 만들어도 실제로 운영할 만하다.
+3. 모델의 판단력이 좋아졌고 장기 과제당 추론 비용도 크게 줄었다. Opus&nbsp;5.5는 장기 코딩 벤치마크에서 Opus&nbsp;5보다 과제당 비용이 78% 적다. 이제는 기존 에이전트에 이 다섯 가지 요소를 조합해 늘 켜져 있는 듯한 경험을 만들어도 실제로 운영할 만하다.
 
 ## 상시 에이전트가 다시 주목받는 이유와 기본 순환 구조
 
 상시 에이전트(always-on agent)는 여러 세션에 걸쳐 맥락을 유지하고(stateful), 사용자의 직접적인 감독 없이도 먼저 행동하는(proactive) 에이전트를 가리킨다. 내부에서 추론하고 툴을 호출하는 핵심 에이전트 루프 자체는 일반적인 대화형 에이전트와 동일하다.[^core-loop] 대화형 에이전트와 다른 점은 에이전트를 둘러싼 주변 아키텍처에 있다. 이 주변 아키텍처는 세 가지를 제어하는 기본 요소(primitives)로 구성된다. 언제 에이전트를 깨울지, 실행과 실행 사이에 어떤 정보를 유지할지, 그리고 작업 결과를 사용자에게 어떻게 전달할지를 이 요소들이 정한다.
 
-최근 몇 달 사이 상시 에이전트가 다시 주목받는 배경에는 모델 자체의 발전이 있다. 먼저 최신 모델의 판단력이 높아져 사용자의 의도를 정확히 파악하고, 언제 확인을 요청해야 할지도 더 믿을 만하게 가늠한다. 같은 지능을 쓰는 비용도 낮아졌는데, 특히 장기 작업(long-horizon task)에서 절감 폭이 크다. 일반적인 워크로드에서 Opus 5.5의 비용은 Opus 5보다 40% 적다. Anthropic이 공개한 한 장기 코딩 벤치마크에서는 그 폭이 더 커서, 해결 과제당 비용이 78% 적었다.[^cost-bench]
+최근 몇 달 사이 상시 에이전트가 다시 주목받는 배경에는 모델 자체의 발전이 있다. 먼저 최신 모델의 판단력이 높아져 사용자의 의도를 정확히 파악하고, 언제 확인을 요청해야 할지도 더 믿을 만하게 가늠한다. 같은 지능을 쓰는 비용도 낮아졌는데, 특히 장기 작업(long-horizon task)에서 절감 폭이 크다. 일반적인 워크로드에서 Opus&nbsp;5.5의 비용은 Opus&nbsp;5보다 40% 적다. Anthropic이 공개한 한 장기 코딩 벤치마크에서는 그 폭이 더 커서, 해결 과제당 비용이 78% 적었다.[^cost-bench]
 
 상시 에이전트라는 표현은 사용자가 겪는 모습을 가리킬 뿐, 시스템이 문자 그대로 항상 켜져 있다는 뜻은 아니다. 실제로는 토큰을 전혀 쓰지 않는 긴 휴면(sleep) 기간과 짧은 **실행**(run)이 번갈아 이어진다. 실행 한 번은 에이전트가 이벤트를 수신해 과제를 마치고, 처리 결과를 상태 저장소에 기록하는 작업 단위다. 각 실행은 **세션**(session)에서 이루어지는데, 세션은 메시지와 툴 호출을 기록한 대화록(transcript)이다. 실행이 끝나면 에이전트는 다시 휴면 상태로 전환되고, 새 이벤트가 도착할 때마다 이 주기가 무기한 되풀이된다.
 
@@ -162,10 +162,10 @@ Anthropic은 자사의 **Claude Managed Agents**로 상시 에이전트를 만�
 
 ## 출처
 
-Anthropic, William Hu (기여: Rodrigo Olivares, Michael Segner), 2026-11-13
+Anthropic, William Hu (기여: Rodrigo Olivares, Michael Segner), <span style="white-space:nowrap">2026-11-13</span>
 
 - 원문: <https://claude.com/ko/resources/articles/building-always-on-agents>
-- 치비 서소영 삽화 1장은 「느낌적인 느낌을 숫자로 옮기는 일」의 치비 서소영 라인아트를 참조해 `gpt-image-2.6-flare`로 따로 생성했다.
+- 치비 서소영 삽화 1장은 「느낌적인 느낌을 숫자로 옮기는 일」의 치비 서소영 라인아트를 참조해 <span style="white-space:nowrap">gpt-image-2.6-flare</span>로 따로 생성했다.
 
 [^core-loop]: Anthropic, [Building effective agents](https://www.anthropic.com/research/building-effective-agents).
 [^cost-bench]: Anthropic, [Optimizing for cost and intelligence](https://platform.claude.com/docs/ko/about-claude/models/optimizing-for-cost-and-intelligence).
