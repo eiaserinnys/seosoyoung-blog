@@ -42,68 +42,71 @@ NCFM 연구진은 이 행렬 곱셈을 전자 대신 빛의 물리적 성질로 
   </defs>
   <rect width="720" height="278" fill="var(--bg-2)"/>
   <text x="20" y="28" font-family="var(--sans)" font-size="14" font-weight="700" fill="var(--ink)">하이브리드 광자 보조 프로세서의 연산 흐름</text>
-  <rect x="20" y="44" width="136" height="122" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
-  <text x="32" y="68" font-family="var(--sans)" font-size="13" font-weight="700" fill="var(--ink)">1. CPU / GPU</text>
-  <text x="32" y="92" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">제어 로직과</text>
-  <text x="32" y="112" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">메모리 관리</text>
-  <text x="32" y="138" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">행렬 입력 준비</text>
-  <rect x="176" y="44" width="114" height="122" rx="2" fill="var(--bg)" stroke="var(--ink-2)" stroke-width="1" stroke-dasharray="3,3"/>
-  <text x="188" y="68" font-family="var(--sans)" font-size="13" font-weight="700" fill="var(--ink)">2. 전기→광</text>
-  <text x="188" y="92" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">전기 신호를</text>
-  <text x="188" y="112" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">레이저 광파로</text>
-  <text x="188" y="138" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">변환 (E/O)</text>
-  <rect x="310" y="44" width="214" height="122" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
-  <text x="324" y="68" font-family="var(--sans)" font-size="13" font-weight="700" fill="var(--accent-ink)">3. 광자 보조 프로세서</text>
-  <text x="324" y="92" font-family="var(--sans)" font-size="13" fill="var(--ink)">레이저 빛이 조절식</text>
-  <text x="324" y="112" font-family="var(--sans)" font-size="13" fill="var(--ink)">위상 스크린들을 통과</text>
-  <text x="324" y="138" font-family="var(--sans)" font-size="13" font-weight="700" fill="var(--accent-ink)">병렬 행렬 곱셈 거의 즉시 수행</text>
-  <rect x="544" y="44" width="156" height="122" rx="2" fill="var(--bg)" stroke="var(--ink-2)" stroke-width="1" stroke-dasharray="3,3"/>
-  <text x="556" y="68" font-family="var(--sans)" font-size="13" font-weight="700" fill="var(--ink)">4. 광→전기 복귀</text>
-  <text x="556" y="92" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">광파 결과를 다시</text>
-  <text x="556" y="112" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">전기 신호로 변환</text>
-  <text x="556" y="138" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">CPU/GPU로 전달</text>
-  <line x1="156" y1="105" x2="172" y2="105" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#arr-ink)"/>
-  <line x1="290" y1="105" x2="306" y2="105" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arr-acc)"/>
-  <line x1="524" y1="105" x2="540" y2="105" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arr-acc)"/>
-  <rect x="20" y="184" width="332" height="76" rx="2" fill="var(--bg)" stroke="var(--rule)" stroke-width="1"/>
-  <text x="34" y="208" font-family="var(--sans)" font-size="13" font-weight="700" fill="var(--accent)">광학 구간의 강점</text>
-  <text x="34" y="230" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">빛의 전파 속도로 거의 즉시 연산</text>
-  <text x="34" y="248" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">대규모 병렬 처리와 낮은 개별 연산 에너지</text>
-  <rect x="368" y="184" width="332" height="76" rx="2" fill="var(--bg)" stroke="var(--rule)" stroke-width="1"/>
-  <text x="382" y="208" font-family="var(--sans)" font-size="13" font-weight="700" fill="var(--ink)">현실적 제약 (병목)</text>
-  <text x="382" y="230" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">아날로그 연산의 정밀도 한계와 오차 누적</text>
-  <text x="382" y="248" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">전기↔광 반복 변환이 에너지 이득을 줄일 수 있음</text>
+  <rect x="20" y="44" width="136" height="116" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
+  <text x="32" y="71" font-family="var(--sans)" font-size="13" font-weight="700" fill="var(--ink)">1. CPU / GPU</text>
+  <text x="32" y="95" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">제어 로직과</text>
+  <text x="32" y="115" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">메모리 관리</text>
+  <text x="32" y="139" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">행렬 입력 준비</text>
+  <rect x="176" y="44" width="114" height="116" rx="2" fill="var(--bg)" stroke="var(--ink-2)" stroke-width="1" stroke-dasharray="3,3"/>
+  <text x="188" y="71" font-family="var(--sans)" font-size="13" font-weight="700" fill="var(--ink)">2. 전기→광</text>
+  <text x="188" y="95" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">전기 신호를</text>
+  <text x="188" y="115" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">레이저 광파로</text>
+  <text x="188" y="139" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">변환 (E/O)</text>
+  <rect x="310" y="44" width="214" height="116" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="324" y="71" font-family="var(--sans)" font-size="13" font-weight="700" fill="var(--accent-ink)">3. 광자 보조 프로세서</text>
+  <text x="324" y="95" font-family="var(--sans)" font-size="13" fill="var(--ink)">레이저 빛이 조절식</text>
+  <text x="324" y="115" font-family="var(--sans)" font-size="13" fill="var(--ink)">위상 스크린들을 통과</text>
+  <text x="324" y="139" font-family="var(--sans)" font-size="13" font-weight="700" fill="var(--accent-ink)">병렬 행렬 곱셈 거의 즉시 수행</text>
+  <rect x="544" y="44" width="156" height="116" rx="2" fill="var(--bg)" stroke="var(--ink-2)" stroke-width="1" stroke-dasharray="3,3"/>
+  <text x="556" y="71" font-family="var(--sans)" font-size="13" font-weight="700" fill="var(--ink)">4. 광→전기 복귀</text>
+  <text x="556" y="95" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">광파 결과를 다시</text>
+  <text x="556" y="115" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">전기 신호로 변환</text>
+  <text x="556" y="139" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">CPU/GPU로 전달</text>
+  <line x1="156" y1="102" x2="172" y2="102" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#arr-ink)"/>
+  <line x1="290" y1="102" x2="306" y2="102" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arr-acc)"/>
+  <line x1="524" y1="102" x2="540" y2="102" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arr-acc)"/>
+  <rect x="20" y="176" width="332" height="86" rx="2" fill="var(--bg)" stroke="var(--rule)" stroke-width="1"/>
+  <text x="34" y="204" font-family="var(--sans)" font-size="13" font-weight="700" fill="var(--accent)">광학 구간의 강점</text>
+  <text x="34" y="225" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">빛의 전파 속도로 거의 즉시 연산</text>
+  <text x="34" y="245" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">대규모 병렬 처리와 낮은 개별 연산 에너지</text>
+  <rect x="368" y="176" width="332" height="86" rx="2" fill="var(--bg)" stroke="var(--rule)" stroke-width="1"/>
+  <text x="382" y="204" font-family="var(--sans)" font-size="13" font-weight="700" fill="var(--ink)">현실적 제약 (병목)</text>
+  <text x="382" y="225" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">아날로그 연산의 정밀도 한계와 오차 누적</text>
+  <text x="382" y="245" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">전기↔광 반복 변환이 에너지 이득을 줄일 수 있음</text>
 </svg>
-<svg class="diagram-svg-mobile" viewBox="0 0 350 536" role="img" aria-label="전자 프로세서와 광자 보조 프로세서가 결합된 하이브리드 연산 흐름과 제약 요약 (모바일)" xmlns="http://www.w3.org/2000/svg">
+<svg class="diagram-svg-mobile" viewBox="0 0 350 626" role="img" aria-label="전자 프로세서와 광자 보조 프로세서가 결합된 하이브리드 연산 흐름과 제약 요약 (모바일)" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <marker id="arr-ink-m" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--ink-2)"/></marker>
     <marker id="arr-acc-m" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--accent)"/></marker>
   </defs>
-  <rect width="350" height="536" fill="var(--bg-2)"/>
-  <text x="16" y="30" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--ink)">하이브리드 광자 보조 프로세서 흐름</text>
-  <rect x="16" y="46" width="318" height="72" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
-  <text x="30" y="72" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--ink)">1. 전자 CPU / GPU</text>
-  <text x="30" y="98" font-family="var(--sans)" font-size="14.5" fill="var(--ink-2)">제어 로직, 메모리 관리, 행렬 입력 준비</text>
-  <line x1="175" y1="118" x2="175" y2="134" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#arr-ink-m)"/>
-  <rect x="16" y="138" width="318" height="66" rx="2" fill="var(--bg)" stroke="var(--ink-2)" stroke-width="1" stroke-dasharray="3,3"/>
-  <text x="30" y="164" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--ink)">2. 전기 → 광 신호 변환 (E/O)</text>
-  <text x="30" y="188" font-family="var(--sans)" font-size="14.5" fill="var(--ink-2)">입력 데이터를 레이저 광파 특성으로 인코딩</text>
-  <line x1="175" y1="204" x2="175" y2="220" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arr-acc-m)"/>
-  <rect x="16" y="224" width="318" height="84" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
-  <text x="30" y="250" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--accent-ink)">3. 광자 보조 프로세서 (위상 스크린)</text>
-  <text x="30" y="274" font-family="var(--sans)" font-size="14.5" fill="var(--ink)">레이저 빛이 조절식 위상 스크린들을 통과하며</text>
-  <text x="30" y="294" font-family="var(--sans)" font-size="14.5" font-weight="700" fill="var(--accent-ink)">대규모 병렬 행렬 곱셈을 거의 즉시 수행</text>
-  <line x1="175" y1="308" x2="175" y2="324" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arr-acc-m)"/>
-  <rect x="16" y="328" width="318" height="66" rx="2" fill="var(--bg)" stroke="var(--ink-2)" stroke-width="1" stroke-dasharray="3,3"/>
-  <text x="30" y="354" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--ink)">4. 광 → 전기 신호 변환 (O/E)</text>
-  <text x="30" y="378" font-family="var(--sans)" font-size="14.5" fill="var(--ink-2)">광학 연산 결과를 전기 신호로 되돌려 반환</text>
-  <rect x="16" y="410" width="318" height="110" rx="2" fill="var(--bg)" stroke="var(--rule)" stroke-width="1"/>
-  <text x="30" y="436" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--accent)">강점과 걸림돌</text>
-  <text x="30" y="460" font-family="var(--sans)" font-size="14.5" fill="var(--ink-2)">강점: 거의 즉시 연산, 병렬 처리, 전력 절감</text>
-  <text x="30" y="484" font-family="var(--sans)" font-size="14.5" fill="var(--ink-2)">제약: 아날로그 정밀도 한계와 오차 누적,</text>
-  <text x="30" y="504" font-family="var(--sans)" font-size="14.5" fill="var(--ink-2)">전기↔광 반복 변환이 에너지 이득을 줄일 수 있음</text>
+  <rect width="350" height="626" fill="var(--bg-2)"/>
+  <text x="16" y="30" font-family="var(--sans)" font-size="15.5" font-weight="700" fill="var(--ink)">하이브리드 광자 보조 프로세서 흐름</text>
+  <rect x="16" y="46" width="318" height="70" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
+  <text x="30" y="73" font-family="var(--sans)" font-size="15.5" font-weight="700" fill="var(--ink)">1. 전자 CPU / GPU</text>
+  <text x="30" y="97" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">제어 로직, 메모리, 행렬 입력 준비</text>
+  <line x1="175" y1="116" x2="175" y2="132" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#arr-ink-m)"/>
+  <rect x="16" y="136" width="318" height="70" rx="2" fill="var(--bg)" stroke="var(--ink-2)" stroke-width="1" stroke-dasharray="3,3"/>
+  <text x="30" y="163" font-family="var(--sans)" font-size="15.5" font-weight="700" fill="var(--ink)">2. 전기 → 광 신호 변환 (E/O)</text>
+  <text x="30" y="187" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">전기 신호를 레이저 광파로 변환</text>
+  <line x1="175" y1="206" x2="175" y2="222" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arr-acc-m)"/>
+  <rect x="16" y="226" width="318" height="92" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="30" y="253" font-family="var(--sans)" font-size="15.5" font-weight="700" fill="var(--accent-ink)">3. 광자 보조 프로세서 (위상 스크린)</text>
+  <text x="30" y="277" font-family="var(--sans)" font-size="15" fill="var(--ink)">레이저 빛이 조절식 위상 스크린 통과</text>
+  <text x="30" y="299" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--accent-ink)">병렬 행렬 곱셈을 거의 즉시 수행</text>
+  <line x1="175" y1="318" x2="175" y2="334" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arr-acc-m)"/>
+  <rect x="16" y="338" width="318" height="70" rx="2" fill="var(--bg)" stroke="var(--ink-2)" stroke-width="1" stroke-dasharray="3,3"/>
+  <text x="30" y="365" font-family="var(--sans)" font-size="15.5" font-weight="700" fill="var(--ink)">4. 광 → 전기 신호 변환 (O/E)</text>
+  <text x="30" y="389" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">광학 결과를 전기 신호로 변환해 반환</text>
+  <rect x="16" y="424" width="318" height="86" rx="2" fill="var(--bg)" stroke="var(--rule)" stroke-width="1"/>
+  <text x="30" y="450" font-family="var(--sans)" font-size="15.5" font-weight="700" fill="var(--accent)">광학 구간의 강점</text>
+  <text x="30" y="473" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">빛의 전파 속도로 거의 즉시 연산</text>
+  <text x="30" y="493" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">대규모 병렬 처리와 낮은 연산 에너지</text>
+  <rect x="16" y="522" width="318" height="86" rx="2" fill="var(--bg)" stroke="var(--rule)" stroke-width="1"/>
+  <text x="30" y="548" font-family="var(--sans)" font-size="15.5" font-weight="700" fill="var(--ink)">현실적 제약 (병목)</text>
+  <text x="30" y="571" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">아날로그 정밀도 한계와 오차 누적</text>
+  <text x="30" y="591" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">전기↔광 변환이 에너지 이득을 줄임</text>
 </svg>
-<figcaption style="margin-top: 0.65rem; font-size: 0.85rem; color: var(--ink-2); text-align: center; line-height: 1.5;">기사 내용을 바탕으로 재구성한 하이브리드 광자 보조 프로세서의 연산 단계와 병목 구간.</figcaption>
+<figcaption>기사 내용을 바탕으로 재구성한 하이브리드 광자 보조 프로세서의 연산 단계와 병목 구간.</figcaption>
 </figure>
 
 ## 초당 10경 회 실적에서 10해 회 하이브리드 시스템으로
