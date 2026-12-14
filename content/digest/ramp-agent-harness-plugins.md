@@ -83,7 +83,7 @@ Osmonov는 Ramp에서 자체 하네스 겸 관리형 에이전트 플랫폼인 *
   <rect x="24" y="138" width="316" height="86" fill="var(--bg)" stroke="var(--rule)" stroke-width="1"/>
   <text x="40" y="164" font-family="var(--sans)" font-size="14" font-weight="700" fill="var(--ink)">데이터베이스</text>
   <text x="40" y="186" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">상태를 유지하는 런타임</text>
-  <text x="40" y="208" font-family="var(--mono)" font-size="13" fill="var(--ink-2)">핵심 연산: SQL 쿼리</text>
+  <text x="40" y="208" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">핵심 연산: SQL 쿼리</text>
   <rect x="380" y="20" width="316" height="66" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
   <text x="396" y="47" font-family="var(--sans)" font-size="14" font-weight="700" fill="var(--ink)">Codex 앱, Claude Code</text>
   <text x="396" y="69" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">에이전트 소프트웨어 (제품 계층)</text>
@@ -92,7 +92,7 @@ Osmonov는 Ramp에서 자체 하네스 겸 관리형 에이전트 플랫폼인 *
   <rect x="380" y="138" width="316" height="86" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
   <text x="396" y="164" font-family="var(--sans)" font-size="14" font-weight="700" fill="var(--accent-ink)">하네스 (Harness)</text>
   <text x="396" y="186" font-family="var(--sans)" font-size="13" fill="var(--accent-ink)">상태를 유지하는 헤드리스 런타임</text>
-  <text x="396" y="208" font-family="var(--mono)" font-size="13" fill="var(--accent-ink)">핵심 연산: 모델 호출</text>
+  <text x="396" y="208" font-family="var(--sans)" font-size="13" fill="var(--accent-ink)">핵심 연산: 모델 호출</text>
 </svg>
 <svg class="diagram-svg-mobile" viewBox="0 0 350 478" role="img" aria-label="전통 소프트웨어의 제품과 데이터베이스 관계, 에이전트 소프트웨어의 제품과 하네스 관계를 세로로 비교한 도식" xmlns="http://www.w3.org/2000/svg">
   <defs>
@@ -108,7 +108,7 @@ Osmonov는 Ramp에서 자체 하네스 겸 관리형 에이전트 플랫폼인 *
   <rect x="16" y="128" width="318" height="96" fill="var(--bg)" stroke="var(--rule)" stroke-width="1"/>
   <text x="30" y="156" font-family="var(--sans)" font-size="16.5" font-weight="700" fill="var(--ink)">데이터베이스</text>
   <text x="30" y="182" font-family="var(--sans)" font-size="15.5" fill="var(--ink-2)">상태를 유지하는 런타임</text>
-  <text x="30" y="207" font-family="var(--mono)" font-size="15.5" fill="var(--ink-2)">핵심 연산: SQL 쿼리</text>
+  <text x="30" y="207" font-family="var(--sans)" font-size="15.5" fill="var(--ink-2)">핵심 연산: SQL 쿼리</text>
   <line x1="16" y1="240" x2="334" y2="240" stroke="var(--rule)" stroke-width="1"/>
   <rect x="16" y="256" width="318" height="72" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
   <text x="30" y="284" font-family="var(--sans)" font-size="16.5" font-weight="700" fill="var(--ink)">Codex 앱, Claude Code</text>
@@ -118,7 +118,7 @@ Osmonov는 Ramp에서 자체 하네스 겸 관리형 에이전트 플랫폼인 *
   <rect x="16" y="368" width="318" height="96" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
   <text x="30" y="396" font-family="var(--sans)" font-size="16.5" font-weight="700" fill="var(--accent-ink)">하네스 (Harness)</text>
   <text x="30" y="422" font-family="var(--sans)" font-size="15.5" fill="var(--accent-ink)">상태 유지 헤드리스 런타임</text>
-  <text x="30" y="447" font-family="var(--mono)" font-size="15.5" fill="var(--accent-ink)">핵심 연산: 모델 호출</text>
+  <text x="30" y="447" font-family="var(--sans)" font-size="15.5" fill="var(--accent-ink)">핵심 연산: 모델 호출</text>
 </svg>
 <figcaption>Salesforce와 데이터베이스가 다르듯, 에이전트 제품과 하부 하네스도 다르다 (출처: Glass News 원문 도식을 한국어로 재구성).</figcaption>
 </figure>
@@ -177,28 +177,29 @@ AI 분야에서는 다음에 어떤 기술이 등장할지 내다보는 사람�
   <text x="40" y="197" font-family="var(--sans)" font-size="14" font-weight="700" fill="var(--accent-ink)">공유 하네스 (Shared Harness)</text>
   <text x="40" y="220" font-family="var(--sans)" font-size="13" fill="var(--accent-ink)">세션, 도구 실행, 컨텍스트, 권한, 트레이싱</text>
 </svg>
-<svg class="diagram-svg-mobile" viewBox="0 0 350 518" role="img" aria-label="고객 지원, 재무, 운영, 영업 팀의 에이전트가 각자 맞춤 플러그인을 붙여 공유 하네스로 연결되는 모바일 도식" xmlns="http://www.w3.org/2000/svg">
+<svg class="diagram-svg-mobile" viewBox="0 0 350 542" role="img" aria-label="고객 지원, 재무, 운영, 영업 팀의 에이전트가 각자 맞춤 플러그인을 붙여 공유 하네스로 연결되는 모바일 도식" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <marker id="d2m-arr-ink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--ink-2)"/></marker>
   </defs>
-  <rect width="350" height="518" fill="var(--bg-2)"/>
-  <rect x="16" y="16" width="318" height="76" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
-  <text x="30" y="45" font-family="var(--sans)" font-size="16.5" font-weight="700" fill="var(--ink)">고객 지원 (해결 에이전트)</text>
-  <text x="30" y="73" font-family="var(--sans)" font-size="15.5" fill="var(--ink-2)">플러그인: 에스컬레이션</text>
-  <rect x="16" y="104" width="318" height="76" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
-  <text x="30" y="133" font-family="var(--sans)" font-size="16.5" font-weight="700" fill="var(--ink)">재무 (지출 에이전트)</text>
-  <text x="30" y="161" font-family="var(--sans)" font-size="15.5" fill="var(--ink-2)">플러그인: 승인 규칙</text>
-  <rect x="16" y="192" width="318" height="76" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
-  <text x="30" y="221" font-family="var(--sans)" font-size="16.5" font-weight="700" fill="var(--ink)">운영 (장애 대응 에이전트)</text>
-  <text x="30" y="249" font-family="var(--sans)" font-size="15.5" fill="var(--ink-2)">플러그인: 복구 절차</text>
-  <rect x="16" y="280" width="318" height="76" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
-  <text x="30" y="309" font-family="var(--sans)" font-size="16.5" font-weight="700" fill="var(--ink)">영업 (계정 에이전트)</text>
-  <text x="30" y="337" font-family="var(--sans)" font-size="15.5" fill="var(--ink-2)">플러그인: CRM 워크플로</text>
-  <line x1="175" y1="356" x2="175" y2="394" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#d2m-arr-ink)"/>
-  <rect x="16" y="398" width="318" height="104" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
-  <text x="30" y="428" font-family="var(--sans)" font-size="16.5" font-weight="700" fill="var(--accent-ink)">공유 하네스 (Shared Harness)</text>
-  <text x="30" y="456" font-family="var(--sans)" font-size="15.5" fill="var(--accent-ink)">세션, 도구 실행, 컨텍스트</text>
-  <text x="30" y="482" font-family="var(--sans)" font-size="15.5" fill="var(--accent-ink)">권한, 트레이싱</text>
+  <rect width="350" height="542" fill="var(--bg-2)"/>
+  <rect x="16" y="16" width="318" height="364" fill="none" stroke="var(--rule-strong)" stroke-width="1"/>
+  <rect x="28" y="28" width="294" height="76" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
+  <text x="42" y="57" font-family="var(--sans)" font-size="16.5" font-weight="700" fill="var(--ink)">고객 지원 (해결 에이전트)</text>
+  <text x="42" y="85" font-family="var(--sans)" font-size="15.5" fill="var(--ink-2)">플러그인: 에스컬레이션</text>
+  <rect x="28" y="116" width="294" height="76" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
+  <text x="42" y="145" font-family="var(--sans)" font-size="16.5" font-weight="700" fill="var(--ink)">재무 (지출 에이전트)</text>
+  <text x="42" y="173" font-family="var(--sans)" font-size="15.5" fill="var(--ink-2)">플러그인: 승인 규칙</text>
+  <rect x="28" y="204" width="294" height="76" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
+  <text x="42" y="233" font-family="var(--sans)" font-size="16.5" font-weight="700" fill="var(--ink)">운영 (장애 대응 에이전트)</text>
+  <text x="42" y="261" font-family="var(--sans)" font-size="15.5" fill="var(--ink-2)">플러그인: 복구 절차</text>
+  <rect x="28" y="292" width="294" height="76" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
+  <text x="42" y="321" font-family="var(--sans)" font-size="16.5" font-weight="700" fill="var(--ink)">영업 (계정 에이전트)</text>
+  <text x="42" y="349" font-family="var(--sans)" font-size="15.5" fill="var(--ink-2)">플러그인: CRM 워크플로</text>
+  <line x1="175" y1="380" x2="175" y2="418" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#d2m-arr-ink)"/>
+  <rect x="16" y="422" width="318" height="104" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="30" y="452" font-family="var(--sans)" font-size="16.5" font-weight="700" fill="var(--accent-ink)">공유 하네스 (Shared Harness)</text>
+  <text x="30" y="480" font-family="var(--sans)" font-size="15.5" fill="var(--accent-ink)">세션, 도구 실행, 컨텍스트</text>
+  <text x="30" y="506" font-family="var(--sans)" font-size="15.5" fill="var(--accent-ink)">권한, 트레이싱</text>
 </svg>
 <figcaption>한 팀이 만든 재사용 플러그인은 사내 다른 팀의 출발점이 된다 (출처: Glass News 원문 도식을 한국어로 재구성).</figcaption>
 </figure>
@@ -332,30 +333,31 @@ harness = await (
   <text x="40" y="280" font-family="var(--sans)" font-size="14" font-weight="700" fill="var(--accent-ink)">공유 하네스 (Laminar)</text>
   <text x="40" y="302" font-family="var(--sans)" font-size="13" fill="var(--accent-ink)">세션, 도구 실행, 컨텍스트, 권한, 트레이싱</text>
 </svg>
-<svg class="diagram-svg-mobile" viewBox="0 0 350 538" role="img" aria-label="Glass가 공유 하네스 Laminar를 기반으로 기업별 격리된 Python 플러그인을 운영하는 모바일 도식" xmlns="http://www.w3.org/2000/svg">
+<svg class="diagram-svg-mobile" viewBox="0 0 350 564" role="img" aria-label="Glass가 공유 하네스 Laminar를 기반으로 기업별 격리된 Python 플러그인을 운영하는 모바일 도식" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <marker id="d3m-arr-ink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--ink-2)"/></marker>
     <marker id="d3m-arr-acc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--accent)"/></marker>
   </defs>
-  <rect width="350" height="538" fill="var(--bg-2)"/>
+  <rect width="350" height="564" fill="var(--bg-2)"/>
   <rect x="16" y="16" width="318" height="74" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
   <text x="30" y="44" font-family="var(--sans)" font-size="16.5" font-weight="700" fill="var(--ink)">Glass</text>
   <text x="30" y="72" font-family="var(--sans)" font-size="15.5" fill="var(--ink-2)">기업별 워크플로에 맞춰 실시간 적응</text>
   <line x1="175" y1="90" x2="175" y2="120" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#d3m-arr-ink)"/>
-  <rect x="16" y="124" width="318" height="78" fill="var(--bg)" stroke="var(--ink-2)" stroke-width="1" stroke-dasharray="3,3"/>
-  <text x="30" y="153" font-family="var(--sans)" font-size="16.5" font-weight="700" fill="var(--ink)">A사</text>
-  <text x="30" y="182" font-family="var(--mono)" font-size="15.5" fill="var(--ink-2)">approvals.py, erp_sync.py</text>
-  <rect x="16" y="214" width="318" height="78" fill="var(--bg)" stroke="var(--ink-2)" stroke-width="1" stroke-dasharray="3,3"/>
-  <text x="30" y="243" font-family="var(--sans)" font-size="16.5" font-weight="700" fill="var(--ink)">B사</text>
-  <text x="30" y="272" font-family="var(--mono)" font-size="15.5" fill="var(--ink-2)">escalations.py, crm_rules.py</text>
-  <rect x="16" y="304" width="318" height="78" fill="var(--bg)" stroke="var(--ink-2)" stroke-width="1" stroke-dasharray="3,3"/>
-  <text x="30" y="333" font-family="var(--sans)" font-size="16.5" font-weight="700" fill="var(--ink)">C사</text>
-  <text x="30" y="362" font-family="var(--mono)" font-size="15.5" fill="var(--ink-2)">kms_vault.py, eu_storage.py</text>
-  <line x1="175" y1="382" x2="175" y2="414" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#d3m-arr-acc)"/>
-  <rect x="16" y="418" width="318" height="104" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
-  <text x="30" y="448" font-family="var(--sans)" font-size="16.5" font-weight="700" fill="var(--accent-ink)">공유 하네스 (Laminar)</text>
-  <text x="30" y="476" font-family="var(--sans)" font-size="15.5" fill="var(--accent-ink)">세션, 도구 실행, 컨텍스트</text>
-  <text x="30" y="502" font-family="var(--sans)" font-size="15.5" fill="var(--accent-ink)">권한, 트레이싱</text>
+  <rect x="16" y="124" width="318" height="282" fill="none" stroke="var(--rule-strong)" stroke-width="1"/>
+  <rect x="28" y="136" width="294" height="78" fill="var(--bg)" stroke="var(--ink-2)" stroke-width="1" stroke-dasharray="3,3"/>
+  <text x="42" y="165" font-family="var(--sans)" font-size="16.5" font-weight="700" fill="var(--ink)">A사</text>
+  <text x="42" y="194" font-family="var(--mono)" font-size="15.5" fill="var(--ink-2)">approvals.py, erp_sync.py</text>
+  <rect x="28" y="226" width="294" height="78" fill="var(--bg)" stroke="var(--ink-2)" stroke-width="1" stroke-dasharray="3,3"/>
+  <text x="42" y="255" font-family="var(--sans)" font-size="16.5" font-weight="700" fill="var(--ink)">B사</text>
+  <text x="42" y="284" font-family="var(--mono)" font-size="15.5" fill="var(--ink-2)">escalations.py, crm_rules.py</text>
+  <rect x="28" y="316" width="294" height="78" fill="var(--bg)" stroke="var(--ink-2)" stroke-width="1" stroke-dasharray="3,3"/>
+  <text x="42" y="345" font-family="var(--sans)" font-size="16.5" font-weight="700" fill="var(--ink)">C사</text>
+  <text x="42" y="374" font-family="var(--mono)" font-size="15.5" fill="var(--ink-2)">kms_vault.py, eu_storage.py</text>
+  <line x1="175" y1="406" x2="175" y2="440" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#d3m-arr-acc)"/>
+  <rect x="16" y="444" width="318" height="104" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="30" y="474" font-family="var(--sans)" font-size="16.5" font-weight="700" fill="var(--accent-ink)">공유 하네스 (Laminar)</text>
+  <text x="30" y="502" font-family="var(--sans)" font-size="15.5" fill="var(--accent-ink)">세션, 도구 실행, 컨텍스트</text>
+  <text x="30" y="528" font-family="var(--sans)" font-size="15.5" fill="var(--accent-ink)">권한, 트레이싱</text>
 </svg>
 <figcaption>하나의 공유 하네스를 바탕으로 기업마다 격리된 Python 플러그인을 운영하는 구상 (출처: Glass News 원문 도식을 한국어로 재구성).</figcaption>
 </figure>
