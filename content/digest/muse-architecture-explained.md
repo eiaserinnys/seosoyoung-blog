@@ -89,57 +89,60 @@ Muse는 모델에 작업 자료를 전달해 판단을 받는다. 그러면 하�
   <line x1="426" y1="434" x2="464" y2="434" stroke="var(--ink-2)" stroke-width="1.5" marker-start="url(#d1-arr-ink)" marker-end="url(#d1-arr-ink)"/>
   <rect x="130" y="548" width="460" height="62" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
   <text x="146" y="573" font-family="var(--sans)" font-size="14" font-weight="700" fill="var(--ink)">외부 웹사이트와 커넥터</text>
-  <text x="146" y="595" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">승인된 요청만 실행, 콘텐츠와 실행 결과 반환</text>
+  <text x="146" y="595" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">콘텐츠와 실행 결과 반환</text>
   <path d="M 562 472 L 562 544" fill="none" stroke="var(--ink-2)" stroke-width="1.5" marker-start="url(#d1-arr-ink)" marker-end="url(#d1-arr-ink)"/>
   <text x="548" y="534" font-family="var(--sans)" font-size="13" fill="var(--ink-2)" text-anchor="end">제어 대상 동작은 권한 승인 필요</text>
 </svg>
-<svg class="diagram-svg-mobile" viewBox="0 0 350 1168" role="img" aria-label="클라이언트, 메타 백엔드 외부 추론과 플랫폼 기능, 사용자 전용 VM 내부의 런타임 셀과 격리 서비스, 외부 커넥터를 세로로 정리한 Muse 아키텍처 도식" xmlns="http://www.w3.org/2000/svg">
+<svg class="diagram-svg-mobile" viewBox="0 0 350 1184" role="img" aria-label="클라이언트, 메타 백엔드 외부 추론과 플랫폼 기능, 사용자 전용 VM 내부의 런타임 셀과 격리 서비스, 외부 커넥터를 세로로 정리한 Muse 아키텍처 도식" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <marker id="d1m-arr-ink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--ink-2)"/></marker>
     <marker id="d1m-arr-acc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--accent)"/></marker>
   </defs>
-  <rect width="350" height="1168" fill="var(--bg-2)"/>
-  <rect x="24" y="16" width="302" height="74" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
-  <text x="38" y="45" font-family="var(--sans)" font-size="16.5" font-weight="700" fill="var(--ink)">사용자 기기 클라이언트</text>
-  <text x="38" y="71" font-family="var(--sans)" font-size="15.5" fill="var(--ink-2)">목표와 제약, 결과, 승인 응답</text>
-  <rect x="24" y="108" width="302" height="926" fill="var(--bg-2)" stroke="var(--rule-strong)" stroke-width="1"/>
-  <text x="38" y="135" font-family="var(--sans)" font-size="16" font-weight="700" fill="var(--ink)">메타 호스팅 백엔드</text>
-  <rect x="36" y="150" width="278" height="74" fill="var(--bg)" stroke="var(--rule)" stroke-width="1"/>
-  <text x="50" y="179" font-family="var(--sans)" font-size="16" font-weight="700" fill="var(--ink)">플랫폼 기능</text>
-  <text x="50" y="205" font-family="var(--sans)" font-size="15.5" fill="var(--ink-2)">VM 호스팅, 백업, 텔레메트리</text>
-  <rect x="36" y="236" width="278" height="74" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
-  <text x="50" y="265" font-family="var(--sans)" font-size="16" font-weight="700" fill="var(--accent-ink)">VM 외부: 모델 추론 인프라</text>
-  <text x="50" y="291" font-family="var(--sans)" font-size="15.5" fill="var(--accent-ink)">컨텍스트 → 답변 또는 도구 요청</text>
-  <rect x="36" y="340" width="278" height="680" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
-  <text x="50" y="370" font-family="var(--sans)" font-size="16" font-weight="700" fill="var(--ink)">사용자별 전용 VM</text>
-  <rect x="46" y="386" width="258" height="340" fill="var(--bg-2)" stroke="var(--rule)" stroke-width="1"/>
-  <text x="58" y="413" font-family="var(--sans)" font-size="15.5" font-weight="700" fill="var(--ink)">런타임 셀 (systemd-nspawn)</text>
-  <rect x="56" y="428" width="238" height="74" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
-  <text x="68" y="457" font-family="var(--sans)" font-size="16" font-weight="700" fill="var(--accent-ink)">Hatch: 에이전트 루프 제어기</text>
-  <text x="68" y="483" font-family="var(--sans)" font-size="15.5" fill="var(--accent-ink)">컨텍스트, 호출, 결과 수집</text>
-  <line x1="175" y1="502" x2="175" y2="532" stroke="var(--ink-2)" stroke-width="1.5" marker-start="url(#d1m-arr-ink)" marker-end="url(#d1m-arr-ink)"/>
-  <rect x="56" y="536" width="238" height="74" fill="var(--bg)" stroke="var(--rule)" stroke-width="1"/>
-  <text x="68" y="565" font-family="var(--sans)" font-size="16" font-weight="700" fill="var(--ink)">메모리와 파일</text>
-  <text x="68" y="591" font-family="var(--sans)" font-size="15.5" fill="var(--ink-2)">참고 자료와 산출물</text>
-  <rect x="56" y="624" width="238" height="74" fill="var(--bg)" stroke="var(--rule)" stroke-width="1"/>
-  <text x="68" y="653" font-family="var(--sans)" font-size="16" font-weight="700" fill="var(--ink)">도구와 서브태스크</text>
-  <text x="68" y="679" font-family="var(--sans)" font-size="15.5" fill="var(--ink-2)">내용, 상태, 오류 반환</text>
-  <line x1="175" y1="726" x2="175" y2="758" stroke="var(--ink-2)" stroke-width="1.5" marker-start="url(#d1m-arr-ink)" marker-end="url(#d1m-arr-ink)"/>
-  <rect x="46" y="762" width="258" height="244" fill="var(--bg-2)" stroke="var(--ink-2)" stroke-width="1" stroke-dasharray="3,3"/>
-  <text x="58" y="789" font-family="var(--sans)" font-size="15.5" font-weight="700" fill="var(--ink)">셀 외부 격리 서비스</text>
-  <rect x="56" y="804" width="238" height="74" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
-  <text x="68" y="833" font-family="var(--sans)" font-size="16" font-weight="700" fill="var(--ink)">추론 프록시와 안전</text>
-  <text x="68" y="859" font-family="var(--sans)" font-size="15.5" fill="var(--ink-2)">외부 모델 추론 호출</text>
-  <rect x="56" y="894" width="238" height="74" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
-  <text x="68" y="923" font-family="var(--sans)" font-size="16" font-weight="700" fill="var(--ink)">상태와 권한 서비스</text>
-  <text x="68" y="949" font-family="var(--sans)" font-size="15.5" fill="var(--ink-2)">PostgreSQL, Sentinel</text>
-  <path d="M 24 53 L 10 53 L 10 465 L 52 465" fill="none" stroke="var(--ink-2)" stroke-width="1.5" marker-start="url(#d1m-arr-ink)" marker-end="url(#d1m-arr-ink)"/>
-  <path d="M 314 273 L 338 273 L 338 841 L 298 841" fill="none" stroke="var(--accent)" stroke-width="1.5" marker-start="url(#d1m-arr-acc)" marker-end="url(#d1m-arr-acc)"/>
-  <line x1="175" y1="968" x2="175" y2="1074" stroke="var(--ink-2)" stroke-width="1.5" marker-start="url(#d1m-arr-ink)" marker-end="url(#d1m-arr-ink)"/>
-  <text x="187" y="1060" font-family="var(--sans)" font-size="15.5" fill="var(--ink-2)">승인된 동작만 실행</text>
-  <rect x="24" y="1078" width="302" height="74" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
-  <text x="38" y="1107" font-family="var(--sans)" font-size="16.5" font-weight="700" fill="var(--ink)">외부 웹사이트와 커넥터</text>
-  <text x="38" y="1133" font-family="var(--sans)" font-size="15.5" fill="var(--ink-2)">승인된 요청 실행과 결과 반환</text>
+  <rect width="350" height="1184" fill="var(--bg-2)"/>
+  <rect x="20" y="16" width="322" height="74" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
+  <text x="34" y="45" font-family="var(--sans)" font-size="16" font-weight="700" fill="var(--ink)">사용자 기기 클라이언트</text>
+  <text x="34" y="71" font-family="var(--sans)" font-size="15.5" fill="var(--ink-2)">목표와 제약, 결과, 승인 응답</text>
+  <rect x="20" y="108" width="322" height="942" fill="var(--bg-2)" stroke="var(--rule-strong)" stroke-width="1"/>
+  <text x="34" y="134" font-family="var(--sans)" font-size="16" font-weight="700" fill="var(--ink)">메타 호스팅 백엔드</text>
+  <rect x="30" y="148" width="290" height="74" fill="var(--bg)" stroke="var(--rule)" stroke-width="1"/>
+  <text x="44" y="177" font-family="var(--sans)" font-size="16" font-weight="700" fill="var(--ink)">플랫폼 기능</text>
+  <text x="44" y="203" font-family="var(--sans)" font-size="15.5" fill="var(--ink-2)">VM 호스팅, 지속 백업, 텔레메트리</text>
+  <rect x="30" y="234" width="290" height="74" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="44" y="263" font-family="var(--sans)" font-size="16" font-weight="700" fill="var(--accent-ink)">VM 외부: 모델 추론 인프라</text>
+  <text x="44" y="289" font-family="var(--sans)" font-size="15.5" fill="var(--accent-ink)">컨텍스트 → 답변 또는 도구 요청</text>
+  <rect x="26" y="328" width="296" height="708" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
+  <text x="40" y="356" font-family="var(--sans)" font-size="16" font-weight="700" fill="var(--ink)">사용자별 전용 VM</text>
+  <rect x="44" y="370" width="250" height="368" fill="var(--bg-2)" stroke="var(--rule)" stroke-width="1"/>
+  <text x="54" y="396" font-family="var(--sans)" font-size="15.5" font-weight="700" fill="var(--ink)">런타임 셀 (systemd-nspawn)</text>
+  <rect x="52" y="410" width="222" height="82" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="62" y="440" font-family="var(--sans)" font-size="15.5" font-weight="700" fill="var(--accent-ink)">Hatch: 에이전트 루프 제어기</text>
+  <text x="62" y="470" font-family="var(--sans)" font-size="15.5" fill="var(--accent-ink)">컨텍스트 구성과 결과 수집</text>
+  <line x1="82" y1="492" x2="82" y2="540" stroke="var(--ink-2)" stroke-width="1.5" marker-start="url(#d1m-arr-ink)" marker-end="url(#d1m-arr-ink)"/>
+  <text x="94" y="523" font-family="var(--sans)" font-size="15.5" fill="var(--ink-2)">결과 → 다음 컨텍스트</text>
+  <rect x="52" y="544" width="222" height="74" fill="var(--bg)" stroke="var(--rule)" stroke-width="1"/>
+  <text x="62" y="573" font-family="var(--sans)" font-size="15.5" font-weight="700" fill="var(--ink)">메모리와 파일</text>
+  <text x="62" y="599" font-family="var(--sans)" font-size="15.5" fill="var(--ink-2)">참고 자료와 산출물</text>
+  <rect x="52" y="644" width="222" height="74" fill="var(--bg)" stroke="var(--rule)" stroke-width="1"/>
+  <text x="62" y="673" font-family="var(--sans)" font-size="15.5" font-weight="700" fill="var(--ink)">도구와 서브태스크</text>
+  <text x="62" y="699" font-family="var(--sans)" font-size="15.5" fill="var(--ink-2)">내용, 상태, 오류</text>
+  <rect x="44" y="758" width="250" height="262" fill="var(--bg-2)" stroke="var(--ink-2)" stroke-width="1" stroke-dasharray="3,3"/>
+  <text x="54" y="784" font-family="var(--sans)" font-size="15.5" font-weight="700" fill="var(--ink)">셀 외부 격리 서비스</text>
+  <rect x="52" y="800" width="222" height="82" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
+  <text x="62" y="830" font-family="var(--sans)" font-size="15.5" font-weight="700" fill="var(--ink)">추론 프록시와 안전</text>
+  <text x="62" y="860" font-family="var(--sans)" font-size="15.5" fill="var(--ink-2)">외부 모델 추론 호출</text>
+  <rect x="52" y="914" width="222" height="82" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
+  <text x="62" y="944" font-family="var(--sans)" font-size="15.5" font-weight="700" fill="var(--ink)">상태와 권한 서비스</text>
+  <text x="62" y="974" font-family="var(--sans)" font-size="15.5" fill="var(--ink-2)">PostgreSQL, Sentinel</text>
+  <path d="M 20 53 L 8 53 L 8 451 L 48 451" fill="none" stroke="var(--ink-2)" stroke-width="1.5" marker-start="url(#d1m-arr-ink)" marker-end="url(#d1m-arr-ink)"/>
+  <path d="M 320 271 L 333 271 L 333 854 L 278 854" fill="none" stroke="var(--accent)" stroke-width="1.5" marker-start="url(#d1m-arr-acc)" marker-end="url(#d1m-arr-acc)"/>
+  <path d="M 274 438 L 308 438 L 308 828 L 278 828" fill="none" stroke="var(--accent)" stroke-width="1.5" marker-start="url(#d1m-arr-acc)" marker-end="url(#d1m-arr-acc)"/>
+  <path d="M 274 470 L 284 470 L 284 681 L 278 681" fill="none" stroke="var(--ink-2)" stroke-width="1.5" marker-start="url(#d1m-arr-ink)" marker-end="url(#d1m-arr-ink)"/>
+  <path d="M 52 681 L 35 681 L 35 955 L 48 955" fill="none" stroke="var(--ink-2)" stroke-width="1.5" marker-start="url(#d1m-arr-ink)" marker-end="url(#d1m-arr-ink)"/>
+  <line x1="163" y1="996" x2="163" y2="1090" stroke="var(--ink-2)" stroke-width="1.5" marker-start="url(#d1m-arr-ink)" marker-end="url(#d1m-arr-ink)"/>
+  <text x="175" y="1078" font-family="var(--sans)" font-size="15.5" fill="var(--ink-2)">승인된 동작만 실행</text>
+  <rect x="20" y="1094" width="322" height="74" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
+  <text x="34" y="1123" font-family="var(--sans)" font-size="16" font-weight="700" fill="var(--ink)">외부 웹사이트와 커넥터</text>
+  <text x="34" y="1149" font-family="var(--sans)" font-size="15.5" fill="var(--ink-2)">콘텐츠와 실행 결과 반환</text>
 </svg>
 <figcaption>메타 호스팅 백엔드의 구성: 전용 VM, VM 바깥의 추론 인프라, 셀 바깥 격리 서비스가 맡는 역할 (출처: CodePick 원문 도식을 한국어로 재구성).</figcaption>
 </figure>
@@ -167,12 +170,12 @@ Muse는 모델에 작업 자료를 전달해 판단을 받는다. 그러면 하�
 마지막으로 **실행 결과를 다음 반복에 반영**한다. 모델은 다음 판단을 추측에 맡기지 말고, 방금 돌아온 **실제 반환값**을 근거로 내려야 한다. 실패했다면 다른 출처를 찾거나 접근법을 바꾸고, 정보가 빠졌으면 사용자에게 묻고, 자료가 다 모였으면 보고서를 마무리한다.
 
 <figure class="blog-diagram">
-<svg class="diagram-svg-desktop" viewBox="0 0 720 278" role="img" aria-label="목표와 제약에서 시작해 VM 내부 Hatch 컨텍스트 구성, VM 외부 모델 추론, 답변 또는 도구 실행과 결과 반환으로 이어지는 에이전트 루프 도식" xmlns="http://www.w3.org/2000/svg">
+<svg class="diagram-svg-desktop" viewBox="0 0 720 250" role="img" aria-label="목표와 제약에서 시작해 VM 내부 Hatch 컨텍스트 구성, VM 외부 모델 추론, 답변 또는 도구 실행과 결과 반환으로 이어지는 에이전트 루프 도식" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <marker id="d2-arr-ink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--ink-2)"/></marker>
     <marker id="d2-arr-acc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--accent)"/></marker>
   </defs>
-  <rect width="720" height="278" fill="var(--bg-2)"/>
+  <rect width="720" height="250" fill="var(--bg-2)"/>
   <rect x="20" y="24" width="150" height="72" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
   <text x="34" y="52" font-family="var(--sans)" font-size="14" font-weight="700" fill="var(--ink)">1. 목표와 제약</text>
   <text x="34" y="75" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">사용자 요청 입력</text>
@@ -197,36 +200,36 @@ Muse는 모델에 작업 자료를 전달해 판단을 받는다. 그러면 하�
   <path d="M 206 192 L 176 192 L 176 124 L 240 124 L 240 100" fill="none" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#d2-arr-acc)"/>
   <text x="164" y="164" font-family="var(--sans)" font-size="13" fill="var(--accent)" text-anchor="end">반환값을</text>
   <text x="164" y="183" font-family="var(--sans)" font-size="13" fill="var(--accent)" text-anchor="end">다음 컨텍스트로</text>
-  <text x="360" y="260" font-family="var(--sans)" font-size="13" fill="var(--ink-2)" text-anchor="middle">단일 순환은 피드백 구조를 뜻하며, 필요한 경우 병렬 서브태스크로 실행할 수 있다.</text>
 </svg>
-<svg class="diagram-svg-mobile" viewBox="0 0 350 564" role="img" aria-label="목표 입력부터 Hatch 컨텍스트 조립, 외부 모델 추론, 최종 답변 또는 도구 실행과 피드백 순환을 세로로 정리한 에이전트 루프 도식" xmlns="http://www.w3.org/2000/svg">
+<svg class="diagram-svg-mobile" viewBox="0 0 350 584" role="img" aria-label="목표 입력부터 Hatch 컨텍스트 조립, 외부 모델 추론, 최종 답변 또는 도구 실행과 피드백 순환을 세로로 정리한 에이전트 루프 도식" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <marker id="d2m-arr-ink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--ink-2)"/></marker>
     <marker id="d2m-arr-acc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--accent)"/></marker>
   </defs>
-  <rect width="350" height="564" fill="var(--bg-2)"/>
+  <rect width="350" height="584" fill="var(--bg-2)"/>
   <rect x="24" y="16" width="292" height="72" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
-  <text x="38" y="45" font-family="var(--sans)" font-size="16.5" font-weight="700" fill="var(--ink)">1. 목표와 제약 조건</text>
+  <text x="38" y="45" font-family="var(--sans)" font-size="16" font-weight="700" fill="var(--ink)">1. 목표와 제약</text>
   <text x="38" y="70" font-family="var(--sans)" font-size="15.5" fill="var(--ink-2)">사용자 요청 입력</text>
   <line x1="170" y1="88" x2="170" y2="116" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#d2m-arr-ink)"/>
   <rect x="24" y="120" width="292" height="74" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
-  <text x="38" y="149" font-family="var(--sans)" font-size="16.5" font-weight="700" fill="var(--accent-ink)">2. Hatch 컨텍스트 조립</text>
-  <text x="38" y="175" font-family="var(--sans)" font-size="15.5" fill="var(--accent-ink)">VM 내부: 목표, 이력, 근거</text>
+  <text x="38" y="149" font-family="var(--sans)" font-size="16" font-weight="700" fill="var(--accent-ink)">2. Hatch 컨텍스트 조립</text>
+  <text x="38" y="175" font-family="var(--sans)" font-size="15.5" fill="var(--accent-ink)">전용 VM 내부에서 입력 구성</text>
   <line x1="170" y1="194" x2="170" y2="222" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#d2m-arr-acc)"/>
   <rect x="24" y="226" width="292" height="74" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
-  <text x="38" y="255" font-family="var(--sans)" font-size="16.5" font-weight="700" fill="var(--ink)">3. 모델 추론 (VM 외부)</text>
-  <text x="38" y="281" font-family="var(--sans)" font-size="15.5" fill="var(--ink-2)">최종 답변 또는 도구 호출 제안</text>
+  <text x="38" y="255" font-family="var(--sans)" font-size="16" font-weight="700" fill="var(--ink)">3. 모델 추론 (VM 외부)</text>
+  <text x="38" y="281" font-family="var(--sans)" font-size="15.5" fill="var(--ink-2)">답변 생성 또는 도구 호출 제안</text>
   <line x1="170" y1="300" x2="170" y2="334" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#d2m-arr-acc)"/>
   <text x="182" y="322" font-family="var(--sans)" font-size="15.5" fill="var(--accent)">도구 요청 시</text>
-  <rect x="24" y="338" width="292" height="76" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
-  <text x="38" y="367" font-family="var(--sans)" font-size="16.5" font-weight="700" fill="var(--ink)">4. 도구 실행과 실제 결과</text>
-  <text x="38" y="394" font-family="var(--sans)" font-size="15.5" fill="var(--ink-2)">반환값과 오류를 2단계로 투입</text>
-  <path d="M 24 376 L 10 376 L 10 157 L 20 157" fill="none" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#d2m-arr-acc)"/>
-  <path d="M 316 263 L 336 263 L 336 499 L 320 499" fill="none" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#d2m-arr-ink)"/>
-  <text x="310" y="446" font-family="var(--sans)" font-size="15.5" fill="var(--ink-2)" text-anchor="end">충분하면 답변 (3→최종)</text>
-  <rect x="24" y="462" width="292" height="74" fill="var(--bg)" stroke="var(--rule)" stroke-width="1"/>
-  <text x="38" y="491" font-family="var(--sans)" font-size="16.5" font-weight="700" fill="var(--ink)">최종 답변 전달 및 대기</text>
-  <text x="38" y="517" font-family="var(--sans)" font-size="15.5" fill="var(--ink-2)">클라이언트에 결과 반환</text>
+  <rect x="24" y="338" width="292" height="74" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
+  <text x="38" y="367" font-family="var(--sans)" font-size="16" font-weight="700" fill="var(--ink)">4. 도구 실행과 관찰</text>
+  <text x="38" y="393" font-family="var(--sans)" font-size="15.5" fill="var(--ink-2)">실제 결과, 거부, 오류 수집</text>
+  <path d="M 24 375 L 10 375 L 10 157 L 20 157" fill="none" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#d2m-arr-acc)"/>
+  <text x="24" y="438" font-family="var(--sans)" font-size="15.5" fill="var(--accent)">← 반환값을 다음 컨텍스트로</text>
+  <path d="M 316 263 L 336 263 L 336 525 L 320 525" fill="none" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#d2m-arr-ink)"/>
+  <text x="316" y="472" font-family="var(--sans)" font-size="15.5" fill="var(--ink-2)" text-anchor="end">충분하면 답변</text>
+  <rect x="24" y="488" width="292" height="74" fill="var(--bg)" stroke="var(--rule)" stroke-width="1"/>
+  <text x="38" y="517" font-family="var(--sans)" font-size="16" font-weight="700" fill="var(--ink)">최종 답변 전달 및 대기</text>
+  <text x="38" y="543" font-family="var(--sans)" font-size="15.5" fill="var(--ink-2)">클라이언트에 결과 반환</text>
 </svg>
 <figcaption>전용 VM 내부의 Hatch와 VM 외부 추론을 오가며 실제 실행 결과를 다음 컨텍스트에 반영하는 에이전트 루프 (출처: CodePick 원문 흐름도를 한국어로 재구성).</figcaption>
 </figure>
@@ -279,7 +282,7 @@ Muse가 보고한 `subagent.spawn` 스키마에 따르면, 일반 서브태스�
 
 앞선 보고서 사례를 다시 보자. 보고서를 작성하는 동작과 완성된 보고서를 누군가에게 발송하는 동작은 별개다. 모델이 발송 요청을 생성한 뒤에도 실행은 승인 대기 중이거나, 거부되었거나, 오류가 났을 수 있다. 후속 기록은 이 차이를 그대로 보존해야 한다.
 
-![치비 서소영이 투명 유리 칸막이로 나뉜 낮은 나무 책상 뒤에 앉아, 왼쪽의 접힌 제안서 종이와 오른쪽의 봉투, 하늘색 체크 승인 도장, 하늘색 자물쇠를 살피며 유리 칸막이에 한 손을 대고 관문을 점검하는 라인아트 일러스트](https://img.seosoyoung.eiaserinnys.me/images/muse-architecture-explained/chibi-01-permission-gate.png)
+![치비 서소영이 투명 유리 칸막이로 나뉜 낮은 나무 책상 뒤에 앉아, 왼쪽의 접힌 제안서 종이와 오른쪽의 봉투, 하늘색 체크 승인 도장, 하늘색 자물쇠를 살피며 유리 칸막이에 한 손을 대고 관문을 점검하는 라인아트 일러스트](https://img.seosoyoung.eiaserinnys.me/images/muse-architecture-explained/chibi-02-permission-gate.png)
 
 엔지니어링 관점에서 다음 세 가지는 효력이 서로 다르다.
 
