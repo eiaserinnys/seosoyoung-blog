@@ -680,12 +680,88 @@ A16_JS = r"""
       }
       return [...nums].sort((a, b) => a - b);
     };
+    const extractEdges = (s) => {
+      if (!s) return null;
+      const vbAttr = (s.getAttribute('viewBox') || '').trim().split(/[\s,]+/).map(Number);
+      const vbW = vbAttr[2] || 0, vbH = vbAttr[3] || 0;
+      const rs = [...s.querySelectorAll('rect')].map((rc) => ({
+        x: parseFloat(rc.getAttribute('x') || '0') || 0,
+        y: parseFloat(rc.getAttribute('y') || '0') || 0,
+        w: parseFloat(rc.getAttribute('width') || '0') || 0,
+        h: parseFloat(rc.getAttribute('height') || '0') || 0,
+        stroke: (rc.getAttribute('stroke') || '').trim(),
+      })).filter((rc) => rc.stroke && rc.stroke !== 'none' && rc.w > 40 && rc.h > 24 && !(vbW > 0 && rc.w >= vbW - 1 && rc.h >= vbH - 1));
+      const leaves = rs.filter((rc) => !rs.some((other) => other !== rc
+        && other.x >= rc.x - 0.5 && other.x + other.w <= rc.x + rc.w + 0.5
+        && other.y >= rc.y - 0.5 && other.y + other.h <= rc.y + rc.h + 0.5));
+      const txts = [...s.querySelectorAll('text')].map((t) => ({
+        x: parseFloat(t.getAttribute('x') || '0') || 0,
+        y: parseFloat(t.getAttribute('y') || '0') || 0,
+        text: (t.textContent || '').trim(),
+      })).filter((t) => t.text);
+      const leafBoxes = leaves.map((rc) => {
+        const inside = txts
+          .filter((t) => t.x >= rc.x - 1 && t.x <= rc.x + rc.w + 1 && t.y >= rc.y - 1 && t.y <= rc.y + rc.h + 1)
+          .sort((a, b) => a.y - b.y);
+        return {...rc, title: inside.length ? inside[0].text : ''};
+      });
+      const nearestLeaf = (px, py) => {
+        let best = null, bestD = 16.5;
+        for (const lb of leafBoxes) {
+          const dx = Math.max(lb.x - px, 0, px - (lb.x + lb.w));
+          const dy = Math.max(lb.y - py, 0, py - (lb.y + lb.h));
+          const d = Math.hypot(dx, dy);
+          if (d < bestD) { bestD = d; best = lb; }
+        }
+        return best ? best.title : null;
+      };
+      const pathEndpoints = (d) => {
+        const tokens = (d || '').match(/[MLHVmlhv]|-?\d*\.?\d+/g) || [];
+        let cmd = null, cx = 0, cy = 0, sx = null, sy = null, i = 0;
+        while (i < tokens.length) {
+          const tk = tokens[i];
+          if (/^[MLHVmlhv]$/.test(tk)) { cmd = tk; i++; continue; }
+          if (cmd === 'M' || cmd === 'L') {
+            cx = parseFloat(tokens[i++]); cy = parseFloat(tokens[i++]);
+            if (sx === null) { sx = cx; sy = cy; }
+            if (cmd === 'M') cmd = 'L';
+          } else if (cmd === 'm' || cmd === 'l') {
+            cx += parseFloat(tokens[i++]); cy += parseFloat(tokens[i++]);
+            if (sx === null) { sx = cx; sy = cy; }
+            if (cmd === 'm') cmd = 'l';
+          } else if (cmd === 'H') { cx = parseFloat(tokens[i++]); }
+          else if (cmd === 'h') { cx += parseFloat(tokens[i++]); }
+          else if (cmd === 'V') { cy = parseFloat(tokens[i++]); }
+          else if (cmd === 'v') { cy += parseFloat(tokens[i++]); }
+          else { i++; }
+        }
+        return sx === null ? null : [[sx, sy], [cx, cy]];
+      };
+      const edges = [];
+      for (const el of s.querySelectorAll('line[marker-start], line[marker-end], path[marker-start], path[marker-end]')) {
+        let pts = null;
+        if (el.tagName.toLowerCase() === 'line') {
+          pts = [[parseFloat(el.getAttribute('x1') || '0'), parseFloat(el.getAttribute('y1') || '0')],
+                 [parseFloat(el.getAttribute('x2') || '0'), parseFloat(el.getAttribute('y2') || '0')]];
+        } else {
+          pts = pathEndpoints(el.getAttribute('d'));
+        }
+        if (!pts) continue;
+        const a = nearestLeaf(pts[0][0], pts[0][1]) || 'UNMATCHED';
+        const b = nearestLeaf(pts[1][0], pts[1][1]) || 'UNMATCHED';
+        const stroke = (el.getAttribute('stroke') || '').trim();
+        edges.push(`${[a, b].sort().join(' <-> ')} [${stroke}]`);
+      }
+      return edges.sort();
+    };
     const deskDashedCount = countDashed(deskSvg);
     const mobDashedCount = countDashed(mobSvg);
     const deskLeafBoxCount = countLeafBoxes(deskSvg);
     const mobLeafBoxCount = countLeafBoxes(mobSvg);
     const deskStepNums = extractStepNums(deskSvg);
     const mobStepNums = extractStepNums(mobSvg);
+    const deskEdges = extractEdges(deskSvg);
+    const mobEdges = extractEdges(mobSvg);
     const visibleSvgs = [...fig.querySelectorAll('svg')].filter(
       (s) => getComputedStyle(s).display !== 'none'
     );
@@ -967,6 +1043,8 @@ A16_JS = r"""
       mobLeafBoxCount,
       deskStepNums,
       mobStepNums,
+      deskEdges,
+      mobEdges,
       caption: fig.querySelector('figcaption') ? fig.querySelector('figcaption').textContent.trim() : null,
     };
   });
@@ -1657,13 +1735,21 @@ def a16_checks(path, configs):
             desk_step_nums = f.get("deskStepNums")
             mob_step_nums = f.get("mobStepNums")
             step_nums_parity_ok = (desk_step_nums is None or mob_step_nums is None or desk_step_nums == mob_step_nums)
+            desk_edges = f.get("deskEdges")
+            mob_edges = f.get("mobEdges")
+            edge_parity_ok = (desk_edges is None or mob_edges is None or desk_edges == mob_edges)
             ok = (dom_ok and min_eff is not None and min_eff >= DIAGRAM_MIN_EFF_PX
                   and mobile_scale_ok and dashed_parity_ok
-                  and leaf_box_parity_ok and step_nums_parity_ok
+                  and leaf_box_parity_ok and step_nums_parity_ok and edge_parity_ok
                   and not small and not outside and not ov and not cross
                   and not bad_pads and not bad_right_pads and not bad_tspan_gaps
                   and not bad_mono_align and not bad_bidi_arrows
                   and not bad_row_align and not caption_inline_style and hr_ok)
+            edge_diff_str = ""
+            if not edge_parity_ok:
+                only_desk = [e for e in (desk_edges or []) if e not in (mob_edges or [])]
+                only_mob = [e for e in (mob_edges or []) if e not in (desk_edges or [])]
+                edge_diff_str = f" onlyDeskEdges={only_desk[:4]} onlyMobEdges={only_mob[:4]}"
             entries.append({
                 "ok": ok,
                 "detail": (
@@ -1679,7 +1765,9 @@ def a16_checks(path, configs):
                     f"dashed={desk_dashed}/{mob_dashed} "
                     f"leafBoxes={desk_leaf_boxes}/{mob_leaf_boxes} "
                     f"stepNums={desk_step_nums}/{mob_step_nums} "
+                    f"edges={len(desk_edges) if desk_edges is not None else None}/{len(mob_edges) if mob_edges is not None else None} "
                     f"headerRightDiff={hr_diff} scale={scale}"
+                    + edge_diff_str
                     + (f" padFailures={bad_pads[:3]}" if bad_pads else "")
                     + (f" rightPadFailures={bad_right_pads[:5]}" if bad_right_pads else "")
                     + (f" tspanGapFailures={bad_tspan_gaps[:5]}" if bad_tspan_gaps else "")
