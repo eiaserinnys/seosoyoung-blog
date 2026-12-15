@@ -93,46 +93,52 @@ Muse는 모델에 작업 자료를 전달해 판단을 받는다. 그러면 하�
   <path d="M 562 472 L 562 544" fill="none" stroke="var(--ink-2)" stroke-width="1.5" marker-start="url(#d1-arr-ink)" marker-end="url(#d1-arr-ink)"/>
   <text x="548" y="534" font-family="var(--sans)" font-size="13" fill="var(--ink-2)" text-anchor="end">제어 대상 동작은 권한 승인 필요</text>
 </svg>
-<svg class="diagram-svg-mobile" viewBox="0 0 350 866" role="img" aria-label="클라이언트, 외부 추론, 사용자 전용 VM 내부의 런타임 셀과 격리 서비스, 외부 커넥터를 세로로 정리한 Muse 아키텍처 도식" xmlns="http://www.w3.org/2000/svg">
+<svg class="diagram-svg-mobile" viewBox="0 0 350 1122" role="img" aria-label="클라이언트, 외부 추론과 플랫폼 기능, 사용자 전용 VM 내부의 런타임 셀과 격리 서비스, 외부 커넥터를 세로로 정리한 Muse 아키텍처 도식" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <marker id="d1m-arr-ink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--ink-2)"/></marker>
     <marker id="d1m-arr-acc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--accent)"/></marker>
   </defs>
-  <rect width="350" height="866" fill="var(--bg-2)"/>
+  <rect width="350" height="1122" fill="var(--bg-2)"/>
   <rect x="16" y="16" width="318" height="74" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
-  <text x="30" y="45" font-family="var(--sans)" font-size="16" font-weight="700" fill="var(--ink)">사용자 기기 클라이언트</text>
-  <text x="30" y="71" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">목표와 제약, 결과, 승인 응답</text>
-  <line x1="175" y1="90" x2="175" y2="120" stroke="var(--ink-2)" stroke-width="1.5" marker-start="url(#d1m-arr-ink)" marker-end="url(#d1m-arr-ink)"/>
-  <rect x="16" y="124" width="318" height="74" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
-  <text x="30" y="153" font-family="var(--sans)" font-size="16" font-weight="700" fill="var(--accent-ink)">VM 외부: 모델 추론 인프라</text>
-  <text x="30" y="179" font-family="var(--sans)" font-size="15" fill="var(--accent-ink)">컨텍스트 → 답변 또는 도구 요청</text>
-  <line x1="175" y1="198" x2="175" y2="232" stroke="var(--accent)" stroke-width="1.5" marker-start="url(#d1m-arr-acc)" marker-end="url(#d1m-arr-acc)"/>
-  <text x="186" y="220" font-family="var(--sans)" font-size="14.5" fill="var(--accent)">추론 프록시 경유</text>
-  <rect x="16" y="236" width="318" height="498" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
-  <text x="30" y="264" font-family="var(--sans)" font-size="16" font-weight="700" fill="var(--ink)">사용자별 전용 VM (메타 호스팅)</text>
-  <rect x="28" y="278" width="294" height="232" fill="var(--bg-2)" stroke="var(--rule)" stroke-width="1"/>
-  <text x="42" y="304" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--ink)">런타임 셀 (systemd-nspawn)</text>
-  <rect x="40" y="318" width="270" height="76" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
-  <text x="54" y="346" font-family="var(--sans)" font-size="15.5" font-weight="700" fill="var(--accent-ink)">Hatch: 에이전트 루프 제어기</text>
-  <text x="54" y="374" font-family="var(--sans)" font-size="14.5" fill="var(--accent-ink)">컨텍스트 구성, 호출, 결과 수집</text>
-  <line x1="175" y1="394" x2="175" y2="418" stroke="var(--ink-2)" stroke-width="1.5" marker-start="url(#d1m-arr-ink)" marker-end="url(#d1m-arr-ink)"/>
-  <rect x="40" y="422" width="270" height="74" fill="var(--bg)" stroke="var(--rule)" stroke-width="1"/>
-  <text x="54" y="450" font-family="var(--sans)" font-size="15.5" font-weight="700" fill="var(--ink)">메모리, 파일, 도구, 서브태스크</text>
-  <text x="54" y="476" font-family="var(--sans)" font-size="14.5" fill="var(--ink-2)">작업 자료, 산출물, 실행 결과</text>
-  <line x1="175" y1="510" x2="175" y2="536" stroke="var(--ink-2)" stroke-width="1.5" marker-start="url(#d1m-arr-ink)" marker-end="url(#d1m-arr-ink)"/>
-  <rect x="28" y="540" width="294" height="180" fill="var(--bg-2)" stroke="var(--ink-2)" stroke-width="1" stroke-dasharray="3,3"/>
-  <text x="42" y="566" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--ink)">셀 외부 격리 서비스</text>
-  <rect x="40" y="580" width="270" height="58" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
-  <text x="54" y="606" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--ink)">추론 프록시와 안전 검사</text>
-  <text x="54" y="628" font-family="var(--sans)" font-size="14.5" fill="var(--ink-2)">VM 밖 추론 인프라 연결</text>
-  <rect x="40" y="648" width="270" height="58" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
-  <text x="54" y="674" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--ink)">상태와 권한 서비스</text>
-  <text x="54" y="696" font-family="var(--sans)" font-size="14.5" fill="var(--ink-2)">PostgreSQL, Sentinel, 비밀 저장</text>
-  <line x1="175" y1="734" x2="175" y2="768" stroke="var(--ink-2)" stroke-width="1.5" marker-start="url(#d1m-arr-ink)" marker-end="url(#d1m-arr-ink)"/>
-  <text x="186" y="756" font-family="var(--sans)" font-size="14.5" fill="var(--ink-2)">승인된 동작만 실행</text>
-  <rect x="16" y="772" width="318" height="78" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
-  <text x="30" y="801" font-family="var(--sans)" font-size="16" font-weight="700" fill="var(--ink)">외부 웹사이트와 커넥터</text>
-  <text x="30" y="829" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">외부 콘텐츠 조회와 제어 실행</text>
+  <text x="30" y="45" font-family="var(--sans)" font-size="16.5" font-weight="700" fill="var(--ink)">사용자 기기 클라이언트</text>
+  <text x="30" y="71" font-family="var(--sans)" font-size="15.5" fill="var(--ink-2)">목표와 제약, 결과, 승인 응답</text>
+  <line x1="175" y1="90" x2="175" y2="118" stroke="var(--ink-2)" stroke-width="1.5" marker-start="url(#d1m-arr-ink)" marker-end="url(#d1m-arr-ink)"/>
+  <rect x="16" y="122" width="318" height="74" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="30" y="151" font-family="var(--sans)" font-size="16.5" font-weight="700" fill="var(--accent-ink)">VM 외부: 모델 추론 인프라</text>
+  <text x="30" y="177" font-family="var(--sans)" font-size="15.5" fill="var(--accent-ink)">컨텍스트 → 답변 또는 도구 요청</text>
+  <rect x="16" y="208" width="318" height="74" fill="var(--bg)" stroke="var(--rule)" stroke-width="1"/>
+  <text x="30" y="237" font-family="var(--sans)" font-size="16.5" font-weight="700" fill="var(--ink)">플랫폼 기능</text>
+  <text x="30" y="263" font-family="var(--sans)" font-size="15.5" fill="var(--ink-2)">VM 호스팅, 지속 백업, 텔레메트리</text>
+  <line x1="175" y1="282" x2="175" y2="318" stroke="var(--accent)" stroke-width="1.5" marker-start="url(#d1m-arr-acc)" marker-end="url(#d1m-arr-acc)"/>
+  <text x="187" y="305" font-family="var(--sans)" font-size="15.5" fill="var(--accent)">추론 프록시 경유</text>
+  <rect x="16" y="322" width="318" height="664" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
+  <text x="30" y="352" font-family="var(--sans)" font-size="16.5" font-weight="700" fill="var(--ink)">사용자별 전용 VM (메타 호스팅)</text>
+  <rect x="28" y="368" width="294" height="332" fill="var(--bg-2)" stroke="var(--rule)" stroke-width="1"/>
+  <text x="42" y="395" font-family="var(--sans)" font-size="15.5" font-weight="700" fill="var(--ink)">런타임 셀 (systemd-nspawn)</text>
+  <rect x="40" y="410" width="270" height="74" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="54" y="439" font-family="var(--sans)" font-size="16" font-weight="700" fill="var(--accent-ink)">Hatch: 에이전트 루프 제어기</text>
+  <text x="54" y="465" font-family="var(--sans)" font-size="15.5" fill="var(--accent-ink)">컨텍스트 구성, 호출, 결과 수집</text>
+  <line x1="175" y1="484" x2="175" y2="512" stroke="var(--ink-2)" stroke-width="1.5" marker-start="url(#d1m-arr-ink)" marker-end="url(#d1m-arr-ink)"/>
+  <rect x="40" y="516" width="270" height="74" fill="var(--bg)" stroke="var(--rule)" stroke-width="1"/>
+  <text x="54" y="545" font-family="var(--sans)" font-size="16" font-weight="700" fill="var(--ink)">메모리와 파일</text>
+  <text x="54" y="571" font-family="var(--sans)" font-size="15.5" fill="var(--ink-2)">참고 자료와 산출물</text>
+  <rect x="40" y="604" width="270" height="74" fill="var(--bg)" stroke="var(--rule)" stroke-width="1"/>
+  <text x="54" y="633" font-family="var(--sans)" font-size="16" font-weight="700" fill="var(--ink)">도구와 서브태스크</text>
+  <text x="54" y="659" font-family="var(--sans)" font-size="15.5" fill="var(--ink-2)">내용, 상태, 오류 반환</text>
+  <line x1="175" y1="700" x2="175" y2="730" stroke="var(--ink-2)" stroke-width="1.5" marker-start="url(#d1m-arr-ink)" marker-end="url(#d1m-arr-ink)"/>
+  <rect x="28" y="734" width="294" height="236" fill="var(--bg-2)" stroke="var(--ink-2)" stroke-width="1" stroke-dasharray="3,3"/>
+  <text x="42" y="761" font-family="var(--sans)" font-size="15.5" font-weight="700" fill="var(--ink)">셀 외부 격리 서비스</text>
+  <rect x="40" y="776" width="270" height="74" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
+  <text x="54" y="805" font-family="var(--sans)" font-size="16" font-weight="700" fill="var(--ink)">추론 프록시와 안전</text>
+  <text x="54" y="831" font-family="var(--sans)" font-size="15.5" fill="var(--ink-2)">외부 모델 추론 호출</text>
+  <rect x="40" y="866" width="270" height="74" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
+  <text x="54" y="895" font-family="var(--sans)" font-size="16" font-weight="700" fill="var(--ink)">상태와 권한 서비스</text>
+  <text x="54" y="921" font-family="var(--sans)" font-size="15.5" fill="var(--ink-2)">PostgreSQL, Sentinel</text>
+  <line x1="175" y1="986" x2="175" y2="1024" stroke="var(--ink-2)" stroke-width="1.5" marker-start="url(#d1m-arr-ink)" marker-end="url(#d1m-arr-ink)"/>
+  <text x="187" y="1010" font-family="var(--sans)" font-size="15.5" fill="var(--ink-2)">승인된 동작만 실행</text>
+  <rect x="16" y="1028" width="318" height="78" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
+  <text x="30" y="1058" font-family="var(--sans)" font-size="16.5" font-weight="700" fill="var(--ink)">외부 웹사이트와 커넥터</text>
+  <text x="30" y="1086" font-family="var(--sans)" font-size="15.5" fill="var(--ink-2)">외부 콘텐츠 조회와 제어 실행</text>
 </svg>
 <figcaption>메타 호스팅 백엔드의 구성: 전용 VM, VM 바깥의 추론 인프라, 셀 바깥 격리 서비스가 맡는 역할 (출처: CodePick 원문 도식을 한국어로 재구성).</figcaption>
 </figure>
@@ -199,27 +205,27 @@ Muse는 모델에 작업 자료를 전달해 판단을 받는다. 그러면 하�
   </defs>
   <rect width="350" height="564" fill="var(--bg-2)"/>
   <rect x="20" y="16" width="310" height="72" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
-  <text x="34" y="45" font-family="var(--sans)" font-size="16" font-weight="700" fill="var(--ink)">1. 목표와 제약 조건</text>
-  <text x="34" y="70" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">사용자 요청 입력</text>
+  <text x="34" y="45" font-family="var(--sans)" font-size="16.5" font-weight="700" fill="var(--ink)">1. 목표와 제약 조건</text>
+  <text x="34" y="70" font-family="var(--sans)" font-size="15.5" fill="var(--ink-2)">사용자 요청 입력</text>
   <line x1="175" y1="88" x2="175" y2="116" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#d2m-arr-ink)"/>
   <rect x="20" y="120" width="310" height="74" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
-  <text x="34" y="149" font-family="var(--sans)" font-size="16" font-weight="700" fill="var(--accent-ink)">2. Hatch 컨텍스트 조립 (VM 안)</text>
-  <text x="34" y="175" font-family="var(--sans)" font-size="15" fill="var(--accent-ink)">목표, 이력, 근거, 도구 정의 구성</text>
+  <text x="34" y="149" font-family="var(--sans)" font-size="16.5" font-weight="700" fill="var(--accent-ink)">2. Hatch 컨텍스트 조립 (VM 안)</text>
+  <text x="34" y="175" font-family="var(--sans)" font-size="15.5" fill="var(--accent-ink)">목표, 이력, 근거, 도구 정의 구성</text>
   <line x1="175" y1="194" x2="175" y2="222" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#d2m-arr-acc)"/>
   <rect x="20" y="226" width="310" height="74" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
-  <text x="34" y="255" font-family="var(--sans)" font-size="16" font-weight="700" fill="var(--ink)">3. 모델 추론 (VM 외부)</text>
-  <text x="34" y="281" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">최종 답변 또는 도구 호출 제안</text>
+  <text x="34" y="255" font-family="var(--sans)" font-size="16.5" font-weight="700" fill="var(--ink)">3. 모델 추론 (VM 외부)</text>
+  <text x="34" y="281" font-family="var(--sans)" font-size="15.5" fill="var(--ink-2)">최종 답변 또는 도구 호출 제안</text>
   <line x1="175" y1="300" x2="175" y2="334" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#d2m-arr-acc)"/>
-  <text x="187" y="322" font-family="var(--sans)" font-size="14.5" fill="var(--accent)">도구 요청 시</text>
+  <text x="187" y="322" font-family="var(--sans)" font-size="15.5" fill="var(--accent)">도구 요청 시</text>
   <rect x="20" y="338" width="310" height="76" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
-  <text x="34" y="367" font-family="var(--sans)" font-size="16" font-weight="700" fill="var(--ink)">4. 도구 실행과 실제 결과 관찰</text>
-  <text x="34" y="394" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">반환값과 오류를 다음 2단계로 투입</text>
+  <text x="34" y="367" font-family="var(--sans)" font-size="16.5" font-weight="700" fill="var(--ink)">4. 도구 실행과 실제 결과 관찰</text>
+  <text x="34" y="394" font-family="var(--sans)" font-size="15.5" fill="var(--ink-2)">반환값과 오류를 다음 2단계로 투입</text>
   <path d="M 20 376 L 8 376 L 8 157 L 16 157" fill="none" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#d2m-arr-acc)"/>
-  <line x1="175" y1="414" x2="175" y2="458" stroke="var(--ink-2)" stroke-width="1.5" stroke-dasharray="3,3" marker-end="url(#d2m-arr-ink)"/>
-  <text x="187" y="442" font-family="var(--sans)" font-size="14.5" fill="var(--ink-2)">답변 충분 시 종료</text>
+  <line x1="175" y1="414" x2="175" y2="458" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#d2m-arr-ink)"/>
+  <text x="187" y="442" font-family="var(--sans)" font-size="15.5" fill="var(--ink-2)">답변 충분 시 종료</text>
   <rect x="20" y="462" width="310" height="74" fill="var(--bg)" stroke="var(--rule)" stroke-width="1"/>
-  <text x="34" y="491" font-family="var(--sans)" font-size="16" font-weight="700" fill="var(--ink)">최종 답변 전달 및 대기</text>
-  <text x="34" y="517" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">클라이언트에 결과 반환</text>
+  <text x="34" y="491" font-family="var(--sans)" font-size="16.5" font-weight="700" fill="var(--ink)">최종 답변 전달 및 대기</text>
+  <text x="34" y="517" font-family="var(--sans)" font-size="15.5" fill="var(--ink-2)">클라이언트에 결과 반환</text>
 </svg>
 <figcaption>전용 VM 내부의 Hatch와 VM 외부 추론을 오가며 실제 실행 결과를 다음 컨텍스트에 반영하는 에이전트 루프 (출처: CodePick 원문 흐름도를 한국어로 재구성).</figcaption>
 </figure>
@@ -234,10 +240,10 @@ Muse는 모델에 작업 자료를 전달해 판단을 받는다. 그러면 하�
 
 | 방식 | 변환 내용 | 목적과 정보 손실 |
 | --- | --- | --- |
-| 이력 압축(History compaction) | 긴 이력 → 요약문과 최근 항목 유지 | 현재 작업을 이어가기 위한 조치이며 세부 내용 일부가 생략됨 |
-| 메모리 통합(Memory consolidation) | 대화와 경험 → 장기 보존 정보와 노트 | 미래 작업을 지원하는 용도이며 원본 대화록 전체를 보관하지는 않음 |
+| 이력 압축 | 긴 이력 → 요약문과 최근 항목 유지 | 현재 작업을 이어가기 위한 조치이며 세부 내용 일부가 생략됨 |
+| 메모리 통합 | 대화와 경험 → 장기 보존 정보와 노트 | 미래 작업을 지원하는 용도이며 원본 대화록 전체를 보관하지는 않음 |
 | 온디맨드 스킬 읽기 | 짧은 설명 → 상세 지침 | 필요할 때 절차와 제약을 불러옴. 스킬을 읽는다고 권한이 생기지는 않음 |
-| 지연 도구 로딩(Deferred tool loading) | 네임스페이스 개요 → 전체 스키마 | 도구 호출 형식을 알려 줄 뿐 스키마 자체가 실행 코드는 아님 |
+| 지연 도구 로딩 | 네임스페이스 개요 → 전체 스키마 | 도구 호출 형식을 알려 줄 뿐 스키마 자체가 실행 코드는 아님 |
 
 예를 들어 사용자가 "보고서를 쓸 때는 공식 출처를 선호한다"고 말했다고 하자. 이 발언 자체는 이력에 남고, 여기서 추려 낸 선호 사항은 메모리로 정리된다. 그러나 다음번 보고서를 쓸 때 이 선호가 추론에 반영되려면, 관련 자료가 다시 **현재 컨텍스트**에 포함되어야 한다. "저장되어 있음", "검색 가능함", "이번 턴에 로드됨"은 서로 다른 상태다. "메모리에 그 정보가 들어 있다"는 주장과 "모델이 이번 턴에 그 정보를 보았다"는 주장은 서로 다른 근거가 필요하다.
 
@@ -253,10 +259,10 @@ Muse는 모델에 작업 자료를 전달해 판단을 받는다. 그러면 하�
 
 | 단계 | 확인할 질문 |
 | --- | --- |
-| 트리거(Trigger) | 예약 시각이 도래했거나 관련 이벤트가 발생했는가 |
-| 실행(Execution) | 실행 인스턴스가 생성됐는가, 어떤 상태 값을 보고했는가 |
-| 인계(Handoff) | 메인 에이전트가 후속 조치를 취할 수 있는 결과를 전달받았는가 |
-| 사용자 수신(User receipt) | 알림 발송이 결정되었고 사용자 기기까지 전달이 완료되었는가 |
+| 트리거 | 예약 시각이 도래했거나 관련 이벤트가 발생했는가 |
+| 실행 | 실행 인스턴스가 생성됐는가, 어떤 상태 값을 보고했는가 |
+| 인계 | 메인 에이전트가 후속 조치를 취할 수 있는 결과를 전달받았는가 |
+| 사용자 수신 | 알림 발송이 결정되었고 사용자 기기까지 전달이 완료되었는가 |
 
 이 네 단계는 어디에서 문제가 생겼는지 찾기 위한 점검 틀이다. 조사에서는 `succeeded`로 기록된 cron 작업 3건, 성공한 메모리 통합 실행 1건, 워커 식별자가 연결된 서브태스크 완료 인계 5건이 확인되었다. 이 샘플들은 실행과 인계가 동작한 사례이기는 하지만, 예약 트리거부터 사용자 알림 도달까지 하나로 이은 추적 기록(joined trace)은 아니다.
 
@@ -297,9 +303,9 @@ Muse가 보고한 `subagent.spawn` 스키마에 따르면, 일반 서브태스�
 | 컨테이너 프로세스 목록에 특정 서비스가 없음 | 컨테이너 가시성이 제한되어 있을 뿐이며, 그 서비스가 VM 외부에 있다는 증거는 아님 |
 | 압축 레코드나 관련 바이너리 문자열이 존재함 | 구현 단서는 있지만, 실제로 쓰이는 모델, 임계값, 라우팅 방식은 알 수 없음 |
 | 메모리 검색이 관련 내용을 반환함 | 검색 기능이 존재한다는 뜻일 뿐, 인덱스 저장소와 검색 알고리즘은 확인되지 않음 |
-| 클린업(cleanup) 레코드가 평균 90분 간격으로 나타남 | 레코드 간격 측정값일 뿐이며, 부팅 기록 대조 없이는 VM 재부팅 주기로 볼 수 없음 |
+| 클린업 레코드가 평균 90분 간격으로 나타남 | 레코드 간격 측정값일 뿐이며, 부팅 기록 대조 없이는 VM 재부팅 주기로 볼 수 없음 |
 | 백그라운드 실행이 성공함 | 실행 상태가 성공으로 보고되었을 뿐, 메모리 변경이나 사용자 전달을 보장하지 않음 |
-| VM 백업이 존재함 | 실행 중이던 작업이 무엇이든 손실 없이 복구된다거나 정확히 한 번만(exactly-once) 실행된다는 보장은 아님 |
+| VM 백업이 존재함 | 실행 중이던 작업이 무엇이든 손실 없이 복구된다거나 정확히 한 번만 실행된다는 보장은 아님 |
 
 이 밖에 인그레스, 푸시 전달, VM 스케줄링 구조도 이번 자료만으로는 확인되지 않았다. 재시도, 중복 제거, 복구의 전체 규칙도 그렇고, 메모리 인덱스와 압축 정책도 마찬가지다.
 
