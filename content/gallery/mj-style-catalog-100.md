@@ -452,7 +452,7 @@ draft: false
 <div data-lightbox-gallery>
   <figure>
     <img src="https://pub-236dc9dc170e487faec4c8b5e2d084c6.r2.dev/pages/references/mj-style-catalog/_web/3633824304-3683770044.jpg" data-lightbox-src="https://pub-236dc9dc170e487faec4c8b5e2d084c6.r2.dev/pages/references/mj-style-catalog/grids/3633824304-3683770044.webp" alt="101 3633824304 3683770044, 거친 펜선, 종이 질감 셀 채색, 90년대 인쇄풍" width="768" height="768" loading="lazy">
-    <figcaption>101 거친 펜선, 종이 질감 셀 채색, 90년대 인쇄풍<br><code><span class="sref-tok">--sref 3633824304 3683770044::3.5</span> <span class="sref-tok">--profile z7c2z8i</span> <span class="sref-tok">--stylize 1000</span> <span class="sref-tok">--hd</span> <span class="sref-tok">--v 9</span></code></figcaption>
+    <figcaption>101 거친 펜선, 종이 질감 셀 채색, 90년대 인쇄풍<br><code><span class="sref-tok">--sref 3633824304</span> <span class="sref-tok">3683770044::3.5</span> <span class="sref-tok">--profile z7c2z8i</span> <span class="sref-tok">--stylize 1000</span> <span class="sref-tok">--hd</span> <span class="sref-tok">--v 9</span></code></figcaption>
   </figure>
 </div>
 
