@@ -5,7 +5,7 @@
   PLAYWRIGHT_BROWSERS_PATH="$HOME/.cache/ms-playwright" \
     python3 -P scripts/verify_gallery_lightbox.py <build_dir> <out_dir> [--only all|plain] [--label after]
 
-카탈로그 글(/gallery/mj-style-catalog-100/)의 [data-lightbox-gallery] 그림 100장으로 넘겨 보기를 재고,
+카탈로그 글(/gallery/mj-style-catalog-100/)의 [data-lightbox-gallery] 그림 101장으로 넘겨 보기를 재고,
 일반 글(/digest/roguelike-wikipedia/) 팝업에 단추가 없고 동작이 그대로인지 잰다. 판정은 <out_dir>/gallery-lightbox.json,
 ui-design §9 조작 결과 파일은 <out_dir>/operations.md에 쓴다. 하나라도 어긋나면 1로 끝난다.
 """
@@ -31,10 +31,28 @@ PLAIN_IMG = '.post-content img[aria-haspopup="dialog"]'
 GRID_ROUTE = "**/grids/*.webp"
 PREV_BTN = 'button[aria-label="이전 그림"]'
 NEXT_BTN = 'button[aria-label="다음 그림"]'
-GALLERY_COUNT = 100
+GALLERY_COUNT = 101
 MID_INDEX = 49  # 50번 그림
 SWIPE_MIN_PX = 48
-SREF_LINE = re.compile(r"^--sref \d+( --[a-z]+ [\d.]+)*$")
+SREF_LINE = re.compile(
+    r"^--sref \d+(?:::\d+(?:\.\d+)?)?(?: \d+(?:::\d+(?:\.\d+)?)?)*"
+    r"(?: --[a-z]+(?: [A-Za-z0-9][A-Za-z0-9.]*(?:::\d+(?:\.\d+)?)?)?)*$")
+ADDED_101_CODE = "--sref 3633824304 3683770044::3.5 --profile z7c2z8i --stylize 1000 --hd --v 9"
+ADDED_101_GRID = "grids/3633824304-3683770044.webp"
+SELECT_CODE_JS = r"""
+() => {
+  const code = document.querySelector('.ssy-lightbox-caption code');
+  if (!code) return null;
+  const range = document.createRange();
+  range.selectNodeContents(code);
+  const sel = window.getSelection();
+  sel.removeAllRanges();
+  sel.addRange(range);
+  const text = sel.toString();
+  sel.removeAllRanges();
+  return text;
+}
+"""
 NARROW_MAX_PX = 600  # lightbox.js narrowGalleryQuery, 30-post.css의 좁은 폭 기준과 같다.
 
 GALLERY_CONFIGS = [
@@ -360,14 +378,14 @@ def gallery_scenarios(browser, url, out_dir, rec, only_configs):
         rec.add("B-scroll-moved", name, st["scrollY"] != scroll_before, f"스크롤 {scroll_before} -> {st['scrollY']}")
 
         # 마지막 그림: 다음 단추가 숨고 더 넘어가지 않는다. 끝에 닿아 숨는 단추의 초점은 그림으로 간다.
-        open_thumb(page, 98)
-        wait_code(page, codes[98]["sref"])
+        open_thumb(page, 99)
+        wait_code(page, codes[99]["sref"])
         page.keyboard.press("Tab")
         page.keyboard.press("Enter")
-        wait_code(page, codes[99]["sref"])
-        wait_big(page, codes[99]["grid"].rsplit("/", 1)[1].split(".")[0])
+        wait_code(page, codes[100]["sref"])
+        wait_big(page, codes[100]["grid"].rsplit("/", 1)[1].split(".")[0])
         st = state(page)
-        rec.add("T2-ends-last", name, st["capText"].startswith("100") and not visible(st["next"]) and visible(st["prev"]),
+        rec.add("T2-ends-last", name, st["capText"].startswith("101") and not visible(st["next"]) and visible(st["prev"]),
                 f"마지막 그림: 설명 {st['capText'][:12]!r}, 다음 단추 숨김 {not visible(st['next'])}")
         rec.add("ops14-hidden-focus", name, st["active"]["isBig"], f"끝에 닿아 단추가 숨은 뒤 초점 {st['active']['label'] or '그림'}")
         page.screenshot(path=str(out_dir / f"gallery-{name}-last.png"))
@@ -375,7 +393,7 @@ def gallery_scenarios(browser, url, out_dir, rec, only_configs):
         check_stable(rec, name, first_state, mid_state, st)
         page.keyboard.press("ArrowRight")
         page.wait_for_timeout(200)
-        rec.add("B-no-wrap", name, state(page)["capText"].startswith("100"), "마지막에서 →를 눌러도 되돌아 감지 않는다")
+        rec.add("B-no-wrap", name, state(page)["capText"].startswith("101"), "마지막에서 →를 눌러도 되돌아 감지 않는다")
         # T3: 바탕을 누르면 닫힌다.
         page.mouse.click(5, 5)
         rec.add("T3-bg-close", name, wait_closed(page), "바탕 클릭 뒤 닫힘")
@@ -406,6 +424,30 @@ def gallery_scenarios(browser, url, out_dir, rec, only_configs):
         elif width < 500:
             swipe_scenarios(ctx, page, rec, name, codes, out_dir)
         ctx.close()
+    added_style_scenario(browser, url, out_dir, rec, only_configs)
+
+
+def added_style_scenario(browser, url, out_dir, rec, only_configs):
+    if only_configs and "wide-light" not in only_configs:
+        return
+    name = "wide-light"
+    ctx = open_context(browser, 1440, 900, 1, "light")
+    page = ctx.new_page()
+    page.goto(url, wait_until="load", timeout=60000)
+    count = page.locator(GALLERY_IMG).count()
+    if count <= 100:
+        rec.add("A-101-popup", name, False, f"101번 그림 없음 (그림 {count}장)")
+        ctx.close()
+        return
+    opened = open_thumb(page, 100)
+    loaded = wait_big(page, "3633824304-3683770044") if opened else False
+    code_ok = wait_code(page, ADDED_101_CODE) if opened else False
+    st = state(page)
+    selected = page.evaluate(SELECT_CODE_JS) if opened else None
+    src_ok = (st.get("src") or "").endswith(ADDED_101_GRID)
+    rec.add("A-101-popup", name, opened and loaded and code_ok and selected == ADDED_101_CODE and src_ok,
+            f"101번 클릭 팝업: 열림 {opened}, 원본 주소 {st.get('src')!r}, 선택해 복사되는 글 {selected!r}")
+    ctx.close()
 
 
 def resize_scenario(page, rec, name, width, height, codes):
