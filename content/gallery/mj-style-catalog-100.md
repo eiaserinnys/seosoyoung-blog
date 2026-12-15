@@ -12,7 +12,7 @@ draft: false
 
 ## 메모
 
-미드저니 스타일 코드(sref) 100개를 같은 문장 하나로 그려 모은 화풍 카탈로그. 그림을 누르면 원본 그리드가 크게 열리고, 좌우로 넘겨 볼 수 있다.
+미드저니 스타일 코드(sref) 100개를 같은 문장 하나로 그려 모은 화풍 카탈로그. 101번부터는 나중에 따로 더한 코드로, 맨 아래 「101~ 추가한 화풍」 묶음에 있다. 그림을 누르면 원본 그리드가 크게 열리고, 좌우로 넘겨 볼 수 있다.
 
 - 문장: `manga character illustration, a young woman with long dark hair tied in low twin tails, gentle smile, looking at the viewer, holding an old book to her chest, standing between library bookshelves, cowboy shot --ar 1:1 --no text, watermark`
 - 그림 아래 적힌 인자를 통째로 붙여야 같은 화풍이 나온다. 예: `--sref 3039995348 --niji 7`
@@ -436,6 +436,23 @@ draft: false
   <figure>
     <img src="https://pub-236dc9dc170e487faec4c8b5e2d084c6.r2.dev/pages/references/mj-style-catalog/_web/802244360.jpg" data-lightbox-src="https://pub-236dc9dc170e487faec4c8b5e2d084c6.r2.dev/pages/references/mj-style-catalog/grids/802244360.webp" alt="100 802244360, 디즈니풍 90년대, 날씬한 몸" width="768" height="768" loading="lazy">
     <figcaption>100 디즈니풍 90년대, 날씬한 몸<br><code><span class="sref-tok">--sref 802244360</span> <span class="sref-tok">--v 7</span> <span class="sref-tok">--sv 6</span></code></figcaption>
+  </figure>
+</div>
+
+## 101~ 추가한 화풍
+
+처음 100개 뒤에 디렉터가 따로 준 코드를 같은 시험 문장으로 그려 더했다.
+101은 코드 둘을 섞고(둘째 코드에 가중치 3.5) 개인화 프로필, stylize, --hd, V9를 함께 붙여야 같은 그림이 나온다.
+전신 정면과 얼굴 클로즈업 두 뷰를 한 장에 그리는 캐릭터 시트 틀은 아래와 같다.
+
+```text
+{캐릭터 설명}, 두 가지 뷰, 전신 정면, 얼굴 클로즈업, 심플한 흰색 배경 --ar 3:4 --sref 3633824304 3683770044::3.5 --profile z7c2z8i --stylize 1000 --hd --v 9
+```
+
+<div data-lightbox-gallery>
+  <figure>
+    <img src="https://pub-236dc9dc170e487faec4c8b5e2d084c6.r2.dev/pages/references/mj-style-catalog/_web/3633824304-3683770044.jpg" data-lightbox-src="https://pub-236dc9dc170e487faec4c8b5e2d084c6.r2.dev/pages/references/mj-style-catalog/grids/3633824304-3683770044.webp" alt="101 3633824304 3683770044, 거친 펜선, 종이 질감 셀 채색, 90년대 인쇄풍" width="768" height="768" loading="lazy">
+    <figcaption>101 거친 펜선, 종이 질감 셀 채색, 90년대 인쇄풍<br><code><span class="sref-tok">--sref 3633824304 3683770044::3.5</span> <span class="sref-tok">--profile z7c2z8i</span> <span class="sref-tok">--stylize 1000</span> <span class="sref-tok">--hd</span> <span class="sref-tok">--v 9</span></code></figcaption>
   </figure>
 </div>
 

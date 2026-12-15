@@ -1,6 +1,6 @@
 """카탈로그 글 본문 썸네일 그리드 검사 (카드 #2069 보완 D).
 
-[data-lightbox-gallery] 안 100칸의 설명과 sref 코드가 토큰을 쓰고, 읽을 수 있는 대비이며,
+[data-lightbox-gallery] 안 101칸의 설명과 sref 코드가 토큰을 쓰고, 읽을 수 있는 대비이며,
 인자 묶음이 줄 중간에서 끊기지 않는지 잰다. 대비는 계산된 색이 아니라 캡처 화소로 잰다.
 verify_gallery_lightbox.py가 부른다.
 """
@@ -20,8 +20,10 @@ GRID_CONFIGS = [
     ("min360-dark", 360, 740, "dark"),
 ]
 MIN_CONTRAST = 4.5
-EXPECTED_FIGURES = 100
-SREF_LINE = re.compile(r"^--sref \d+( --[a-z]+ [\d.]+)*$")
+EXPECTED_FIGURES = 101
+SREF_LINE = re.compile(
+    r"^--sref \d+(?:::\d+(?:\.\d+)?)?(?: \d+(?:::\d+(?:\.\d+)?)?)*"
+    r"(?: --[a-z]+(?: [A-Za-z0-9][A-Za-z0-9.]*(?:::\d+(?:\.\d+)?)?)?)*$")
 
 GRID_PROBE_JS = r"""
 (index) => {
