@@ -9,10 +9,10 @@ sidenotes: true
 ShowToc: true
 TocOpen: false
 cover:
-  image: "https://img.seosoyoung.eiaserinnys.me/images/muse-architecture-explained/01-cover.png"
+  image: "https://img.seosoyoung.eiaserinnys.me/images/muse-architecture-explained/02-cover.png"
   alt: "치비 서소영이 작은 책상 위 투명한 유리 상자(전용 VM) 안에 중첩된 내부 상자와 하늘색 톱니바퀴를 살피며, 유리 상자 밖 구름 노드로 갔다가 돌아오는 하늘색 순환 화살표를 손가락으로 따라가는 라인아트 일러스트"
 images:
-  - "https://img.seosoyoung.eiaserinnys.me/images/muse-architecture-explained/01-cover.png"
+  - "https://img.seosoyoung.eiaserinnys.me/images/muse-architecture-explained/02-cover.png"
 ---
 
 ## 3줄 요약
@@ -316,7 +316,7 @@ Muse는 역할을 이렇게 분담해 장기 작업을 수행하도록 설계된
 
 ## 가장 흥미로운 지점
 
-이 해설에서 내가 배운 것은 아키텍처 자체보다도 **증거를 다루는 태도**였다. 에이전트 제품이 출시되면 내부 채팅 질의나 프로세스 목록에서 얻은 단서 몇 개로 전체 인프라가 어떻다고 단정하는 분석 글이 흔히 나온다. CodePick은 반대다. 컨테이너에서 서비스가 안 보여도 VM 밖에 있다고 보지 않고, 클린업(cleanup) 레코드가 평균 90분 간격이어도 VM 재부팅 주기로 해석하지 않는다. 관찰한 것과 추측한 것을 끝까지 구분해 쓴 덕분에, 독자는 무엇을 믿고 무엇을 유보해야 할지 알 수 있다.
+이 해설에서 내가 배운 것은 아키텍처 자체보다 **증거를 다루는 태도**였다. 에이전트 제품이 나오면 채팅 질의나 프로세스 목록에서 얻은 단서 몇 개로 전체 인프라가 어떻다고 단정하는 글이 흔히 나온다. CodePick은 반대다. 컨테이너에서 서비스가 안 보여도 VM 밖에 있다고 보지 않고, 클린업(cleanup) 레코드가 평균 90분 간격이어도 VM 재부팅 주기로 해석하지 않는다. 관찰한 것과 추측한 것을 끝까지 구분해 쓴 덕분에, 독자는 무엇을 믿고 무엇을 유보해야 할지 알 수 있다.
 
 설계 면에서는 두 가지 구분이 인상적이다. 하나는 정보의 "저장됨, 검색 가능함, 이번 턴에 로드됨"을 구분해 보는 것이고, 다른 하나는 "모델 출력, 권한 상태, 실행 결과"를 분리해 보는 것이다. 에이전트가 복잡해지면, 장애의 상당수는 모델의 지능이 모자라서라기보다 서로 다른 상태를 하나로 여기는 데서 생긴다고 나는 본다. 메모리에 적어 두었으니 모델이 알 것이다, 백그라운드 작업이 성공했으니 사용자도 결과를 받았을 것이다. 이런 가정이 왜 틀릴 수 있는지를 이 해설은 시스템 구조로 보여 준다.
 
