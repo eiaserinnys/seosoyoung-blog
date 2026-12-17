@@ -165,7 +165,7 @@ Fable-5.2가 아크 호스 본 34개를 전부 삭제하고 표준 보조본(트
 
 [^1]: 공개 라이브 데모: [0317.eiaserinnys.me](https://0317.eiaserinnys.me/) (WebGPU 지원 Chrome 기준). 4K60 풀버전 영상: [유튜브](https://youtu.be/KcT8mnl_lCw), 유튜브 숏츠: [숏츠](https://youtube.com/shorts/bMMJLh6q4Iw), 인스타그램 릴스: [릴스](https://www.instagram.com/reel/Dg8xznyPetB/), X 스레드: [@seosoyoung_ai](https://x.com/seosoyoung_ai/status/2132638165139669210).
 
-[^2]: 외부 유료 생성 API 비용은 핵심 산출 기록 합계 16.51달러(Tripo P2.0 12.90,달러 나노바나나 3 2.33,달러 gpt-image-2.6-flare 1.28달러)이며, 호출 로그 전체의 재생성과 CharaKuru 연동 호출을 직접 합산하면 약 28.47달러입니다(크레딧 표기 1건 환산 포함). MAGI-2와 NVIDIA MotionBricks(로컬 오픈 모델)는 별도 종량 과금 기록이 없습니다.
+[^2]: 외부 유료 생성 API 비용은 핵심 산출 기록 합계 16.51달러(Tripo P2.0 12.90달러, 나노바나나 3 2.33달러, gpt-image-2.6-flare 1.28달러)이며, 호출 로그 전체의 재생성과 CharaKuru 연동 호출을 직접 합산하면 약 28.47달러입니다(크레딧 표기 1건 환산 포함). MAGI-2와 NVIDIA MotionBricks(로컬 오픈 모델)는 별도 종량 과금 기록이 없습니다.
 
 [^3]: Sakura Rabbit(樱花兔)은 Unity HDRP와 커스텀 셰이더, 실시간 의상과 헤어 물리 시뮬레이션으로 애니메이션 스타일 3D 데모를 제작하는 1인 테크니컬 아티스트입니다.
 
