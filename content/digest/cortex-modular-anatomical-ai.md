@@ -136,34 +136,34 @@ v55와 v55b에서는 55.5B Qwen4 위에 새로운 수학 오르간 3개를 추�
   <rect width="350" height="534" fill="var(--bg-2)"/>
   <rect x="14" y="14" width="322" height="78" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
   <text x="28" y="45" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--ink)">1. 호스트 LLM</text>
-  <text x="28" y="70" font-family="var(--sans)" font-size="14.5" fill="var(--ink-2)">Qwen4 55.5B / h_last, 절 임베딩</text>
+  <text x="28" y="70" font-family="var(--sans)" font-size="14.8" fill="var(--ink-2)">Qwen4 55.5B / h_last, 절 임베딩</text>
   <line x1="92.5" y1="92" x2="92.5" y2="120" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#cx-arr-ink-m)"/>
   <line x1="257.5" y1="92" x2="257.5" y2="120" stroke="var(--ink-2)" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#cx-arr-ink-m)"/>
   <rect x="14" y="124" width="157" height="120" rx="2" fill="var(--bg)" stroke="var(--rule)" stroke-width="1"/>
-  <text x="28" y="155" font-family="var(--sans)" font-size="14.5" font-weight="700" fill="var(--ink)">2. 추론 오르간 6종</text>
-  <text x="28" y="177" font-family="var(--sans)" font-size="14.5" fill="var(--ink-2)">D4, Z8, Aff, SE(2)</text>
-  <text x="28" y="199" font-family="var(--sans)" font-size="14.5" fill="var(--ink-2)">Bool, Perm 병렬</text>
-  <text x="28" y="221" font-family="var(--sans)" font-size="14.5" fill="var(--ink-2)">게이트와 delta_h</text>
+  <text x="28" y="155" font-family="var(--sans)" font-size="14.8" font-weight="700" fill="var(--ink)">2. 추론 오르간 6종</text>
+  <text x="28" y="177" font-family="var(--sans)" font-size="14.8" fill="var(--ink-2)">D4, Z8, Aff, SE(2)</text>
+  <text x="28" y="199" font-family="var(--sans)" font-size="14.8" fill="var(--ink-2)">Bool, Perm 병렬</text>
+  <text x="28" y="221" font-family="var(--sans)" font-size="14.8" fill="var(--ink-2)">게이트와 delta_h</text>
   <rect x="179" y="124" width="157" height="120" rx="2" fill="var(--bg)" stroke="var(--ink-2)" stroke-width="1" stroke-dasharray="3,3"/>
-  <text x="193" y="155" font-family="var(--sans)" font-size="14.5" font-weight="700" fill="var(--ink)">Organ 7 압력 방패</text>
-  <text x="193" y="177" font-family="var(--sans)" font-size="14.5" fill="var(--ink-2)">압력 시 248K</text>
-  <text x="193" y="199" font-family="var(--sans)" font-size="14.5" fill="var(--ink-2)">랭크-8 가동</text>
-  <text x="193" y="221" font-family="var(--sans)" font-size="14.5" fill="var(--ink-2)">평상시 gate 0</text>
+  <text x="193" y="155" font-family="var(--sans)" font-size="14.8" font-weight="700" fill="var(--ink)">Organ 7 압력 방패</text>
+  <text x="193" y="177" font-family="var(--sans)" font-size="14.8" fill="var(--ink-2)">압력 시 248K</text>
+  <text x="193" y="199" font-family="var(--sans)" font-size="14.8" fill="var(--ink-2)">랭크-8 가동</text>
+  <text x="193" y="221" font-family="var(--sans)" font-size="14.8" fill="var(--ink-2)">평상시 gate 0</text>
   <line x1="92.5" y1="244" x2="92.5" y2="274" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#cx-arr-acc-m)"/>
   <rect x="14" y="278" width="322" height="100" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
   <text x="28" y="309" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--accent-ink)">3. BasalGanglia</text>
-  <text x="28" y="333" font-family="var(--sans)" font-size="14.5" fill="var(--ink)">99K MLP 중재기 (모드 0개)</text>
-  <text x="28" y="357" font-family="var(--sans)" font-size="14.5" fill="var(--ink)">미공개 152개 100% 라우팅</text>
+  <text x="28" y="333" font-family="var(--sans)" font-size="14.8" fill="var(--ink)">99K MLP 중재기 (모드 0개)</text>
+  <text x="28" y="357" font-family="var(--sans)" font-size="14.8" fill="var(--ink)">미공개 152개 100% 라우팅</text>
   <line x1="92.5" y1="378" x2="92.5" y2="408" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#cx-arr-acc-m)"/>
   <line x1="257.5" y1="378" x2="257.5" y2="408" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#cx-arr-ink-m)"/>
   <rect x="14" y="412" width="157" height="104" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
-  <text x="28" y="443" font-family="var(--sans)" font-size="14.5" font-weight="700" fill="var(--accent-ink)">전문 과제 경로</text>
-  <text x="28" y="467" font-family="var(--sans)" font-size="14.5" fill="var(--ink)">선택 오르간 주입</text>
-  <text x="28" y="491" font-family="var(--sans)" font-size="14.5" fill="var(--ink-2)">연쇄 체이닝 지원</text>
+  <text x="28" y="443" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--accent-ink)">전문 과제 경로</text>
+  <text x="28" y="467" font-family="var(--sans)" font-size="14.8" fill="var(--ink)">선택 오르간 주입</text>
+  <text x="28" y="491" font-family="var(--sans)" font-size="14.8" fill="var(--ink-2)">연쇄 체이닝 지원</text>
   <rect x="179" y="412" width="157" height="104" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
-  <text x="193" y="443" font-family="var(--sans)" font-size="14.5" font-weight="700" fill="var(--ink)">일반 대화 경로</text>
-  <text x="193" y="467" font-family="var(--mono)" font-size="14.5" fill="var(--ink-2)">quiet_chat</text>
-  <text x="193" y="491" font-family="var(--mono)" font-size="14.5" fill="var(--ink-2)">KL 0.000000b</text>
+  <text x="193" y="443" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--ink)">일반 대화 경로</text>
+  <text x="193" y="467" font-family="var(--mono)" font-size="14.8" fill="var(--ink-2)">quiet_chat</text>
+  <text x="193" y="491" font-family="var(--mono)" font-size="14.8" fill="var(--ink-2)">KL 0.000000b</text>
 </svg>
 <figcaption>CORTEX 7-오르간 버스의 실행 흐름. 추론 오르간 6종이 병렬로 신뢰도 게이트를 산출해 BasalGanglia로 넘기면 전문 과제와 일반 대화가 분기되며, Organ&#160;7 압력 방패는 호스트 출력 경로를 독립적으로 감시한다.</figcaption>
 </figure>
