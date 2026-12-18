@@ -148,6 +148,17 @@
   font-style: normal;
 }
 
+.post-content .table-caption {
+  margin-top: 0;
+  color: var(--ink-2);
+  font-size: var(--type-meta);
+  line-height: 1.6;
+}
+
+.post-content .table-scroll:has(+ .table-caption) {
+  margin-bottom: var(--space-1);
+}
+
 .post-content figcaption p {
   margin: 0;
 }
