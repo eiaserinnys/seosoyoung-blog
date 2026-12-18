@@ -881,6 +881,7 @@ A16_JS = r"""
         topGap,
         bottomGap,
         padRatio: +(hi / lo).toFixed(2),
+        lines: inside.length,
       };
     }).filter(Boolean);
     const stageBoxes = boxRects.filter((rc) => rc.stroke && !(rc.w >= vb.width - 40 && rc.h >= vb.height - 40));
@@ -998,7 +999,7 @@ A16_JS = r"""
     });
     const badRowAlign = [];
     const rowGroups = [];
-    boxPads.forEach((bp) => {
+    boxPads.filter((bp) => bp.lines >= 2).forEach((bp) => {
       const grp = rowGroups.find((g) => Math.abs(g[0].box[1] - bp.box[1]) <= 2 && Math.abs(g[0].box[3] - bp.box[3]) <= 2);
       if (grp) grp.push(bp);
       else rowGroups.push([bp]);
@@ -1009,6 +1010,24 @@ A16_JS = r"""
       const spread = +(Math.max(...gaps) - Math.min(...gaps)).toFixed(1);
       if (spread > 2.5) {
         badRowAlign.push({rowY: grp[0].box[1], rowH: grp[0].box[3], topGaps: gaps, spread, firsts: grp.map((g) => g.first)});
+      }
+    });
+    const badRowEdges = [];
+    const centerGroups = [];
+    boxPads.forEach((bp) => {
+      const cy = bp.box[1] + bp.box[3] / 2;
+      const grp = centerGroups.find((g) => Math.abs(g.cy - cy) <= 2 && Math.abs(g.h - bp.box[3]) <= 4);
+      if (grp) grp.items.push(bp);
+      else centerGroups.push({cy, h: bp.box[3], items: [bp]});
+    });
+    centerGroups.forEach(({items}) => {
+      if (items.length < 2) return;
+      const tops = items.map((g) => g.box[1]);
+      const bottoms = items.map((g) => g.box[1] + g.box[3]);
+      const topDiff = +(Math.max(...tops) - Math.min(...tops)).toFixed(1);
+      const bottomDiff = +(Math.max(...bottoms) - Math.min(...bottoms)).toFixed(1);
+      if (topDiff > 0.5 || bottomDiff > 0.5) {
+        badRowEdges.push({tops, bottoms, topDiff, bottomDiff, firsts: items.map((g) => g.first)});
       }
     });
     const captionInlineStyle = Boolean(fig.querySelector('figcaption[style]'));
@@ -1035,6 +1054,7 @@ A16_JS = r"""
       badMonoAlign,
       badBidiArrows,
       badRowAlign,
+      badRowEdges,
       captionInlineStyle,
       headerRow,
       deskDashedCount,
@@ -1725,6 +1745,7 @@ def a16_checks(path, configs):
             bad_mono_align = f.get("badMonoAlign") or []
             bad_bidi_arrows = f.get("badBidiArrows") or []
             bad_row_align = f.get("badRowAlign") or []
+            bad_row_edges = f.get("badRowEdges") or []
             caption_inline_style = bool(f.get("captionInlineStyle"))
             desk_dashed = f.get("deskDashedCount")
             mob_dashed = f.get("mobDashedCount")
@@ -1744,7 +1765,8 @@ def a16_checks(path, configs):
                   and not small and not outside and not ov and not cross
                   and not bad_pads and not bad_right_pads and not bad_tspan_gaps
                   and not bad_mono_align and not bad_bidi_arrows
-                  and not bad_row_align and not caption_inline_style and hr_ok)
+                  and not bad_row_align and not bad_row_edges
+                  and not caption_inline_style and hr_ok)
             edge_diff_str = ""
             if not edge_parity_ok:
                 only_desk = [e for e in (desk_edges or []) if e not in (mob_edges or [])]
@@ -1761,6 +1783,7 @@ def a16_checks(path, configs):
                     f"badMonoAlign={len(bad_mono_align)} "
                     f"badBidiArrows={len(bad_bidi_arrows)} "
                     f"badRowAlign={len(bad_row_align)} "
+                    f"badRowEdges={len(bad_row_edges)} "
                     f"captionInlineStyle={caption_inline_style} "
                     f"dashed={desk_dashed}/{mob_dashed} "
                     f"leafBoxes={desk_leaf_boxes}/{mob_leaf_boxes} "
@@ -1773,6 +1796,7 @@ def a16_checks(path, configs):
                     + (f" tspanGapFailures={bad_tspan_gaps[:5]}" if bad_tspan_gaps else "")
                     + (f" bidiFailures={bad_bidi_arrows[:3]}" if bad_bidi_arrows else "")
                     + (f" rowAlignFailures={bad_row_align[:3]}" if bad_row_align else "")
+                    + (f" rowEdgeFailures={bad_row_edges[:3]}" if bad_row_edges else "")
                     + (f" monoAlignFailures={bad_mono_align[:5]}" if bad_mono_align else "")
                 ),
             })

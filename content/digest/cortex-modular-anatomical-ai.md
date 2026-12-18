@@ -41,7 +41,7 @@ CORTEX 연구는 두 방법을 쓰지 않는다. 555억 파라미터짜리 거�
   </defs>
   <rect width="720" height="336" fill="var(--bg-2)"/>
   <text x="20" y="26" font-family="var(--sans)" font-size="14" font-weight="700" fill="var(--ink)">기존 방식: 본체 하나가 대화와 계산을 모두 맡는다</text>
-  <rect x="20" y="39.5" width="54" height="69" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
+  <rect x="20" y="38" width="54" height="72" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
   <text x="32" y="79" font-family="var(--sans)" font-size="13" fill="var(--ink)">질문</text>
   <rect x="102" y="38" width="236" height="72" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
   <text x="114" y="66" font-family="var(--sans)" font-size="13" font-weight="700" fill="var(--ink)">거대 LLM 본체 (55.5B)</text>
@@ -52,7 +52,7 @@ CORTEX 연구는 두 방법을 쓰지 않는다. 555억 파라미터짜리 거�
   <line x1="74" y1="74" x2="98" y2="74" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#cx0-arr-ink)"/>
   <line x1="338" y1="74" x2="362" y2="74" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#cx0-arr-ink)"/>
   <text x="20" y="140" font-family="var(--sans)" font-size="14" font-weight="700" fill="var(--ink)">CORTEX 방식: 본체는 동결하고, 오르간은 필요할 때만 보정을 더한다</text>
-  <rect x="20" y="151.5" width="54" height="69" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
+  <rect x="20" y="150" width="54" height="72" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
   <text x="32" y="191" font-family="var(--sans)" font-size="13" fill="var(--ink)">질문</text>
   <rect x="102" y="150" width="164" height="72" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
   <text x="114" y="178" font-family="var(--sans)" font-size="13" font-weight="700" fill="var(--ink)">1. 동결된 호스트 LLM</text>
@@ -60,7 +60,7 @@ CORTEX 연구는 두 방법을 쓰지 않는다. 555억 파라미터짜리 거�
   <rect x="446" y="150" width="178" height="72" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
   <text x="458" y="178" font-family="var(--sans)" font-size="13" font-weight="700" fill="var(--ink)">3. 합산 출력</text>
   <text x="458" y="200" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">(+ delta_h)</text>
-  <rect x="652" y="151.5" width="48" height="69" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
+  <rect x="652" y="150" width="48" height="72" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
   <text x="664" y="191" font-family="var(--sans)" font-size="13" fill="var(--ink)">답</text>
   <line x1="74" y1="186" x2="98" y2="186" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#cx0-arr-ink)"/>
   <line x1="266" y1="186" x2="442" y2="186" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#cx0-arr-ink)"/>
@@ -81,7 +81,7 @@ CORTEX 연구는 두 방법을 쓰지 않는다. 555억 파라미터짜리 거�
   </defs>
   <rect width="350" height="590" fill="var(--bg-2)"/>
   <text x="14" y="30" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--ink)">기존 방식: 본체 하나가 모두 처리</text>
-  <rect x="14" y="43.5" width="54" height="74" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
+  <rect x="14" y="42" width="54" height="77" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
   <text x="26" y="86" font-family="var(--sans)" font-size="15" fill="var(--ink)">질문</text>
   <rect x="84" y="42" width="252" height="77" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
   <text x="98" y="73" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--ink)">거대 LLM 본체 (55.5B)</text>
@@ -92,7 +92,7 @@ CORTEX 연구는 두 방법을 쓰지 않는다. 555억 파라미터짜리 거�
   <line x1="68" y1="80.5" x2="80" y2="80.5" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#cx0-arr-ink-m)"/>
   <line x1="210" y1="119" x2="210" y2="127" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#cx0-arr-ink-m)"/>
   <text x="14" y="238" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--ink)">CORTEX 방식: 본체 동결 + 작은 오르간</text>
-  <rect x="14" y="251.5" width="54" height="74" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
+  <rect x="14" y="250" width="54" height="77" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
   <text x="26" y="294" font-family="var(--sans)" font-size="15" fill="var(--ink)">질문</text>
   <rect x="84" y="250" width="252" height="77" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
   <text x="98" y="281" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--ink)">1. 동결된 호스트 LLM</text>
