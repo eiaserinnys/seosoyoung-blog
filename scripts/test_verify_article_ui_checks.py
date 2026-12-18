@@ -1562,6 +1562,32 @@ class TableWordBreakAndCaptionTest(unittest.TestCase):
         self.assertEqual(len(na), 1)
         self.assertTrue(na[0]["ok"] and na[0]["na"])
 
+    def test_a9_js_catches_korean_table_date_breaks_and_accepts_nbsp(self):
+        self.page.set_content("""<style>body{margin:0;font:14px/1.6 sans-serif} td{width:76px;word-break:keep-all}</style>
+          <div class="post-content">
+            <p style="width:90px">본문은 2026년 12월 18일에 공개됐다.</p>
+            <table><tbody>
+              <tr><td>정식 출시 (2026년 11월 13일)</td></tr>
+              <tr><td>v1.47 (11월 26일)</td></tr>
+            </tbody></table>
+          </div>""")
+        res = self.page.evaluate(A9_JS)
+        self.assertEqual(len(res["dateBreaks"]), 2, res["dateBreaks"])
+        self.assertTrue(any("2026년 11월 13일" in s for s in res["dateBreaks"]))
+        self.assertTrue(any("11월 26일" in s for s in res["dateBreaks"]))
+        self.assertFalse(any("12월 18일" in s for s in res["dateBreaks"]))
+
+        self.page.set_content("""<style>body{margin:0;font:14px/1.6 sans-serif} td{width:96px;word-break:keep-all}</style>
+          <div class="post-content">
+            <table><tbody>
+              <tr><td>정식 출시 (11월&nbsp;13일)</td></tr>
+              <tr><td>v1.47 (11월&nbsp;26일)</td></tr>
+              <tr><td>v1.5 개발판 (12월&nbsp;12일)</td></tr>
+            </tbody></table>
+          </div>""")
+        res_ok = self.page.evaluate(A9_JS)
+        self.assertEqual(res_ok["dateBreaks"], [])
+
 
 if __name__ == '__main__':
     unittest.main()
