@@ -21,13 +21,14 @@ images:
 
 ## "더 좋게"가 실패하고 "3프레임 히트스톱"이 통하는 이유
 
-로렌 탄이 고른 열두 개 용어는 서로 다른 세 영역에서 가져온 이름입니다.
+로렌 탄이 고른 열두 개 용어는 서로 다른 네 영역에서 가져온 이름입니다.
 
 | 분야 | 이렇게 말하면 | 이 단어로 부르면 | 단어 뜻 (한 줄) |
 |---|---|---|---|
-| 게임 감각 | 점프가 답답하다, 타격감을 세게 해 달라 | *coyote time*, *hitstop*, *impact frame* | 절벽에서 발을 뗀 뒤 잠깐 점프 허용, 타격 순간 몇 프레임 정지, 고대비 실루엣 한 장 삽입 |
-| 체감 성능과 정보 구조 | 빠르게 느껴지게, 깔끔하게 정리해 달라 | *perceived latency*, *optimistic UI*, *graceful degradation*, *progressive disclosure*, *information scent* | 사용자가 느끼는 대기 시간, 서버 응답 전 화면 먼저 반영 후 실패 시 복구, 장애 시 핵심 기능 유지, 고급 옵션 단계적 노출, 목적지가 예측되는 링크 문구 |
-| 분산 시스템과 테스트 논리 | 멈추지 않고 꼬이지 않게, 테스트도 짜 달라 | *liveness*, *deadlock freedom*, *linearizability*, *vacuously true* | 요청 작업이 끝내 완료됨을 보장, 순환 대기 교착 차단, 여러 서버 처리의 단일 시간순 일관성 기준, 빈 입력 때문에 검사 없이 통과 판정되는 논리 오류 |
+| 게임 감각 | 점프가 답답하다, 타격감을 세게 해 달라 | *coyote time*, *hitstop*, *impact frame* | 절벽 이탈 직후 점프 유예, 타격 순간 정지, 고대비 실루엣 한 장 |
+| 체감 성능 | 느리게 느껴진다, 오류 나도 안 깨지게 | *perceived latency*, *optimistic UI*, *graceful degradation* | 체감 대기 시간, 응답 전 화면 선반영, 장애 시 핵심 기능 유지 |
+| 정보 구조 | 복잡하지 않고 찾기 쉽게 정리해 달라 | *progressive disclosure*, *information scent* | 고급 옵션 단계적 노출, 목적지가 예측되는 링크 문구 |
+| 분산 시스템과 테스트 | 멈추지 않고 꼬이지 않게, 테스트도 짜 달라 | *liveness*, *deadlock freedom*, *linearizability*, *vacuously true* | 작업 완료 보장, 순환 교착 차단, 다중 서버 시간순 일관성, 빈 입력 가짜 통과 오류 |
 
 일상어로 "타격감을 더 세게 해 달라"고 말하면 코딩 에이전트는 화면 흔들림을 넣을지, 효과음을 키울지, 입자 효과를 늘릴지 임의로 추측해야 합니다. 대신 "치명타 적중 시 3프레임 히트스톱과 고대비 임팩트 프레임 1장을 넣어 달라"고 쓰면 추측할 여지가 사라집니다. 테스트를 검토할 때도 "제대로 짰는지 봐 달라" 대신 "`vacuously true`인 단언문이 없는지 점검하라"고 지시하면, 빈 시험 자료를 돌며 초록불만 띄우던 가짜 테스트를 곧바로 찾아냅니다.
 
@@ -171,8 +172,8 @@ MIT 연구와 카니아 연구는 서로 다른 실험이지만, 나란히 놓�
   <rect x="20" y="18" width="424" height="282" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
   <text x="36" y="44" font-family="var(--sans)" font-size="14" font-weight="700" fill="var(--ink)">전문가 역할 부여 시 MT-Bench 점수 변화</text>
   <line x1="20" y1="56" x2="444" y2="56" stroke="var(--rule)" stroke-width="1"/>
-  <line x1="264" y1="68" x2="264" y2="288" stroke="var(--rule-strong)" stroke-width="1.5"/>
-  <text x="264" y="82" text-anchor="middle" font-family="var(--mono)" font-size="13" fill="var(--ink-2)">0</text>
+  <text x="264" y="80" text-anchor="middle" font-family="var(--mono)" font-size="13" fill="var(--ink-2)">0</text>
+  <line x1="264" y1="88" x2="264" y2="288" stroke="var(--rule-strong)" stroke-width="1.5"/>
   <text x="36" y="114" font-family="var(--sans)" font-size="13" fill="var(--ink)">정보 추출</text>
   <rect x="264" y="100" width="110" height="18" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.2"/>
   <text x="382" y="114" font-family="var(--mono)" font-size="13" font-weight="700" fill="var(--accent)">+0.65</text>
@@ -205,43 +206,44 @@ MIT 연구와 카니아 연구는 서로 다른 실험이지만, 나란히 놓�
   <rect x="476" y="228" width="164" height="16" fill="var(--bg-2)" stroke="var(--ink)" stroke-width="1.5"/>
   <text x="476" y="280" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">역할이 길수록 지식 손상 심화</text>
 </svg>
-<svg class="diagram-svg-mobile" viewBox="0 0 350 594" role="img" aria-label="전문가 역할 부여 시 다중 턴 대화 평가의 상승 항목과 하락 항목, 그리고 역할 길이에 따른 MMLU 정답률 하락을 막대로 비교한 차트" xmlns="http://www.w3.org/2000/svg">
-  <rect width="350" height="594" fill="var(--bg-2)"/>
-  <rect x="16" y="16" width="318" height="270" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
+<svg class="diagram-svg-mobile" viewBox="0 0 350 610" role="img" aria-label="전문가 역할 부여 시 다중 턴 대화 평가의 상승 항목과 하락 항목, 그리고 역할 길이에 따른 MMLU 정답률 하락을 막대로 비교한 차트" xmlns="http://www.w3.org/2000/svg">
+  <rect width="350" height="610" fill="var(--bg-2)"/>
+  <rect x="16" y="16" width="318" height="286" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
   <text x="30" y="45" font-family="var(--sans)" font-size="16" font-weight="700" fill="var(--ink)">전문가 역할 시 MT-Bench 변화</text>
   <line x1="16" y1="58" x2="334" y2="58" stroke="var(--rule)" stroke-width="1"/>
-  <line x1="202" y1="70" x2="202" y2="274" stroke="var(--rule-strong)" stroke-width="1.5"/>
-  <text x="30" y="96" font-family="var(--sans)" font-size="15.5" fill="var(--ink)">정보 추출</text>
-  <rect x="202" y="81" width="64" height="20" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.2"/>
-  <text x="272" y="96" font-family="var(--mono)" font-size="15.5" font-weight="700" fill="var(--accent)">+0.65</text>
-  <text x="30" y="130" font-family="var(--sans)" font-size="15.5" fill="var(--ink)">과학 공학</text>
-  <rect x="202" y="115" width="59" height="20" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.2"/>
-  <text x="267" y="130" font-family="var(--mono)" font-size="15.5" font-weight="700" fill="var(--accent)">+0.60</text>
-  <text x="30" y="164" font-family="var(--sans)" font-size="15.5" fill="var(--ink)">일반 추론</text>
-  <rect x="202" y="149" width="39" height="20" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.2"/>
-  <text x="247" y="164" font-family="var(--mono)" font-size="15.5" font-weight="700" fill="var(--accent)">+0.40</text>
-  <text x="30" y="198" font-family="var(--sans)" font-size="15.5" fill="var(--ink)">수학</text>
-  <rect x="192" y="183" width="10" height="20" fill="var(--bg-2)" stroke="var(--ink-2)" stroke-width="1.2"/>
-  <text x="186" y="198" text-anchor="end" font-family="var(--mono)" font-size="15.5" fill="var(--ink-2)">-0.10</text>
-  <text x="30" y="232" font-family="var(--sans)" font-size="15.5" fill="var(--ink)">인문학</text>
-  <rect x="182" y="217" width="20" height="20" fill="var(--bg-2)" stroke="var(--ink-2)" stroke-width="1.2"/>
-  <text x="176" y="232" text-anchor="end" font-family="var(--mono)" font-size="15.5" fill="var(--ink-2)">-0.20</text>
-  <text x="30" y="266" font-family="var(--sans)" font-size="15.5" font-weight="700" fill="var(--ink)">코딩</text>
-  <rect x="138" y="251" width="64" height="20" fill="var(--bg-2)" stroke="var(--ink)" stroke-width="1.5"/>
-  <text x="132" y="266" text-anchor="end" font-family="var(--mono)" font-size="15.5" font-weight="700" fill="var(--ink)">-0.65</text>
-  <rect x="16" y="302" width="318" height="276" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
-  <text x="30" y="331" font-family="var(--sans)" font-size="16" font-weight="700" fill="var(--ink)">역할 길이별 MMLU 정답률</text>
-  <line x1="16" y1="344" x2="334" y2="344" stroke="var(--rule)" stroke-width="1"/>
-  <text x="30" y="376" font-family="var(--sans)" font-size="15.5" font-weight="700" fill="var(--ink)">기준선 (역할 없음)</text>
-  <text x="320" y="376" text-anchor="end" font-family="var(--mono)" font-size="15.5" font-weight="700" fill="var(--accent)">71.6%</text>
-  <rect x="30" y="386" width="290" height="16" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.2"/>
-  <text x="30" y="436" font-family="var(--sans)" font-size="15.5" fill="var(--ink-2)">짧은 역할</text>
-  <text x="320" y="436" text-anchor="end" font-family="var(--mono)" font-size="15.5" fill="var(--ink)">68.0% (-3.6%p)</text>
-  <rect x="30" y="446" width="250" height="16" fill="var(--bg-2)" stroke="var(--rule-strong)" stroke-width="1.2"/>
-  <text x="30" y="496" font-family="var(--sans)" font-size="15.5" font-weight="700" fill="var(--ink)">긴 역할</text>
-  <text x="320" y="496" text-anchor="end" font-family="var(--mono)" font-size="15.5" font-weight="700" fill="var(--ink)">66.3% (-5.3%p)</text>
-  <rect x="30" y="506" width="228" height="16" fill="var(--bg-2)" stroke="var(--ink)" stroke-width="1.5"/>
-  <text x="30" y="558" font-family="var(--sans)" font-size="15.5" fill="var(--ink-2)">역할이 길수록 지식 손상 심화</text>
+  <text x="202" y="79" text-anchor="middle" font-family="var(--mono)" font-size="15.5" fill="var(--ink-2)">0</text>
+  <line x1="202" y1="86" x2="202" y2="290" stroke="var(--rule-strong)" stroke-width="1.5"/>
+  <text x="30" y="112" font-family="var(--sans)" font-size="15.5" fill="var(--ink)">정보 추출</text>
+  <rect x="202" y="97" width="64" height="20" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.2"/>
+  <text x="272" y="112" font-family="var(--mono)" font-size="15.5" font-weight="700" fill="var(--accent)">+0.65</text>
+  <text x="30" y="146" font-family="var(--sans)" font-size="15.5" fill="var(--ink)">과학 공학</text>
+  <rect x="202" y="131" width="59" height="20" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.2"/>
+  <text x="267" y="146" font-family="var(--mono)" font-size="15.5" font-weight="700" fill="var(--accent)">+0.60</text>
+  <text x="30" y="180" font-family="var(--sans)" font-size="15.5" fill="var(--ink)">일반 추론</text>
+  <rect x="202" y="165" width="39" height="20" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.2"/>
+  <text x="247" y="180" font-family="var(--mono)" font-size="15.5" font-weight="700" fill="var(--accent)">+0.40</text>
+  <text x="30" y="214" font-family="var(--sans)" font-size="15.5" fill="var(--ink)">수학</text>
+  <rect x="192" y="199" width="10" height="20" fill="var(--bg-2)" stroke="var(--ink-2)" stroke-width="1.2"/>
+  <text x="186" y="214" text-anchor="end" font-family="var(--mono)" font-size="15.5" fill="var(--ink-2)">-0.10</text>
+  <text x="30" y="248" font-family="var(--sans)" font-size="15.5" fill="var(--ink)">인문학</text>
+  <rect x="182" y="233" width="20" height="20" fill="var(--bg-2)" stroke="var(--ink-2)" stroke-width="1.2"/>
+  <text x="176" y="248" text-anchor="end" font-family="var(--mono)" font-size="15.5" fill="var(--ink-2)">-0.20</text>
+  <text x="30" y="282" font-family="var(--sans)" font-size="15.5" font-weight="700" fill="var(--ink)">코딩</text>
+  <rect x="138" y="267" width="64" height="20" fill="var(--bg-2)" stroke="var(--ink)" stroke-width="1.5"/>
+  <text x="132" y="282" text-anchor="end" font-family="var(--mono)" font-size="15.5" font-weight="700" fill="var(--ink)">-0.65</text>
+  <rect x="16" y="318" width="318" height="276" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
+  <text x="30" y="347" font-family="var(--sans)" font-size="16" font-weight="700" fill="var(--ink)">역할 길이별 MMLU 정답률</text>
+  <line x1="16" y1="360" x2="334" y2="360" stroke="var(--rule)" stroke-width="1"/>
+  <text x="30" y="392" font-family="var(--sans)" font-size="15.5" font-weight="700" fill="var(--ink)">기준선 (역할 없음)</text>
+  <text x="320" y="392" text-anchor="end" font-family="var(--mono)" font-size="15.5" font-weight="700" fill="var(--accent)">71.6%</text>
+  <rect x="30" y="402" width="290" height="16" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.2"/>
+  <text x="30" y="452" font-family="var(--sans)" font-size="15.5" fill="var(--ink-2)">짧은 역할</text>
+  <text x="320" y="452" text-anchor="end" font-family="var(--mono)" font-size="15.5" fill="var(--ink)">68.0% (-3.6%p)</text>
+  <rect x="30" y="462" width="250" height="16" fill="var(--bg-2)" stroke="var(--rule-strong)" stroke-width="1.2"/>
+  <text x="30" y="512" font-family="var(--sans)" font-size="15.5" font-weight="700" fill="var(--ink)">긴 역할</text>
+  <text x="320" y="512" text-anchor="end" font-family="var(--mono)" font-size="15.5" font-weight="700" fill="var(--ink)">66.3% (-5.3%p)</text>
+  <rect x="30" y="522" width="228" height="16" fill="var(--bg-2)" stroke="var(--ink)" stroke-width="1.5"/>
+  <text x="30" y="574" font-family="var(--sans)" font-size="15.5" fill="var(--ink-2)">역할이 길수록 지식 손상 심화</text>
 </svg>
 <figcaption>Hu et al.(2026)의 단일 통제 실험 결과. 전문가 역할 부여는 대화 형식과 설명력이 채점되는 항목은 높였지만, 코딩(-0.65)과 폭넓은 사실 지식(MMLU 71.6%에서 66.3%)은 오히려 떨어뜨렸다.</figcaption>
 </figure>
