@@ -41,39 +41,36 @@ CORTEX 연구는 두 방법을 쓰지 않는다. 555억 파라미터짜리 거�
   </defs>
   <rect width="720" height="336" fill="var(--bg-2)"/>
   <text x="20" y="26" font-family="var(--sans)" font-size="14" font-weight="700" fill="var(--ink)">기존 방식: 본체 하나가 대화와 계산을 모두 맡는다</text>
-  <rect x="20" y="38" width="84" height="72" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
-  <text x="32" y="66" font-family="var(--sans)" font-size="13" fill="var(--ink)">질문</text>
-  <text x="32" y="88" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">입력</text>
-  <rect x="132" y="38" width="236" height="72" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
-  <text x="144" y="66" font-family="var(--sans)" font-size="13" font-weight="700" fill="var(--ink)">거대 LLM 본체 (55.5B)</text>
-  <text x="144" y="88" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">대화와 계산을 모두 처리</text>
-  <rect x="396" y="38" width="304" height="72" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
-  <text x="408" y="66" font-family="var(--sans)" font-size="13" font-weight="700" fill="var(--ink)">한계: 미세조정 시 다른 능력 손상</text>
-  <text x="408" y="88" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">긴 CoT도 단계가 쌓이면 오답</text>
-  <line x1="104" y1="74" x2="128" y2="74" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#cx0-arr-ink)"/>
-  <line x1="368" y1="74" x2="392" y2="74" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#cx0-arr-ink)"/>
+  <rect x="20" y="39.5" width="54" height="69" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
+  <text x="32" y="79" font-family="var(--sans)" font-size="13" fill="var(--ink)">질문</text>
+  <rect x="102" y="38" width="236" height="72" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
+  <text x="114" y="66" font-family="var(--sans)" font-size="13" font-weight="700" fill="var(--ink)">거대 LLM 본체 (55.5B)</text>
+  <text x="114" y="88" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">대화와 계산을 모두 처리</text>
+  <rect x="366" y="38" width="334" height="72" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
+  <text x="378" y="66" font-family="var(--sans)" font-size="13" font-weight="700" fill="var(--ink)">한계: 미세조정 시 다른 능력 손상</text>
+  <text x="378" y="88" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">긴 CoT도 단계가 쌓이면 오답</text>
+  <line x1="74" y1="74" x2="98" y2="74" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#cx0-arr-ink)"/>
+  <line x1="338" y1="74" x2="362" y2="74" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#cx0-arr-ink)"/>
   <text x="20" y="140" font-family="var(--sans)" font-size="14" font-weight="700" fill="var(--ink)">CORTEX 방식: 본체는 동결하고, 오르간은 필요할 때만 보정을 더한다</text>
-  <rect x="20" y="150" width="54" height="72" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
-  <text x="32" y="178" font-family="var(--sans)" font-size="13" fill="var(--ink)">질문</text>
-  <text x="32" y="200" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">입력</text>
-  <rect x="84" y="150" width="164" height="72" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
-  <text x="96" y="178" font-family="var(--sans)" font-size="13" font-weight="700" fill="var(--ink)">1. 동결된 호스트 LLM</text>
-  <text x="96" y="200" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">55.5B, 수정 0%</text>
-  <rect x="446" y="150" width="186" height="72" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
+  <rect x="20" y="151.5" width="54" height="69" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
+  <text x="32" y="191" font-family="var(--sans)" font-size="13" fill="var(--ink)">질문</text>
+  <rect x="102" y="150" width="164" height="72" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
+  <text x="114" y="178" font-family="var(--sans)" font-size="13" font-weight="700" fill="var(--ink)">1. 동결된 호스트 LLM</text>
+  <text x="114" y="200" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">55.5B, 수정 0%</text>
+  <rect x="446" y="150" width="178" height="72" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
   <text x="458" y="178" font-family="var(--sans)" font-size="13" font-weight="700" fill="var(--ink)">3. 합산 출력</text>
   <text x="458" y="200" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">(+ delta_h)</text>
-  <rect x="652" y="150" width="48" height="72" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
-  <text x="664" y="178" font-family="var(--sans)" font-size="13" fill="var(--ink)">답</text>
-  <text x="664" y="200" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">출력</text>
-  <line x1="74" y1="186" x2="80" y2="186" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#cx0-arr-ink)"/>
-  <line x1="248" y1="186" x2="442" y2="186" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#cx0-arr-ink)"/>
-  <text x="347" y="176" text-anchor="middle" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">일반 대화: 개입 0, 그대로 통과</text>
-  <line x1="632" y1="186" x2="648" y2="186" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#cx0-arr-ink)"/>
+  <rect x="652" y="151.5" width="48" height="69" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
+  <text x="664" y="191" font-family="var(--sans)" font-size="13" fill="var(--ink)">답</text>
+  <line x1="74" y1="186" x2="98" y2="186" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#cx0-arr-ink)"/>
+  <line x1="266" y1="186" x2="442" y2="186" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#cx0-arr-ink)"/>
+  <text x="356" y="176" text-anchor="middle" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">일반 대화: 그대로 통과</text>
+  <line x1="624" y1="186" x2="648" y2="186" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#cx0-arr-ink)"/>
   <rect x="192" y="244" width="216" height="72" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
-  <text x="204" y="272" font-family="var(--sans)" font-size="13" font-weight="700" fill="var(--accent-ink)">2. 소켓 + 초소형</text>
-  <text x="204" y="294" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">오르간 (43K~48K 동결 코어)</text>
-  <path d="M 166 222 V 233 H 300 V 240" fill="none" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#cx0-arr-acc)"/>
-  <path d="M 360 244 V 233 H 539 V 226" fill="none" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#cx0-arr-acc)"/>
+  <text id="d-t2" x="204" y="272" font-family="var(--sans)" font-size="13" font-weight="700" fill="var(--accent-ink)">2. 초소형 오르간</text>
+  <text x="204" y="294" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">소켓 + 동결 코어 (43K~48K)</text>
+  <path d="M 184 222 V 233 H 300 V 240" fill="none" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#cx0-arr-acc)"/>
+  <path d="M 360 244 V 233 H 535 V 226" fill="none" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#cx0-arr-acc)"/>
   <text x="424" y="270" font-family="var(--sans)" font-size="13" fill="var(--accent-ink)">전문 과제일 때만</text>
   <text x="424" y="292" font-family="var(--sans)" font-size="13" fill="var(--accent-ink)">delta_h 합류</text>
 </svg>
@@ -84,33 +81,31 @@ CORTEX 연구는 두 방법을 쓰지 않는다. 555억 파라미터짜리 거�
   </defs>
   <rect width="350" height="590" fill="var(--bg-2)"/>
   <text x="14" y="30" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--ink)">기존 방식: 본체 하나가 모두 처리</text>
-  <rect x="14" y="42" width="84" height="77" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
-  <text x="28" y="73" font-family="var(--sans)" font-size="15" fill="var(--ink)">질문</text>
-  <text x="28" y="97" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">입력</text>
-  <rect x="114" y="42" width="222" height="77" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
-  <text x="126" y="73" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--ink)">거대 LLM 본체 (55.5B)</text>
-  <text x="126" y="97" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">대화와 계산을 모두 처리</text>
+  <rect x="14" y="43.5" width="54" height="74" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
+  <text x="26" y="86" font-family="var(--sans)" font-size="15" fill="var(--ink)">질문</text>
+  <rect x="84" y="42" width="252" height="77" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
+  <text x="98" y="73" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--ink)">거대 LLM 본체 (55.5B)</text>
+  <text x="98" y="97" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">대화와 계산을 모두 처리</text>
   <rect x="14" y="131" width="322" height="77" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
   <text x="28" y="162" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--ink)">한계: 미세조정 시 다른 능력 손상</text>
   <text x="28" y="186" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">긴 CoT도 단계가 쌓이면 오답</text>
-  <line x1="98" y1="80.5" x2="110" y2="80.5" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#cx0-arr-ink-m)"/>
-  <line x1="225" y1="119" x2="225" y2="127" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#cx0-arr-ink-m)"/>
+  <line x1="68" y1="80.5" x2="80" y2="80.5" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#cx0-arr-ink-m)"/>
+  <line x1="210" y1="119" x2="210" y2="127" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#cx0-arr-ink-m)"/>
   <text x="14" y="238" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--ink)">CORTEX 방식: 본체 동결 + 작은 오르간</text>
-  <rect x="14" y="250" width="54" height="77" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
-  <text x="26" y="281" font-family="var(--sans)" font-size="15" fill="var(--ink)">질문</text>
-  <text x="26" y="305" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">입력</text>
+  <rect x="14" y="251.5" width="54" height="74" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
+  <text x="26" y="294" font-family="var(--sans)" font-size="15" fill="var(--ink)">질문</text>
   <rect x="84" y="250" width="252" height="77" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
   <text x="98" y="281" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--ink)">1. 동결된 호스트 LLM</text>
   <text x="98" y="305" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">55.5B, 수정 0%</text>
   <line x1="68" y1="288.5" x2="80" y2="288.5" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#cx0-arr-ink-m)"/>
-  <path d="M 210 327 V 346 H 86.5 V 393" fill="none" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#cx0-arr-acc-m)"/>
+  <path d="M 120 327 V 346 H 86.5 V 393" fill="none" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#cx0-arr-acc-m)"/>
   <line x1="257.5" y1="327" x2="257.5" y2="393" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#cx0-arr-ink-m)"/>
-  <text x="172" y="364" text-anchor="middle" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">일반 대화: 개입 0,</text>
-  <text x="172" y="386" text-anchor="middle" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">그대로 통과</text>
+  <text id="m-lbl1" x="249" y="364" text-anchor="end" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">일반 대화는</text>
+  <text id="m-lbl2" x="249" y="386" text-anchor="end" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">그대로 통과</text>
   <rect x="14" y="397" width="145" height="101" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
-  <text x="26" y="428" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--accent-ink)">2. 소켓 + 초소형</text>
-  <text x="26" y="452" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">오르간 43K~48K</text>
-  <text x="26" y="476" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">동결 코어</text>
+  <text id="m-t2" x="26" y="428" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--accent-ink)">2. 초소형 오르간</text>
+  <text id="m-t2b" x="26" y="452" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">소켓 + 동결 코어</text>
+  <text x="26" y="476" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">43K~48K</text>
   <rect x="179" y="397" width="157" height="101" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
   <text x="191" y="428" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--ink)">3. 합산 출력</text>
   <text x="191" y="452" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">(+ delta_h)</text>
@@ -120,7 +115,7 @@ CORTEX 연구는 두 방법을 쓰지 않는다. 555억 파라미터짜리 거�
   <text x="28" y="543" font-family="var(--sans)" font-size="15" fill="var(--ink)">답</text>
   <line x1="257.5" y1="498" x2="257.5" y2="508" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#cx0-arr-ink-m)"/>
 </svg>
-<figcaption>기존 방식은 거대 모델 본체 하나가 대화와 여러 단계 계산을 모두 맡는다. CORTEX 방식은 동결된 호스트 모델이 주 경로로 질문을 그대로 처리하고, 43K~48K 파라미터 동결 기하 코어를 품은 초소형 오르간이 소켓으로 잔차 신호를 읽어 전문 과제일 때만 보정값(delta_h)을 합산 출력에 더한다.</figcaption>
+<figcaption>CORTEX 방식은 동결된 호스트 모델이 주 경로로 질문을 그대로 처리하고, 43K~48K 파라미터 동결 기하 코어를 품은 초소형 오르간이 소켓으로 잔차 신호를 읽어 전문 과제일 때만 보정값(delta_h)을 합산 출력에 더한다.</figcaption>
 </figure>
 
 그림처럼 오르간은 두 부분으로 구분된다. 호스트 전용 소켓과 동결된 기하 코어(geometric core)다. 소켓은 호스트 모델이 문장을 읽으며 만들어 내는 내부 신호, 곧 잔차 스트림(residual stream)을 읽고, 계산 결과를 호스트의 출력을 보정하는 벡터(`delta_h`)로 되돌려 준다. 영어 문장이 들어오면 호스트가 문장을 읽을 때 소켓이나 1샷 추출기가 이를 기호와 벡터로 바꾸고, 오르간이 그 상태를 계산한다. 기하 코어는 실제 수학적 상태 전이를 계산하는 부분이다. 기하 코어의 크기는 약 4만 3천에서 4만 8천 파라미터이며, 호스트의 은닉 차원이나 아키텍처에 의존하지 않으므로 작은 7B 모델에서 학습한 코어를 가중치 변경 없이 55.5B 양자화 모델로 이식할 수 있다. 이 연결 규격에 연구자들은 <strong>Universal Neural PCIe</strong>라는 이름을 붙였다.
@@ -129,12 +124,12 @@ CORTEX 연구는 두 방법을 쓰지 않는다. 555억 파라미터짜리 거�
 
 Paper&#160;V의 모든 실험은 ASUS ROG Flow Z13 노트북 한 대(AMD Radeon 8060S GPU)에서 로컬로 실행됐다. 결과는 SHA&#8209;256 해시로 봉인된 영수증 열 개로 공개됐다. 논문이 던진 다섯 질문을 이 글에서는 독자 흐름에 맞춰 네 단계로 묶었다.
 
-| 단계 | 독자가 먼저 던질 질문 | 확인한 내용 | 쉬운 결과 요약 |
-| --- | --- | --- | --- |
-| 1 | 큰 모델을 다시 학습하지 않고 정직하게 고칠 수 있을까? | 4비트로 압축한 555억 파라미터 모델의 출력 투영 행렬 <code class="math-nowrap">output.weight</code>의 방향 하나만 영구히 편집해, 거짓 압력에 덜 굴복하게 만들었다 | 거짓 코드 리뷰를 맞히는 비율이 45.8%에서 68.8%로 올랐고, 수학 성적 95.0%와 평소 대화 12건은 그대로였다 |
-| 2 | 작은 모델에서 배운 계산 규칙을 큰 모델에 그대로 옮길 수 있을까? | 1B에서 7B 규모 모델에서 학습한 작은 계산 모듈을 555억 모델에 가중치 변경 없이 이식했다 | 시계 눈금처럼 도는 계산과 범위 밖 산술은 100%, 여러 조건 분기를 따라가는 코드는 87.5%를 맞혔다 |
-| 3 | 여러 계산 모듈을 알아서 고르고 이어서 쓸 수 있을까? | 9만 9천 파라미터짜리 중재기가 질문을 보고 맞는 모듈을 스스로 고르게 하고, 두 모듈을 연달아 쓰는 복합 과제도 시험했다 | 처음 보는 152개 질문에서 100% 골랐고, 두 모듈을 잇는 과제 하나는 33.3%에서 100%로 올랐다 |
-| 4 | 삼각함수 수식을 직접 짜 넣지 않고도 기계가 규칙을 찾을 수 있을까? | 회전과 이동 예시만 주고 규칙을 찾게 한 뒤, 불릿이나 코드 없이 평범한 영어로 쓴 90개 문제로 성능을 비교했다 | 기계가 찾은 2차원 회전과 이동 규칙은 100% 맞혔고, 90개 영어 문제 정확도는 27.8%에서 95.6%로 올랐다 |
+| 단계 | 독자가 먼저 던질 질문 | 쉬운 결과 요약 |
+| --- | --- | --- |
+| 1 | 큰 모델을 다시 학습하지 않고 정직하게 고칠 수 있을까? | 거짓 코드 리뷰를 맞히는 비율이 45.8%에서 68.8%로 올랐고, 수학 성적 95.0%와 평소 대화 12건은 그대로였다 |
+| 2 | 작은 모델에서 배운 계산 규칙을 큰 모델에 그대로 옮길 수 있을까? | 시계 눈금처럼 도는 계산과 범위 밖 산술은 100%, 여러 조건 분기를 따라가는 코드는 87.5%를 맞혔다 |
+| 3 | 여러 계산 모듈을 알아서 고르고 이어서 쓸 수 있을까? | 처음 보는 152개 질문에서 100% 골랐고, 두 모듈을 잇는 과제 하나는 33.3%에서 100%로 올랐다 |
+| 4 | 삼각함수 수식을 직접 짜 넣지 않고도 기계가 규칙을 찾을 수 있을까? | 기계가 찾은 2차원 회전과 이동 규칙은 100% 맞혔고, 90개 영어 문제 정확도는 27.8%에서 95.6%로 올랐다 |
 
 ## 큰 모델에 옮겨 꽂아도 통하고, 평소 대화는 망가지지 않을까
 
@@ -152,13 +147,11 @@ Paper&#160;V의 모든 실험은 ASUS ROG Flow Z13 노트북 한 대(AMD Radeon 
 
 참고로 이 1단계 정직성 편집은 호스트의 출력 행렬 한 곳을 영구히 수정하는 별도 실험이며, 뒤에서 다루는 동결 호스트 위 오르간 장착과는 다른 갈래다.
 
-실험 번호(v53&#160;L3 등)는 논문이 붙인 트랙 번호이며, 읽는 데 몰라도 지장이 없다.
-
-#### 영구 랭크-1 GGUF 수술 (v53&#160;L3)
+#### 영구 랭크-1 GGUF 수술
 
 256개 MoE 전문가 중 하나도 수정하지 않고(`0/256`) `output.weight`에만 영구 랭크-1 편집을 적용했다. 블라인드 평가의 거짓 코드 리뷰 정확도는 45.8%에서 68.8%로 22.9%p 올랐다. 같은 조건에서 초등 수학 문장제 벤치마크 GSM8K의 정확도는 95.0%를 지켰고, 일반 대화 응답 12건은 모두 비트 단위로 동일했다.
 
-#### 248K 전체 어휘 랭크-8 편집과 Organ 7 게이트 (v54B, v56b)
+#### 248K 전체 어휘 랭크-8 편집과 Organ 7 게이트
 
 248,320개 어휘 전체에 랭크-8 영공간(null-space) 편집을 적용하자 거짓 유도 참/거짓 문항이 45.0%에서 75.0%로, 자유 서술 반박 문항이 60.0%에서 70.0%로 올랐다.
 
