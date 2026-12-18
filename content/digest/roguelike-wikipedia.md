@@ -105,7 +105,7 @@ images:
 | 연도와 작품 (개발자, 플랫폼) | 역사적 의의와 주요 특징 |
 |---|---|
 | 1975 *pedit5* (Rusty Rutherford, PLATO) | 최초의 던전 크롤러로 꼽히며 단일 고정 층에서 무작위 몬스터 조우를 구현했다. |
-| 1978 *Beneath Apple Manor* (Don Worth, Apple II) | 핵심 로그라이크 요소를 모두 갖춘 최초의 작품이자 최초의 상업용 로그라이크다. 수제 포장과 우편 주문으로 판매되어 대학 네트워크를 탄 *Rogue*만큼 널리 퍼지지는 못했다. |
+| 1978 *Beneath Apple Manor* (Don Worth, Apple&nbsp;II) | 핵심 로그라이크 요소를 모두 갖춘 최초의 작품이자 최초의 상업용 로그라이크다. 수제 포장과 우편 주문으로 판매되어 대학 네트워크를 탄 *Rogue*만큼 널리 퍼지지는 못했다. |
 | 1980 *Rogue* (Michael Toy, Glenn Wichman, VAX&#8209;11/780) | 켄 아널드(Ken Arnold)&#8288;의 `curses` 라이브러리를 활용해 터미널 화면에 텍스트 기반 무작위 모험을 구현했다. ARPANET 전파와 1984년 BSD UNIX v4.2 탑재를 통해 대학가에 폭발적으로 확산되었다. |
 | 1982 *Sword of Fargoal* (Jeff McCord, Commodore VIC&#8209;20, C64) | 1979년 *GammaQuest*로 개발을 시작해 Epyx를 통해 출시되었다. 1983년 PC 이식 당시 그래픽과 사운드 덕분에 *Rogue*의 상업용 PC판보다 높은 평가를 받았다. |
 
