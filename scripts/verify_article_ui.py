@@ -36,10 +36,10 @@ from playwright.sync_api import Error as PlaywrightError, TimeoutError as Playwr
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from verify_article_ui_checks import (
-    A10_CONFIGS, A10_JS, A11_JS, A15_JS, A16_JS, A17_CONFIGS, A9_JS, a9_checks, a10_checks, a11_checks,
+    A10_CONFIGS, A10_JS, A11_JS, A15_JS, A16_JS, A17_CONFIGS, A31_JS, A9_JS, a9_checks, a10_checks, a11_checks,
     a12_checks, a13_checks, a14_checks, a15_checks, a16_checks, a17_checks, a18_checks, a19_checks,
     a5_overflow_checks, a21_checks, a22_checks, a22_rule_checks, a23_checks, a23_synthetic_coverage, a24_checks,
-    a26_checks, a29_checks, a30_checks, a3_checks,
+    a26_checks, a29_checks, a30_checks, a31_checks, a3_checks,
     list_peek_css_row, list_peek_math_row, list_peek_row, list_peek_state_row, resized_sidenotes_ok, run_table_checks, sidenote_presence_ok, strict_lightbox_checks, summarize_checks,
 )
 
@@ -1610,6 +1610,7 @@ def capture_config(browser, url, out_dir, name, width, height, dpr, scheme, a10=
     m = page.evaluate(MEASURE_JS)
     m["failedRequests"] = failed
     m["a9"] = page.evaluate(A9_JS)
+    m["a31"] = page.evaluate(A31_JS)
     m["diagrams"] = page.evaluate(A16_JS)
     m["diagramTextLengths"] = page.evaluate("""() => [...document.querySelectorAll('.post-content .blog-diagram .diagram-svg-mobile text')]
       .filter(e => e.getBoundingClientRect().width > 0).map(e => e.getComputedTextLength())""")
@@ -2797,7 +2798,7 @@ A7_MAX_SQUEEZE_LINES = 2
 
 
 def path_checks(report, strict_lightbox=False):
-    checks = {key: [] for key in ("A1", "A2", "A3", "A4", "A5", "A6", "A7", "A8", "A9", "A10", "A11", "A12", "A13", "A14", "A15", "A16", "A17", "A18", "A19", "A20", "A21", "A22", "A23", "A24", "A26", "A27", "A29", "A30")}
+    checks = {key: [] for key in ("A1", "A2", "A3", "A4", "A5", "A6", "A7", "A8", "A9", "A10", "A11", "A12", "A13", "A14", "A15", "A16", "A17", "A18", "A19", "A20", "A21", "A22", "A23", "A24", "A26", "A27", "A29", "A30", "A31")}
 
     def add(key, ok, detail, na=False):
         checks[key].append({"ok": bool(ok), "na": na, "detail": detail})
@@ -2965,7 +2966,8 @@ def path_checks(report, strict_lightbox=False):
                          ('A24', a24_checks(path, report.get('imageReservation', []))),
                          ('A26', a26_checks(path, configs)),
                          ('A29', a29_checks(path, configs)),
-                         ('A30', a30_checks(path, configs))):
+                         ('A30', a30_checks(path, configs)),
+                         ('A31', a31_checks(path, configs))):
         for entry in entries:
             add(key, entry['ok'], entry['detail'], na=entry.get('na', False))
 
@@ -3091,7 +3093,7 @@ def main():
     if args.only_peek and args.stage != "all":
         parser.error('--only-peek는 --stage configs|rest와 함께 쓸 수 없다')
     required = [item.strip().upper() for item in args.require.split(',') if item.strip()]
-    if any(item not in {f'A{i}' for i in range(1, 31)} for item in required):
+    if any(item not in {f'A{i}' for i in range(1, 32)} for item in required):
         parser.error('--require에 알 수 없는 검사 ID가 있다')
 
     paths = args.path or DEFAULT_PATHS
@@ -3191,7 +3193,7 @@ def main():
                 "configs": [{"name": c[0], "width": c[1], "height": c[2], "dpr": c[3], "colorScheme": c[4]}
                             for c in CONFIGS],
                 "skipped": skipped, "paths": reports, "summary": {}}
-    aggregate = {key: [] for key in ("A1", "A2", "A3", "A4", "A5", "A6", "A7", "A8", "A9", "A10", "A11", "A12", "A13", "A14", "A15", "A16", "A17", "A18", "A19", "A20", "A21", "A22", "A23", "A24", "A25", "A26", "A27", "A28", "A29", "A30")}
+    aggregate = {key: [] for key in ("A1", "A2", "A3", "A4", "A5", "A6", "A7", "A8", "A9", "A10", "A11", "A12", "A13", "A14", "A15", "A16", "A17", "A18", "A19", "A20", "A21", "A22", "A23", "A24", "A25", "A26", "A27", "A28", "A29", "A30", "A31")}
     aggregate["A4"].append(scan_build_footnote_classes(args.build_dir))
     for row in peek_states:
         aggregate['A28'].append({'ok': row['ok'], 'na': False,

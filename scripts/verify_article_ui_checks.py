@@ -340,8 +340,61 @@ A9_JS = r"""
       }
     }
   });
-  return {codes: codes, loneCharCells: loneCharCells, durationBreaks: durationBreaks, bracketBreaks: bracketBreaks, dateBreaks: dateBreaks, hashBreaks: hashBreaks, pres: pres, headingBreaks: headingBreaks, productBreaks: productBreaks, tildeResidues: tildeResidues, affixBreaks: affixBreaks};
+  const tableWordBreaks = [];
+  for (const cell of document.querySelectorAll('.post-content td, .post-content th')) {
+    if (cell.closest('.table-header-clone')) continue;
+    const chars = [];
+    const cellWalker = document.createTreeWalker(cell, NodeFilter.SHOW_TEXT);
+    let textNode;
+    while ((textNode = cellWalker.nextNode())) {
+      const skipped = textNode.parentElement.closest('code, pre, a[href^="http"], .katex, script, style, svg');
+      for (let k = 0; k < textNode.length; k++) {
+        if (skipped) { chars.push({c: ' ', top: null}); continue; }
+        const range = document.createRange();
+        range.setStart(textNode, k);
+        range.setEnd(textNode, k + 1);
+        const rect = range.getClientRects()[0];
+        chars.push({c: textNode.data[k], top: rect ? rect.top : null});
+      }
+    }
+    for (let k = 1; k < chars.length; k++) {
+      const prev = chars[k - 1], next = chars[k];
+      if (prev.top === null || next.top === null || next.top - prev.top <= 4) continue;
+      if (/\s/.test(prev.c) || /\s/.test(next.c)) continue;
+      if (!/[가-힣]/.test(next.c) || !/[0-9%p)a-zA-Z.가-힣]/.test(prev.c)) continue;
+      const before = chars.slice(Math.max(0, k - 8), k).map((x) => x.c).join('');
+      const after = chars.slice(k, k + 6).map((x) => x.c).join('');
+      tableWordBreaks.push(before + '|' + after);
+    }
+  }
+  return {codes: codes, loneCharCells: loneCharCells, durationBreaks: durationBreaks, bracketBreaks: bracketBreaks, dateBreaks: dateBreaks, hashBreaks: hashBreaks, pres: pres, headingBreaks: headingBreaks, productBreaks: productBreaks, tildeResidues: tildeResidues, affixBreaks: affixBreaks, tableWordBreaks: tableWordBreaks};
 }
+"""
+
+A31_JS = r"""
+() => [...document.querySelectorAll('.post-content .table-caption')]
+  .filter((cap) => cap.offsetParent !== null)
+  .map((cap, i) => {
+    const prev = cap.previousElementSibling;
+    const next = cap.nextElementSibling;
+    let body = next;
+    while (body && !(body.tagName === 'P' && !body.classList.contains('table-caption'))) body = body.nextElementSibling;
+    const capRect = cap.getBoundingClientRect();
+    const capStyle = getComputedStyle(cap);
+    const bodyStyle = body ? getComputedStyle(body) : null;
+    const afterTable = !!prev && prev.classList.contains('table-scroll');
+    return {
+      i: i + 1,
+      text: cap.textContent.trim().slice(0, 40),
+      afterTable: afterTable,
+      capFont: parseFloat(capStyle.fontSize),
+      bodyFont: bodyStyle ? parseFloat(bodyStyle.fontSize) : null,
+      capColor: capStyle.color,
+      bodyColor: bodyStyle ? bodyStyle.color : null,
+      capGapTop: afterTable ? +(capRect.top - prev.getBoundingClientRect().bottom).toFixed(1) : null,
+      capGapBottom: next ? +(next.getBoundingClientRect().top - capRect.bottom).toFixed(1) : null,
+    };
+  });
 """
 
 A10_JS = r"""
@@ -629,6 +682,11 @@ A9_WIDE_CONFIGS = ("tablet-light", "mid-light", "wide-light")
 A9_PRE_WIDE_CONFIGS = ("tablet-light", "tablet820-light", "mid-light", "wide-light", "wide-dark")
 A9_NARROW_CONFIGS = ("min360-light", "narrow-light", "min390-light", "min414-light")
 A9_LONE_CHAR_CONFIGS = ("min360-light", "narrow-light", "min390-light")
+A9_TABLE_WORD_CONFIGS = ("min360-light", "narrow-light", "min390-light", "tablet-light", "mid-light", "wide-light")
+A31_CONFIGS = A9_TABLE_WORD_CONFIGS + ("wide-dark",)
+CAPTION_META_MAX_PX = 14
+CAPTION_META_GAP_PX = 2
+CAPTION_GAP_MIN_DIFF_PX = 8
 WIDE_TABLE_MAX_CELL_LINES = 6
 WIDE_CODE_SHORT_LEN = 24
 A10_CONFIGS = ("min360-light", "narrow-light", "min390-light", "min414-light", "wide-light")
@@ -1186,6 +1244,13 @@ def a9_checks(path, configs):
                 "ok": False,
                 "detail": f"{path} {name}: 표 칸 접사 하이픈 줄바꿈 {len(affix_breaks)}건 {affix_breaks[:5]}",
             })
+    for name in A9_TABLE_WORD_CONFIGS:
+        word_breaks = (((configs.get(name) or {}).get("a9") or {}).get("tableWordBreaks") or [])
+        if word_breaks:
+            entries.append({
+                "ok": False,
+                "detail": f"{path} {name}: 표 칸 어절 가운데 줄바꿈 {len(word_breaks)}건 {word_breaks[:5]}",
+            })
     for name in A9_PRE_WIDE_CONFIGS:
         pres = (((configs.get(name) or {}).get("a9") or {}).get("pres") or [])
         bad_pres = [
@@ -1201,6 +1266,41 @@ def a9_checks(path, configs):
             entries.append({
                 "ok": False,
                 "detail": f"{path} {name}: 코드 블록(pre) 가로 넘침 {len(bad_pres)}건 / {sample}",
+            })
+    return entries
+
+
+def _caption_failures(row):
+    failures = []
+    cap_font, body_font = row.get("capFont"), row.get("bodyFont")
+    if not row.get("afterTable"):
+        return ["표(.table-scroll) 바로 뒤에 있지 않음"]
+    if cap_font is None or body_font is None:
+        failures.append("뒤따르는 본문 문단이 없어 글자 크기를 비교할 수 없음")
+    elif not (cap_font < body_font
+              and (cap_font <= CAPTION_META_MAX_PX or cap_font < body_font - CAPTION_META_GAP_PX)):
+        failures.append(f"글자 크기 {cap_font}px가 본문 {body_font}px보다 충분히 작지 않음")
+    if row.get("bodyColor") is not None and row.get("capColor") == row.get("bodyColor"):
+        failures.append(f"글자색 {row.get('capColor')}이 본문색과 같음")
+    top, bottom = row.get("capGapTop"), row.get("capGapBottom")
+    if top is None or (bottom is not None and not (top < bottom and bottom - top >= CAPTION_GAP_MIN_DIFF_PX)):
+        failures.append(f"위 간격 {top}px가 아래 간격 {bottom}px보다 {CAPTION_GAP_MIN_DIFF_PX}px 이상 작지 않아 표에 묶여 보이지 않음")
+    return failures
+
+
+def a31_checks(path, configs):
+    if not any(((configs.get(name) or {}).get("a31") or []) for name in A31_CONFIGS):
+        return [{"ok": True, "na": True, "detail": f"{path}: 표 뒤 출처 문단(.table-caption) 없음 (A31 해당 없음)"}]
+    entries = []
+    for name in A31_CONFIGS:
+        for row in ((configs.get(name) or {}).get("a31") or []):
+            failures = _caption_failures(row)
+            entries.append({
+                "ok": not failures,
+                "detail": f"{path} {name}: caption {row.get('i')} {row.get('text')!r} "
+                          f"font={row.get('capFont')}/{row.get('bodyFont')} color={row.get('capColor')} "
+                          f"gap={row.get('capGapTop')}/{row.get('capGapBottom')}"
+                          + (f" / {'; '.join(failures)}" if failures else ""),
             })
     return entries
 

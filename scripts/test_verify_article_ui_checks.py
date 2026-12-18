@@ -10,8 +10,8 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 from verify_article_ui_checks import (
-    A10_JS, A11_JS, A15_JS, A16_JS, a3_checks, a24_checks, a11_checks, a12_checks, a13_checks, a14_checks, a15_checks,
-    a16_checks, a26_checks, resized_sidenotes_ok, sidenote_presence_ok, strict_lightbox_checks, summarize_checks,
+    A10_JS, A11_JS, A15_JS, A16_JS, A31_JS, A9_JS, a3_checks, a24_checks, a11_checks, a12_checks, a13_checks, a14_checks, a15_checks,
+    a16_checks, a26_checks, a31_checks, a9_checks, resized_sidenotes_ok, sidenote_presence_ok, strict_lightbox_checks, summarize_checks,
 )
 
 
@@ -1457,6 +1457,106 @@ class A3A24ChecksTest(unittest.TestCase):
         non_sticky_table = dict(bad_table, overflowing=False, sticky=False)
         non_sticky_entries = a26_checks("/digest/x/", {"narrow-light": {"tables": [non_sticky_table]}})
         self.assertTrue(all(e["ok"] for e in non_sticky_entries))
+
+
+class TableWordBreakAndCaptionTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.playwright = sync_playwright().start()
+        cls.browser = cls.playwright.chromium.launch()
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.browser.close()
+        cls.playwright.stop()
+
+    def setUp(self):
+        self.page = self.browser.new_page(viewport={"width": 600, "height": 800})
+
+    def tearDown(self):
+        self.page.close()
+
+    def table_word_breaks(self, cell_html, cell_width):
+        self.page.set_content(f"""<style>body{{margin:0;font:16px/24px monospace}} table{{table-layout:fixed;width:{cell_width}px;
+          border-collapse:collapse}} td,th{{padding:0;overflow:visible}}</style><div class="post-content"><table><tbody><tr>
+          <td>{cell_html}</td></tr></tbody></table></div>""")
+        return self.page.evaluate(A9_JS)["tableWordBreaks"]
+
+    def test_word_cut_between_percent_and_hangul_is_reported(self):
+        hits = self.table_word_breaks("하락 93.10%<br>에서 시작", 150)
+        self.assertEqual(len(hits), 1)
+        self.assertIn("%|에서", hits[0])
+
+    def test_unbroken_word_and_whitespace_wrap_pass(self):
+        self.assertEqual(self.table_word_breaks("하락 93.10%에서 시작", 600), [])
+        self.assertEqual(self.table_word_breaks("하락 하락 하락 하락 하락 하락 하락 하락", 150), [])
+
+    def test_word_joiner_keeps_word_whole(self):
+        self.assertEqual(self.table_word_breaks("하락 93.10%\u2060에서 시작", 150), [])
+
+    def test_code_link_and_header_clone_are_skipped(self):
+        cell = '하락 <code>93.10%에서</code> <a href="https://example.com/x">93.10%에서</a>'
+        self.assertEqual(self.table_word_breaks(cell, 100), [])
+        self.page.set_content("""<style>body{margin:0;font:16px/24px monospace} table{table-layout:fixed;width:150px}</style>
+          <div class="post-content"><div class="table-header-clone"><table><tr><th>하락 93.10%에서 시작</th></tr></table></div></div>""")
+        self.assertEqual(self.page.evaluate(A9_JS)["tableWordBreaks"], [])
+
+    def test_a9_checks_fails_only_for_configured_widths_with_breaks(self):
+        broken = {"a9": {"codes": [], "tableWordBreaks": ["절률 3.61%|에서 10."]}}
+        entries = [e for e in a9_checks("/p/", {"wide-light": broken}) if not e["ok"]]
+        self.assertEqual(len(entries), 1)
+        self.assertIn("표 칸 어절 가운데 줄바꿈", entries[0]["detail"])
+        self.assertIn("3.61%|에서", entries[0]["detail"])
+        clean = {"a9": {"codes": [], "tableWordBreaks": []}}
+        self.assertFalse([e for e in a9_checks("/p/", {"wide-light": clean}) if not e["ok"]])
+
+    def caption_html(self, css):
+        return f"""<style>body{{margin:0;font:18px/1.8 sans-serif;color:#0f0f0f}} p{{margin:24px 0}} .table-scroll{{margin:24px 0}}
+          {css}</style><div class="post-content"><div class="table-scroll"><table><tr><td>x</td></tr></table></div>
+          <p class="table-caption">출처: 논문</p><p>뒤따르는 본문 문단입니다.</p></div>"""
+
+    def test_a31_js_flags_unstyled_caption_and_accepts_styled_one(self):
+        self.page.set_content(self.caption_html(""))
+        raw = self.page.evaluate(A31_JS)
+        self.assertEqual(len(raw), 1)
+        self.assertEqual((raw[0]["capFont"], raw[0]["bodyFont"], raw[0]["capGapTop"], raw[0]["capGapBottom"]),
+                         (18, 18, 24, 24))
+        self.assertFalse(a31_checks("/p/", {"wide-light": {"a31": raw}})[0]["ok"])
+        self.page.set_content(self.caption_html(""".table-caption{margin-top:0;color:#5c5c5c;font-size:13px}
+          .table-scroll:has(+ .table-caption){margin-bottom:8px}"""))
+        styled = self.page.evaluate(A31_JS)
+        self.assertEqual((styled[0]["capGapTop"], styled[0]["capFont"]), (8, 13))
+        entries = a31_checks("/p/", {"wide-light": {"a31": styled}})
+        self.assertTrue(entries[0]["ok"], entries[0]["detail"])
+
+    def caption_row(self, **changes):
+        row = {"i": 1, "text": "출처", "afterTable": True, "capFont": 13, "bodyFont": 18,
+               "capColor": "rgb(92, 92, 92)", "bodyColor": "rgb(15, 15, 15)", "capGapTop": 8, "capGapBottom": 24}
+        row.update(changes)
+        return row
+
+    def test_a31_each_condition_fails_independently(self):
+        cases = {
+            "font": self.caption_row(capFont=18),
+            "color": self.caption_row(capColor="rgb(15, 15, 15)"),
+            "gap-equal": self.caption_row(capGapTop=24, capGapBottom=24),
+            "gap-small-diff": self.caption_row(capGapTop=18, capGapBottom=24),
+            "not-after-table": self.caption_row(afterTable=False, capGapTop=None),
+        }
+        for label, row in cases.items():
+            with self.subTest(label):
+                entries = a31_checks("/p/", {"wide-light": {"a31": [row]}})
+                self.assertFalse(entries[0]["ok"], entries[0]["detail"])
+
+    def test_a31_passes_meta_sized_caption_and_is_na_without_caption(self):
+        entries = a31_checks("/p/", {name: {"a31": [self.caption_row()]} for name in ("min360-light", "wide-light")})
+        self.assertEqual(len(entries), 2)
+        self.assertTrue(all(e["ok"] for e in entries))
+        relative = self.caption_row(capFont=15.5, bodyFont=18)
+        self.assertTrue(a31_checks("/p/", {"wide-light": {"a31": [relative]}})[0]["ok"])
+        na = a31_checks("/p/", {"wide-light": {"a31": []}, "min360-light": {}})
+        self.assertEqual(len(na), 1)
+        self.assertTrue(na[0]["ok"] and na[0]["na"])
 
 
 if __name__ == '__main__':
