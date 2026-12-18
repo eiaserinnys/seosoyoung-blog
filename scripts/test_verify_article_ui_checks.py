@@ -1483,9 +1483,13 @@ class TableWordBreakAndCaptionTest(unittest.TestCase):
         return self.page.evaluate(A9_JS)["tableWordBreaks"]
 
     def test_word_cut_between_percent_and_hangul_is_reported(self):
-        hits = self.table_word_breaks("하락 93.10%<br>에서 시작", 150)
+        hits = self.table_word_breaks("<span style=\"word-break:break-all\">하락 93.10%에서 시작</span>", 80)
         self.assertEqual(len(hits), 1)
         self.assertIn("%|에서", hits[0])
+
+    def test_intentional_br_line_breaks_are_not_reported(self):
+        for cell in ("같은 계열<br>같은 세대", "Qwen 3 4B<br>단독", "Llama 3 8B<br>앞 8K만", "벤치마크<br>모델"):
+            self.assertEqual(self.table_word_breaks(cell, 600), [], cell)
 
     def test_unbroken_word_and_whitespace_wrap_pass(self):
         self.assertEqual(self.table_word_breaks("하락 93.10%에서 시작", 600), [])

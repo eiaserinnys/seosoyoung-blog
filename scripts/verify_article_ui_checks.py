@@ -344,9 +344,13 @@ A9_JS = r"""
   for (const cell of document.querySelectorAll('.post-content td, .post-content th')) {
     if (cell.closest('.table-header-clone')) continue;
     const chars = [];
-    const cellWalker = document.createTreeWalker(cell, NodeFilter.SHOW_TEXT);
+    const cellWalker = document.createTreeWalker(cell, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT);
     let textNode;
     while ((textNode = cellWalker.nextNode())) {
+      if (textNode.nodeType === 1) {
+        if (textNode.tagName === 'BR') chars.push({c: '\n', top: null});
+        continue;
+      }
       const skipped = textNode.parentElement.closest('code, pre, a[href^="http"], .katex, script, style, svg');
       for (let k = 0; k < textNode.length; k++) {
         if (skipped) { chars.push({c: ' ', top: null}); continue; }
@@ -361,7 +365,7 @@ A9_JS = r"""
       const prev = chars[k - 1], next = chars[k];
       if (prev.top === null || next.top === null || next.top - prev.top <= 4) continue;
       if (/\s/.test(prev.c) || /\s/.test(next.c)) continue;
-      if (!/[가-힣]/.test(next.c) || !/[0-9%p)a-zA-Z.가-힣]/.test(prev.c)) continue;
+      if (!/[가-힣]/.test(next.c) || !/[0-9%)a-zA-Z.가-힣]/.test(prev.c)) continue;
       const before = chars.slice(Math.max(0, k - 8), k).map((x) => x.c).join('');
       const after = chars.slice(k, k + 6).map((x) => x.c).join('');
       tableWordBreaks.push(before + '|' + after);
