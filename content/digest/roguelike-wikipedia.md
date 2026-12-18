@@ -32,7 +32,7 @@ images:
 | 시기 | 유즈넷 뉴스그룹 및 용어 정착 경과 |
 |---|---|
 | 1993년 이전 | *Rogue*, *Hack*, *Moria*, *Angband* 등 게임마다 별도 유즈넷 뉴스그룹에서 논의 및 소스코드 공유 진행 |
-| 1993년경 | `rec.games.dungeon.*` 제안을 거쳐 3주간의 토론 끝에 상위 통합 그룹명 `rec.games.roguelike.*` 채택 |
+| 1993년경 | <code><span class="sref-tok">rec.games.dungeon.*</span></code> 제안을 거쳐 3주간의 토론 끝에 상위 통합 그룹명 <code><span class="sref-tok">rec.games.roguelike.*</span></code> 채택 |
 | 1998년 | 로그라이크 개발 논의 그룹 신설 시점에 장르 일반 명사로 완전히 정착 |
 
 [^1]: 이 과정은 1990년대 초반의 1인칭 슈팅 게임들이 한동안 '둠 클론(Doom clone)'으로 불리다가 점차 장르를 가리키는 일반 용어로 쓰이게 된 경로와 비슷하다.
@@ -53,12 +53,12 @@ images:
 | 항목 | 설명 |
 |---|---|
 | 무작위 환경 생성 | 재플레이 가치를 높이기 위해 개발자가 정한 절차적 생성 규칙으로 던전 구조와 아이템 외형을 매번 새로 생성한다. |
-| 영구적 죽음 (Permadeath) | 캐릭터가 사망하면 저장 파일이 삭제되어 새 판(run)을 시작해야 한다. 저장 기능은 플레이 일시 중단 용도로만 제공된다. |
-| 턴제 진행 (Turn-based) | 플레이어가 행동을 입력할 때만 게임 내 시간이 흐르고 몬스터나 독, 허기 상태가 반응한다. 판단에 시간 제한이 없다. |
-| 격자 기반 (Grid-based) | 모든 이동과 상호작용이 균일한 타일 격자 위에서 이루어지며, 전통적으로 ASCII 문자로 표현된다. |
-| 비모드성 (Non-modal) | 별도의 전투 화면이나 전용 창으로 전환되지 않고, 게임 내 어디서든 모든 행동을 동일한 화면에서 수행할 수 있다. |
-| 시스템 복잡도 | 다양한 시스템이 맞물려 창발적 플레이(emergent gameplay)를 만든다. 잠긴 문을 따거나, 부수거나, 태우거나, 벽을 파서 우회할 수 있다. |
-| 자원 관리 | 식량과 회복 수단이 제한되어 있다. 허기 시스템(stamina decay)이 '시계' 역할을 하여 한 구역에서 무한정 턴을 넘기며 체력을 회복하는 행위를 막는다. |
+| 영구적 죽음 (Permadeath) | 캐릭터가 사망하면 저장 파일이 삭제되어 새 판&#8288;(run)&#8288;을 시작해야 한다. 저장 기능은 플레이 일시 중단 용도로만 제공된다. |
+| 턴제 진행 (Turn&#8209;based) | 플레이어가 행동을 입력할 때만 게임 내 시간이 흐르고 몬스터나 독, 허기 상태가 반응한다. 판단에 시간 제한이 없다. |
+| 격자 기반 (Grid&#8209;based) | 모든 이동과 상호작용이 균일한 타일 격자 위에서 이루어지며, 전통적으로 ASCII 문자로 표현된다. |
+| 비모드성 (Non&#8209;modal) | 별도의 전투 화면이나 전용 창으로 전환되지 않고, 게임 내 어디서든 모든 행동을 동일한 화면에서 수행할 수 있다. |
+| 시스템 복잡도 | 다양한 시스템이 맞물려 창발적 플레이&#8288;(emergent gameplay)&#8288;를 만든다. 잠긴 문을 따거나, 부수거나, 태우거나, 벽을 파서 우회할 수 있다. |
+| 자원 관리 | 식량과 회복 수단이 제한되어 있다. 허기 시스템&#8288;(stamina decay)&#8288;이 '시계' 역할을 하여 한 구역에서 무한정 턴을 넘기며 체력을 회복하는 행위를 막는다. |
 | 핵 앤 슬래시 전투 | 평화적 해결책 없이 다수의 몬스터를 처치하는 전투가 진행의 중심이 된다. |
 | 탐험과 미식별 아이템 발견 | 판마다 던전 지도를 새로 밝히고, 효과가 무작위로 배정된 미식별 물약이나 두루마리의 용도를 직접 찾아내야 한다. |
 
@@ -85,18 +85,18 @@ images:
 
 | 비교 항목 | 전통적 로그라이크 (베를린 해석 기준) | 현대 로그라이트 (Roguelite) |
 |---|---|---|
-| 진행 및 이동 방식 | 턴제(step-based) 진행, 격자 타일 단위 이동 | 실시간 액션, 플랫포머, 슈팅, 덱빌딩 등 타 장르 결합 |
-| 한 판(run)의 호흡 | 수십 시간에서 무기한까지 이어지는 긴 호흡 | 명확한 승리 조건을 갖춘 짧은 플레이 시간 |
-| 사건의 예측 가능성 | 전 구간이 절차적 생성에 의존해 고정 이벤트가 적음 | 정해진 수의 바이옴(biome)과 구간별 고정 보스전 배치 |
+| 진행 및 이동 방식 | 턴제&#8288;(step&#8209;based) 진행, 격자 타일 단위 이동 | 실시간 액션, 플랫포머, 슈팅, 덱빌딩 등 타 장르 결합 |
+| 한 판&#8288;(run)&#8288;의 호흡 | 수십 시간에서 무기한까지 이어지는 긴 호흡 | 명확한 승리 조건을 갖춘 짧은 플레이 시간 |
+| 사건의 예측 가능성 | 전 구간이 절차적 생성에 의존해 고정 이벤트가 적음 | 정해진 수의 바이옴&#8288;(biome)&#8288;과 구간별 고정 보스전 배치 |
 | 영구 성장 (Metagame) | 죽음 시 모든 진행 초기화 (다음 판에 능력치 이월 없음) | 판마다 모은 자원으로 새 캐릭터나 아이템 해금 및 영구 강화 |
-| 시드(Seed) 활용 | 판마다 무작위 시드 배정이 기본 | 고정 난수 시드를 공유하는 일일 챌린지 및 온라인 리더보드 활성화 |
+| 시드&#8288;(Seed) 활용 | 판마다 무작위 시드 배정이 기본 | 고정 난수 시드를 공유하는 일일 챌린지 및 온라인 리더보드 활성화 |
 
 ![로그라이크 요소와 벨트스크롤 액션을 결합한 Abyss Odyssey 화면](https://img.seosoyoung.eiaserinnys.me/images/roguelike-wikipedia/04-abyss-odyssey.jpg)
 *로그라이크 요소와 벨트스크롤 액션(beat 'em up)을 결합한 Abyss Odyssey (출처: Wikimedia Commons, CC BY-SA 3.0)*
 
 로그라이트의 확산과 함께 뚜렷한 하위 장르들도 형성되었다. 플랫포머와 결합한 *Spelunky*나 슈팅과 결합한 *The Binding of Isaac*, *Enter the Gungeon* 같은 **액션 로그라이크**가 대표적이다. 액션 로그라이크 중에서는 *Vampire Survivors* 계열의 미니멀리스트 슈팅 하위 장르도 생겨났다. 이 하위 장르에서 플레이어는 이동만 조작하고, 무작위 파워업을 조합해 몰려오는 적의 파도를 버텨낸다. 또 다른 주요 하위 장르로는 <strong>로그라이크 덱빌더(roguelike deck-builder)</strong>가 있다. 실물 카드 게임에서 영감을 받아 던전을 진행하는 동안 즉석에서 덱을 구성해 가는 방식이며, 2014년작 *Dream Quest*가 처음 선보였고 2017년작 *Slay the Spire*가 대중적 인기를 확립했다.
 
-## 역사적 기원과 양대 계보 (1975–1995)
+## 역사적 기원과 양대 계보 (1975&#8288;–&#8288;1995)
 
 로그라이크는 1970년대 후반에 시작되었다. 취미 프로그래머와 해커들이 1975년작 텍스트 어드벤처 *Colossal Cave Adventure*와 TRPG *Dungeons & Dragons*를 메모리가 제한된 메인프레임과 초기 개인용 컴퓨터로 구현하려 한 것이 계기였다.[^3] 당시 컴퓨터에는 던전 전체를 담아 둘 메모리가 없었다. 이 한계를 우회하려고 절차적 생성이 도입되었고, 그것이 높은 재플레이 가치로 이어졌다.
 
@@ -104,10 +104,10 @@ images:
 
 | 연도 | 작품명 | 개발자 (플랫폼) | 역사적 의의와 주요 특징 |
 |---|---|---|---|
-| 1975 | *pedit5* | Rusty Rutherford (PLATO) | 최초의 던전 크롤러로 꼽히며 단일 고정 층에서 무작위 몬스터 조우를 구현했다. |
-| 1978 | *Beneath Apple Manor* | Don Worth (Apple II) | 핵심 로그라이크 요소를 모두 갖춘 최초의 작품이자 최초의 상업용 로그라이크다. 수제 포장과 우편 주문으로 판매되어 대학 네트워크를 탄 *Rogue*만큼 널리 퍼지지는 못했다. |
-| 1980 | *Rogue* | Michael Toy, Glenn Wichman (VAX-11/780) | 켄 아널드(Ken Arnold)의 `curses` 라이브러리를 활용해 터미널 화면에 텍스트 기반 무작위 모험을 구현했다. ARPANET 전파와 1984년 BSD UNIX v4.2 탑재를 통해 대학가에 폭발적으로 확산되었다. |
-| 1982 | *Sword of Fargoal* | Jeff McCord (Commodore VIC-20, C64) | 1979년 *GammaQuest*로 개발을 시작해 Epyx를 통해 출시되었다. 1983년 PC 이식 당시 그래픽과 사운드 덕분에 *Rogue*의 상업용 PC판보다 높은 평가를 받았다. |
+| 1975 | *pedit5* | Rusty Rutherford<br>&#8201;(PLATO) | 최초의 던전 크롤러로 꼽히며 단일 고정 층에서 무작위 몬스터 조우를 구현했다. |
+| 1978 | *Beneath Apple Manor* | Don Worth<br>&#8201;(Apple II) | 핵심 로그라이크 요소를 모두 갖춘 최초의 작품이자 최초의 상업용 로그라이크다. 수제 포장과 우편 주문으로 판매되어 대학 네트워크를 탄 *Rogue*만큼 널리 퍼지지는 못했다. |
+| 1980 | *Rogue* | Michael Toy, Glenn Wichman<br>&#8201;(VAX&#8209;11/780) | 켄 아널드(Ken Arnold)의 `curses` 라이브러리로 터미널 텍스트 무작위 모험을 구현했다. ARPANET 전파와 1984년 BSD UNIX v4.2 탑재로 대학가에 널리 퍼졌다. |
+| 1982 | *Sword of Fargoal* | Jeff McCord<br>&#8201;(Commodore VIC&#8209;20, C64) | 1979년 *GammaQuest*로 개발을 시작해 Epyx를 통해 출시되었다. 1983년 PC 이식 당시 그래픽과 사운드 덕분에 *Rogue*의 상업용 PC판보다 높은 평가를 받았다. |
 
 UC 산타크루즈 학생이던 글렌 위크먼(Glenn Wichman)과 마이클 토이는 텍스트 게임 *Star Trek*(1971)과 *Adventure*(1975)의 경험을 판마다 무작위로 달라지게 하려고 1980년 *Rogue*를 제작했다. 제작진은 던전을 만든 가상의 마법사 로드니(Rodney)의 철자를 거꾸로 뒤집어 '옌더(Yendor)'라 이름 붙이고, 플레이어가 던전 최하층에서 이 '옌더의 부적(Amulet of Yendor)'을 회수해 오는 이야기를 부여했다. 토이는 UC 버클리 컴퓨터 연구소에 취업해 `curses` 라이브러리 제작자인 켄 아널드를 만났고, 이때 코드 최적화와 기능 확장이 이루어졌다. *Rogue*는 유닉스의 창시자 켄 톰프슨(Ken Thompson)까지 즐겨 플레이할 만큼 인기를 끌었다. 데니스 리치(Dennis Ritchie)는 당시 *Rogue*를 두고 "역사상 가장 거대한 CPU 사이클 낭비"라고 농담을 남겼다.
 
@@ -158,37 +158,37 @@ UC 산타크루즈 학생이던 글렌 위크먼(Glenn Wichman)과 마이클 토
   <rect width="350" height="560" fill="var(--bg-2)"/>
   <rect x="28" y="14" width="308" height="48" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
   <text x="182" y="34" text-anchor="middle" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--ink)">Rogue (1980)</text>
-  <text x="182" y="53" text-anchor="middle" font-family="var(--sans)" font-size="14" fill="var(--ink-2)">1986년 BSD v4.3까지 소스코드 미공개</text>
+  <text x="182" y="53" text-anchor="middle" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">1986년 BSD v4.3까지 소스코드 미공개</text>
   <line x1="182" y1="62" x2="182" y2="82" stroke="var(--ink-2)" stroke-width="1.3" stroke-dasharray="4,3" marker-end="url(#arr-ink-m)"/>
   <path d="M 28 38 L 14 38 L 14 344 L 24 344" fill="none" stroke="var(--ink-2)" stroke-width="1.3" stroke-dasharray="4,3" marker-end="url(#arr-ink-m)"/>
   <rect x="28" y="86" width="308" height="220" fill="var(--bg-2)" stroke="var(--rule)" stroke-width="1"/>
   <text x="38" y="108" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--ink)">1. Hack 계열 (D&amp;D 규칙과 상호작용 확장)</text>
   <rect x="38" y="118" width="288" height="44" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
-  <text x="48" y="137" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--ink)">Hack (1982)</text>
-  <text x="48" y="154" font-family="var(--sans)" font-size="14" fill="var(--ink-2)">층 구조 보존, USENIX 테이프로 소스 배포</text>
+  <text x="48" y="135" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--ink)">Hack (1982)</text>
+  <text x="48" y="155" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">층 구조 보존, USENIX 테이프로 소스 배포</text>
   <line x1="182" y1="162" x2="182" y2="178" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arr-acc-m)"/>
   <rect x="38" y="182" width="288" height="44" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
-  <text x="48" y="201" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--ink)">NetHack (1987)</text>
-  <text x="48" y="218" font-family="var(--sans)" font-size="14" fill="var(--ink-2)">유즈넷 DevTeam 협업, 분기 던전과 다중 신화</text>
+  <text x="48" y="199" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--ink)">NetHack (1987)</text>
+  <text x="48" y="219" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">유즈넷 DevTeam 협업, 분기 던전과 다중 신화</text>
   <line x1="182" y1="226" x2="182" y2="242" stroke="var(--ink-2)" stroke-width="1.3" stroke-dasharray="4,3" marker-end="url(#arr-ink-m)"/>
   <rect x="38" y="246" width="288" height="44" fill="var(--bg)" stroke="var(--ink-2)" stroke-width="1" stroke-dasharray="3,3"/>
-  <text x="48" y="265" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--ink)">ADOM (1994)</text>
-  <text x="48" y="282" font-family="var(--sans)" font-size="14" fill="var(--ink-2)">영감 기반 자체 개발, 오버월드와 퀘스트 중심</text>
+  <text x="48" y="263" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--ink)">ADOM (1994)</text>
+  <text x="48" y="283" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">영감 기반 자체 개발, 오버월드와 퀘스트 중심</text>
   <rect x="28" y="324" width="308" height="220" fill="var(--bg-2)" stroke="var(--rule)" stroke-width="1"/>
   <text x="38" y="346" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--ink)">2. Moria 계열 (톨킨 세계관, 고정 마을과 보스)</text>
   <rect x="38" y="356" width="288" height="44" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
-  <text x="48" y="375" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--ink)">Moria (1983) → UMoria (1988)</text>
-  <text x="48" y="392" font-family="var(--sans)" font-size="14" fill="var(--ink-2)">고정 상점 마을, 발로그 보스전, UNIX 이식</text>
+  <text x="48" y="373" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--ink)">Moria (1983) → UMoria (1988)</text>
+  <text x="48" y="393" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">고정 상점 마을, 발로그 보스전, UNIX 이식</text>
   <line x1="182" y1="400" x2="182" y2="416" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arr-acc-m)"/>
   <rect x="38" y="420" width="288" height="44" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
-  <text x="48" y="439" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--ink)">Angband (1990)</text>
-  <text x="48" y="456" font-family="var(--sans)" font-size="14" fill="var(--ink-2)">모르고스 최종 보스, 60종 이상의 소스 포크 파생</text>
+  <text x="48" y="437" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--ink)">Angband (1990)</text>
+  <text x="48" y="457" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">모르고스 최종 보스, 60종 이상 소스 포크 파생</text>
   <line x1="182" y1="464" x2="182" y2="480" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arr-acc-m)"/>
   <rect x="38" y="484" width="288" height="44" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
-  <text x="48" y="503" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--ink)">ZAngband (1994) → ToME (2009)</text>
-  <text x="48" y="520" font-family="var(--sans)" font-size="14" fill="var(--ink-2)">앰버 연대기 테마 변주 후 독자 판타지 세계관</text>
+  <text x="48" y="501" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--ink)">ZAngband (1994) → ToME (2009)</text>
+  <text x="48" y="521" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">앰버 연대기 테마 변주 후 독자 판타지 세계관</text>
 </svg>
-<figcaption style="margin-top: 0.65rem; font-size: 0.85rem; color: var(--ink-2); text-align: center; line-height: 1.5;">Rogue(1980) 이후 주요 고전 로그라이크 계보. 점선은 영감을 받아 새로 작성한 작품, 실선은 부모 게임의 소스코드를 직접 포크해 발전시킨 작품을 뜻한다.</figcaption>
+<figcaption>Rogue(1980) 이후 주요 고전 로그라이크 계보. 점선은 영감을 받아 새로 작성한 작품, 실선은 부모 게임의 소스코드를 직접 포크해 발전시킨 작품을 뜻한다.</figcaption>
 </figure>
 
 *Rogue*의 제작진은 상업화를 염두에 두고 1986년 BSD v4.3 배포 전까지 소스코드를 공개하지 않았다. 이 때문에 초기 추종자들은 *Rogue*를 본뜬 게임을 처음부터 직접 코딩했고, 그 소스코드는 공개했다. 이후 고전 로그라이크는 크게 *Moria* 계열과 *Hack* 계열이라는 두 갈래로 발전했다.
@@ -205,7 +205,7 @@ UC 산타크루즈 학생이던 글렌 위크먼(Glenn Wichman)과 마이클 토
 ![강과 건물들이 배치된 NetHack의 고정 구역에서 지니가 소원을 들어주는 장면](https://img.seosoyoung.eiaserinnys.me/images/roguelike-wikipedia/06-nethack-town.png)
 *강(파란색 타일)과 건물들이 배치된 NetHack의 고정 구역에서 지니(djinni)가 소원을 들어주는 장면 (출처: Wikimedia Commons, NetHack GPL)*
 
-## 콘솔 이식과 현대 인디 붐 (1993–현재)
+## 콘솔 이식과 현대 인디 붐 (1993&#8288;–&#8288;현재)
 
 1993년까지 컴퓨터 전용 장르였던 로그라이크를 가정용 콘솔 시장에 정착시킨 주역은 일본의 춘소프트였다. 나카무라 고이치(Koichi Nakamura)와 개발진은 *드래곤 퀘스트* 시리즈로 서구 컴퓨터 RPG의 문법을 일본 콘솔 이용자의 눈높이에 맞게 바꾸어 성공을 거둔 바 있다. 이들은 *Rogue*도 "더 이해하기 쉽고 콘솔에서 편하게 즐길 수 있는 버전"으로 재해석할 수 있다고 판단했다. 이렇게 탄생한 첫 작품이 1993년작 *토리네코의 대모험: 이상한 던전*이다. 춘소프트는 친숙한 *드래곤 퀘스트 4*의 상인 캐릭터 토리네코와 스토리를 도입하고, 난이도가 점진적으로 올라가는 던전과 창고에 아이템을 보관하는 시스템을 더해 영구적 죽음의 가혹함을 완화했다. 이어 1995년 독자 세계관으로 출시한 *풍래의 시렌*이 큰 호평을 받았다. 춘소프트는 이후 *초코보*, *포켓몬 불가사의 던전*, *세계수의 미궁* 크로스오버 등 25편 이상의 *이상한 던전* 시리즈를 제작하며 이 장르를 일본 게임 시장의 주류로 만들었다.
 
