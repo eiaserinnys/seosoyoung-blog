@@ -169,28 +169,41 @@ A9_JS = r"""
   }
   const dateBreaks = [];
   if (root) {
+    const isoDateRe = /\d{4}[-‑]\d{2}[-‑]\d{2}/g;
+    const koTableDateRe = /(?:\d{4}년[ \u00a0]+)?\d{1,2}월[ \u00a0]+\d{1,2}일/g;
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
       acceptNode(n) {
         if (!n.parentElement || n.parentElement.closest('pre, svg, code, script, style, .katex-mathml, .table-header-clone')) {
           return NodeFilter.FILTER_REJECT;
         }
-        return /\d{4}[-‑]\d{2}[-‑]\d{2}/.test(n.nodeValue) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+        if (/\d{4}[-‑]\d{2}[-‑]\d{2}/.test(n.nodeValue)) {
+          return NodeFilter.FILTER_ACCEPT;
+        }
+        if (n.parentElement.closest('td, th') && /(?:\d{4}년[ \u00a0]+)?\d{1,2}월[ \u00a0]+\d{1,2}일/.test(n.nodeValue)) {
+          return NodeFilter.FILTER_ACCEPT;
+        }
+        return NodeFilter.FILTER_REJECT;
       }
     });
     let n;
-    const dateRe = /\d{4}[-‑]\d{2}[-‑]\d{2}/g;
-    while ((n = walker.nextNode())) {
-      dateRe.lastIndex = 0;
+    const checkDateRe = (node, re) => {
+      re.lastIndex = 0;
       let m;
-      while ((m = dateRe.exec(n.nodeValue))) {
+      while ((m = re.exec(node.nodeValue))) {
         const r = document.createRange();
-        r.setStart(n, m.index);
-        r.setEnd(n, m.index + m[0].length);
+        r.setStart(node, m.index);
+        r.setEnd(node, m.index + m[0].length);
         const rects = [...r.getClientRects()].filter(x => x.width > 0);
         const tops = new Set(rects.map(x => Math.round(x.top)));
         if (tops.size > 1) {
-          dateBreaks.push(n.nodeValue.slice(Math.max(0, m.index - 15), m.index + m[0].length + 5));
+          dateBreaks.push(node.nodeValue.slice(Math.max(0, m.index - 15), m.index + m[0].length + 5));
         }
+      }
+    };
+    while ((n = walker.nextNode())) {
+      checkDateRe(n, isoDateRe);
+      if (n.parentElement.closest('td, th')) {
+        checkDateRe(n, koTableDateRe);
       }
     }
   }
