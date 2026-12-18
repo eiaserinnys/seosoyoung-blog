@@ -31,7 +31,7 @@ images:
 
 영상의 설정은 테크웨어 패션쇼다. 런웨이에는 "Look 1"부터 "Look 11"까지 열한 벌의 의상이 등장한다. 의상마다 샌프란시스코 테크 업계의 밈을 하나씩 표현하고, AI이자 패션모델인 여성 주인공이 그 옷을 입고 걷는다. 화면 한쪽의 스플릿 플랩 보드는 "18 MONTHS TO ESCAPE THE PERMANENT UNDERCLASS(영구 하층민 신세를 벗어날 시간 18개월)"에서 시작해 6개월, 3개월, 2개월, 1개월, 0개월로 줄어들다가 마지막에 "THERE IS NO UNDERCLASS"로 바뀐다. 그 순간 런웨이가 공중으로 떠오른다.
 
-가사는 벌스와 코러스의 성격이 다르다. 벌스는 무표정한 스포큰 워드라서 한 줄마다 레퍼런스를 하나씩 담을 수 있다. "Thirteen Mac minis, grinding all night", "Our Waymo just drove into a firework", "Hugging&#8209;face pin. Twelve point nine billion" 같은 줄이 모두 최근 실리콘밸리에서 화제가 된 사건이나 밈이다. 코러스는 트랜스풍으로 고조되며 "(It's so over?) WE'RE SO BACK!"을 반복한다.
+가사는 벌스와 코러스의 성격이 다르다. 벌스는 무표정한 스포큰 워드라서 한 줄마다 레퍼런스를 하나씩 담을 수 있다. "Thirteen Mac minis, grinding all night", "Our Waymo just drove into a firework", "Hugging-face pin. Twelve point nine billion" 같은 줄이 모두 최근 실리콘밸리에서 화제가 된 사건이나 밈이다. 코러스는 트랜스풍으로 고조되며 "(It's so over?) WE'RE SO BACK!"을 반복한다.
 
 ![완성 영상에서 뽑은 24개 프레임. 데이터센터 복도, 웨이모 뒷좌석, 스플릿 플랩 보드, LOCK과 ESCAPE VELOCITY 같은 대형 타이포, 가먼트 태그 클로즈업이 보인다](https://img.seosoyoung.eiaserinnys.me/images/anabology-escape-velocity-mv/02-frames-final.jpg)
 
@@ -43,9 +43,9 @@ anabology가 Claude에게 보낸 첫 메시지는 GitHub 저장소 링크와 "�
 
 anabology는 그 프롬프트를 붙여 넣은 뒤 자기 취향으로 만든 버전을 요청했다.
 
-> 내 영상을 따로 만들고 싶어. 스타일은 다르게 해 줘. 이 design&#8209;ref 프로젝트에 내가 기록하고 순위를 매기고 표현해 둔 취향을 더 잘 반영해서. (...) 곡도 클로드 팝 말고, Midjourney 하이패션, 테크노, 제록스 디더링, 화이트필, 사이버펑크 2077식 디스토피아 미래 미학에 더 맞는 걸로. 그래도 가사의 재치와 밀도는 똑같이.
+> 내 영상을 따로 만들고 싶어. 스타일은 다르게 해 줘. 이 design-ref 프로젝트에 내가 기록하고 순위를 매기고 표현해 둔 취향을 더 잘 반영해서. (...) 곡도 클로드 팝 말고, Midjourney 하이패션, 테크노, 제록스 디더링, 화이트필, 사이버펑크 2077식 디스토피아 미래 미학에 더 맞는 걸로. 그래도 가사의 재치와 밀도는 똑같이.
 
-design&#8209;ref는 anabology가 디자인 작업에 쓰는 프로젝트의 이름이다. 그가 좋아하는 이미지와 레이아웃을 기록하고 순위를 매긴 데이터, 스타일 가이드, 그리고 이번 작업 중에 Claude가 만들고 확장한 영상 파이프라인이 들어 있다.
+design-ref는 anabology가 디자인 작업에 쓰는 프로젝트의 이름이다. 그가 좋아하는 이미지와 레이아웃을 기록하고 순위를 매긴 데이터, 스타일 가이드, 그리고 이번 작업 중에 Claude가 만들고 확장한 영상 파이프라인이 들어 있다.
 
 ## 제작 구성
 
@@ -53,10 +53,10 @@ design&#8209;ref는 anabology가 디자인 작업에 쓰는 프로젝트의 이�
 |---|---|---|
 | 감독 | anabology | 취향, 콘셉트 선택, 곡 선택, 체크포인트마다 짧은 메모 |
 | 제작팀 | Claude (Claude Code) | 기획, 조사, 작사, 스토리보드, 애니메이션을 위한 멀티에이전트 워크플로, 모든 스크립트와 프롬프트와 프레임 |
-| 미술팀 | Midjourney v8.2 (<code><span class="sref-tok">--raw --hd</span></code>, anabology 개인 프로필) | 프롬프트 188개, 이미지 636장, 실사용 플레이트 130장. anabology의 로그인된 브라우저를 자동화 클라이언트로 조작 |
+| 미술팀 | Midjourney v8.2 (`--raw --hd`, anabology 개인 프로필) | 프롬프트 188개, 이미지 636장, 실사용 플레이트 130장. anabology의 로그인된 브라우저를 자동화 클라이언트로 조작 |
 | 노래 | Suno v6 | Claude가 가사, 스타일, 제외 스타일 입력란을 작성. 테이크는 anabology가 듣고 골랐다 |
 | 움직이는 컷 | Seedance 2.5 (OpenRouter 경유) | 클립 47개와 이어 찍기 클립 30개. 클립마다 Midjourney 플레이트와 해당 구간의 노래를 함께 입력해 실제 보컬에 입을 맞춘다 |
-| GPU | 집에 있는 RTX 3090 Ti | 스템 분리(htdemucs), 비트 맵, 단어 단위 강제 정렬&#8288;(wav2vec2), 2.5D용 깊이 맵, 얼굴과 사물 추적(Grounding DINO), 예비 립싱크&#8288;(LatentSync), 영상 컬러화 |
+| GPU | 집에 있는 RTX 3090 Ti | 스템 분리(htdemucs), 비트 맵, 단어 단위 강제 정렬(wav2vec2), 2.5D용 깊이 맵, 얼굴과 사물 추적(Grounding DINO), 예비 립싱크(LatentSync), 영상 컬러화 |
 | 모션 디자인과 편집 | 자체 제작 JS 엔진 | 헤드리스 크로미움에서 캔버스와 WebGL 인쇄 패스로 렌더링. 모든 프레임이 시간만을 입력으로 받는 순수 함수다 |
 
 ## 제작 과정
@@ -67,7 +67,7 @@ design&#8209;ref는 anabology가 디자인 작업에 쓰는 프로젝트의 이�
 
 ### 2. 노래
 
-Suno v6에 들어간 스타일 프롬프트는 "fashion show electroclash techno, 128 BPM, (...) deadpan female spoken&#8209;word verses, (...) euphoric sung female trance chorus with a supersaw lift"로 시작한다. 제외 스타일에는 랩, 록 기타, 로파이, 남성 리드 보컬, 빅룸 EDM, 덥스텝을 넣었다. 가사에서는 숫자와 약어를 "A G I", "C S I"처럼 띄어 써서 Suno가 한 글자씩 읽도록 했다.
+Suno v6에 들어간 스타일 프롬프트는 "fashion show electroclash techno, 128 BPM, (...) deadpan female spoken-word verses, (...) euphoric sung female trance chorus with a supersaw lift"로 시작한다. 제외 스타일에는 랩, 록 기타, 로파이, 남성 리드 보컬, 빅룸 EDM, 덥스텝을 넣었다. 가사에서는 숫자와 약어를 "A G I", "C S I"처럼 띄어 써서 Suno가 한 글자씩 읽도록 했다.
 
 anabology는 원래 2분 15초 정도를 생각했지만, 여러 테이크 가운데 5분 6초짜리 풀 버전을 골랐다. "이걸로 하자. (...) 늘려서 5분 전체로 가자. 어차피 할 거면!"
 
@@ -101,7 +101,7 @@ anabology는 스토리보드 PDF를 보고 승인하면서 메모를 몇 개 남
 
 프롬프트 188개를 15개 배치로 실행했다. 그중 159개에서 이미지 생성이 완료되어 총 636장이 나왔다. 모든 프롬프트는 구체적인 장면 하나를 묘사하고, 보통 타이포를 놓을 빈 영역을 명시한다. 끝에는 영상 전체가 공유하는 스타일 어휘가 붙는다.
 
-- 팔레트와 조명: "blue&#8209;black and steel blue, one small red status lamp as the only warm light"
+- 팔레트와 조명: "blue-black and steel blue, one small red status lamp as the only warm light"
 - 입자감: "fine silver grain"
 - 마감: "cinematic 35mm film still"
 - 항상: "no text, no letters, no logos"
@@ -112,7 +112,7 @@ anabology는 스토리보드 PDF를 보고 승인하면서 메모를 몇 개 남
 
 클립마다 Midjourney 플레이트를 `@Image1`로, 해당 구간의 보컬을 `@Audio1`로 넣고, 그 구간에서 부르는 가사를 프롬프트에 그대로 인용했다. 실제 프롬프트는 다음과 같은 형태다.
 
-> @Image1 sings @Audio1. She lip&#8209;syncs to @Audio1 exactly, every word in time: "Our Waymo just drove into a firework. Are we on fire, dude?". Medium close&#8209;up of the woman from @Image1 sitting upright in the back seat of the car, facing the camera, saying the words flatly with no expression. Locked camera, no cuts, no head turns.
+> @Image1 sings @Audio1. She lip-syncs to @Audio1 exactly, every word in time: "Our Waymo just drove into a firework. Are we on fire, dude?". Medium close-up of the woman from @Image1 sitting upright in the back seat of the car, facing the camera, saying the words flatly with no expression. Locked camera, no cuts, no head turns.
 
 처음에는 싱크가 맞지 않았다. Claude가 립싱크 보정 모델 LatentSync를 준비하자, anabology는 "보정에 시간 쓰기 전에 오디오 붙은 짧은 클립부터 보여 줘"라며 작업을 멈췄다. 그는 Seedance 2.5가 오디오 입력에 맞춰 립싱크를 할 수 있다고 주장했다. 근거로는 Seedance 2.5의 「Hotel Lobby」 유행과 그 제작법을 정리한 글을 붙여 넣었다.
 
@@ -184,7 +184,7 @@ Claude 비용 626달러는 API 가격으로 환산한 값이다. anabology는 Cl
 
 ## 출처
 
-- anabology, 원본 영상 트윗 (2026&#8209;09&#8209;25): <https://x.com/anabology/status/2103534482930491441>
-- anabology, 제작 자료 공개 트윗 (2026&#8209;09&#8209;28): <https://x.com/anabology/status/2104604226059993391>
+- anabology, 원본 영상 트윗 (2026-09-25): <https://x.com/anabology/status/2103534482930491441>
+- anabology, 제작 자료 공개 트윗 (2026-09-28): <https://x.com/anabology/status/2104604226059993391>
 - YouTube 업로드: <https://www.youtube.com/watch?v=C3fxudvU-UU>
 - 제작 자료 구글 드라이브 (제작기, 연출 로그, 전체 프롬프트, 이미지 원본, 음원, 마스터 영상): <https://drive.google.com/drive/folders/1OKYaR5Kv5lOeIROUtigpPZtCWauUJ01y>

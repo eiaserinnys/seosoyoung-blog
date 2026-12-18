@@ -26,15 +26,15 @@ sidenotes: true
 | 항목 | 값 |
 | --- | --- |
 | 저장소 | `compozy/compozy` |
-| 공개 | 2026&#8209;03&#8209;28 |
-| 최근 푸시 | 2026&#8209;09&#8209;18 |
+| 공개 | 2026-03-28 |
+| 최근 푸시 | 2026-09-18 |
 | 별 | 2,762 |
 | 포크 | 179 |
 | 열린 이슈 | 12 (열린 PR 3건은 별도) |
 | 기여자 | 30명 |
 | 라이선스 | MIT |
 | 주 언어 | Go 약 61.6MB, TypeScript 약 23.9MB |
-| 최신 릴리스 | `v0.3.0-beta.27` (2026&#8209;09&#8209;15) |
+| 최신 릴리스 | `v0.3.0-beta.27` (2026-09-15) |
 | 홈페이지 | <https://compozy.com> |
 
 위 지표는 2026년 9월 19일에 GitHub API로 조회한 값이다. 릴리스 목록을 보면 8월 10일 `v0.3.0-beta.8`부터 9월 15일 `v0.3.0-beta.27`까지 약 5주 동안 스무 번 넘게 beta를 내놓았다.
@@ -83,8 +83,8 @@ CompozyOS는 에이전트 로직을 API 래퍼 뒤에 다시 구현하는 대신
 
 | harness | provider 수 | 예시 | 실행 방식 |
 | --- | --- | --- | --- |
-| `acp` | 17종 | `claude`, `codex`, `gemini`, `cursor`, `copilot`, <br>`opencode`, `cline`, `goose`, `hermes`, `openclaw`, `qwen-code` 등 | ACP 명령을 직접 실행한다 |
-| `pi_acp` | 9종 | `pi`, `openrouter`, `zai`, `moonshot`, `xai`, `mistral`, <br>`groq`, `minimax`, `vercel-ai-gateway` | Pi ACP 어댑터(<code><span class="sref-tok">npx -y pi-acp@latest</span></code>)&#8288;를 통해 연결한다 |
+| `acp` | 17종 | `claude`, `codex`, `gemini`, `cursor`, `copilot`, `opencode`, `cline`, `goose`, `hermes`, `openclaw`, `qwen-code` 등 | ACP 명령을 직접 실행한다 |
+| `pi_acp` | 9종 | `pi`, `openrouter`, `zai`, `moonshot`, `xai`, `mistral`, `groq`, `minimax`, `vercel-ai-gateway` | Pi ACP 어댑터(`npx -y pi-acp@latest`)를 통해 연결한다 |
 
 예를 들어 `claude` provider는 `npx -y @agentclientprotocol/claude-agent-acp@latest`를 실행하고 기본 모델로 `claude-sonnet-5`를 쓴다. `codex`는 `npx -y @agentclientprotocol/codex-acp@latest`에 `gpt-5.6-sol`, `gemini`는 `gemini --acp`에 `gemini-3.1-pro-preview`를 기본값으로 둔다.
 
@@ -92,11 +92,11 @@ CompozyOS는 에이전트 로직을 API 래퍼 뒤에 다시 구현하는 대신
 
 | 모드 | 소유자 | 동작 |
 | --- | --- | --- |
-| <code>native_&#8201;cli</code> | provider CLI<br>자신 | CompozyOS가 키를 미리<br>확인하지 않고<br>그대로 실행한다.<br>CLI가 자기 로그인<br>세션을 쓴다 |
-| <code>bound_&#8201;secret</code> | CompozyOS 설정<br>또는 Vault | 선언된 `credential_slots`를<br>해석해<br>하위 프로세스에 주입한다 |
-| `none` | 없음 | 인증 진단도<br>비밀값 주입도<br>하지 않는다 |
+| `native_cli` | provider CLI 자신 | CompozyOS가 키를 미리 확인하지 않고 그대로 실행한다. CLI가 자기 로그인 세션을 쓴다 |
+| `bound_secret` | CompozyOS 설정 또는 Vault | 선언된 `credential_slots`를 해석해 하위 프로세스에 주입한다 |
+| `none` | 없음 | 인증 진단도 비밀값 주입도 하지 않는다 |
 
-직접 ACP provider는 <code><span class="sref-tok">native_cli</span></code>가 기본값이고, Pi를 경유하는 API 키 래퍼는 <code><span class="sref-tok">bound_secret</span></code>가 기본값이다. <code><span class="sref-tok">native_cli</span></code> provider는 `credential_slots`를 정의하지 못하도록 막아 뒀다. 데몬의 셸 변수가 provider 자신의 로그인 상태를 조용히 덮어쓰는 일을 막기 위한 장치다.[^cli-list]
+직접 ACP provider는 `native_cli`가 기본값이고, Pi를 경유하는 API 키 래퍼는 `bound_secret`가 기본값이다. `native_cli` provider는 `credential_slots`를 정의하지 못하도록 막아 뒀다. 데몬의 셸 변수가 provider 자신의 로그인 상태를 조용히 덮어쓰는 일을 막기 위한 장치다.[^cli-list]
 
 ## Loop: 계약을 가진 실행 단위
 
@@ -106,7 +106,7 @@ Loop은 v0.3에서 가장 공들여 설계한 개념이다. 공식 문서는 Loo
 
 | 질문 | 내용 |
 | --- | --- |
-| 목표는 무엇인가 | definition&#8209;of&#8209;done |
+| 목표는 무엇인가 | definition-of-done |
 | 어떻게 검증하는가 | 프로젝트 명령, 루브릭으로 판정하는 에이전트, 또는 사람의 승인 |
 | 언제 멈추는가 | 시도 횟수 상한, 무진전 감시 구간, 예산, 확산 상한 |
 | 어떻게 끝나는가 | 이름이 정해진 종료 결과 하나 |
@@ -118,17 +118,17 @@ Run은 열두 가지 상태 중 정확히 하나를 갖는다. 그중 다섯 개
 | 구분 | 상태 | 의미 |
 | --- | --- | --- |
 | 살아 있음 | `queued` | 같은 Loop의 형제 실행이 끝나기를 기다린다 |
-| | `running` | 코디네이터가 활성 세대를 소유한다 |
-| | `watching` | watch 소스의 폴링이나 이벤트를 기다리며 잠들어 있다 |
-| | <code><span class="sref-tok">needs-approval</span></code> | 사람 승인 게이트에서 대기한다 |
-| | `paused` | 운영자가 세대 경계에서 멈췄다 |
+| 살아 있음 | `running` | 코디네이터가 활성 세대를 소유한다 |
+| 살아 있음 | `watching` | watch 소스의 폴링이나 이벤트를 기다리며 잠들어 있다 |
+| 살아 있음 | `needs-approval` | 사람 승인 게이트에서 대기한다 |
+| 살아 있음 | `paused` | 운영자가 세대 경계에서 멈췄다 |
 | 종료 | `done` | 목표가 검증됐다. 유일한 성공 결과다 |
-| | `no-op` | 실행은 됐지만 할 일이 없었다 |
-| | `blocked` | 의존성 부재, 자격증명 부재, 도달 불가 리소스, 사람의 거부 |
-| | `failed` | 복구 불가능한 노드 또는 게이트 오류 |
-| | `canceled` | 운영자가 취소했다 |
-| | <code><span class="sref-tok">exhausted</span></code> | 목표 도달 전에 반복 상한이나 확산 상한을 넘었다 |
-| | `stalled` | 진전이 없다. 무진전 구간 경과, 실패 서킷 브레이커 작동, 같은 blocker ID 반복 |
+| 종료 | `no-op` | 실행은 됐지만 할 일이 없었다 |
+| 종료 | `blocked` | 의존성 부재, 자격증명 부재, 도달 불가 리소스, 사람의 거부 |
+| 종료 | `failed` | 복구 불가능한 노드 또는 게이트 오류 |
+| 종료 | `canceled` | 운영자가 취소했다 |
+| 종료 | `exhausted` | 목표 도달 전에 반복 상한이나 확산 상한을 넘었다 |
+| 종료 | `stalled` | 진전이 없다. 무진전 구간 경과, 실패 서킷 브레이커 작동, 같은 blocker ID 반복 |
 
 진전 여부를 판정하는 기준은 커밋된 작업량이며, 경과 시간은 기준에 넣지 않는다. 게이트가 내보내는 `blocking_issues[].id` 집합을 정렬해 세대 사이에 비교한다. 같은 미해결 blocker가 계속 반복되면 그 실행이 헛돌고 있다고 판정해 `stalled`로 끝낸다. 오래 걸리는 노드는 스트림 활동이나 진행 중인 툴 호출, 전송 계층의 존재 신호가 보이는 동안 건강한 것으로 본다. 침묵은 주의 플래그를 올릴 뿐이고, 시간이 길다는 이유만으로 노드를 끝내거나 멈추지는 않는다.
 

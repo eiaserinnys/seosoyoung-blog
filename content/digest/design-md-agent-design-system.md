@@ -14,7 +14,7 @@ sidenotes: true
 
 1. Google Labs의 [DESIGN.md](https://github.com/google-labs-code/design.md)는 프로젝트 루트에 마크다운 파일 하나를 두어 AI 코딩 에이전트가 디자인 시스템을 지속적으로 참조하게 하는 포맷 명세다.
 2. YAML 프론트매터로 기계가 읽는 디자인 토큰(색상, 타이포그래피, 간격, 컴포넌트)을 정의하고, 마크다운 본문으로 사람이 읽는 디자인 의도("왜 이 색을 여기에 쓰는가")를 설명하는 이중 레이어 구조다.
-3. CLI 도구(`@google/design.md`)로 구조 검증(WCAG AA 포함), 버전 비교, Tailwind/DTCG 내보내기를 지원한다. ★11.6k, Apache&#8209;2.0, alpha 단계.
+3. CLI 도구(`@google/design.md`)로 구조 검증(WCAG AA 포함), 버전 비교, Tailwind/DTCG 내보내기를 지원한다. ★11.6k, Apache-2.0, alpha 단계.
 
 ## 포맷 구조
 
@@ -43,8 +43,7 @@ rounded:
 ```markdown
 ## Colors
 - **Primary (#1A1C1E):** Deep ink for headlines and core text.
-- **Tertiary (#B8422E):** "Boston Clay" — the sole driver
-  for interaction.
+- **Tertiary (#B8422E):** "Boston Clay" — the sole driver for interaction.
 - **Neutral (#F7F5F2):** Warm limestone, softer than pure white.
 ```
 
@@ -102,10 +101,10 @@ npx @google/design.md lint DESIGN.md
 | 규칙 | 심각도 | 내용 |
 |------|--------|------|
 | `broken-ref` | error | 정의되지 않은 토큰 참조 |
-| <code>missing-&#8201;primary</code> | warning | primary 색상 누락 |
+| `missing-primary` | warning | primary 색상 누락 |
 | `contrast-ratio` | warning | WCAG AA(4.5:1) 미달 |
-| <code>orphaned-&#8201;tokens</code> | warning | 미참조 컬러 토큰 |
-| <code>missing-&#8201;typography</code> | warning | 타이포그래피 토큰 누락 |
+| `orphaned-tokens` | warning | 미참조 컬러 토큰 |
+| `missing-typography` | warning | 타이포그래피 토큰 누락 |
 | `section-order` | warning | 정규 순서 위반 |
 | `token-summary` | info | 토큰 수 요약 |
 
