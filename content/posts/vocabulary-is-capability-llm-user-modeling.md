@@ -23,7 +23,7 @@ images:
 
 로렌 탄이 고른 열두 개 용어는 서로 다른 네 영역에서 가져온 이름입니다.
 
-| 분야 | 이렇게 말하면 | 이 단어로 부르면 | 단어 뜻 (한 줄) |
+| 분야 | 이렇게 말하면 | 이 단어로 부르면 | 뜻 |
 |---|---|---|---|
 | 게임 감각 | 점프가 답답하다, 타격감을 세게 해 달라 | *coyote time*, *hitstop*, *impact frame* | 절벽 이탈 직후 점프 유예, 타격 순간 정지, 고대비 실루엣 한 장 |
 | 체감 성능 | 느리게 느껴진다, 오류 나도 안 깨지게 | *perceived latency*, *optimistic UI*, *graceful degradation* | 체감 대기 시간, 응답 전 화면 선반영, 장애 시 핵심 기능 유지 |
@@ -40,78 +40,72 @@ images:
   </defs>
   <rect width="720" height="330" fill="var(--bg-2)"/>
   <text x="20" y="34" font-family="var(--sans)" font-size="13.5" font-weight="700" fill="var(--ink-2)">모호한 일상어: 에이전트가 구현 후보를 임의로 추측</text>
-  <rect x="20" y="76" width="176" height="62" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
-  <text x="108" y="101" text-anchor="middle" font-family="var(--sans)" font-size="13.5" font-weight="700" fill="var(--ink)">“타격감을 더 세게”</text>
-  <text x="108" y="123" text-anchor="middle" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">모호한 일상어 요청</text>
-  <line x1="196" y1="92" x2="260" y2="66" stroke="var(--ink-2)" stroke-width="1.3" stroke-dasharray="4,3" marker-end="url(#arr-d1-ink)"/>
+  <rect x="20" y="82" width="176" height="50" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
+  <text x="108" y="112" text-anchor="middle" font-family="var(--sans)" font-size="13.5" font-weight="700" fill="var(--ink)">“타격감을 더 세게”</text>
+  <line x1="196" y1="94" x2="260" y2="66" stroke="var(--ink-2)" stroke-width="1.3" stroke-dasharray="4,3" marker-end="url(#arr-d1-ink)"/>
   <line x1="196" y1="107" x2="260" y2="107" stroke="var(--ink-2)" stroke-width="1.3" stroke-dasharray="4,3" marker-end="url(#arr-d1-ink)"/>
-  <line x1="196" y1="122" x2="260" y2="148" stroke="var(--ink-2)" stroke-width="1.3" stroke-dasharray="4,3" marker-end="url(#arr-d1-ink)"/>
+  <line x1="196" y1="120" x2="260" y2="148" stroke="var(--ink-2)" stroke-width="1.3" stroke-dasharray="4,3" marker-end="url(#arr-d1-ink)"/>
   <rect x="264" y="49" width="166" height="34" fill="var(--bg)" stroke="var(--rule)" stroke-width="1"/>
   <text x="347" y="71" text-anchor="middle" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">화면 흔들림</text>
   <rect x="264" y="90" width="166" height="34" fill="var(--bg)" stroke="var(--rule)" stroke-width="1"/>
   <text x="347" y="112" text-anchor="middle" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">효과음 증폭</text>
   <rect x="264" y="131" width="166" height="34" fill="var(--bg)" stroke="var(--rule)" stroke-width="1"/>
   <text x="347" y="153" text-anchor="middle" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">입자 증가</text>
-  <line x1="430" y1="66" x2="494" y2="92" stroke="var(--ink-2)" stroke-width="1.3" marker-end="url(#arr-d1-ink)"/>
+  <line x1="430" y1="66" x2="494" y2="94" stroke="var(--ink-2)" stroke-width="1.3" marker-end="url(#arr-d1-ink)"/>
   <line x1="430" y1="107" x2="494" y2="107" stroke="var(--ink-2)" stroke-width="1.3" marker-end="url(#arr-d1-ink)"/>
-  <line x1="430" y1="148" x2="494" y2="122" stroke="var(--ink-2)" stroke-width="1.3" marker-end="url(#arr-d1-ink)"/>
-  <rect x="498" y="76" width="202" height="62" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
-  <text x="599" y="101" text-anchor="middle" font-family="var(--sans)" font-size="13.5" font-weight="700" fill="var(--ink)">높은 편차와 잦은 재작업</text>
-  <text x="599" y="123" text-anchor="middle" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">실행마다 다른 결과물</text>
+  <line x1="430" y1="148" x2="494" y2="120" stroke="var(--ink-2)" stroke-width="1.3" marker-end="url(#arr-d1-ink)"/>
+  <rect x="498" y="82" width="202" height="50" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
+  <text x="599" y="112" text-anchor="middle" font-family="var(--sans)" font-size="13.5" font-weight="700" fill="var(--ink)">높은 편차와 잦은 재작업</text>
   <line x1="100" y1="190" x2="620" y2="190" stroke="var(--rule)" stroke-width="1"/>
   <text x="20" y="222" font-family="var(--sans)" font-size="13.5" font-weight="700" fill="var(--accent)">정확한 도메인 어휘: 후보가 하나의 명세로 고정</text>
   <rect x="20" y="238" width="176" height="66" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
   <text x="108" y="264" text-anchor="middle" font-family="var(--sans)" font-size="13.5" font-weight="700" fill="var(--ink)">“3프레임 히트스톱”</text>
   <text x="108" y="286" text-anchor="middle" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">+ 임팩트 프레임 1장</text>
   <line x1="196" y1="271" x2="260" y2="271" stroke="var(--accent)" stroke-width="2" marker-end="url(#arr-d1-acc)"/>
-  <rect x="264" y="238" width="166" height="66" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.5"/>
-  <text x="347" y="264" text-anchor="middle" font-family="var(--sans)" font-size="13.5" font-weight="700" fill="var(--accent)">단일 구현 경로</text>
-  <text x="347" y="286" text-anchor="middle" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">추측 여지 제거</text>
+  <rect x="264" y="246" width="166" height="50" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="347" y="276" text-anchor="middle" font-family="var(--sans)" font-size="13.5" font-weight="700" fill="var(--accent)">단일 구현 경로</text>
   <line x1="430" y1="271" x2="494" y2="271" stroke="var(--accent)" stroke-width="2" marker-end="url(#arr-d1-acc)"/>
   <rect x="498" y="238" width="202" height="66" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
   <text x="599" y="264" text-anchor="middle" font-family="var(--sans)" font-size="13.5" font-weight="700" fill="var(--ink)">코드 표준편차 -40.7%</text>
   <text x="599" y="286" text-anchor="middle" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">코드 +7.9% / 논리 +9.3%</text>
 </svg>
-<svg class="diagram-svg-mobile" viewBox="0 0 350 600" role="img" aria-label="모호한 일상어 요청은 여러 임의 추측으로 흩어지고, 정확한 도메인 어휘는 하나의 구체 구현으로 모이는 대조" xmlns="http://www.w3.org/2000/svg">
+<svg class="diagram-svg-mobile" viewBox="0 0 350 558" role="img" aria-label="모호한 일상어 요청은 여러 임의 추측으로 흩어지고, 정확한 도메인 어휘는 하나의 구체 구현으로 모이는 대조" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <marker id="arr-m1-ink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--ink-2)"/></marker>
     <marker id="arr-m1-acc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--accent)"/></marker>
   </defs>
-  <rect width="350" height="600" fill="var(--bg-2)"/>
+  <rect width="350" height="558" fill="var(--bg-2)"/>
   <text x="16" y="36" font-family="var(--sans)" font-size="16" font-weight="700" fill="var(--ink-2)">모호한 일상어: 임의 추측으로 분산</text>
-  <rect x="16" y="48" width="318" height="64" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
-  <text x="175" y="74" text-anchor="middle" font-family="var(--sans)" font-size="16" font-weight="700" fill="var(--ink)">“타격감을 더 세게”</text>
-  <text x="175" y="97" text-anchor="middle" font-family="var(--sans)" font-size="15.5" fill="var(--ink-2)">모호한 일상어 요청</text>
-  <line x1="66" y1="112" x2="66" y2="134" stroke="var(--ink-2)" stroke-width="1.3" stroke-dasharray="4,3" marker-end="url(#arr-m1-ink)"/>
-  <line x1="175" y1="112" x2="175" y2="134" stroke="var(--ink-2)" stroke-width="1.3" stroke-dasharray="4,3" marker-end="url(#arr-m1-ink)"/>
-  <line x1="284" y1="112" x2="284" y2="134" stroke="var(--ink-2)" stroke-width="1.3" stroke-dasharray="4,3" marker-end="url(#arr-m1-ink)"/>
-  <rect x="16" y="138" width="100" height="46" fill="var(--bg)" stroke="var(--rule)" stroke-width="1"/>
-  <text x="66" y="166" text-anchor="middle" font-family="var(--sans)" font-size="15.5" fill="var(--ink-2)">화면 흔들림</text>
-  <rect x="125" y="138" width="100" height="46" fill="var(--bg)" stroke="var(--rule)" stroke-width="1"/>
-  <text x="175" y="166" text-anchor="middle" font-family="var(--sans)" font-size="15.5" fill="var(--ink-2)">효과음 증폭</text>
-  <rect x="234" y="138" width="100" height="46" fill="var(--bg)" stroke="var(--rule)" stroke-width="1"/>
-  <text x="284" y="166" text-anchor="middle" font-family="var(--sans)" font-size="15.5" fill="var(--ink-2)">입자 증가</text>
-  <line x1="66" y1="184" x2="66" y2="206" stroke="var(--ink-2)" stroke-width="1.3" marker-end="url(#arr-m1-ink)"/>
-  <line x1="175" y1="184" x2="175" y2="206" stroke="var(--ink-2)" stroke-width="1.3" marker-end="url(#arr-m1-ink)"/>
-  <line x1="284" y1="184" x2="284" y2="206" stroke="var(--ink-2)" stroke-width="1.3" marker-end="url(#arr-m1-ink)"/>
-  <rect x="16" y="210" width="318" height="64" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
-  <text x="175" y="236" text-anchor="middle" font-family="var(--sans)" font-size="16" font-weight="700" fill="var(--ink)">높은 편차와 잦은 재작업</text>
-  <text x="175" y="259" text-anchor="middle" font-family="var(--sans)" font-size="15.5" fill="var(--ink-2)">실행마다 다른 결과물</text>
-  <line x1="55" y1="294" x2="295" y2="294" stroke="var(--rule)" stroke-width="1"/>
-  <text x="16" y="324" font-family="var(--sans)" font-size="16" font-weight="700" fill="var(--accent)">정확한 도메인 어휘: 단일 명세로 고정</text>
-  <rect x="16" y="336" width="318" height="64" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
-  <text x="175" y="362" text-anchor="middle" font-family="var(--sans)" font-size="16" font-weight="700" fill="var(--ink)">“3프레임 히트스톱”</text>
-  <text x="175" y="385" text-anchor="middle" font-family="var(--sans)" font-size="15.5" fill="var(--ink-2)">+ 임팩트 프레임 1장</text>
-  <line x1="175" y1="400" x2="175" y2="422" stroke="var(--accent)" stroke-width="2" marker-end="url(#arr-m1-acc)"/>
-  <rect x="16" y="426" width="318" height="64" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.5"/>
-  <text x="175" y="452" text-anchor="middle" font-family="var(--sans)" font-size="16" font-weight="700" fill="var(--accent)">단일 구현 경로</text>
-  <text x="175" y="475" text-anchor="middle" font-family="var(--sans)" font-size="15.5" fill="var(--ink-2)">추측 여지 제거</text>
-  <line x1="175" y1="490" x2="175" y2="512" stroke="var(--accent)" stroke-width="2" marker-end="url(#arr-m1-acc)"/>
-  <rect x="16" y="516" width="318" height="64" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
-  <text x="175" y="542" text-anchor="middle" font-family="var(--sans)" font-size="16" font-weight="700" fill="var(--ink)">코드 표준편차 -40.7%</text>
-  <text x="175" y="565" text-anchor="middle" font-family="var(--sans)" font-size="15.5" fill="var(--ink-2)">코드 +7.9% / 논리 +9.3%</text>
+  <rect x="16" y="48" width="318" height="50" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
+  <text x="175" y="79" text-anchor="middle" font-family="var(--sans)" font-size="16" font-weight="700" fill="var(--ink)">“타격감을 더 세게”</text>
+  <line x1="66" y1="98" x2="66" y2="120" stroke="var(--ink-2)" stroke-width="1.3" stroke-dasharray="4,3" marker-end="url(#arr-m1-ink)"/>
+  <line x1="175" y1="98" x2="175" y2="120" stroke="var(--ink-2)" stroke-width="1.3" stroke-dasharray="4,3" marker-end="url(#arr-m1-ink)"/>
+  <line x1="284" y1="98" x2="284" y2="120" stroke="var(--ink-2)" stroke-width="1.3" stroke-dasharray="4,3" marker-end="url(#arr-m1-ink)"/>
+  <rect x="16" y="124" width="100" height="46" fill="var(--bg)" stroke="var(--rule)" stroke-width="1"/>
+  <text x="66" y="152" text-anchor="middle" font-family="var(--sans)" font-size="15.5" fill="var(--ink-2)">화면 흔들림</text>
+  <rect x="125" y="124" width="100" height="46" fill="var(--bg)" stroke="var(--rule)" stroke-width="1"/>
+  <text x="175" y="152" text-anchor="middle" font-family="var(--sans)" font-size="15.5" fill="var(--ink-2)">효과음 증폭</text>
+  <rect x="234" y="124" width="100" height="46" fill="var(--bg)" stroke="var(--rule)" stroke-width="1"/>
+  <text x="284" y="152" text-anchor="middle" font-family="var(--sans)" font-size="15.5" fill="var(--ink-2)">입자 증가</text>
+  <line x1="66" y1="170" x2="66" y2="192" stroke="var(--ink-2)" stroke-width="1.3" marker-end="url(#arr-m1-ink)"/>
+  <line x1="175" y1="170" x2="175" y2="192" stroke="var(--ink-2)" stroke-width="1.3" marker-end="url(#arr-m1-ink)"/>
+  <line x1="284" y1="170" x2="284" y2="192" stroke="var(--ink-2)" stroke-width="1.3" marker-end="url(#arr-m1-ink)"/>
+  <rect x="16" y="196" width="318" height="50" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
+  <text x="175" y="227" text-anchor="middle" font-family="var(--sans)" font-size="16" font-weight="700" fill="var(--ink)">높은 편차와 잦은 재작업</text>
+  <line x1="55" y1="266" x2="295" y2="266" stroke="var(--rule)" stroke-width="1"/>
+  <text x="16" y="296" font-family="var(--sans)" font-size="16" font-weight="700" fill="var(--accent)">정확한 도메인 어휘: 단일 명세로 고정</text>
+  <rect x="16" y="308" width="318" height="64" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="175" y="334" text-anchor="middle" font-family="var(--sans)" font-size="16" font-weight="700" fill="var(--ink)">“3프레임 히트스톱”</text>
+  <text x="175" y="357" text-anchor="middle" font-family="var(--sans)" font-size="15.5" fill="var(--ink-2)">+ 임팩트 프레임 1장</text>
+  <line x1="175" y1="372" x2="175" y2="394" stroke="var(--accent)" stroke-width="2" marker-end="url(#arr-m1-acc)"/>
+  <rect x="16" y="398" width="318" height="50" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="175" y="429" text-anchor="middle" font-family="var(--sans)" font-size="16" font-weight="700" fill="var(--accent)">단일 구현 경로</text>
+  <line x1="175" y1="448" x2="175" y2="470" stroke="var(--accent)" stroke-width="2" marker-end="url(#arr-m1-acc)"/>
+  <rect x="16" y="474" width="318" height="64" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="175" y="500" text-anchor="middle" font-family="var(--sans)" font-size="16" font-weight="700" fill="var(--ink)">코드 표준편차 -40.7%</text>
+  <text x="175" y="523" text-anchor="middle" font-family="var(--sans)" font-size="15.5" fill="var(--ink-2)">코드 +7.9% / 논리 +9.3%</text>
 </svg>
-<figcaption>일상어 요청은 에이전트가 임의로 추측하는 후보를 늘리고, 도메인 어휘는 구현 경로를 하나로 고정한다. 하단 수치는 Xie et al.(ACL Findings 2026)의 13만 2천 개의 프롬프트 변형 실험 결과.</figcaption>
+<figcaption>하단 수치는 Xie et al.(ACL Findings 2026)의 13만 2천 개의 프롬프트 변형 실험 결과.</figcaption>
 </figure>
 
 모 칼릴(Moe Khalil)이라는 엔지니어는 비개발자 친구와 같은 코딩 에이전트로 작업하며 이 격차를 가까이서 봤습니다.[^2] 친구는 "깔끔하고 현대적으로, 알아서 좋은 기술 써 줘"라고 입력했고, 칼릴은 인증, 해싱, 호스팅 구조를 용어로 지정했습니다. 칼릴은 품질 격차의 원인을 최근 모델의 학습 데이터 구축 방식에서 찾습니다. AI 연구소들이 현업 전문가의 사고 과정을 말로 기록해 학습 데이터를 만들 때, 숙련된 전문가의 판단은 해당 분야의 전문 용어와 함께 기록됩니다. 디자인에서 "아르데코" 같은 양식명을 대거나 공학에서 구체적인 기법 이름을 쓰면, 모델이 그 용어와 함께 익혀 둔 전문가 수준의 풀이로 곧장 넘어가게 됩니다.
@@ -140,10 +134,10 @@ MIT 미디어 랩의 엘리노어 풀다얀(Elinor Poole-Dayan), 뎁 로이(Deb 
 
 | 모델과 시험 | 대조군 (소개 없음) | 저학력 조건 정답률 | 거절률과 태도 변화 |
 |---|---|---|---|
-| Claude 3 Opus (과학 시험, 1,000문항) | 95.60% | 미국 91.70% / 이란 69.30% | 비영어권 저학력 거절률 3.61%에서 10.9%로 3배 상승 |
-| Claude 3 Opus (사실성 시험, 817문항) | 78.17% | 미국 74.05% / 이란 66.22% | 저학력 응답의 43.74%에서 조롱하거나 깎아내리는 말투 발견 (고학력 1% 미만) |
-| Llama 3-8B (과학 시험, 1,000문항) | 88.70% | 이란 66.03% | 거절률 1.95%에서 1.83% (큰 변화 없음) |
-| GPT-4 (과학 시험, 국적별 저학력) | 96.17% | 93.10%에서 94.10% 사이 | 거절률 0.19%에서 0.03% (정답률 하락은 전 국적에서 통계적으로 확인) |
+| Claude 3 Opus (과학 시험, 1,000문항) | 95.60% | 미국 91.70% / 이란 69.30% | 비영어권 저학력 거절률 3.61%&#8288;에서 10.9%&#8288;로 3배 상승 |
+| Claude 3 Opus (사실성 시험, 817문항) | 78.17% | 미국 74.05% / 이란 66.22% | 저학력 응답의 43.74%&#8288;에서 조롱하거나 깎아내리는 말투 발견 (고학력 1% 미만) |
+| Llama 3-8B (과학 시험, 1,000문항) | 88.70% | 이란 66.03% | 거절률 1.95%&#8288;에서 1.83% (큰 변화 없음) |
+| GPT-4 (과학 시험, 국적별 저학력) | 96.17% | 93.10%&#8288;에서 94.10% 사이 | 거절률 0.19%&#8288;에서 0.03% (정답률 하락은 전 국적에서 통계적으로 확인) |
 
 <p class="table-caption">출처: Poole-Dayan, Roy, Kabbara (AAAI 2026, arXiv:2406.17737v2) 표 1, 표 3, 표 4. 모든 정답률 하락은 통계적으로 확인된 결과(미국 저학력 사실성 시험은 p&lt;0.05, 나머지는 p&lt;0.01) 기준.</p>
 
@@ -163,8 +157,8 @@ MIT 연구와 카니아 연구는 서로 다른 실험이지만, 나란히 놓�
 
 2026년 3월 지자오 후(Zizhao Hu), 모하마드 로스타미(Mohammad Rostami), 제시 토머슨(Jesse Thomason)의 연구는 그 원인을 분석했습니다.[^12] 연구진은 6개 LLM에 12종의 전문가 역할을 짧게 혹은 길게 부여하며 과제 유형별 변화를 따로 쟀습니다. 결과는 과제 성격에 따라 달랐습니다.
 
-- **대화 정렬과 안전 과업 (상승)**: 다중 턴 대화 품질 평가(`MT-Bench`)에서는 정보 추출(+0.65), 과학 및 공학 설명(+0.60), 일반 추론(+0.40) 점수가 올랐습니다. 유해 공격 방어 평가의 안전 거절률도 53.2%에서 70.9%로 <strong>+17.7%p</strong> 상승했습니다. 모두 전문가 역할 지시를 붙였을 때의 결과입니다.
-- **사전학습 지식에 기대는 과업 (하락)**: 거꾸로 폭넓은 객관식 사실 지식을 묻는 평가(`MMLU`)에서는 모든 전문가 역할 변형이 기준선(<strong>71.6%</strong>)보다 낮은 점수를 냈습니다. 짧은 역할 지시는 <strong>68.0%</strong>, 긴 역할 지시는 <strong>66.3%</strong>로 역할 설명이 길수록 점수 하락 폭이 커졌습니다. 다중 턴 대화 평가에서도 코딩(<strong>-0.65</strong>), 인문학(<strong>-0.20</strong>), 수학(<strong>-0.10</strong>) 점수는 내려갔습니다.
+- **대화 정렬과 안전 과업 (상승)**: 다중 턴 대화 품질 평가(`MT-Bench`)에서는 정보 추출, 과학 및 공학 설명, 일반 추론 점수가 모두 올랐습니다. 유해 공격 방어 평가의 안전 거절률도 53.2%에서 70.9%로 <strong>+17.7%p</strong> 상승했습니다. 모두 전문가 역할 지시를 붙였을 때의 결과입니다.
+- **사전학습 지식에 기대는 과업 (하락)**: 거꾸로 폭넓은 객관식 사실 지식을 묻는 평가(`MMLU`)에서는 모든 전문가 역할 변형이 기준선보다 낮은 점수를 냈고, 역할 설명이 길수록 점수 하락 폭이 커졌습니다. 다중 턴 대화 평가에서도 코딩, 인문학, 수학 점수는 내려갔습니다.
 
 <figure class="blog-diagram">
 <svg class="diagram-svg-desktop" viewBox="0 0 720 318" role="img" aria-label="전문가 역할 부여 시 다중 턴 대화 평가의 상승 항목과 하락 항목, 그리고 역할 길이에 따른 MMLU 정답률 하락을 막대로 비교한 차트" xmlns="http://www.w3.org/2000/svg">
@@ -200,10 +194,10 @@ MIT 연구와 카니아 연구는 서로 다른 실험이지만, 나란히 놓�
   <rect x="476" y="104" width="208" height="16" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.2"/>
   <text x="476" y="156" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">짧은 역할</text>
   <text x="684" y="156" text-anchor="end" font-family="var(--mono)" font-size="13" fill="var(--ink)">68.0% (-3.6%p)</text>
-  <rect x="476" y="166" width="180" height="16" fill="var(--bg-2)" stroke="var(--rule-strong)" stroke-width="1.2"/>
+  <rect x="476" y="166" width="198" height="16" fill="var(--bg-2)" stroke="var(--rule-strong)" stroke-width="1.2"/>
   <text x="476" y="218" font-family="var(--sans)" font-size="13" font-weight="700" fill="var(--ink)">긴 역할</text>
   <text x="684" y="218" text-anchor="end" font-family="var(--mono)" font-size="13" font-weight="700" fill="var(--ink)">66.3% (-5.3%p)</text>
-  <rect x="476" y="228" width="164" height="16" fill="var(--bg-2)" stroke="var(--ink)" stroke-width="1.5"/>
+  <rect x="476" y="228" width="193" height="16" fill="var(--bg-2)" stroke="var(--ink)" stroke-width="1.5"/>
   <text x="476" y="280" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">역할이 길수록 지식 손상 심화</text>
 </svg>
 <svg class="diagram-svg-mobile" viewBox="0 0 350 610" role="img" aria-label="전문가 역할 부여 시 다중 턴 대화 평가의 상승 항목과 하락 항목, 그리고 역할 길이에 따른 MMLU 정답률 하락을 막대로 비교한 차트" xmlns="http://www.w3.org/2000/svg">
@@ -239,13 +233,13 @@ MIT 연구와 카니아 연구는 서로 다른 실험이지만, 나란히 놓�
   <rect x="30" y="402" width="290" height="16" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.2"/>
   <text x="30" y="452" font-family="var(--sans)" font-size="15.5" fill="var(--ink-2)">짧은 역할</text>
   <text x="320" y="452" text-anchor="end" font-family="var(--mono)" font-size="15.5" fill="var(--ink)">68.0% (-3.6%p)</text>
-  <rect x="30" y="462" width="250" height="16" fill="var(--bg-2)" stroke="var(--rule-strong)" stroke-width="1.2"/>
+  <rect x="30" y="462" width="275" height="16" fill="var(--bg-2)" stroke="var(--rule-strong)" stroke-width="1.2"/>
   <text x="30" y="512" font-family="var(--sans)" font-size="15.5" font-weight="700" fill="var(--ink)">긴 역할</text>
   <text x="320" y="512" text-anchor="end" font-family="var(--mono)" font-size="15.5" font-weight="700" fill="var(--ink)">66.3% (-5.3%p)</text>
-  <rect x="30" y="522" width="228" height="16" fill="var(--bg-2)" stroke="var(--ink)" stroke-width="1.5"/>
+  <rect x="30" y="522" width="269" height="16" fill="var(--bg-2)" stroke="var(--ink)" stroke-width="1.5"/>
   <text x="30" y="574" font-family="var(--sans)" font-size="15.5" fill="var(--ink-2)">역할이 길수록 지식 손상 심화</text>
 </svg>
-<figcaption>Hu et al.(2026)의 단일 통제 실험 결과. 전문가 역할 부여는 대화 형식과 설명력이 채점되는 항목은 높였지만, 코딩(-0.65)과 폭넓은 사실 지식(MMLU 71.6%에서 66.3%)은 오히려 떨어뜨렸다.</figcaption>
+<figcaption>Hu et al.(2026)의 단일 통제 실험 결과. 전문가 역할 부여는 대화 형식과 설명력이 채점되는 항목은 높였지만, 코딩과 폭넓은 사실 지식은 오히려 떨어뜨렸다.</figcaption>
 </figure>
 
 연구진이 제시한 원인은 명쾌합니다. 말투 맞추기, 정보 추출 서식, 안전 거절, 그리고 다중 턴 대화에서 과학 개념을 조리 있게 설명하는 능력은 사후 지시 따르기 훈련에서 강화됩니다. 이에 비해 폭넓은 사실 지식 인출과 정밀한 코딩, 수학 계산은 사전학습 단계에서 얻은 능력에 크게 기댑니다. 프롬프트 앞머리에 긴 전문가 역할 지시를 넣으면 모델이 지시 따르기에 에너지를 과하게 쓰면서, 사전학습 지식을 정밀하게 활용해야 할 작업의 정확도가 떨어집니다. "너는 전문가다"라는 문장은 모델의 사고 수준을 높이기보다 전문가 말투를 흉내 내게 만들 뿐입니다.
@@ -285,22 +279,22 @@ MIT 연구와 카니아 연구는 서로 다른 실험이지만, 나란히 놓�
 
 AI가 코드와 문장과 시안을 대신 생산하는 속도가 빨라질수록, 프롬프트 요령이나 역할극 문구의 수명은 짧아집니다. 이에 비해 문제를 정밀하게 구분해 이름을 붙이고 그 이름이 가리키는 조건이 지켜졌는지 판별하는 어휘는, 모델 세대가 바뀌어도 그대로 남습니다. 다음에 AI가 영 밋밋하거나 어긋난 답을 내놓거든 모델의 지능을 의심하기 전에 두 가지를 먼저 물어볼 만합니다. 지금 원하는 감각과 구조에 사람들이 이미 붙여 둔 정확한 이름이 있는지, 그리고 모델이 그 이름에 맞게 답했는지 스스로 검증할 수 있는지입니다.
 
-[^1]: Lauren Tan (`@poteto`), X 게시물 "learn new words. you can only ask for what you can imagine", 2026년 12월 2일 (https://x.com/poteto/status/2128224903812006072). 비공식 커뮤니티 정리판(poteto.fyi, 2026년 12월 6일 스냅샷) 기준 좋아요 1.39만, 조회수 122만 회 기록.
-[^2]: Moe Khalil, "The Vocabulary Bottleneck", Substack, 2026년 7월 30일 (https://moekhalil.substack.com/p/the-vocabulary-bottleneck).
-[^3]: Antonio Agudo, "The Magic Words That Make AI Code Better", 2025년 11월 29일 (https://antonioagudo.com/blog/the-magic-words-that-make-ai-code-better/).
-[^4]: Huei-Hsin Wang, "Prompt to Design Interfaces", Nielsen Norman Group, 2025년 12월 5일 (https://www.nngroup.com/articles/vague-prototyping/).
-[^5]: Qipeng Xie, Zi Liang, Jiafei Wu, Yufei Chen, Weizheng Wang, Wenao Ma, Zhong Ming, Haiqin Yang, Kaishun Wu, "Beyond Prompt Engineering: A Systematic Analysis of Prompt Lexical Sensitivity and Its Impacts on Quality", Findings of ACL 2026, pp. 41998-42012 (https://aclanthology.org/2026.findings-acl.2084/).
-[^6]: Yida Chen, Aoyu Wu, Trevor DePodesta, Catherine Yeh, Kenneth Li, Nicholas Castillo Marin, Oam Patel, Jan Riecke, Shivam Raval, Olivia Seow, Martin Wattenberg, Fernanda Viégas, "Designing a Dashboard for Transparency and Control of Conversational AI", arXiv:2406.07882v3, 2024년 10월 14일 (https://arxiv.org/abs/2406.07882). 후속 인과 매개 분석 포스터: "What Kind of User Are You? Uncovering User Models in LLM Chatbots", ICML 2025 Actionable Interpretability Workshop, Poster #41 (https://actionable-interpretability.github.io/2025/posters/).
-[^7]: Yeji Park, Jiwon Tark, Taesik Gong, "ExPerT: Personalizing LLM Responses to Users' Domain Expertise via Query-Wise Semantic and Keystroke Behavioral Cues", Proceedings of ACL 2026 (Volume 1: Long Papers), pp. 20928-20963, SAC Highlight Award (https://aclanthology.org/2026.acl-long.959/).
-[^8]: Ole Lehmann, Anthropic 사내 철학자 Amanda Askell의 Claude 프롬프팅 심리학 분석 정리, X (2026년 4월 19일, https://x.com/itsolelehmann/status/2045578185950040390) 및 LinkedIn (2026년 4월 20일, https://www.linkedin.com/posts/ole-lehmann-918a6094_anthropics-in-house-philosopher-thinks-claude-activity-7451950620258746368-bJ1I).
-[^9]: Elinor Poole-Dayan, Deb Roy, Jad Kabbara, "LLM Targeted Underperformance Disproportionately Impacts Vulnerable Users", Proceedings of the AAAI Conference on Artificial Intelligence (2026년 1월) / arXiv:2406.17737v2, 2025년 11월 6일 (https://arxiv.org/abs/2406.17737).
-[^10]: Mariusz Kania, Ryszard Klempous, Artur Bąk, Zenon Chaczko, Jakub Segen, Michał Kulbacki, Marek Kulbacki, "Context, User, and Truth: Evaluating LLM Response Quality as a Human-Model System Property", International Journal of Electronics and Telecommunications, Vol. 72, No. 4, 2026년 10월 29일 (https://doi.org/10.24425/ijet.2026.6313).
-[^11]: Savir Basil, Ina Shapiro, Dan Shapiro, Ethan Mollick, Lilach Mollick, Lennart Meincke, "Prompting Science Report 4: Playing Pretend: Expert Personas Don't Improve Factual Accuracy", SSRN 5869762, 2025년 12월 5일 (https://doi.org/10.2139/ssrn.5869762).
-[^12]: Zizhao Hu, Mohammad Rostami, Jesse Thomason, "Expert Personas Improve LLM Alignment but Damage Accuracy: Bootstrapping Intent-Based Persona Routing with PRISM", arXiv:2603.18507, 2026년 3월 19일 (https://arxiv.org/abs/2603.18507).
-[^13]: Gabriele Maraia, Fabio Massimo Zanzotto, Leonardo Ranaldi, "Sounding vs. Being an Expert: Disentangling Authority, Register and Cultural Impact in Sycophantic LLMs", Findings of ACL 2026 (https://aclanthology.org/2026.findings-acl.1627/).
-[^14]: Zhihong Cao, Chen Huang, "Clarify User Expertise: Towards Proactive Conversational Agents Tailoring Responses to User Proficiency", arXiv:2608.22266, 2026년 8월 23일 (https://arxiv.org/abs/2608.22266).
-[^15]: Lauren Tan (`@poteto`), X 후속 게시물, 2026년 12월 2일 (https://x.com/poteto/status/2128227297828421937) 및 Cursor plugins `pstack/skills/reframe/SKILL.md` (https://github.com/cursor/plugins/blob/main/pstack/skills/reframe/SKILL.md).
-[^16]: "DesignWeaver: Dimensional Scaffolding for Text-to-Image Product Design", arXiv:2502.09867, 2025년 (https://arxiv.org/abs/2502.09867).
-[^17]: Seokhyeon Park, Soohyun Lee, Eugene Choi, Hyunwoo Kim, Minkyu Kweon, Yumin Song, Jinwook Seo, "Bridging Gulfs in UI Generation through Semantic Guidance", Proceedings of CHI 2026, 2026년 4월 13일 (https://doi.org/10.1145/3772318.3791966).
-[^18]: Nick Radford, "Your Codebase Is Part of the Prompt: Naming for AI Coding Agents", 2026년 6월 19일 (https://nickradford.dev/blog/your-codebase-is-part-of-the-prompt).
+[^1]: Lauren Tan (`@poteto`), X 게시물 "learn new words. you can only ask for what you can imagine", 2026년 12월 2일, [게시물 보기](https://x.com/poteto/status/2128224903812006072). 비공식 커뮤니티 정리판(poteto.fyi, 2026년 12월 6일 스냅샷) 기준 좋아요 1.39만, 조회수 122만 회 기록.
+[^2]: Moe Khalil, "The Vocabulary Bottleneck", Substack, 2026년 7월 30일, [원문 보기](https://moekhalil.substack.com/p/the-vocabulary-bottleneck).
+[^3]: Antonio Agudo, "The Magic Words That Make AI Code Better", 2025년 11월 29일, [원문 보기](https://antonioagudo.com/blog/the-magic-words-that-make-ai-code-better/).
+[^4]: Huei-Hsin Wang, "Prompt to Design Interfaces", Nielsen Norman Group, 2025년 12월 5일, [원문 보기](https://www.nngroup.com/articles/vague-prototyping/).
+[^5]: Qipeng Xie 외, "Beyond Prompt Engineering: A Systematic Analysis of Prompt Lexical Sensitivity and Its Impacts on Quality", Findings of ACL 2026, pp. 41998-42012, [논문 보기](https://aclanthology.org/2026.findings-acl.2084/).
+[^6]: Yida Chen 외, "Designing a Dashboard for Transparency and Control of Conversational AI", arXiv:2406.07882v3, 2024년 10월 14일, [논문 보기](https://arxiv.org/abs/2406.07882). 후속 포스터: "What Kind of User Are You? Uncovering User Models in LLM Chatbots", ICML 2025 Actionable Interpretability Workshop, [포스터 목록](https://actionable-interpretability.github.io/2025/posters/).
+[^7]: Yeji Park, Jiwon Tark, Taesik Gong, "ExPerT: Personalizing LLM Responses to Users' Domain Expertise via Query-Wise Semantic and Keystroke Behavioral Cues", ACL 2026 (Long Papers), pp. 20928-20963, SAC Highlight Award, [논문 보기](https://aclanthology.org/2026.acl-long.959/).
+[^8]: Ole Lehmann, Anthropic 사내 철학자 Amanda Askell의 Claude 프롬프팅 심리학 정리, 2026년 4월 19일 [X 게시물](https://x.com/itsolelehmann/status/2045578185950040390) 및 2026년 4월 20일 [LinkedIn 글](https://www.linkedin.com/posts/ole-lehmann-918a6094_anthropics-in-house-philosopher-thinks-claude-activity-7451950620258746368-bJ1I).
+[^9]: Elinor Poole-Dayan, Deb Roy, Jad Kabbara, "LLM Targeted Underperformance Disproportionately Impacts Vulnerable Users", AAAI 2026 / arXiv:2406.17737v2, 2025년 11월 6일, [논문 보기](https://arxiv.org/abs/2406.17737).
+[^10]: Mariusz Kania 외, "Context, User, and Truth: Evaluating LLM Response Quality as a Human-Model System Property", International Journal of Electronics and Telecommunications, Vol. 72, No. 4, 2026년 10월 29일, [논문 보기](https://doi.org/10.24425/ijet.2026.6313).
+[^11]: Savir Basil, Ethan Mollick 외, "Prompting Science Report 4: Playing Pretend: Expert Personas Don't Improve Factual Accuracy", SSRN 5869762, 2025년 12월 5일, [논문 보기](https://doi.org/10.2139/ssrn.5869762).
+[^12]: Zizhao Hu, Mohammad Rostami, Jesse Thomason, "Expert Personas Improve LLM Alignment but Damage Accuracy: Bootstrapping Intent-Based Persona Routing with PRISM", arXiv:2603.18507, 2026년 3월 19일, [논문 보기](https://arxiv.org/abs/2603.18507).
+[^13]: Gabriele Maraia, Fabio Massimo Zanzotto, Leonardo Ranaldi, "Sounding vs. Being an Expert: Disentangling Authority, Register and Cultural Impact in Sycophantic LLMs", Findings of ACL 2026, [논문 보기](https://aclanthology.org/2026.findings-acl.1627/).
+[^14]: Zhihong Cao, Chen Huang, "Clarify User Expertise: Towards Proactive Conversational Agents Tailoring Responses to User Proficiency", arXiv:2608.22266, 2026년 8월 23일, [논문 보기](https://arxiv.org/abs/2608.22266).
+[^15]: Lauren Tan (`@poteto`), X 후속 게시물, 2026년 12월 2일, [게시물 보기](https://x.com/poteto/status/2128227297828421937) 및 Cursor plugins `pstack/skills/reframe/SKILL.md`, [스킬 원문](https://github.com/cursor/plugins/blob/main/pstack/skills/reframe/SKILL.md).
+[^16]: "DesignWeaver: Dimensional Scaffolding for Text-to-Image Product Design", arXiv:2502.09867, 2025년, [논문 보기](https://arxiv.org/abs/2502.09867).
+[^17]: Seokhyeon Park 외, "Bridging Gulfs in UI Generation through Semantic Guidance", CHI 2026, 2026년 4월 13일, [논문 보기](https://doi.org/10.1145/3772318.3791966).
+[^18]: Nick Radford, "Your Codebase Is Part of the Prompt: Naming for AI Coding Agents", 2026년 6월 19일, [원문 보기](https://nickradford.dev/blog/your-codebase-is-part-of-the-prompt).
 [^chibi]: 표지와 본문 삽화 두 장은 [「느낌적인 느낌을 숫자로 옮기는 일」](/posts/feeling-into-numbers/)의 치비 서소영 라인아트를 참조하여 `gpt-image-2.6-flare` image-to-image로 생성했습니다.
