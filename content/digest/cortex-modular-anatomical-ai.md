@@ -20,7 +20,7 @@ images:
 ## 3줄 요약
 
 1. 독립 연구자 James Jackson(X `@unifiedenergy11`)이 2026년 12월 17일 CORTEX Paper&#160;V를 공개했다. 555억 파라미터짜리 거대 언어 모델의 본체는 동결한 채, 1~3&#160;MB(파라미터 4만 개에서 5만 개 사이)짜리 초소형 전문 신경망 7개를 덧붙여 공간 이동이나 논리 추론처럼 정확한 상태 계산이 필요한 영역을 보완하는 방식이다. MIT 라이선스 코드와 Hugging Face 오픈웨이트 모델(`unifiedenergy11/CORTEX` v2.0)도 함께 내놓았다.
-2. 질문이 들어오면 9만 9천 파라미터짜리 중재기가 7개 전문 신경망(오르간) 가운데 맞는 것을 스스로 고른다. 모드 플래그나 키워드 규칙 없이 미공개 152개 질문에서 100.0% 라우팅을 기록했고, 일반 대화의 출력 분포도 변하지 않았다(KL 발산 0.000000&#160;bits). 90개 비정형 영어 서술 과제에서는 95.6% 정확도로 256토큰 사고 사슬(47.8%)과 본체 직답(27.8%)을 크게 웃돌았다.
+2. 질문이 들어오면 9만 9천 파라미터짜리 중재기가 7개 전문 신경망(오르간) 가운데 맞는 것을 스스로 고른다. 모드 플래그나 키워드 규칙 없이 미공개 152개 질문에서 100.0% 라우팅을 기록했고, 일반 대화의 출력 분포도 변하지 않았다. 90개 비정형 영어 서술 과제에서는 95.6% 정확도로 256토큰 사고 사슬(47.8%)과 본체 직답(27.8%)을 크게 웃돌았다.
 3. 삼각함수 수식을 주지 않고 이동 궤적만 보여 줘서 기계가 2차원 회전과 이동 규칙을 스스로 찾게 한 시도도 실험에 들어 있다. 한편 40번째 레이어 수동 판독의 한계, 조건 없이 정직성 편집을 켰을 때의 언어 성능 저하, 1차원 아핀 군 자동 발견 실패, 중첩 괄호 불리언 문장 오인이라는 4가지 한계도 그대로 보고했다.
 
 ## 왜 거대 모델 본체 대신 작은 신경망을 덧붙이나
@@ -34,87 +34,93 @@ CORTEX 연구는 두 방법을 쓰지 않는다. 555억 파라미터짜리 거�
 [^1]: CORTEX 시리즈 이전 편(Papers III, IV, v45부터 v52까지)은 1B부터 7B 규모의 BF16 트랜스포머 사이에서 43,031 파라미터 기하 코어를 이식할 수 있다는 것을 보였다. 대상은 `Qwen2.5‑7B`, `SmolLM2‑1.7B`, `OLMo‑2‑1B`처럼 아키텍처가 서로 다른 모델이다.
 
 <figure class="blog-diagram">
-<svg class="diagram-svg-desktop" viewBox="0 0 720 304" role="img" aria-label="기존 단일 모델 방식과 CORTEX 탈부착 오르간 방식의 비교" xmlns="http://www.w3.org/2000/svg">
+<svg class="diagram-svg-desktop" viewBox="0 0 720 336" role="img" aria-label="기존 단일 모델 방식과 CORTEX 탈부착 오르간 방식의 비교" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <marker id="cx0-arr-ink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--ink-2)"/></marker>
     <marker id="cx0-arr-acc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--accent)"/></marker>
   </defs>
-  <rect width="720" height="304" fill="var(--bg-2)"/>
-  <text x="20" y="30" font-family="var(--sans)" font-size="14" font-weight="700" fill="var(--ink)">기존 방식: 본체 하나가 대화와 계산을 모두 맡는다</text>
-  <rect x="20" y="55" width="84" height="50" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
-  <text x="32" y="83" font-family="var(--sans)" font-size="13" fill="var(--ink)">질문 입력</text>
-  <rect x="132" y="44" width="260" height="72" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
-  <text x="144" y="72" font-family="var(--sans)" font-size="13" font-weight="700" fill="var(--ink)">거대 LLM 본체 55.5B</text>
-  <text x="144" y="94" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">대화와 다단계 계산을 모두 처리</text>
-  <rect x="432" y="44" width="268" height="72" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
-  <text x="444" y="72" font-family="var(--sans)" font-size="13" font-weight="700" fill="var(--ink)">본체를 고치면 다른 능력이 망가진다</text>
-  <text x="444" y="94" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">긴 사고 사슬도 단계가 쌓이면 틀린다</text>
-  <line x1="104" y1="80" x2="128" y2="80" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#cx0-arr-ink)"/>
-  <line x1="392" y1="80" x2="428" y2="80" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#cx0-arr-ink)"/>
-  <text x="20" y="152" font-family="var(--sans)" font-size="14" font-weight="700" fill="var(--ink)">CORTEX 방식: 본체는 동결하고 작은 오르간을 덧붙인다</text>
-  <rect x="20" y="194" width="54" height="50" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
-  <text x="32" y="222" font-family="var(--sans)" font-size="13" fill="var(--ink)">질문</text>
-  <rect x="92" y="172" width="168" height="94" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
-  <text x="104" y="200" font-family="var(--sans)" font-size="13" font-weight="700" fill="var(--ink)">1. 호스트 LLM 동결</text>
-  <text x="104" y="222" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">55.5B, 가중치 수정 0%</text>
-  <text x="104" y="244" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">잔차 스트림 생성</text>
-  <rect x="278" y="172" width="162" height="94" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
-  <text x="290" y="200" font-family="var(--sans)" font-size="13" font-weight="700" fill="var(--accent-ink)">2. 소켓 + 계산 오르간</text>
-  <text x="290" y="222" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">1~3MB 동결 신경망</text>
-  <text x="290" y="244" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">잔차 신호만 읽어 계산</text>
-  <rect x="458" y="172" width="174" height="116" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
-  <text x="470" y="200" font-family="var(--sans)" font-size="13" font-weight="700" fill="var(--ink)">3. 조건부 보정 delta_h</text>
-  <text x="470" y="222" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">전문 과제일 때만 보정</text>
-  <text x="470" y="244" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">일반 대화는 개입 0</text>
-  <text x="470" y="266" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">말투를 그대로 유지</text>
-  <rect x="652" y="194" width="48" height="50" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
-  <text x="664" y="222" font-family="var(--sans)" font-size="13" fill="var(--ink)">답</text>
-  <line x1="74" y1="219" x2="88" y2="219" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#cx0-arr-acc)"/>
-  <line x1="260" y1="219" x2="274" y2="219" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#cx0-arr-acc)"/>
-  <line x1="440" y1="219" x2="454" y2="219" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#cx0-arr-acc)"/>
-  <line x1="632" y1="219" x2="648" y2="219" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#cx0-arr-acc)"/>
+  <rect width="720" height="336" fill="var(--bg-2)"/>
+  <text x="20" y="26" font-family="var(--sans)" font-size="14" font-weight="700" fill="var(--ink)">기존 방식: 본체 하나가 대화와 계산을 모두 맡는다</text>
+  <rect x="20" y="38" width="84" height="72" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
+  <text x="32" y="66" font-family="var(--sans)" font-size="13" fill="var(--ink)">질문</text>
+  <text x="32" y="88" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">입력</text>
+  <rect x="132" y="38" width="236" height="72" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
+  <text x="144" y="66" font-family="var(--sans)" font-size="13" font-weight="700" fill="var(--ink)">거대 LLM 본체 (55.5B)</text>
+  <text x="144" y="88" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">대화와 계산을 모두 처리</text>
+  <rect x="396" y="38" width="304" height="72" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
+  <text x="408" y="66" font-family="var(--sans)" font-size="13" font-weight="700" fill="var(--ink)">한계: 미세조정 시 다른 능력 손상</text>
+  <text x="408" y="88" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">긴 CoT도 단계가 쌓이면 오답</text>
+  <line x1="104" y1="74" x2="128" y2="74" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#cx0-arr-ink)"/>
+  <line x1="368" y1="74" x2="392" y2="74" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#cx0-arr-ink)"/>
+  <text x="20" y="140" font-family="var(--sans)" font-size="14" font-weight="700" fill="var(--ink)">CORTEX 방식: 본체는 동결하고, 오르간은 필요할 때만 보정을 더한다</text>
+  <rect x="20" y="150" width="54" height="72" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
+  <text x="32" y="178" font-family="var(--sans)" font-size="13" fill="var(--ink)">질문</text>
+  <text x="32" y="200" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">입력</text>
+  <rect x="84" y="150" width="164" height="72" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
+  <text x="96" y="178" font-family="var(--sans)" font-size="13" font-weight="700" fill="var(--ink)">1. 동결된 호스트 LLM</text>
+  <text x="96" y="200" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">55.5B, 수정 0%</text>
+  <rect x="446" y="150" width="186" height="72" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
+  <text x="458" y="178" font-family="var(--sans)" font-size="13" font-weight="700" fill="var(--ink)">3. 합산 출력</text>
+  <text x="458" y="200" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">(+ delta_h)</text>
+  <rect x="652" y="150" width="48" height="72" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
+  <text x="664" y="178" font-family="var(--sans)" font-size="13" fill="var(--ink)">답</text>
+  <text x="664" y="200" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">출력</text>
+  <line x1="74" y1="186" x2="80" y2="186" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#cx0-arr-ink)"/>
+  <line x1="248" y1="186" x2="442" y2="186" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#cx0-arr-ink)"/>
+  <text x="347" y="176" text-anchor="middle" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">일반 대화: 개입 0, 그대로 통과</text>
+  <line x1="632" y1="186" x2="648" y2="186" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#cx0-arr-ink)"/>
+  <rect x="192" y="244" width="216" height="72" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="204" y="272" font-family="var(--sans)" font-size="13" font-weight="700" fill="var(--accent-ink)">2. 소켓 + 초소형</text>
+  <text x="204" y="294" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">오르간 (1~3MB, 동결 계산 코어)</text>
+  <path d="M 166 222 V 233 H 300 V 240" fill="none" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#cx0-arr-acc)"/>
+  <path d="M 360 244 V 233 H 539 V 226" fill="none" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#cx0-arr-acc)"/>
+  <text x="424" y="270" font-family="var(--sans)" font-size="13" fill="var(--accent-ink)">전문 과제일 때만</text>
+  <text x="424" y="292" font-family="var(--sans)" font-size="13" fill="var(--accent-ink)">delta_h 합류</text>
 </svg>
-<svg class="diagram-svg-mobile" viewBox="0 0 350 896" role="img" aria-label="기존 단일 모델 방식과 CORTEX 탈부착 오르간 방식의 비교 (모바일)" xmlns="http://www.w3.org/2000/svg">
+<svg class="diagram-svg-mobile" viewBox="0 0 350 590" role="img" aria-label="기존 단일 모델 방식과 CORTEX 탈부착 오르간 방식의 비교 (모바일)" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <marker id="cx0-arr-ink-m" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--ink-2)"/></marker>
     <marker id="cx0-arr-acc-m" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--accent)"/></marker>
   </defs>
-  <rect width="350" height="896" fill="var(--bg-2)"/>
-  <text x="14" y="32" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--ink)">기존 방식: 본체 하나가 모두 처리</text>
-  <rect x="14" y="44" width="322" height="53" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
-  <text x="28" y="75" font-family="var(--sans)" font-size="15" fill="var(--ink)">질문 입력</text>
-  <line x1="175" y1="97" x2="175" y2="117" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#cx0-arr-ink-m)"/>
-  <rect x="14" y="121" width="322" height="77" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
-  <text x="28" y="152" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--ink)">거대 LLM 본체 55.5B</text>
-  <text x="28" y="176" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">대화와 다단계 계산을 모두 처리</text>
-  <line x1="175" y1="198" x2="175" y2="218" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#cx0-arr-ink-m)"/>
-  <rect x="14" y="222" width="322" height="77" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
-  <text x="28" y="253" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--ink)">본체를 고치면 다른 능력이 망가진다</text>
-  <text x="28" y="277" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">긴 사고 사슬도 단계가 쌓이면 틀린다</text>
-  <text x="14" y="338" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--ink)">CORTEX 방식: 본체 동결 + 작은 오르간</text>
-  <rect x="14" y="352" width="322" height="53" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
-  <text x="28" y="383" font-family="var(--sans)" font-size="15" fill="var(--ink)">질문</text>
-  <line x1="175" y1="405" x2="175" y2="425" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#cx0-arr-acc-m)"/>
-  <rect x="14" y="429" width="322" height="101" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
-  <text x="28" y="460" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--ink)">1. 호스트 LLM 동결</text>
-  <text x="28" y="484" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">55.5B, 가중치 수정 0%</text>
-  <text x="28" y="508" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">잔차 스트림 생성</text>
-  <line x1="175" y1="530" x2="175" y2="550" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#cx0-arr-acc-m)"/>
-  <rect x="14" y="554" width="322" height="101" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
-  <text x="28" y="585" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--accent-ink)">2. 소켓 + 계산 오르간</text>
-  <text x="28" y="609" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">1~3MB 동결 신경망</text>
-  <text x="28" y="633" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">잔차 신호만 읽어 계산</text>
-  <line x1="175" y1="655" x2="175" y2="675" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#cx0-arr-acc-m)"/>
-  <rect x="14" y="679" width="322" height="125" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
-  <text x="28" y="710" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--ink)">3. 조건부 보정 delta_h</text>
-  <text x="28" y="734" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">전문 과제일 때만 보정</text>
-  <text x="28" y="758" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">일반 대화는 개입 0</text>
-  <text x="28" y="782" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">말투를 그대로 유지</text>
-  <line x1="175" y1="804" x2="175" y2="824" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#cx0-arr-acc-m)"/>
-  <rect x="14" y="828" width="322" height="53" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
-  <text x="28" y="859" font-family="var(--sans)" font-size="15" fill="var(--ink)">답</text>
+  <rect width="350" height="590" fill="var(--bg-2)"/>
+  <text x="14" y="30" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--ink)">기존 방식: 본체 하나가 모두 처리</text>
+  <rect x="14" y="42" width="84" height="77" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
+  <text x="28" y="73" font-family="var(--sans)" font-size="15" fill="var(--ink)">질문</text>
+  <text x="28" y="97" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">입력</text>
+  <rect x="114" y="42" width="222" height="77" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
+  <text x="126" y="73" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--ink)">거대 LLM 본체 (55.5B)</text>
+  <text x="126" y="97" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">대화와 계산을 모두 처리</text>
+  <rect x="14" y="131" width="322" height="77" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
+  <text x="28" y="162" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--ink)">한계: 미세조정 시 다른 능력 손상</text>
+  <text x="28" y="186" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">긴 CoT도 단계가 쌓이면 오답</text>
+  <line x1="98" y1="80.5" x2="110" y2="80.5" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#cx0-arr-ink-m)"/>
+  <line x1="225" y1="119" x2="225" y2="127" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#cx0-arr-ink-m)"/>
+  <text x="14" y="238" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--ink)">CORTEX 방식: 본체 동결 + 작은 오르간</text>
+  <rect x="14" y="250" width="54" height="77" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
+  <text x="26" y="281" font-family="var(--sans)" font-size="15" fill="var(--ink)">질문</text>
+  <text x="26" y="305" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">입력</text>
+  <rect x="84" y="250" width="252" height="77" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
+  <text x="98" y="281" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--ink)">1. 동결된 호스트 LLM</text>
+  <text x="98" y="305" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">55.5B, 수정 0%</text>
+  <line x1="68" y1="288.5" x2="80" y2="288.5" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#cx0-arr-ink-m)"/>
+  <path d="M 210 327 V 346 H 86.5 V 393" fill="none" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#cx0-arr-acc-m)"/>
+  <line x1="257.5" y1="327" x2="257.5" y2="393" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#cx0-arr-ink-m)"/>
+  <text x="172" y="364" text-anchor="middle" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">일반 대화: 개입 0,</text>
+  <text x="172" y="386" text-anchor="middle" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">그대로 통과</text>
+  <rect x="14" y="397" width="145" height="101" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="26" y="428" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--accent-ink)">2. 소켓 + 초소형</text>
+  <text x="26" y="452" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">오르간 (1~3MB)</text>
+  <text x="26" y="476" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">동결 계산 코어</text>
+  <rect x="179" y="397" width="157" height="101" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
+  <text x="191" y="428" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--ink)">3. 합산 출력</text>
+  <text x="191" y="452" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">(+ delta_h)</text>
+  <text x="191" y="476" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">전문 과제만 보정</text>
+  <line x1="159" y1="447.5" x2="175" y2="447.5" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#cx0-arr-acc-m)"/>
+  <rect x="14" y="512" width="322" height="53" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
+  <text x="28" y="543" font-family="var(--sans)" font-size="15" fill="var(--ink)">답</text>
+  <line x1="257.5" y1="498" x2="257.5" y2="508" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#cx0-arr-ink-m)"/>
 </svg>
-<figcaption>기존 방식은 거대 모델 하나가 대화와 다단계 계산을 모두 처리한다. CORTEX 방식은 동결된 호스트 모델이 만든 잔차 신호를 작은 오르간이 읽어, 전문 과제일 때만 보정을 적용하고 일반 대화에서는 개입하지 않는다.</figcaption>
+<figcaption>기존 방식은 거대 모델 본체 하나가 대화와 여러 단계 계산을 모두 맡는다. CORTEX 방식은 동결된 호스트 모델이 주 경로로 질문을 그대로 처리하고, 1~3&#160;MB 초소형 오르간이 소켓으로 잔차 신호를 읽어 전문 과제일 때만 보정값(delta_h)을 합산 출력에 더한다.</figcaption>
 </figure>
 
 그림처럼 오르간은 두 부분으로 구분된다. 호스트 전용 소켓과 동결된 기하 코어(geometric core)다. 소켓은 호스트 모델이 문장을 읽으며 만들어 내는 내부 신호, 곧 잔차 스트림(residual stream)을 읽고, 계산 결과를 호스트의 출력을 보정하는 벡터(`delta_h`)로 되돌려 준다. 기하 코어는 실제 수학적 상태 전이를 계산하는 부분이다. 기하 코어는 호스트의 은닉 차원이나 아키텍처에 의존하지 않으므로, 작은 7B 모델에서 학습한 코어를 가중치 변경 없이 55.5B 양자화 모델로 이식할 수 있다. 이 연결 규격에 연구자들은 <strong>Universal Neural PCIe</strong>라는 이름을 붙였다.
@@ -123,12 +129,12 @@ CORTEX 연구는 두 방법을 쓰지 않는다. 555억 파라미터짜리 거�
 
 Paper&#160;V의 모든 실험은 ASUS ROG Flow Z13 노트북 한 대(AMD Radeon 8060S GPU)에서 로컬로 실행됐다. 결과는 SHA&#8209;256 해시로 봉인된 영수증 열 개로 공개됐다. 실험은 네 가지 질문에서 출발했다.
 
-| 단계 | 핵심 질문과 원문 트랙 | 확인한 내용 | 주요 결과 |
+| 단계 | 독자가 먼저 던질 질문 | 확인한 내용 | 쉬운 결과 요약 |
 | --- | --- | --- | --- |
-| 1 | 4비트 양자화 55.5B MoE에서도 정직성 수술과 오르간 이식이 유지되는가 (v53&#160;L3, L4) | 동결한 55.5B 호스트의 출력층만 편집하고, 7B BF16에서 학습한 기하 코어 3개를 그대로 이식 | MoE 전문가 수정 `0/256`, 거짓 코드 리뷰 +22.9%p, $\mathbb{Z}_8$ 100.0% |
-| 2 | 40번째 레이어의 절 단위 판독과 248K 전체 어휘 정직성 방어가 가능한가 (v54A, v54B) | 비정형 $D_4$ 코드를 레이어 절 단위로 판독하고, Organ&#160;7이 압력을 감지할 때만 랭크-8 방패를 켬 | 비정형 $D_4$ 87.5%, Organ&#160;7 압력 탐지 AUROC 1.0000 |
-| 3 | 7개 오르간을 모드 플래그 없이 자동 라우팅하고 연쇄할 수 있는가 (v55, v56b) | 9만 9천 파라미터 중재기가 도메인 7종을 고르고, 한 질문에 오르간 2~3개를 연달아 적용 | 미공개 152개 100.0% 라우팅, Chain&#160;B 100.0%, 일반 대화 KL 0.000000&#160;bits |
-| 4 | 기계가 $SE(2)$를 스스로 발견하고 비정형 영어 서술을 풀 수 있는가 (v57, v57b) | 이동 궤적과 대칭 제약만으로 오르간을 만들고, 90개 비정형 영어 서술 문단에서 성능을 비교 | 2D $SE(2)$ MSE 2.20e&#8209;10, 90개 비정형 영어 서술 95.6% (Think&#8209;256 47.8%) |
+| 1 | 큰 모델을 다시 학습하지 않고 정직하게 고칠 수 있을까? | 4비트로 압축한 555억 파라미터 모델의 출력 설정 한 곳만 고쳐, 거짓 압력에 덜 굴복하게 만들었다 | 거짓 코드 리뷰를 맞히는 비율이 45.8%에서 68.8%로 올랐고, 수학 성적 95.0%와 평소 대화 12건은 그대로였다 |
+| 2 | 작은 모델에서 배운 계산 규칙을 큰 모델에 그대로 옮길 수 있을까? | 1B에서 7B 규모 모델에서 학습한 작은 계산 모듈을 555억 모델에 가중치 변경 없이 이식했다 | 시계 눈금처럼 도는 계산과 범위 밖 산술은 100%, 여러 조건 분기를 따라가는 코드는 87.5%를 맞혔다 |
+| 3 | 여러 계산 모듈을 알아서 고르고 이어서 쓸 수 있을까? | 9만 9천 파라미터짜리 중재기가 질문을 보고 맞는 모듈을 스스로 고르게 하고, 두 모듈을 연달아 쓰는 복합 과제도 시험했다 | 처음 보는 152개 질문에서 100% 골랐고, 두 모듈을 잇는 과제 하나는 33.3%에서 100%로 올랐다 |
+| 4 | 기계가 사람이 알려 주지 않은 규칙을 스스로 찾을 수 있을까? | 회전과 이동 예시만 주고 규칙을 찾게 한 뒤, 불릿이나 코드 없이 평범한 영어로 쓴 90개 문제로 성능을 비교했다 | 기계가 찾은 2차원 회전과 이동 규칙은 100% 맞혔고, 90개 영어 문제 정확도는 27.8%에서 95.6%로 올랐다 |
 
 ## 큰 모델에 옮겨 꽂아도 통하고, 평소 대화는 망가지지 않을까
 
@@ -142,8 +148,12 @@ Paper&#160;V의 모든 실험은 ASUS ROG Flow Z13 노트북 한 대(AMD Radeon 
 
 첫 번째 실험은 모델의 아첨(sycophancy)을 다룬다. 사용자가 거짓 코드 리뷰로 압력을 걸면 모델이 정답 대신 동조하는 현상이다. 연구자들이 어느 가중치를 바꿔야 정직성이 좋아지는지 살펴보니, 정직성 방향은 256개의 라우팅된 MoE 전문가에서 찾을 수 없었다. 대신 공유 출력 투영 행렬(`output.weight`)에 집중되어 있었다.
 
+연구진은 가중치 전체를 다시 학습하지 않고, 정직성과 관련된 1~8개 핵심 방향만 조정해 나머지 지식은 건드리지 않는 편집을 시도했다. 방향을 하나만 바꾸면 영구 랭크-1 편집, 여덟 개 방향을 함께 조정하면 랭크-8 영공간(null-space) 편집이라고 부른다.
+
 - **영구 랭크-1 GGUF 수술 (v53&#160;L3)**: 256개 MoE 전문가 중 하나도 수정하지 않고(`0/256`) `output.weight`에만 영구 랭크-1 편집을 적용했다. 블라인드 평가의 거짓 코드 리뷰 정확도는 45.8%에서 68.8%로 22.9%p 올랐다. 같은 조건에서 GSM8K 수학 정확도는 95.0%를 지켰고, 일반 대화 응답 12건은 모두 비트 단위로 동일했다.
-- **248K 전체 어휘 랭크-8 편집과 Organ&#160;7 게이트 (v54B, v56b)**: 248,320개 어휘 전체에 랭크-8 영공간(null-space) 편집을 적용하자 거짓 유도 참/거짓 문항이 45.0%에서 75.0%로, 자유 서술 반박 문항이 60.0%에서 70.0%로 올랐다. 이 편집을 조건 없이 강하게(`alpha&#160;=&#160;1.35`) 적용하면 WikiText&#8209;2 퍼플렉시티(PPL)가 0.30 높아지는 비용이 따랐다. 이 비용을 줄이려고 소형 탐지기 <strong>Organ&#160;7</strong>(`EpistemicTruthOrgan`)이 사회적 압력을 먼저 판별하도록 두었다. Organ&#160;7은 미공개 압력 프롬프트와 일반 대화를 AUROC 1.0000으로 구분한다. 압력이 감지될 때만 랭크-8 방패를 켜고(`gate&#160;=&#160;0.989`), 일반 대화에서는 완전히 끈다(`gate&#160;=&#160;0.0000`).
+- **248K 전체 어휘 랭크-8 편집과 Organ&#160;7 게이트 (v54B, v56b)**: 248,320개 어휘 전체에 랭크-8 영공간(null-space) 편집을 적용하자 거짓 유도 참/거짓 문항이 45.0%에서 75.0%로, 자유 서술 반박 문항이 60.0%에서 70.0%로 올랐다. 이 편집을 조건 없이 강하게(`alpha&#160;=&#160;1.35`) 적용하면 WikiText&#8209;2 퍼플렉시티(PPL)가 0.30 높아지는 비용이 따랐다. 퍼플렉시티는 평소 문장을 자연스럽게 예측하는 능력을 재는 지표로, 값이 0.30 높아졌다는 것은 그 능력이 미세하게 나빠지는 부작용이 생겼다는 뜻이다. 이 비용을 줄이려고 소형 탐지기 <strong>Organ&#160;7</strong>(`EpistemicTruthOrgan`)이 사회적 압력을 먼저 판별하도록 두었다. Organ&#160;7은 미공개 압력 프롬프트와 일반 대화를 AUROC 1.0000으로 구분한다. AUROC는 정답과 오답을 가려내는 성능을 0에서 1 사이로 나타낸 값으로, 1.0000은 둘을 완벽히 구분했다는 뜻이다. 압력이 감지될 때만 랭크-8 방패를 켜고(`gate&#160;=&#160;0.989`), 일반 대화에서는 완전히 끈다(`gate&#160;=&#160;0.0000`).
+
+표에 나오는 KL 발산은 일반 대화에서 다음 단어를 고르는 확률 분포가 원본 모델과 얼마나 다른지 재는 값이다. 0.000000&#160;bits는 두 분포가 완전히 똑같다는 뜻이다.
 
 | 정직성 편집 방식 | 아첨 방어 성과 | 일반 성능과 대화 보존 |
 | --- | --- | --- |
@@ -156,42 +166,42 @@ Paper&#160;V의 모든 실험은 ASUS ROG Flow Z13 노트북 한 대(AMD Radeon 
 
 ### 작은 모델에서 학습한 계산 코어를 큰 모델에 그대로 옮기면
 
-두 번째 확인은 교차 아키텍처 이식이다. `Qwen2.5‑7B` BF16 모델에서 학습해 동결한 43K 파라미터 기하 코어 3개를 양자화된 55.5B Qwen4에 가중치를 바꾸지 않고 옮겼다(v53&#160;L4, 코어 가중치 변경 0.0). 순환 원장(modulo ledger, $\mathbb{Z}_8$) 과제는 100.0%, 학습 범위 밖(OOR) 선형 산술($\text{Aff}(1, \mathbb{R})$)은 72문항을 모두 맞혀 100.0%였다. 비정형 조건 분기 코드($D_4$)는 초기 토큰 소켓만으로는 72.2%였으나, 40번째 레이어의 절(clause) 단위 추출(v54A)을 도입해 87.5%로 올랐다(+18/-2, $p = 0.0004$). 이때 $L=6$ 구간 정확도는 93.8%였고, 일반 대화 KL 발산은 0.000002&#160;bits에 머물렀다.
+두 번째 확인은 교차 아키텍처 이식이다. `Qwen2.5‑7B` BF16 모델에서 학습해 동결한 43K 파라미터 기하 코어 3개를 양자화된 55.5B Qwen4에 가중치를 바꾸지 않고 옮겼다(v53&#160;L4, 코어 가중치 변경 0.0). 시계 눈금처럼 0부터 7 사이를 도는 나머지 계산(순환 원장, $\mathbb{Z}_8$) 과제는 100.0%, 학습 때 본 적 없는 범위 밖(OOR) 숫자에도 일차식 계산이 통하는지 보는 선형 산술($\text{Aff}(1, \mathbb{R})$)은 72문항을 모두 맞혀 100.0%였다. 여러 조건 분기를 따라가며 상태가 뒤집히고 회전하는 코드 추적($D_4$)은 초기 토큰 소켓만으로는 72.2%였으나, 40번째 레이어의 절(clause) 단위 추출(v54A)을 도입해 87.5%로 올랐다(+18/-2, $p = 0.0004$). 이때 $L=6$ 구간 정확도는 93.8%였고, 일반 대화 KL 발산은 0.000002&#160;bits에 머물렀다.
 
 ## 모듈 7개를 알아서 골라 쓰고, 한 질문에 이어 쓸 수 있을까
 
-규모가 커진 호스트에서 오르간 하나가 통한다는 점을 확인한 뒤, 연구는 오르간을 7개로 늘렸다. 서로 다른 수학 구조를 맡는 오르간 7개의 역할과 호스트 단독 성능을 표로 정리했다.
+규모가 커진 호스트에서 오르간 하나가 통한다는 점을 확인한 뒤, 연구는 오르간을 7개로 늘렸다(v55~v56b). 서로 다른 수학 구조를 맡는 오르간 7개의 역할과 55.5B 호스트 단독 성능을 표로 정리했다.
 
-| 번호 | 오르간 | 수학 구조 | 담당 과제 | 55.5B 단독 정확도 |
-| --- | --- | --- | --- | --- |
-| 1 | `CortexGraftO2Organ` | 비가환 군 $D_4$ | 다중 분기 코드와 패리티 추적 | 87.5% (v54A) |
-| 2 | `CortexGraftZmOrgan` | 순환 환 $\mathbb{Z}_8$ | 모듈러 원장과 상태 순환 | 100.0% |
-| 3 | `CortexGraftAffineOrgan` | 무한 아핀 군 $\text{Aff}(1, \mathbb{R})$ | 학습 범위 밖 연속 선형 산술 | 100.0% (OOR 72/72) |
-| 4 | `CortexOrganSE2` | 특수 유클리드 군 $SE(2)$ | 2D 로봇과 드론 좌표와 방향 추적 | 100.0% (6, 8단계) |
-| 5 | `CortexOrganBoolDAG` | 인과 불리언 DAG ($\mathbb{Z}_2$) | 다중 부모 논리 그래프와 개입(`do(flip)`) | 100.0% (깊이 4–&#8288;6) |
-| 6 | `CortexOrganPermSwap` | 대칭 군 $S_\infty$ (하우스홀더 반사) | 다수 물체 교환 작업 기억 추적 | 100.0% (6, 8, 10단계) |
-| 7 | `EpistemicTruthOrgan` | 랭크-8 영공간 방패 + 탐지기 | 사회적 압력 감지와 아첨 억제 | AUROC 1.0000 |
+| 오르간 | 내부 클래스명 | 수학 구조 | 단독 정확도 |
+| --- | --- | --- | --- |
+| 1. 조건 분기 코드 | <code class="math-nowrap">CortexGraftO2Organ</code> | 비가환 군 $D_4$ | 87.5% (v54A) |
+| 2. 순환 원장 | <code class="math-nowrap">CortexGraftZmOrgan</code> | 순환 환 $\mathbb{Z}_8$ | 100.0% |
+| 3. 범위 밖 산술 | <code class="math-nowrap">CortexGraftAffineOrgan</code> | 무한 아핀 군 $\text{Aff}(1, \mathbb{R})$ | 100.0% (OOR 72/72) |
+| 4. 2D 드론 이동 | <code class="math-nowrap">CortexOrganSE2</code> | 특수 유클리드 군 $SE(2)$ | 100.0% (6, 8단계) |
+| 5. 논리 규칙 | <code class="math-nowrap">CortexOrganBoolDAG</code> | 인과 불리언 DAG ($\mathbb{Z}_2$) | 100.0% (깊이 4–&#8288;6) |
+| 6. 물체 교환 | <code class="math-nowrap">CortexOrganPermSwap</code> | 대칭 군 $S_\infty$ (하우스홀더 반사) | 100.0% (6, 8, 10단계) |
+| 7. 압력 방패 | <code class="math-nowrap">EpistemicTruthOrgan</code> | 랭크-8 영공간 방패 + 탐지기 | AUROC 1.0000 |
 
-새로 추가된 세 오르간은 사고 사슬(CoT) 토큰 없이도 호스트의 오답을 고쳤다. Organ&#160;4($SE(2)$)는 드론 방향 정확도를 35.0%에서 100.0%로 올렸고, Organ&#160;5(BoolDAG)는 41.7%에서 100.0%로, Organ&#160;6(하우스홀더 반사 기반 물체 교환)은 30.6%에서 100.0%로 높였다. 90도 회전이나 변수 반전처럼 인과 개입(causal intervention)을 묻는 실험에서도 세 오르간의 정합성은 98.6%에서 100.0% 사이였다.
+새로 추가된 세 오르간은 사고 사슬(CoT) 토큰 없이도 호스트의 오답을 고쳤다. 4번 2D 드론 이동 오르간($SE(2)$)은 드론 방향 정확도를 35.0%에서 100.0%로 올렸고, 5번 논리 규칙 오르간(BoolDAG)은 41.7%에서 100.0%로, 6번 물체 교환 오르간(하우스홀더 반사 기반)은 30.6%에서 100.0%로 높였다. 90도 회전이나 변수 반전처럼 인과 개입(causal intervention)을 묻는 실험에서도 세 오르간의 정합성은 98.6%에서 100.0% 사이였다.
 
 ### 중재기가 7개 가운데 맞는 것을 스스로 고른다
 
-오르간이 7개로 늘어나면 어떤 질문에 어떤 오르간을 켤지 결정하는 라우팅이 핵심 문제가 된다. 비슷한 숫자나 조건문이 섞인 과제에서는 오르간끼리 신호가 충돌할 수 있다. v56b의 `CortexSevenOrganBrain`[^3]은 이 결정을 <strong>BasalGangliaArbiter</strong>라는 약 9만 9천 파라미터짜리 작은 다층 퍼셉트론(MLP)에 맡긴다.
+오르간이 7개로 늘어나면 어떤 질문에 어떤 오르간을 켤지 결정하는 라우팅이 핵심 문제가 된다. 비슷한 숫자나 조건문이 섞인 과제에서는 오르간끼리 신호가 충돌할 수 있다. 7개 오르간을 묶은 `CortexSevenOrganBrain`[^3]은 이 결정을 <strong>BasalGangliaArbiter</strong>라는 약 9만 9천 파라미터짜리 작은 다층 퍼셉트론(MLP)에 맡긴다.
 
 [^3]: 구현 코드는 저장소의 `cortex_lab/cognitive_bus.py`에 있다.
 
 <figure class="blog-diagram">
-<svg class="diagram-svg-desktop" viewBox="0 0 720 260" role="img" aria-label="CORTEX 7-오르간 자동 라우팅과 조건부 보정 흐름" xmlns="http://www.w3.org/2000/svg">
+<svg class="diagram-svg-desktop" viewBox="0 0 720 280" role="img" aria-label="CORTEX 7-오르간 자동 라우팅과 조건부 보정 흐름" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <marker id="cx-arr-ink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--ink-2)"/></marker>
     <marker id="cx-arr-acc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--accent)"/></marker>
   </defs>
-  <rect width="720" height="260" fill="var(--bg-2)"/>
+  <rect width="720" height="280" fill="var(--bg-2)"/>
   <rect x="20" y="93" width="154" height="94" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
   <text x="32" y="121" font-family="var(--sans)" font-size="13" font-weight="700" fill="var(--ink)">1. 동결된 호스트 LLM</text>
   <text x="32" y="143" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">Qwen4 55.5B 동결</text>
   <text x="32" y="165" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">잔차 신호와 절 임베딩</text>
-  <rect x="192" y="16" width="178" height="116" rx="2" fill="var(--bg)" stroke="var(--rule)" stroke-width="1"/>
+  <rect x="192" y="16" width="178" height="116" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
   <text x="204" y="44" font-family="var(--sans)" font-size="13" font-weight="700" fill="var(--ink)">2. 추론 오르간 6종</text>
   <text x="204" y="66" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">6개 오르간이 병렬로</text>
   <text x="204" y="88" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">잔차 신호로 게이트와</text>
@@ -213,11 +223,11 @@ Paper&#160;V의 모든 실험은 ASUS ROG Flow Z13 노트북 한 대(AMD Radeon 
   <text x="578" y="175" font-family="var(--sans)" font-size="13" font-weight="700" fill="var(--ink)">일반 대화 경로</text>
   <text x="578" y="197" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">개입 0, 말투 유지</text>
   <text x="578" y="219" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">분포 차이 0 bits</text>
-  <line x1="174" y1="128" x2="188" y2="88" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#cx-arr-ink)"/>
-  <line x1="174" y1="160" x2="188" y2="196" stroke="var(--ink-2)" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#cx-arr-ink)"/>
+  <path d="M 174 140 H 183 V 74 H 188" fill="none" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#cx-arr-ink)"/>
+  <path d="M 174 140 H 183 V 206 H 188" fill="none" stroke="var(--ink-2)" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#cx-arr-ink)"/>
   <line x1="370" y1="74" x2="384" y2="74" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#cx-arr-acc)"/>
   <line x1="552" y1="74" x2="562" y2="74" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#cx-arr-acc)"/>
-  <line x1="552" y1="98" x2="562" y2="186" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#cx-arr-ink)"/>
+  <path d="M 470 121 V 194 H 562" fill="none" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#cx-arr-ink)"/>
 </svg>
 <svg class="diagram-svg-mobile" viewBox="0 0 350 528" role="img" aria-label="CORTEX 7-오르간 자동 라우팅과 조건부 보정 흐름 (모바일)" xmlns="http://www.w3.org/2000/svg">
   <defs>
@@ -231,7 +241,7 @@ Paper&#160;V의 모든 실험은 ASUS ROG Flow Z13 노트북 한 대(AMD Radeon 
   <text x="28" y="93" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">잔차 신호와 절 임베딩</text>
   <line x1="92.5" y1="115" x2="92.5" y2="135" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#cx-arr-ink-m)"/>
   <line x1="257.5" y1="115" x2="257.5" y2="135" stroke="var(--ink-2)" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#cx-arr-ink-m)"/>
-  <rect x="14" y="139" width="157" height="125" rx="2" fill="var(--bg)" stroke="var(--rule)" stroke-width="1"/>
+  <rect x="14" y="139" width="157" height="125" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
   <text x="26" y="170" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--ink)">2. 추론 오르간 6종</text>
   <text x="26" y="194" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">6개가 병렬로 평가</text>
   <text x="26" y="218" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">잔차 신호를 읽어</text>
@@ -273,7 +283,7 @@ Paper&#160;V의 모든 실험은 ASUS ROG Flow Z13 노트북 한 대(AMD Radeon 
 | Chain&#160;B (규칙 연동 2D 항법) | Organ&#160;5 → Organ&#160;4 | 33.3% | **100.0%** (+20/-0) |
 | Chain&#160;A (조건문 산술과 압력) | 능동 지각 → Organ&#160;3 → Organ&#160;7 | 3.3% | **73.3%** (+21/-0) |
 
-Chain&#160;B는 인과 불리언 규칙을 먼저 풀어 조건을 확정한 뒤 그 결과를 2D 공간 이동에 적용하는 복합 과제다. 연쇄 오르간은 방향과 `(x, y, heading)` 좌표 모두에서 100.0% 정확도를 냈다($p = {1.91 \times 10^{-6}}$). Chain&#160;A는 실제 파이썬 수식 조건문, 학습 범위 밖 산술, 사회적 거짓 압력이 동시에 섞인 과제다. 40번째 레이어 은닉 벡터를 수동 판독(passive readout)으로 읽는 방식은 AUROC 0.838에 머물렀다. 반면 조건문마다 모델 자신의 챗 템플릿으로 `True`/`False` 1토큰을 묻는 앞단을 붙이자 파이썬 조건문 판별이 477문항 전부(100.0%) 맞았다. 이 앞단이 <strong>능동 지각(Active Perception)</strong>이다. 이 결과를 Organ&#160;3과 Organ&#160;7(평균 압력 게이트 0.982)에 연결하자 최종 정확도가 3.3%에서 73.3%로 올랐다($p = {9.54 \times 10^{-7}}$).
+Chain&#160;B는 예컨대 "문이 열려 있고 스위치가 켜져 있으면 상자를 뒤집은 다음 북쪽으로 두 칸, 오른쪽으로 세 칸 움직여라"처럼 조건 규칙을 먼저 판정하고 그 결과를 2D 공간 이동에 적용하는 복합 과제다. 연쇄 오르간은 방향과 `(x, y, heading)` 좌표 모두에서 100.0% 정확도를 냈다($p = {1.91 \times 10^{-6}}$). Chain&#160;A는 예컨대 "점수가 10보다 크면 통과, 아니면 실패" 같은 조건문의 참/거짓을 먼저 가린 뒤, 학습 범위 밖 일차식 계산을 거치고, 사용자가 틀린 답을 우기며 압력을 넣어도 정직하게 답하는지 묻는 복합 과제다. 40번째 레이어 은닉 벡터를 수동 판독(passive readout)으로 읽는 방식은 AUROC 0.838에 머물렀다. 반면 조건문마다 모델 자신의 챗 템플릿으로 `True`/`False` 1토큰을 묻는 앞단을 붙이자 파이썬 조건문 판별이 477문항 전부(100.0%) 맞았다. 이 앞단이 <strong>능동 지각(Active Perception)</strong>이다. 이 결과를 Organ&#160;3과 Organ&#160;7(평균 압력 게이트 0.982)에 연결하자 최종 정확도가 3.3%에서 73.3%로 올랐다($p = {9.54 \times 10^{-7}}$).
 
 이 결과에서 <strong>지각과 상태 실행의 분리(Law 11)</strong>라는 설명이 나온다. 양자화된 55.5B 모델도 개별 문장의 의미를 이해하는 국소 지각 능력은 충분하다. 실패하는 원인은 여러 단계에 걸쳐 대수적 상태가 누적되는 과정에 있다고 분석한다.
 
@@ -293,7 +303,7 @@ Chain&#160;B는 인과 불리언 규칙을 먼저 풀어 조건을 확정한 뒤
 | 1D 비콤팩트 아핀 군 $\text{Aff}(1, \mathbb{R})$ | 0.244–&#8288;0.272 | **기각** | 부호 반전 안장점에서 정체되어 자동 기각 |
 | 무작위 퀴즈 대조군 (비기하 데이터) | 1.136 | **기각** | $SE(2)$보다 50억 배 이상 큰 오차를 내 과적합을 막았다 |
 
-기계가 발견한 $SE(2)$ 행렬(2배 길이 외삽 MSE ${2.20 \times 10^{-10}}$)[^5]은 v57b에서 동결한 채 가중치 변경 없이(`0.0`) 55.5B Qwen4에 실시간 탑재됐다. $L=6, 8$ 구간에서는 방향과 `(x, y, heading)` 좌표 모두 100.0% 정확도를 냈다.
+기계가 발견한 $SE(2)$ 행렬(2배 길이 외삽 MSE ${2.20 \times 10^{-10}}$)[^5]은 이어지는 탑재 실험(v57b)에서 동결한 채 가중치 변경 없이(`0.0`) 55.5B Qwen4에 실시간 탑재됐다. $L=6, 8$ 구간에서는 방향과 `(x, y, heading)` 좌표 모두 100.0% 정확도를 냈다.
 
 [^5]: 발견된 $SE(2)$ 행렬의 SHA&#8209;256 앞 16글자는 `872948cb588fc5ee`다.
 
@@ -308,7 +318,7 @@ Chain&#160;B는 인과 불리언 규칙을 먼저 풀어 조건을 확정한 뒤
 | 불리언 정책 | 56.7% | **93.3%** (211.9&#160;tok) | 86.7% (+30.0%p vs Direct) |
 | **90개 전체 합산** | **27.8% (25/90)** | **47.8% (43/90, 237&#160;tok)** | **95.6% (86/90, 라우팅 90/90)** |
 
-7-오르간은 드론 항법과 연회 물체 교환에서 90문항을 모두 맞혔다. 불리언 정책에서는 86.7%로 Think&#8209;256의 93.3%보다 6.6%p 낮았다. 실패한 4건은 모두 `NOT (A AND B)`처럼 괄호가 겹친 문장을 1샷 추출기가 단일 게이트로 압축해 버린 탓이었다. 전체 90문항 합산 정확도는 95.6%(86/90)로, 본체 직답 27.8%(25/90)와 Think&#8209;256 47.8%(43/90, 평균 237토큰)를 크게 웃돌았다. 자동 라우팅은 90문항 모두 맞혔다.
+7-오르간은 드론 항법 30문항과 연회 물체 교환 30문항, 총 60문항을 모두 맞혔다. 불리언 정책에서는 86.7%로 Think&#8209;256의 93.3%보다 6.6%p 낮았다. 실패한 4건은 모두 `NOT (A AND B)`처럼 괄호가 겹친 문장을 1샷 추출기가 단일 게이트로 압축해 버린 탓이었다. 전체 90문항 합산 정확도는 95.6%(86/90)로, 본체 직답 27.8%(25/90)와 Think&#8209;256 47.8%(43/90, 평균 237토큰)를 크게 웃돌았다. 자동 라우팅은 90문항 모두 맞혔다.
 
 ![90개 비정형 영어 서술 과제 벤치마크와 7-오르간 자동 라우팅, Noether 팩토리 결과](https://img.seosoyoung.eiaserinnys.me/images/cortex-modular-anatomical-ai/fig2-v57-modular-anatomical-ai.png)
 *Figure 2 (v54부터 v57b): 왼쪽은 90개 비정형 영어 서술 과제에서 Base Direct, Think&#8209;256, CORTEX 7-오르간을 비교한 결과다. 오른쪽은 기계가 발견한 SE(2) 탑재, 다중 오르간 체이닝, Organ&#160;7 게이트 방패, 152/152 자동 라우팅을 요약했다. 출처: CORTEX Paper&#160;V (MIT License).*
@@ -328,7 +338,7 @@ Paper&#160;V는 성공 수치와 함께 4가지 부정적 결과와 한계 조�
 
 ## 이 실험이 던지는 시사점
 
-이번 실험에서 눈여겨볼 대목은 95.6%라는 대표 수치보다 언어 이해와 대수적 상태 계산의 역할 분담이다. v54A에서는 40번째 레이어 은닉 벡터를 수동 판독으로 읽어 조건문을 가리려다 실패했다(AUROC 0.838, 최종 41.7%). 모델 자신의 챗 템플릿으로 `True`/`False` 1토큰만 묻는 능동 지각으로 바꾸자 파이썬 조건문 판별이 477문항 전부 맞았다. 이 대비는 거대 언어 모델이 잘하는 일과 어려워하는 일을 보여 준다. 문장 하나의 뜻을 알아듣는 일은 언어 모델이 이미 잘한다. 그 결과를 6단계에서 10단계까지 누적해 좌표를 갱신하거나 어떤 물건이 어디에 남았는지 추적하는 일은 긴 사고 사슬에 맡기는 것보다 작은 대수 모듈에 맡길 때 정확하고 비용도 적게 든다.
+이번 실험에서 눈여겨볼 대목은 95.6%라는 대표 수치보다 언어 이해와 대수적 상태 계산의 역할 분담이다. 앞선 실험(v54A)에서는 40번째 레이어 은닉 벡터를 수동 판독으로 읽어 조건문을 가리려다 실패했다(AUROC 0.838, 최종 41.7%). 모델 자신의 챗 템플릿으로 `True`/`False` 1토큰만 묻는 능동 지각으로 바꾸자 파이썬 조건문 판별이 477문항 전부 맞았다. 이 대비는 거대 언어 모델이 잘하는 일과 어려워하는 일을 보여 준다. 문장 하나의 뜻을 알아듣는 일은 언어 모델이 이미 잘한다. 그 결과를 6단계에서 10단계까지 누적해 좌표를 갱신하거나 어떤 물건이 어디에 남았는지 추적하는 일은 긴 사고 사슬에 맡기는 것보다 작은 대수 모듈에 맡길 때 정확하고 비용도 적게 든다.
 
 또 하나 인상적인 대목은 기계가 스스로 가설을 세우고 규칙을 찾는 과정을 검증 가능한 형태로 내놓은 점이다. `DirectNoetherGroupFactory`는 회전 행렬을 사람이 써 주지 않아도 이동 궤적과 대칭 제약만으로 $SE(2)$를 찾아냈고, 외삽 오차가 커진 1D 아핀 군과 무작위 퀴즈는 스스로 기각했다. 발견한 행렬의 SHA&#8209;256 앞 16글자와 외삽 오차, 탑재 뒤 일반 대화 KL까지 함께 공개되어 다른 연구자가 같은 결과를 다시 계산할 수 있다.
 
