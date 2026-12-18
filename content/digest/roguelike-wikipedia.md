@@ -105,9 +105,9 @@ images:
 | 연도 | 작품명 | 개발자 (플랫폼) | 역사적 의의와 주요 특징 |
 |---|---|---|---|
 | 1975 | *pedit5* | Rusty Rutherford<br>&#8201;(PLATO) | 최초의 던전 크롤러로 꼽히며 단일 고정 층에서 무작위 몬스터 조우를 구현했다. |
-| 1978 | *Beneath Apple Manor* | Don Worth<br>&#8201;(Apple II) | 핵심 로그라이크 요소를 모두 갖춘 최초의 작품이자 최초의 상업용 로그라이크다. 수제 포장과 우편 주문으로 판매되어 대학 네트워크를 탄 *Rogue*만큼 널리 퍼지지는 못했다. |
-| 1980 | *Rogue* | Michael Toy, Glenn Wichman<br>&#8201;(VAX&#8209;11/780) | 켄 아널드(Ken Arnold)의 `curses` 라이브러리로 터미널 텍스트 무작위 모험을 구현했다. ARPANET 전파와 1984년 BSD UNIX v4.2 탑재로 대학가에 널리 퍼졌다. |
-| 1982 | *Sword of Fargoal* | Jeff McCord<br>&#8201;(Commodore VIC&#8209;20, C64) | 1979년 *GammaQuest*로 개발을 시작해 Epyx를 통해 출시되었다. 1983년 PC 이식 당시 그래픽과 사운드 덕분에 *Rogue*의 상업용 PC판보다 높은 평가를 받았다. |
+| 1978 | *Beneath Apple Manor* | Don Worth<br>&#8201;(Apple II) | 핵심 로그라이크 요소를 모두 갖춘 최초의 작품이자 최초의 상업용 로그라이크다.<br>수제 포장과 우편 주문으로 판매되어<br>대학 네트워크를 탄 *Rogue*만큼 널리 퍼지지는 못했다. |
+| 1980 | *Rogue* | Michael Toy, Glenn Wichman<br>&#8201;(VAX&#8209;11/780) | 켄 아널드(Ken Arnold)의 `curses` 라이브러리로<br>터미널 텍스트 무작위 모험을 구현했다.<br>ARPANET 전파와 1984년 BSD UNIX v4.2 탑재로 대학가에 널리 퍼졌다. |
+| 1982 | *Sword of Fargoal* | Jeff McCord<br>&#8201;(Commodore VIC&#8209;20, C64) | 1979년 *GammaQuest*로 개발을 시작해 Epyx를 통해 출시되었다.<br>1983년 PC 이식 당시<br>그래픽과 사운드 덕분에 *Rogue*의 상업용 PC판보다 높은 평가를 받았다. |
 
 UC 산타크루즈 학생이던 글렌 위크먼(Glenn Wichman)과 마이클 토이는 텍스트 게임 *Star Trek*(1971)과 *Adventure*(1975)의 경험을 판마다 무작위로 달라지게 하려고 1980년 *Rogue*를 제작했다. 제작진은 던전을 만든 가상의 마법사 로드니(Rodney)의 철자를 거꾸로 뒤집어 '옌더(Yendor)'라 이름 붙이고, 플레이어가 던전 최하층에서 이 '옌더의 부적(Amulet of Yendor)'을 회수해 오는 이야기를 부여했다. 토이는 UC 버클리 컴퓨터 연구소에 취업해 `curses` 라이브러리 제작자인 켄 아널드를 만났고, 이때 코드 최적화와 기능 확장이 이루어졌다. *Rogue*는 유닉스의 창시자 켄 톰프슨(Ken Thompson)까지 즐겨 플레이할 만큼 인기를 끌었다. 데니스 리치(Dennis Ritchie)는 당시 *Rogue*를 두고 "역사상 가장 거대한 CPU 사이클 낭비"라고 농담을 남겼다.
 
