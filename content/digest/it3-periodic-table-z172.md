@@ -18,9 +18,9 @@ sidenotes: true
 
 ## 3줄 요약
 
-1. 벨라루스 코브린의 Victor Logvinovich와 프랑스 몽펠리에의 Jean-Claude Perez가 2026년 9월 21일 Zenodo에 원고(v17)와 계산 스크립트, 그림, 영상을 한데 묶어 올렸다. 동료 심사를 받지 않은 프리프린트이며 라이선스는 CC BY 4.0이다.
+1. 벨라루스 코브린의 Victor Logvinovich와 프랑스 몽펠리에의 Jean&#8209;Claude Perez가 2026년 9월 21일 Zenodo에 원고(v17)와 계산 스크립트, 그림, 영상을 한데 묶어 올렸다. 동료 심사를 받지 않은 프리프린트이며 라이선스는 CC BY 4.0이다.
 2. 저자들은 주기율표 1\~6주기 길이의 합 86과 그 두 배인 172를 우연의 일치로 볼 수 없다고 주장한다. 원고는 7차원 다양체 $S^4 \times T^3$에서 정의한 디랙 연산자의 지표가 86이라고 계산한다. 그리고 원소 172개가 면심입방(FCC) 단위 세포 43개를 남김없이 채우므로 주기율표가 Z=172에서 끝난다고 결론짓는다.
-3. 두 저자는 같은 틀로 빛의 반사 법칙과 정지 질량, 중력까지 설명하며, 중력자는 필요 없다고 결론짓는다. 결산표에는 공준 3개, 맞춘 연속 매개변수 0개, 수비학 위험 p=0이 적혀 있다. 반증 가능한 예측으로는 Z=119와 120의 알파 붕괴 경로, 그리고 HL-LHC에서 찾을 1,088 GeV 공명을 제시한다.
+3. 두 저자는 같은 틀로 빛의 반사 법칙과 정지 질량, 중력까지 설명하며, 중력자는 필요 없다고 결론짓는다. 결산표에는 공준 3개, 맞춘 연속 매개변수 0개, 수비학 위험 p=0이 적혀 있다. 반증 가능한 예측으로는 Z=119와 120의 알파 붕괴 경로, 그리고 HL&#8209;LHC에서 찾을 1,088 GeV 공명을 제시한다.
 
 ## 자료의 구성
 
@@ -28,13 +28,13 @@ Zenodo 기록 하나에 파일 여덟 개가 올라와 있다.[^title]
 
 | 파일 | 내용 |
 |---|---|
-| `Math_Topology_v17.tex`, `.pdf` | 원고 본문. TeX 기준 1,511줄 |
-| `Math_Topology.py` | 층별 용량 행렬 그림을 그리는 스크립트 |
-| `BINARY_DECAY_ENGINE.py` | Z=119, 120의 알파 붕괴 사슬을 이진 좌표로 옮기는 도구 |
+| <code><span class="sref-tok">Math_Topology_v17.tex</span></code>, `.pdf` | 원고 본문. TeX 기준 1,511줄 |
+| <code><span class="sref-tok">Math_Topology.py</span></code> | 층별 용량 행렬 그림을 그리는 스크립트 |
+| <code><span class="sref-tok">BINARY_DECAY_ENGINE.py</span></code> | Z=119, 120의 알파 붕괴 사슬을 이진 좌표로 옮기는 도구 |
 | `IT3_Absolute_Simulation_V8.mp4` | 시뮬레이션 영상 (23.6MB) |
 | PNG 세 장 | 주기 행렬 그림 두 장과 마찰 지수 그래프 한 장 |
 
-Logvinovich는 물리수학 석사이며 수학 교육학 연구자라고 소개되어 있다. Perez는 수학과 컴퓨터과학 박사로, IBM 유럽 AI 연구소에서 은퇴했고 뤽 몽타니에 재단 소속이다. 원고가 인용하는 문헌 가운데 여러 편은 저자들이 올해 낸 연작이다(공저인 행렬 v18, Logvinovich 단독의 Yang-Mills 질량 간극 v4와 IT3 정밀도 v36).
+Logvinovich는 물리수학 석사이며 수학 교육학 연구자라고 소개되어 있다. Perez는 수학과 컴퓨터과학 박사로, IBM 유럽 AI 연구소에서 은퇴했고 뤽 몽타니에 재단 소속이다. 원고가 인용하는 문헌 가운데 여러 편은 저자들이 올해 낸 연작이다(공저인 행렬 v18, Logvinovich 단독의 Yang&#8209;Mills 질량 간극 v4와 IT3 정밀도 v36).
 
 `Math_Topology.py`에는 그림을 그리기 전에 실행되는 `self_audit()` 함수가 있다. 기록 설명은 이 함수를 "암호학적 자기 감사"라고 부른다. 함수는 코드에 적힌 층별 용량 표가 회문인지, 처음 여섯 층과 나머지 여섯 층의 합이 각각 86인지를 `assert`로 확인한다. $4^{-6}$과 $2.44 \times 10^{-4}$가 같은지도 확인한다. 어느 하나라도 다르면 그림을 그리지 않는다.
 
@@ -136,15 +136,15 @@ Zenodo 기록 제목에 포함된 "수비학 방어 장치(Numerology Guards)"�
 
 | 예측 | 검증 수단 (원고 기준) |
 |---|---|
-| 원소의 끝은 Z=172이며 마지막 층은 s 이중항(171, 172) | 수치 계산 |
+| 원소의 끝은 Z=172이며 마지막 층은 s 이중항&#8288;(171, 172) | 수치 계산 |
 | 18족 종결: 2, 10, 18, 36, 54, 86, 118, 136, 154, 162, 170, 172 | 명시 없음 |
 | Z=119, 120의 알파 사슬은 도중에 층이 정확히 두 번 바뀌고, $\mu$의 홀짝을 보존하며, Pb 또는 Bi와 Tl 가지에서 끝난다 | JINR, HIAF 실험 |
-| 가둠 임계 에너지 약 0.966 TeV, 첫 고차 공명 $M_{Z'} \approx 1088.04$ GeV | HL-LHC |
+| 가둠 임계 에너지 약 0.966 TeV, 첫 고차 공명 $M_{Z'} \approx 1088.04$ GeV | HL&#8209;LHC |
 | 120번 원소의 밀도는 약 246 g/cm³. 유효 반지름 71 pm을 입력한 값이며, 디랙-포크 반지름 130 pm을 넣으면 40.1 g/cm³ | 단원자 기상 열크로마토그래피 |
 | 126번에서 전자 껍질 종결이 없고, 안정성 띠의 기준점은 114와 120 | 명시 없음 |
 | 가이거-너톨 관계가 −27.65% 이동한다 | 명시 없음 |
 | 고체 오가네손, 기체 코페르니슘, 액체 수은의 유일성 (원문 "solid Og, gaseous Cn, liquid Hg uniqueness") | 명시 없음 |
-| 지각과 맨틀과 핵의 주요 원소(질량비 1% 초과)는 모두 Z ≤ 26이다 | Z ≥ 37인 원시 주요 성분이 발견되면 반증 |
+| 지각과 맨틀과 핵의 주요 원소(질량비 1% 초과)&#8288;는 모두 Z ≤ 26이다 | Z ≥ 37인 원시 주요 성분이 발견되면 반증 |
 
 ## 손으로 다시 계산해 본 두 대목
 
@@ -158,7 +158,7 @@ Zenodo 기록 제목에 포함된 "수비학 방어 장치(Numerology Guards)"�
 
 ## 출처
 
-Victor Logvinovich, Jean-Claude Perez. "Algebraic Origin of the 86 ↔ 86 Capacity Symmetry in the Relativistic Dirac-Fock Vacuum: Index-Theoretic Derivation, Corrected Field Arithmetic, and Numerology Guards". Zenodo, 2026년 9월 21일 공개. DOI: 10.5281/zenodo.22882422. 라이선스 CC BY 4.0.
+Victor Logvinovich, Jean&#8209;Claude Perez. "Algebraic Origin of the 86 ↔ 86 Capacity Symmetry in the Relativistic Dirac&#8209;Fock Vacuum: Index&#8209;Theoretic Derivation, Corrected Field Arithmetic, and Numerology Guards". Zenodo, 2026년 9월 21일 공개. DOI: 10.5281/zenodo.22882422. 라이선스 CC BY 4.0.
 
 원문: <https://zenodo.org/records/22882422>
 
