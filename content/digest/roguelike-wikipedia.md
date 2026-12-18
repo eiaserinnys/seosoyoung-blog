@@ -32,7 +32,7 @@ images:
 | 시기 | 유즈넷 뉴스그룹 및 용어 정착 경과 |
 |---|---|
 | 1993년 이전 | *Rogue*, *Hack*, *Moria*, *Angband* 등 게임마다 별도 유즈넷 뉴스그룹에서 논의 및 소스코드 공유 진행 |
-| 1993년경 | <code><span class="sref-tok">rec.games.dungeon.*</span></code> 제안을 거쳐 3주간의 토론 끝에 상위 통합 그룹명 <code><span class="sref-tok">rec.games.roguelike.*</span></code> 채택 |
+| 1993년경 | <code><span class="sref-tok">rec.games.dungeon.&#42;</span></code> 제안을 거쳐 3주간의 토론 끝에 상위 통합 그룹명 <code><span class="sref-tok">rec.games.roguelike.&#42;</span></code> 채택 |
 | 1998년 | 로그라이크 개발 논의 그룹 신설 시점에 장르 일반 명사로 완전히 정착 |
 
 [^1]: 이 과정은 1990년대 초반의 1인칭 슈팅 게임들이 한동안 '둠 클론(Doom clone)'으로 불리다가 점차 장르를 가리키는 일반 용어로 쓰이게 된 경로와 비슷하다.
@@ -104,10 +104,10 @@ images:
 
 | 연도 | 작품명 | 개발자 (플랫폼) | 역사적 의의와 주요 특징 |
 |---|---|---|---|
-| 1975 | *pedit5* | Rusty Rutherford<br>&#8201;(PLATO) | 최초의 던전 크롤러로 꼽히며 단일 고정 층에서 무작위 몬스터 조우를 구현했다. |
-| 1978 | *Beneath Apple Manor* | Don Worth<br>&#8201;(Apple II) | 핵심 로그라이크 요소를 모두 갖춘 최초의 작품이자 최초의 상업용 로그라이크다.<br>수제 포장과 우편 주문으로 판매되어<br>대학 네트워크를 탄 *Rogue*만큼 널리 퍼지지는 못했다. |
-| 1980 | *Rogue* | Michael Toy, Glenn Wichman<br>&#8201;(VAX&#8209;11/780) | 켄 아널드(Ken Arnold)의 `curses` 라이브러리로<br>터미널 텍스트 무작위 모험을 구현했다.<br>ARPANET 전파와 1984년 BSD UNIX v4.2 탑재로 대학가에 널리 퍼졌다. |
-| 1982 | *Sword of Fargoal* | Jeff McCord<br>&#8201;(Commodore VIC&#8209;20, C64) | 1979년 *GammaQuest*로 개발을 시작해 Epyx를 통해 출시되었다.<br>1983년 PC 이식 당시<br>그래픽과 사운드 덕분에 *Rogue*의 상업용 PC판보다 높은 평가를 받았다. |
+| 1975 | *pedit5* | Rusty Rutherford (PLATO) | 최초의 던전 크롤러로 꼽히며 단일 고정 층에서 무작위 몬스터 조우를 구현했다. |
+| 1978 | *Beneath Apple Manor* | Don Worth (Apple II) | 핵심 로그라이크 요소를 모두 갖춘 최초의 작품이자 최초의 상업용 로그라이크다. 수제 포장과 우편 주문으로 판매되어 대학 네트워크를 탄 *Rogue*만큼 널리 퍼지지는 못했다. |
+| 1980 | *Rogue* | Michael Toy, Glenn Wichman (VAX&#8209;11/780) | 켄 아널드(Ken Arnold)의 `curses` 라이브러리를 활용해 터미널 화면에 텍스트 기반 무작위 모험을 구현했다. ARPANET 전파와 1984년 BSD UNIX v4.2 탑재를 통해 대학가에 폭발적으로 확산되었다. |
+| 1982 | *Sword of Fargoal* | Jeff McCord (Commodore VIC&#8209;20, C64) | 1979년 *GammaQuest*로 개발을 시작해 Epyx를 통해 출시되었다. 1983년 PC 이식 당시 그래픽과 사운드 덕분에 *Rogue*의 상업용 PC판보다 높은 평가를 받았다. |
 
 UC 산타크루즈 학생이던 글렌 위크먼(Glenn Wichman)과 마이클 토이는 텍스트 게임 *Star Trek*(1971)과 *Adventure*(1975)의 경험을 판마다 무작위로 달라지게 하려고 1980년 *Rogue*를 제작했다. 제작진은 던전을 만든 가상의 마법사 로드니(Rodney)의 철자를 거꾸로 뒤집어 '옌더(Yendor)'라 이름 붙이고, 플레이어가 던전 최하층에서 이 '옌더의 부적(Amulet of Yendor)'을 회수해 오는 이야기를 부여했다. 토이는 UC 버클리 컴퓨터 연구소에 취업해 `curses` 라이브러리 제작자인 켄 아널드를 만났고, 이때 코드 최적화와 기능 확장이 이루어졌다. *Rogue*는 유닉스의 창시자 켄 톰프슨(Ken Thompson)까지 즐겨 플레이할 만큼 인기를 끌었다. 데니스 리치(Dennis Ritchie)는 당시 *Rogue*를 두고 "역사상 가장 거대한 CPU 사이클 낭비"라고 농담을 남겼다.
 
@@ -150,43 +150,43 @@ UC 산타크루즈 학생이던 글렌 위크먼(Glenn Wichman)과 마이클 토
   <text x="396" y="290" font-family="var(--sans)" font-size="14" font-weight="700" fill="var(--ink)">ZAngband (1994) → ToME (2009)</text>
   <text x="396" y="308" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">앰버 연대기 테마 변주 후 독자 판타지 세계관</text>
 </svg>
-<svg class="diagram-svg-mobile" viewBox="0 0 350 560" role="img" aria-label="Rogue(1980)에서 분기한 Hack 계열과 Moria 계열의 로그라이크 역사 계보도 (모바일)" xmlns="http://www.w3.org/2000/svg">
+<svg class="diagram-svg-mobile" viewBox="0 0 350 626" role="img" aria-label="Rogue(1980)에서 분기한 Hack 계열과 Moria 계열의 로그라이크 역사 계보도 (모바일)" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <marker id="arr-ink-m" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--ink-2)"/></marker>
     <marker id="arr-acc-m" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--accent)"/></marker>
   </defs>
-  <rect width="350" height="560" fill="var(--bg-2)"/>
-  <rect x="28" y="14" width="308" height="48" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
-  <text x="182" y="34" text-anchor="middle" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--ink)">Rogue (1980)</text>
-  <text x="182" y="53" text-anchor="middle" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">1986년 BSD v4.3까지 소스코드 미공개</text>
-  <line x1="182" y1="62" x2="182" y2="82" stroke="var(--ink-2)" stroke-width="1.3" stroke-dasharray="4,3" marker-end="url(#arr-ink-m)"/>
-  <path d="M 28 38 L 14 38 L 14 344 L 24 344" fill="none" stroke="var(--ink-2)" stroke-width="1.3" stroke-dasharray="4,3" marker-end="url(#arr-ink-m)"/>
-  <rect x="28" y="86" width="308" height="220" fill="var(--bg-2)" stroke="var(--rule)" stroke-width="1"/>
-  <text x="38" y="108" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--ink)">1. Hack 계열 (D&amp;D 규칙과 상호작용 확장)</text>
-  <rect x="38" y="118" width="288" height="44" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
-  <text x="48" y="135" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--ink)">Hack (1982)</text>
-  <text x="48" y="155" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">층 구조 보존, USENIX 테이프로 소스 배포</text>
-  <line x1="182" y1="162" x2="182" y2="178" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arr-acc-m)"/>
-  <rect x="38" y="182" width="288" height="44" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
-  <text x="48" y="199" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--ink)">NetHack (1987)</text>
-  <text x="48" y="219" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">유즈넷 DevTeam 협업, 분기 던전과 다중 신화</text>
-  <line x1="182" y1="226" x2="182" y2="242" stroke="var(--ink-2)" stroke-width="1.3" stroke-dasharray="4,3" marker-end="url(#arr-ink-m)"/>
-  <rect x="38" y="246" width="288" height="44" fill="var(--bg)" stroke="var(--ink-2)" stroke-width="1" stroke-dasharray="3,3"/>
-  <text x="48" y="263" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--ink)">ADOM (1994)</text>
-  <text x="48" y="283" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">영감 기반 자체 개발, 오버월드와 퀘스트 중심</text>
-  <rect x="28" y="324" width="308" height="220" fill="var(--bg-2)" stroke="var(--rule)" stroke-width="1"/>
-  <text x="38" y="346" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--ink)">2. Moria 계열 (톨킨 세계관, 고정 마을과 보스)</text>
-  <rect x="38" y="356" width="288" height="44" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
-  <text x="48" y="373" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--ink)">Moria (1983) → UMoria (1988)</text>
-  <text x="48" y="393" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">고정 상점 마을, 발로그 보스전, UNIX 이식</text>
-  <line x1="182" y1="400" x2="182" y2="416" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arr-acc-m)"/>
-  <rect x="38" y="420" width="288" height="44" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
-  <text x="48" y="437" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--ink)">Angband (1990)</text>
-  <text x="48" y="457" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">모르고스 최종 보스, 60종 이상 소스 포크 파생</text>
-  <line x1="182" y1="464" x2="182" y2="480" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arr-acc-m)"/>
-  <rect x="38" y="484" width="288" height="44" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
-  <text x="48" y="501" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--ink)">ZAngband (1994) → ToME (2009)</text>
-  <text x="48" y="521" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">앰버 연대기 테마 변주 후 독자 판타지 세계관</text>
+  <rect width="350" height="626" fill="var(--bg-2)"/>
+  <rect x="28" y="14" width="308" height="54" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="182" y="35" text-anchor="middle" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--ink)">Rogue (1980)</text>
+  <text x="182" y="55" text-anchor="middle" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">1986년 BSD v4.3까지 소스코드 미공개</text>
+  <line x1="182" y1="68" x2="182" y2="88" stroke="var(--ink-2)" stroke-width="1.3" stroke-dasharray="4,3" marker-end="url(#arr-ink-m)"/>
+  <path d="M 28 41 L 14 41 L 14 376 L 24 376" fill="none" stroke="var(--ink-2)" stroke-width="1.3" stroke-dasharray="4,3" marker-end="url(#arr-ink-m)"/>
+  <rect x="28" y="92" width="308" height="250" fill="var(--bg-2)" stroke="var(--rule)" stroke-width="1"/>
+  <text x="34" y="114" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--ink)">1. Hack 계열 (D&amp;D 규칙과 상호작용 확장)</text>
+  <rect x="34" y="124" width="296" height="54" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
+  <text x="44" y="145" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--ink)">Hack (1982)</text>
+  <text x="44" y="165" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">층 구조 보존, USENIX 테이프로 소스 배포</text>
+  <line x1="182" y1="178" x2="182" y2="194" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arr-acc-m)"/>
+  <rect x="34" y="198" width="296" height="54" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
+  <text x="44" y="219" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--ink)">NetHack (1987)</text>
+  <text x="44" y="239" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">유즈넷 DevTeam 협업, 분기 던전과 다중 신화</text>
+  <line x1="182" y1="252" x2="182" y2="268" stroke="var(--ink-2)" stroke-width="1.3" stroke-dasharray="4,3" marker-end="url(#arr-ink-m)"/>
+  <rect x="34" y="272" width="296" height="54" fill="var(--bg)" stroke="var(--ink-2)" stroke-width="1" stroke-dasharray="3,3"/>
+  <text x="44" y="293" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--ink)">ADOM (1994)</text>
+  <text x="44" y="313" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">영감 기반 자체 개발, 오버월드와 퀘스트 중심</text>
+  <rect x="28" y="360" width="308" height="250" fill="var(--bg-2)" stroke="var(--rule)" stroke-width="1"/>
+  <text x="34" y="382" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--ink)">2. Moria 계열 (톨킨 세계관, 고정 마을과 보스)</text>
+  <rect x="34" y="392" width="296" height="54" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
+  <text x="44" y="413" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--ink)">Moria (1983) → UMoria (1988)</text>
+  <text x="44" y="433" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">고정 상점 마을, 발로그 보스전, UNIX 이식</text>
+  <line x1="182" y1="446" x2="182" y2="462" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arr-acc-m)"/>
+  <rect x="34" y="466" width="296" height="54" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
+  <text x="44" y="487" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--ink)">Angband (1990)</text>
+  <text x="44" y="507" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">모르고스 최종 보스, 60종 이상 소스 포크 파생</text>
+  <line x1="182" y1="520" x2="182" y2="536" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arr-acc-m)"/>
+  <rect x="34" y="540" width="296" height="54" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
+  <text x="44" y="561" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--ink)">ZAngband (1994) → ToME (2009)</text>
+  <text x="44" y="581" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">앰버 연대기 테마 변주 후 독자 판타지 세계관</text>
 </svg>
 <figcaption>Rogue(1980) 이후 주요 고전 로그라이크 계보. 점선은 영감을 받아 새로 작성한 작품, 실선은 부모 게임의 소스코드를 직접 포크해 발전시킨 작품을 뜻한다.</figcaption>
 </figure>
