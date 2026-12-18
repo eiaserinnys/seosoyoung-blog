@@ -30,7 +30,7 @@ images:
 | 정보 구조 | 복잡하지 않고 찾기 쉽게 정리해 달라 | *progressive disclosure*, *information scent* | 고급 옵션 단계적 노출, 목적지가 예측되는 링크 문구 |
 | 분산 시스템과 테스트 | 멈추지 않고 꼬이지 않게, 테스트도 짜 달라 | *liveness*, *deadlock freedom*, *linearizability*, *vacuously true* | 작업 완료 보장, 순환 교착 차단, 다중 서버 시간순 일관성, 빈 입력 가짜 통과 오류 |
 
-일상어로 "타격감을 더 세게 해 달라"고 말하면 코딩 에이전트는 화면 흔들림을 넣을지, 효과음을 키울지, 입자 효과를 늘릴지 임의로 추측해야 합니다. 대신 "치명타 적중 시 3프레임 히트스톱과 고대비 임팩트 프레임 1장을 넣어 달라"고 쓰면 추측할 여지가 사라집니다. 테스트를 검토할 때도 "제대로 짰는지 봐 달라" 대신 "`vacuously true`인 단언문이 없는지 점검하라"고 지시하면, 빈 시험 자료를 돌며 초록불만 띄우던 가짜 테스트를 곧바로 찾아냅니다.
+일상어로 "타격감을 더 세게 해 달라"고 말하면 코딩 에이전트는 화면 흔들림을 넣을지, 효과음을 키울지, 입자 효과를 늘릴지 임의로 추측해야 합니다. 대신 "치명타 적중 시 3프레임 히트스톱과 고대비 임팩트 프레임 1장을 넣어 달라"고 쓰면 추측할 여지가 사라집니다.[^impact-frame] 테스트를 검토할 때도 "제대로 짰는지 봐 달라" 대신 "`vacuously true`인 단언문이 없는지 점검하라"고 지시하면, 빈 시험 자료를 돌며 초록불만 띄우던 가짜 테스트를 곧바로 찾아냅니다.
 
 <figure class="blog-diagram">
 <svg class="diagram-svg-desktop" viewBox="0 0 720 330" role="img" aria-label="모호한 일상어 요청은 여러 갈래의 임의 추측으로 흩어지고, 정확한 도메인 어휘는 하나의 구체 구현으로 모이는 대조" xmlns="http://www.w3.org/2000/svg">
@@ -280,6 +280,7 @@ MIT 연구와 카니아 연구는 서로 다른 실험이지만, 나란히 놓�
 AI가 코드와 문장과 시안을 대신 생산하는 속도가 빨라질수록, 프롬프트 요령이나 역할극 문구의 수명은 짧아집니다. 이에 비해 문제를 정밀하게 구분해 이름을 붙이고 그 이름이 가리키는 조건이 지켜졌는지 판별하는 어휘는, 모델 세대가 바뀌어도 그대로 남습니다. 다음에 AI가 영 밋밋하거나 어긋난 답을 내놓거든 모델의 지능을 의심하기 전에 두 가지를 먼저 물어볼 만합니다. 지금 원하는 감각과 구조에 사람들이 이미 붙여 둔 정확한 이름이 있는지, 그리고 모델이 그 이름에 맞게 답했는지 스스로 검증할 수 있는지입니다.
 
 [^1]: Lauren Tan (`@poteto`), X 게시물 "learn new words. you can only ask for what you can imagine", 2026년 12월 2일, [게시물 보기](https://x.com/poteto/status/2128224903812006072). 비공식 커뮤니티 정리판(poteto.fyi, 2026년 12월 6일 스냅샷) 기준 좋아요 1.39만, 조회수 122만 회 기록.
+[^impact-frame]: 모션 설계 관점에서 임팩트 프레임은 공격 동작(와인드업, 컨택트, 딜리버리, 팔로우쓰루) 가운데 컨택트에서 딜리버리로 넘어가며 최대 운동량이 전달되는 전환 시점을 뜻합니다. 로렌 탄이 게임 감각 어휘로 꼽은 용법은 바로 그 충격 정점에 한두 프레임 동안 고대비 흑백 반전이나 실루엣을 끼워 넣어 타격감을 강조하는 2D 애니메이션과 게임 연출 기법을 가리킵니다.
 [^2]: Moe Khalil, "The Vocabulary Bottleneck", Substack, 2026년 7월 30일, [원문 보기](https://moekhalil.substack.com/p/the-vocabulary-bottleneck).
 [^3]: Antonio Agudo, "The Magic Words That Make AI Code Better", 2025년 11월 29일, [원문 보기](https://antonioagudo.com/blog/the-magic-words-that-make-ai-code-better/).
 [^4]: Huei-Hsin Wang, "Prompt to Design Interfaces", Nielsen Norman Group, 2025년 12월 5일, [원문 보기](https://www.nngroup.com/articles/vague-prototyping/).
