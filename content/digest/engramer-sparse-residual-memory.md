@@ -20,7 +20,7 @@ images:
 ## 3줄 요약
 
 1. 오카모토 히로키(Okamoto hiroki)가 2026년 12월 18일 기술 보고서 「Engramer」(ver.0.02, 미투고 연구 초고)를 공개했다. Engramer는 언어 모델 백본에 역전파를 돌리지 않는 모듈형 구조다. 토큰 접미사마다 희소한 로짓 보정값을 구해 기억으로 저장하고, 이를 출력에 더해 모델을 적응시킨다.
-2. SmolLM2-135M을 CPU에서 돌린 실험에서 접미사 조회는 합성 사실 64건을 100% 재현했다. 균등 기억 대신 잔차 기억을 썼을 때 WikiText-2 손실은 4.266에서 4.198로 내려갔다(원본 모델 4.182). 고정 임계값을 신뢰도 게이트로 바꾸자 새 패러프레이즈 정확도는 75%에서 100%로 올랐지만, 잘못 받아들이는 비율(오수락률)도 50%에서 66.7%로 늘었다. 앵커 보호 LoRA 내보내기는 자연어 예측 변경률을 99.2%에서 32.1%로 낮췄으나, 재현율은 42.7%에서 21.4%로 떨어졌다.
+2. SmolLM2‑135M을 CPU에서 돌린 실험에서 접미사 조회는 합성 사실 64건을 100% 재현했다. 균등 기억 대신 잔차 기억을 썼을 때 WikiText‑2 손실은 4.266에서 4.198로 내려갔다(원본 모델 4.182). 고정 임계값을 신뢰도 게이트로 바꾸자 새 패러프레이즈 정확도는 75%에서 100%로 올랐지만, 잘못 받아들이는 비율(오수락률)도 50%에서 66.7%로 늘었다. 앵커 보호 LoRA 내보내기는 자연어 예측 변경률을 99.2%에서 32.1%로 낮췄으나, 재현율은 42.7%에서 21.4%로 떨어졌다.
 3. 같은 날 공개된 후속판(ver.0.03)은 새 의미 라우터를 도입했다. 능형 사영과 부정 예시 채굴을 결합한 이 라우터로 독립 확인 테스트의 오수락률을 83.3%에서 37.5%로 낮췄고, 3토큰 연속 보정도 추가했다. 하지만 오수락률 5% 이하와, 처음 보는 패러프레이즈 95% 이상이라는 두 목표를 동시에 이루지는 못했다.
 
 ## 역전파 없이 동결된 모델의 출력만 보정하는 설계
@@ -32,65 +32,66 @@ DeepSeek의 Engram 논문[^engram-diff]은 해시로 색인한 학습 임베딩�
 [^engram-diff]: Xin Cheng 외, 「Conditional Memory via Scalable Lookup: A New Axis of Sparsity for Large Language Models」(arXiv:2601.07372v2, 2026).
 
 <figure class="blog-diagram">
-<svg class="diagram-svg-desktop" viewBox="0 0 720 278" role="img" aria-label="Engramer의 세 가지 적용 경로와 동결된 언어 모델 출력 로짓 결합 흐름도" xmlns="http://www.w3.org/2000/svg">
+<svg class="diagram-svg-desktop" viewBox="0 0 720 304" role="img" aria-label="Engramer의 세 가지 적용 경로와 동결된 언어 모델 출력 로짓 결합 흐름도" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <marker id="arr-ink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--ink-2)"/></marker>
     <marker id="arr-acc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--accent)"/></marker>
   </defs>
-  <rect width="720" height="278" fill="var(--bg-2)"/>
-  <rect x="18" y="96" width="128" height="84" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
-  <text x="30" y="122" font-family="var(--sans)" font-size="13" font-weight="700" fill="var(--ink)">입력 프롬프트</text>
-  <text x="30" y="144" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">토큰 시퀀스</text>
-  <text x="30" y="164" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">질문 텍스트</text>
-  <rect x="188" y="18" width="246" height="66" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
-  <text x="202" y="42" font-family="var(--sans)" font-size="13" font-weight="700" fill="var(--accent-ink)">1. 직접 접미사 조회</text>
-  <text x="202" y="64" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">최장 일치 접미사 (RAM / SQLite)</text>
-  <rect x="188" y="102" width="246" height="72" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
-  <text x="202" y="126" font-family="var(--sans)" font-size="13" font-weight="700" fill="var(--ink)">2. 의미 라우팅 + 신뢰도 게이트</text>
-  <text x="202" y="148" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">MiniLM 임베딩과 숫자 버킷 일치</text>
-  <text x="202" y="166" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">확률 0.5 미만이면 기권</text>
-  <rect x="188" y="192" width="246" height="68" rx="2" fill="var(--bg)" stroke="var(--ink-2)" stroke-width="1" stroke-dasharray="3,3"/>
-  <text x="202" y="216" font-family="var(--sans)" font-size="13" font-weight="700" fill="var(--ink)">3. 앵커 보호 PEFT LoRA</text>
-  <text x="202" y="238" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">축소 랭크 능형 회귀 SVD 변환</text>
-  <rect x="484" y="54" width="218" height="170" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
-  <text x="498" y="80" font-family="var(--sans)" font-size="13" font-weight="700" fill="var(--ink)">동결된 LLM 백본</text>
-  <text x="498" y="102" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">가중치 역전파 없음</text>
-  <rect x="498" y="122" width="190" height="84" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
-  <text x="512" y="146" font-family="var(--sans)" font-size="13" font-weight="700" fill="var(--accent-ink)">출력 로짓 보정</text>
-  <text x="512" y="168" font-family="var(--mono)" font-size="13" fill="var(--ink)">logits + gamma * w</text>
-  <text x="512" y="190" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">미일치 시 원본 유지</text>
-  <line x1="146" y1="122" x2="184" y2="54" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arr-acc)"/>
-  <line x1="146" y1="138" x2="184" y2="138" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#arr-ink)"/>
-  <line x1="146" y1="154" x2="184" y2="224" stroke="var(--ink-2)" stroke-width="1.5" stroke-dasharray="3,3" marker-end="url(#arr-ink)"/>
-  <line x1="434" y1="54" x2="480" y2="144" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arr-acc)"/>
-  <line x1="434" y1="138" x2="480" y2="156" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#arr-ink)"/>
-  <line x1="434" y1="224" x2="480" y2="174" stroke="var(--ink-2)" stroke-width="1.5" stroke-dasharray="3,3" marker-end="url(#arr-ink)"/>
+  <rect width="720" height="304" fill="var(--bg-2)"/>
+  <rect x="16" y="103" width="136" height="98" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
+  <text x="30" y="132" font-family="var(--sans)" font-size="13" font-weight="700" fill="var(--ink)">입력 프롬프트</text>
+  <text x="30" y="156" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">토큰 시퀀스</text>
+  <text x="30" y="180" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">질문 텍스트</text>
+  <rect x="196" y="16" width="252" height="74" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="210" y="45" font-family="var(--sans)" font-size="13" font-weight="700" fill="var(--accent-ink)">1. 직접 접미사 조회</text>
+  <text x="210" y="69" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">최장 일치 접미사 (RAM/SQLite)</text>
+  <rect x="196" y="103" width="252" height="98" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
+  <text x="210" y="132" font-family="var(--sans)" font-size="13" font-weight="700" fill="var(--ink)">2. 의미 라우팅 + 신뢰도 게이트</text>
+  <text x="210" y="156" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">MiniLM 임베딩, 숫자 버킷 일치</text>
+  <text x="210" y="180" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">확률 0.5 미만이면 기권</text>
+  <rect x="196" y="214" width="252" height="74" rx="2" fill="var(--bg)" stroke="var(--ink-2)" stroke-width="1" stroke-dasharray="3,3"/>
+  <text x="210" y="243" font-family="var(--sans)" font-size="13" font-weight="700" fill="var(--ink)">3. 앵커 보호 PEFT LoRA</text>
+  <text x="210" y="267" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">축소 랭크 능형 회귀 SVD 변환</text>
+  <rect x="492" y="97" width="212" height="110" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="506" y="128" font-family="var(--sans)" font-size="13" font-weight="700" fill="var(--accent-ink)">동결된 LLM 출력 로짓 보정</text>
+  <text x="506" y="156" font-family="var(--mono)" font-size="13" fill="var(--ink)">logits + gamma * w</text>
+  <text x="506" y="184" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">역전파 없음, 미일치 시 유지</text>
+  <line x1="152" y1="132" x2="192" y2="53" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arr-acc)"/>
+  <line x1="152" y1="152" x2="192" y2="152" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#arr-ink)"/>
+  <line x1="152" y1="172" x2="192" y2="251" stroke="var(--ink-2)" stroke-width="1.5" stroke-dasharray="3,3" marker-end="url(#arr-ink)"/>
+  <line x1="448" y1="53" x2="488" y2="128" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arr-acc)"/>
+  <line x1="448" y1="152" x2="488" y2="152" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#arr-ink)"/>
+  <line x1="448" y1="251" x2="488" y2="176" stroke="var(--ink-2)" stroke-width="1.5" stroke-dasharray="3,3" marker-end="url(#arr-ink)"/>
 </svg>
-<svg class="diagram-svg-mobile" viewBox="0 0 350 510" role="img" aria-label="Engramer의 세 가지 적용 경로와 동결된 언어 모델 출력 로짓 결합 흐름도 (모바일)" xmlns="http://www.w3.org/2000/svg">
+<svg class="diagram-svg-mobile" viewBox="0 0 350 552" role="img" aria-label="Engramer의 세 가지 적용 경로와 동결된 언어 모델 출력 로짓 결합 흐름도 (모바일)" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <marker id="arr-ink-m" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--ink-2)"/></marker>
     <marker id="arr-acc-m" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--accent)"/></marker>
   </defs>
-  <rect width="350" height="510" fill="var(--bg-2)"/>
-  <rect x="16" y="16" width="318" height="62" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
-  <text x="30" y="42" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--ink)">입력 프롬프트</text>
-  <text x="30" y="64" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">토큰 시퀀스와 질문 텍스트</text>
-  <line x1="175" y1="78" x2="175" y2="100" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arr-acc-m)"/>
-  <rect x="16" y="104" width="318" height="72" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
-  <text x="30" y="130" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--accent-ink)">1. 직접 접미사 조회</text>
-  <text x="30" y="156" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">최장 일치 접미사 (RAM / SQLite)</text>
-  <rect x="16" y="192" width="318" height="84" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
-  <text x="30" y="218" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--ink)">2. 의미 라우팅 + 신뢰도 게이트</text>
-  <text x="30" y="242" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">MiniLM 임베딩과 숫자 버킷 일치</text>
-  <text x="30" y="264" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">확률 0.5 미만이면 기권</text>
-  <rect x="16" y="292" width="318" height="72" rx="2" fill="var(--bg)" stroke="var(--ink-2)" stroke-width="1" stroke-dasharray="3,3"/>
-  <text x="30" y="318" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--ink)">3. 앵커 보호 PEFT LoRA</text>
-  <text x="30" y="344" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">축소 랭크 능형 회귀 SVD 변환</text>
-  <line x1="175" y1="364" x2="175" y2="388" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arr-acc-m)"/>
-  <rect x="16" y="392" width="318" height="102" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
-  <text x="30" y="418" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--accent-ink)">동결된 LLM 출력 로짓 보정</text>
-  <text x="30" y="446" font-family="var(--mono)" font-size="15" fill="var(--ink)">logits + gamma * w</text>
-  <text x="30" y="474" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">역전파 없음, 미일치 시 원본 유지</text>
+  <rect width="350" height="552" fill="var(--bg-2)"/>
+  <rect x="10" y="16" width="330" height="76" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
+  <text x="24" y="46" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--ink)">입력 프롬프트</text>
+  <text x="24" y="72" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">토큰 시퀀스와 질문 텍스트</text>
+  <rect x="50" y="114" width="250" height="76" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="62" y="144" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--accent-ink)">1. 직접 접미사 조회</text>
+  <text x="62" y="170" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">최장 일치 접미사 (RAM/SQLite)</text>
+  <rect x="50" y="206" width="250" height="102" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
+  <text x="62" y="236" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--ink)">2. 의미 라우팅 + 신뢰도 게이트</text>
+  <text x="62" y="262" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">MiniLM 임베딩, 숫자 버킷 일치</text>
+  <text x="62" y="288" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">확률 0.5 미만이면 기권</text>
+  <rect x="50" y="324" width="250" height="76" rx="2" fill="var(--bg)" stroke="var(--ink-2)" stroke-width="1" stroke-dasharray="3,3"/>
+  <text x="62" y="354" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--ink)">3. 앵커 보호 PEFT LoRA</text>
+  <text x="62" y="380" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">축소 랭크 능형 회귀 SVD 변환</text>
+  <rect x="10" y="426" width="330" height="110" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="24" y="456" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--accent-ink)">동결된 LLM 출력 로짓 보정</text>
+  <text x="24" y="486" font-family="var(--mono)" font-size="15" fill="var(--ink)">logits + gamma * w</text>
+  <text x="24" y="516" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">역전파 없음, 미일치 시 원본 유지</text>
+  <path d="M 36 92 L 36 152 L 46 152" fill="none" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arr-acc-m)"/>
+  <path d="M 26 92 L 26 257 L 46 257" fill="none" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#arr-ink-m)"/>
+  <path d="M 16 92 L 16 362 L 46 362" fill="none" stroke="var(--ink-2)" stroke-width="1.5" stroke-dasharray="3,3" marker-end="url(#arr-ink-m)"/>
+  <path d="M 300 152 L 334 152 L 334 422" fill="none" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arr-acc-m)"/>
+  <path d="M 300 257 L 324 257 L 324 422" fill="none" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#arr-ink-m)"/>
+  <path d="M 300 362 L 314 362 L 314 422" fill="none" stroke="var(--ink-2)" stroke-width="1.5" stroke-dasharray="3,3" marker-end="url(#arr-ink-m)"/>
 </svg>
 <figcaption>Engramer는 백본 가중치를 동결한 채 세 가지 경로(직접 접미사 조회, 의미 라우팅, 앵커 보호 LoRA 내보내기) 중 하나로 출력 로짓 보정치를 적용한다.</figcaption>
 </figure>
@@ -120,14 +121,14 @@ $$1 = a \sum_{i \notin S_c} q_i + \sum_{i \in S_c} p_i(a), \quad w_i = \log p_i(
 | `min_order` | 2 | 저장할 가장 짧은 토큰 접미사 길이 |
 | `max_order` | 5 | 저장할 가장 긴 토큰 접미사 길이 |
 | `min_count` | 1 | 문맥을 기억에 남기기 위한 최소 관측 횟수 |
-| `l1` ($\lambda$) | 0.05 | 문맥별 평균 손실에 적용하는 L1 페널티(0 초과 1 미만) |
-| `strength` ($\gamma$) | 1.0 | 추론 시 출력 로짓에 곱하는 보정 강도 |
+| `l1` | 0.05 | 문맥별 평균 손실에 적용하는 L1 페널티 $\lambda$, 0 초과 1 미만 |
+| `strength` | 1.0 | 추론 시 출력 로짓에 곱하는 보정 강도 $\gamma$ |
 
 ### 2. 지도 학습 의미 라우팅과 신뢰도 게이트
 
 직접 접미사 조회는 등록된 문구와 똑같은 끝부분이 들어와야 작동한다. 질문 표현이 바뀌는 경우(패러프레이즈)에 대응하려고 Engramer는 프롬프트를 정규화한 뒤 동결된 다국어 MiniLM 인코더로 임베딩한다. 인코더는 `paraphrase-multilingual-MiniLM-L12-v2`이고, 리비전은 `e8f8c21`이다. Engramer는 질문 속 숫자 ID와 앞자리 0, 숫자 순서까지 똑같은 후보끼리 하드 버킷으로 묶는다. 숫자가 빠졌거나 다른 질문은 후보에서 곧바로 제외한다.
 
-적격 후보 가운데 코사인 유사도가 가장 높은 프로토타입을 고른 뒤, 신뢰도 게이트가 기억을 적용할지 기권할지 판단한다. 로지스틱 회귀 게이트 $\sigma(\theta^\top \phi)$는 절편, 최고 코사인 유사도, 2위 후보와의 점수 차이, 2위 후보 점수, 그리고 $\log(1 + \text{버킷 크기})$의 다섯 특징을 입력받는다. 학습에서 라벨은 선택된 대표 프롬프트가 정답일 때만 1로 둔다. 손실은 이진 교차 엔트로피와 능형 페널티 $0.01\|\theta\|^2 / 2$의 합이며, 감쇠 뉴턴법으로 최소화한다. 숫자 버킷이 없거나, 1위 점수가 음수이거나, 동점인 경우에는 무조건 거부한다. 게이트 확률의 기본 임계값은 0.5다.
+적격 후보 가운데 코사인 유사도가 가장 높은 프로토타입을 고른 뒤, 신뢰도 게이트가 기억을 적용할지 기권할지 판단한다. 로지스틱 회귀 게이트 $\sigma(\theta^\top \phi)$는 절편, 최고 코사인 유사도, 2위 후보와의 점수 차이, 2위 후보 점수, 그리고 버킷 크기 $|B|$의 로그값 $\log(1 + |B|)$의 다섯 특징을 입력받는다. 학습에서 라벨은 선택된 대표 프롬프트가 정답일 때만 1로 둔다. 손실은 이진 교차 엔트로피와 능형 페널티 $0.01\|\theta\|^2 / 2$의 합이며, 감쇠 뉴턴법으로 최소화한다. 숫자 버킷이 없거나, 1위 점수가 음수이거나, 동점인 경우에는 무조건 거부한다. 게이트 확률의 기본 임계값은 0.5다.
 
 ![나무로 만든 분류 문 앞에서 치비 서소영이 비슷한 질문 쪽지 두 장을 비교하며 맞는 쪽지와 빗나가는 쪽지를 가려내는 흑백 라인아트 삽화](https://img.seosoyoung.eiaserinnys.me/images/engramer-sparse-residual-memory/chibi-01-gate-bucket.png)
 
@@ -151,17 +152,17 @@ $$h = E_S^\top (E_S E_S^\top + \rho_h I)^{-1} w_S$$
 
 | 구성 요소 | 작동 위치 | 추가 의존성 | 주요 장점과 제약 |
 |---|---|---|---|
-| 직접 접미사 조회 | 출력 로짓 | 토크나이저(잔차 시 모델 순전파) | 정확한 문구에서 100% 재현, 표현 변화에 취약 |
-| 의미 라우팅 + 신뢰도 게이트 | 출력 로짓(첫 토큰) | 동결 다국어 MiniLM | 패러프레이즈 대응 가능, 적대적 부정 오수락 증가 |
+| 직접 접미사 조회 | 출력 로짓 | 토크나이저 또는 모델 순전파 | 정확한 문구에서 100% 재현, 표현 변화에 취약 |
+| 의미 라우팅 + 신뢰도 게이트 | 출력 로짓 첫 토큰 | 동결 다국어 MiniLM | 패러프레이즈 대응 가능, 적대적 부정 오수락 증가 |
 | 앵커 보호 PEFT LoRA | 출력 헤드 어댑터 | 보정 및 대조 프롬프트 순전파 | Engramer 런타임 불필요, 자연어 보호 시 재현율 급감 |
-| SQLite 및 온라인 갱신 | 디스크 저장소 | 로컬 파일시스템(SQLite) | 빠른 열기(0.007초)와 누적 갱신, 망각 및 온라인 잔차 미구현 |
-| 중간 블록 개입(실험적) | 지정 디코더 블록 출력 | 동결 출력 헤드 행렬 | 패딩 없는 단일 순전파만 지원(KV 캐시 미지원), 블록 민감도가 매우 큼 |
+| SQLite 및 온라인 갱신 | 디스크 저장소 | SQLite 로컬 DB | 열기 0.007초와 누적 갱신, 망각 및 온라인 잔차 미구현 |
+| 실험적 중간 블록 개입 | 지정 디코더 블록 출력 | 동결 출력 헤드 행렬 | 단일 순전파만 지원, KV 캐시 미지원, 블록 민감도가 매우 큼 |
 
 ## ver.0.02 실험 설계와 측정 결과
 
-모든 보고서 실험은 CPU FP32 환경의 SmolLM2-135M(리비전 `93efa2f`)에서 수행했다. 시드 세 개(11, 29, 47) 각각에서 사무실 ID 64개(000부터 063까지)에 임의의 1토큰 색상 라벨 8종을 균등하게 배정했다. 각 사실은 9토큰 프롬프트와 1토큰 정답으로 이루어진다. 10토큰 문장 전체로 기억을 만들 때는 접미사 길이를 2에서 5까지, $\lambda$를 0.05로, 출력 강도를 1.0으로 두었다.
+모든 보고서 실험은 CPU FP32 환경의 SmolLM2‑135M(리비전 `93efa2f`)에서 수행했다. 시드 세 개(11, 29, 47) 각각에서 사무실 ID 64개(000부터 063까지)에 임의의 1토큰 색상 라벨 8종을 균등하게 배정했다. 각 사실은 9토큰 프롬프트와 1토큰 정답으로 이루어진다. 10토큰 문장 전체로 기억을 만들 때는 접미사 길이를 2에서 5까지, $\lambda$를 0.05로, 출력 강도를 1.0으로 두었다.
 
-성능은 재현율, 대조 질문 변경률, 자연어 간섭의 세 지표로 평가했다. 재현 정확도(Recall, 이하 재현율)는 전체 어휘를 후보로 했을 때 최상위 1토큰이 정답인 비율이다. 대조 질문 변경률(Foil flip)은 같은 사무실 번호의 임대료를 묻는 질문에서 원본 모델과 최상위 예측이 달라진 비율이다. 자연어 간섭은 WikiText-2 테스트셋에서 적격 64행을 골라 행마다 32개씩, 모두 2,048개 예측을 뽑아 측정했다. 지표는 최상위 토큰 변경률(Wiki flip)과 음의 로그 우도(Wiki NLL, 단위 nats)다. 원본 SmolLM2-135M은 WikiText-2에서 NLL 4.1825를 기록했다.
+성능은 재현율, 대조 질문 변경률, 자연어 간섭의 세 지표로 평가했다. 재현 정확도(Recall, 이하 재현율)는 전체 어휘를 후보로 했을 때 최상위 1토큰이 정답인 비율이다. 대조 질문 변경률(Foil flip)은 같은 사무실 번호의 임대료를 묻는 질문에서 원본 모델과 최상위 예측이 달라진 비율이다. 자연어 간섭은 WikiText‑2 테스트셋에서 적격 64행을 골라 행마다 32개씩, 모두 2,048개 예측을 뽑아 측정했다. 지표는 최상위 토큰 변경률(Wiki flip)과 음의 로그 우도(Wiki NLL, 단위 nats)다. 원본 SmolLM2‑135M은 WikiText‑2에서 NLL 4.1825를 기록했다.
 
 ### 직접 조회와 앵커 보호 LoRA 비교
 
@@ -174,7 +175,7 @@ $$h = E_S^\top (E_S E_S^\top + \rho_h I)^{-1} w_S$$
 | 잔차 LoRA (무보호) | 42.7 | 100.0 | 99.2 | 38.116 |
 | 잔차 LoRA (앵커 보호) | 21.4 | 100.0 | 32.1 | 5.094 |
 
-앵커 보호 LoRA는 랭크 8, 앵커 프롬프트 128개(WikiText-2 훈련셋의 무관한 문장), 보호 가중치 $\beta=10$으로 설정했다. 표에서 보듯 균등 기억 대신 잔차 기억을 쓰면 WikiText-2 NLL은 4.266에서 4.198로, 자연어 토큰 변경률은 2.3%에서 1.4%로 낮아진다. 반면 같은 번호의 다른 속성을 묻는 대조 질문 변경률은 89.1%에서 94.3%로 올랐다. 무보호 LoRA에서는 토큰 변경률이 99.2%, NLL이 38.116에 이르러 자연어 예측이 붕괴했다. 보호된 잔차 LoRA는 토큰 변경률을 32.1%, NLL을 5.094까지 낮췄지만, 그 대가로 재현율이 42.7%에서 21.4%로 절반 가까이 줄었다. 모델 로딩 시간을 제외한 평균 적합 시간은 균등 기억이 0.119초, 잔차 기억이 8.003초였다.
+앵커 보호 LoRA는 랭크 8, 앵커 프롬프트 128개(WikiText‑2 훈련셋의 무관한 문장), 보호 가중치 $\beta=10$으로 설정했다. 표에서 보듯 균등 기억 대신 잔차 기억을 쓰면 WikiText‑2 NLL은 4.266에서 4.198로, 자연어 토큰 변경률은 2.3%에서 1.4%로 낮아진다. 반면 같은 번호의 다른 속성을 묻는 대조 질문 변경률은 89.1%에서 94.3%로 올랐다. 무보호 LoRA에서는 토큰 변경률이 99.2%, NLL이 38.116에 이르러 자연어 예측이 붕괴했다. 보호된 잔차 LoRA는 토큰 변경률을 32.1%, NLL을 5.094까지 낮췄지만, 그 대가로 재현율이 42.7%에서 21.4%로 절반 가까이 줄었다. 모델 로딩 시간을 제외한 평균 적합 시간은 균등 기억이 0.119초, 잔차 기억이 8.003초였다.
 
 ### 새로운 표현과 적대적 부정 질문 라우팅
 
