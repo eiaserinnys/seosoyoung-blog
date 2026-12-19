@@ -62,7 +62,7 @@
       </details>
     {{- end }}
 
-    {{- $content := replace (partial "typography/close-quotes.html" .Content) `</sup><sup id="fnref` `</sup><sup class="fn-adj" id="fnref` | safeHTML -}}
+    {{- $content := replace (partial "typography/nowrap-units.html" (partial "typography/close-quotes.html" .Content)) `</sup><sup id="fnref` `</sup><sup class="fn-adj" id="fnref` | safeHTML -}}
     <div class="post-content">{{ $content }}</div>
 
     {{- if $isPost }}
