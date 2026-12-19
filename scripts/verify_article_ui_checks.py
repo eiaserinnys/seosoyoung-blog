@@ -560,7 +560,7 @@ A9_JS = r"""
     }
   }
   const bodyWordBreaks = [];
-  const bodySkipped = 'table, td, th, .table-header-clone, pre, svg, script, style, .katex, .katex-mathml, sup, a.footnote-ref, a.footnote-backref, sup.sn-marker';
+  const bodySkipped = 'table, td, th, .table-header-clone, pre, svg, script, style, .katex, .katex-mathml, sup[id^="fnref"], a.footnote-ref, a.footnote-backref, sup.sn-marker';
   const bodyRootSet = new Set();
   const bodyRoots = [];
   const addBodyRoot = (el) => {

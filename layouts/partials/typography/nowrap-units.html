@@ -24,10 +24,7 @@
 {{- $rule4 := printf `(^|[ \t\r\n])(%s)([ \t\r\n]+)(%s)([),.;:!?」』”’가-힣& \t\r\n<]|$)` $shortWord $roman -}}
 {{- $glue := `(?:[%\)_\.]|[”’」』]|&rdquo;|&rsquo;)\p{L}` -}}
 {{- $glueSeq := `((?:(?:[%\)_\.]|[”’」』]|&rdquo;|&rsquo;)\p{L}{1,8}){1,3})` -}}
-{{- $symPat := `([\p{L}]{1,12})([ \t\x{00A0}]*)([↑↓=]|&gt;)` -}}
-{{- $mulWordPat := `([\p{L}]{1,12}×[\p{L}]{1,12})` -}}
-{{- $prodPat := `([A-Za-z][A-Za-z0-9.]{0,5}(?:-[A-Za-z0-9./]{1,5}){3}|[A-Za-z][A-Za-z0-9.]{0,7}(?:-[A-Za-z0-9./]{1,7}){2}|[A-Za-z][A-Za-z0-9.]{0,20}-[A-Za-z0-9./]{1,2}|[A-Za-z][A-Za-z0-9.]{0,11}-[A-Za-z0-9./]{1,11})` -}}
-{{- $isoDatePat := `(\d{4}-\d{2}-\d{2})` -}}
+{{- $symPat := `([\p{L}]{1,12})([↑↓=]|&gt;)` -}}
 {{- $emojiPat := `([\p{L}]{1,12})([\x{1F000}-\x{1FAFF}\x{2600}-\x{27BF}])` -}}
 {{- if and (strings.Contains $text "<table") (or (strings.Contains $text "<td") (strings.Contains $text "<th")) -}}
   {{- $cnum := `(?:\d(?:[\d.,]*\d)?|\.\d+)` -}}
@@ -42,7 +39,7 @@
   {{- $cslash := printf `(^|[^0-9A-Za-z._\-])((?:%s)(?:[ \t\x{00A0}]+/[ \t\x{00A0}]+(?:%s))+)` $citem $citem -}}
   {{- $cnoslash := printf `(^|[^0-9A-Za-z._\-])(%s%s%s/[가-힣]+)` $csign $cnum $catt -}}
   {{- $cmul := printf `(^|[^0-9A-Za-z._\-])(%s%s%s(?:[ \t\x{00A0}]+[가-힣]{1,8})?[ \t\x{00A0}]*×[ \t\x{00A0}]*[xX]?%s%s%s(?:[ \t\x{00A0}]+%s)?)` $csign $cnum $catt $csign $cnum $catt $cunit -}}
-  {{- $chyphen := printf `(^|[^0-9A-Za-z._\-])(%s(?:-%s)+%s(?:[ \t\x{00A0}]+(?:<strong>)?%s(?:</strong>)?)?)` $cnum $cnum $catt $cval -}}
+  {{- $chyphen := printf `(^|[^0-9A-Za-z._\-])(%s(?:-%s)+%s(?:[ \t\x{00A0}]+(?:<strong>%s</strong>|%s))?)` $cnum $cnum $catt $cval $cval -}}
   {{- $ckdash := `(^|[^0-9A-Za-z._\-])((?:\d{4}년[ \t\x{00A0}]+\d{1,2}월[ \t\x{00A0}]*–[ \t\x{00A0}]*(?:\d{4}년[ \t\x{00A0}]+)?\d{1,2}월))` -}}
   {{- $cemdash := `(^|[^0-9A-Za-z._\-])((?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*[ \t\x{00A0}]+\d{1,2}[ \t\x{00A0}]*–[ \t\x{00A0}]*(?:(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*[ \t\x{00A0}]+)?\d{1,2})` -}}
   {{- $cdash := printf `(^|[^0-9A-Za-z._\-])((?:[A-Za-z]{1,4})?%s[ \t\x{00A0}]*–[ \t\x{00A0}]*%s(?:[ \t\x{00A0}]+%s)?)` $cval $cval $cunit -}}
@@ -88,11 +85,6 @@
         {{- $idx := len $cellKeep -}}
         {{- $cellKeep = $cellKeep | append $tok -}}
         {{- $cellTokens = $cellTokens | append (printf "%c" (add 57344 $idx)) -}}
-      {{- else if findRE `^<img\b` $tok -}}
-        {{- $imgTok := replaceRE `[ \t\r\n]+width[ \t\r\n]*=[ \t\r\n]*(?:"[^"]*"|'[^']*'|[^ \t\r\n>]+)` "" $tok -}}
-        {{- $idx := len $cellKeep -}}
-        {{- $cellKeep = $cellKeep | append $imgTok -}}
-        {{- $cellTokens = $cellTokens | append (printf "%c" (add 57344 $idx)) -}}
       {{- else if findRE `^<` $tok -}}
         {{- $idx := len $cellKeep -}}
         {{- $cellKeep = $cellKeep | append $tok -}}
@@ -103,7 +95,11 @@
     {{- end -}}
   {{- end -}}
   {{- if $inCell -}}
-    {{- $tableParts = $tableParts | append (delimit $cellTokens "") -}}
+    {{- $ct := delimit $cellTokens "" -}}
+    {{- range $ci, $cv := $cellKeep -}}
+      {{- $ct = replace $ct (printf "%c" (add 57344 $ci)) $cv -}}
+    {{- end -}}
+    {{- $tableParts = $tableParts | append $ct -}}
   {{- end -}}
   {{- $text = delimit $tableParts "" -}}
 {{- end -}}
@@ -111,16 +107,8 @@
 {{- $keep := slice -}}
 {{- range $tok := findRE $tokenRE $text -}}
   {{- if or (findRE `^<pre\b` $tok) (findRE `^<script\b` $tok) (findRE `^<style\b` $tok) (findRE `^<svg\b` $tok) (findRE `^<sup\b` $tok) (findRE `^<!--` $tok) -}}
-    {{- $keptTok := $tok -}}
-    {{- if findRE `^<pre\b` $tok -}}
-      {{- if findRE `^<pre\b[^>]*\bstyle="` $tok -}}
-        {{- $keptTok = replaceRE `(^<pre\b[^>]*\bstyle=")([^"]*)"` `${1}${2};white-space:pre-wrap"` $tok -}}
-      {{- else -}}
-        {{- $keptTok = replaceRE `^<pre\b` `<pre style="white-space:pre-wrap"` $tok -}}
-      {{- end -}}
-    {{- end -}}
     {{- $idx := len $keep -}}
-    {{- $keep = $keep | append $keptTok -}}
+    {{- $keep = $keep | append $tok -}}
     {{- $out = $out | append (printf "@@KEEP%d@@" $idx) -}}
   {{- else if findRE `^<code\b` $tok -}}
     {{- $open := index (findRE `^<code\b[^>]*>` $tok) 0 -}}
@@ -128,8 +116,6 @@
     {{- $codeEN := printf `(^|[ \t\r\n(])(%s)([ \t\r\n]+)([0-9][^ \t\r\n<]*)` $english -}}
     {{- $inner = replaceRE $codeEN `${1}<span class="nobr">${2}${3}${4}</span>` $inner -}}
     {{- $inner = replaceRE $codeEN `${1}<span class="nobr">${2}${3}${4}</span>` $inner -}}
-    {{- $codeUnit := printf `([0-9](?:[\d.,]*[0-9])?)([ \t]+)(%s)(%s)` $unit $bnd -}}
-    {{- $inner = replaceRE $codeUnit `<span class="nobr">${1}${2}${3}</span>` $inner -}}
     {{- $inner = replaceRE `([가-힣][가-힣A-Za-z0-9_]*_[가-힣][가-힣A-Za-z0-9_]*)` `<span class="nobr">${1}</span>` $inner -}}
     {{- $inner = replaceRE `(&lt;[\p{L}][^< \t\r\n]*&gt;)` `<span class="nobr">${1}</span>` $inner -}}
     {{- $out = $out | append (printf "%s%s</code>" $open $inner) -}}
@@ -160,10 +146,7 @@
     {{- $chunk = replaceRE $rule3b `${1}${2}&nbsp;${4}` $chunk -}}
     {{- $chunk = replaceRE $rule4 `${1}${2}&nbsp;${4}${5}` $chunk -}}
     {{- $chunk = replaceRE $rule4 `${1}${2}&nbsp;${4}${5}` $chunk -}}
-    {{- $chunk = replaceRE $symPat `<span class="nobr">${1}${2}${3}</span>` $chunk -}}
-    {{- $chunk = replaceRE $isoDatePat `<span class="nobr">${1}</span>` $chunk -}}
-    {{- $chunk = replaceRE $prodPat `<span class="nobr">${1}</span>` $chunk -}}
-    {{- $chunk = replaceRE $mulWordPat `<span class="nobr">${1}</span>` $chunk -}}
+    {{- $chunk = replaceRE $symPat `<span class="nobr">${1}${2}</span>` $chunk -}}
     {{- $chunk = replaceRE $emojiPat `<span class="nobr">${1}${2}</span>` $chunk -}}
     {{- if findRE $glue $chunk -}}
       {{- $parts := findRE `[ \t\r\n]+|[^ \t\r\n]+` $chunk -}}
