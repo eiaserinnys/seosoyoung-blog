@@ -421,7 +421,7 @@ A9_JS = r"""
     }
   }
   const tableNumericBreaks = [];
-  const tableNumericSkip = 'code, pre, a[href^="http"], .katex, .katex-mathml, script, style, svg';
+  const tableNumericSkip = 'code, pre, a[href^="http"], .katex, .katex-mathml, script, style, svg, sup[id^="fnref"], a.footnote-ref, a.footnote-backref, sup.sn-marker';
   for (const cell of document.querySelectorAll('.post-content td, .post-content th')) {
     if (cell.closest('.table-header-clone')) continue;
     const cs = getComputedStyle(cell);
@@ -560,7 +560,7 @@ A9_JS = r"""
     }
   }
   const bodyWordBreaks = [];
-  const bodySkipped = 'table, td, th, .table-header-clone, pre, svg, script, style, .katex, .katex-mathml, sup[id^="fnref"], a.footnote-ref, a.footnote-backref, sup.sn-marker';
+  const bodySkipped = 'table, td, th, .table-header-clone, pre, svg, script, style, .katex, .katex-mathml, sup, a.footnote-ref, a.footnote-backref, sup.sn-marker';
   const bodyRootSet = new Set();
   const bodyRoots = [];
   const addBodyRoot = (el) => {
