@@ -421,7 +421,7 @@ A9_JS = r"""
     }
   }
   const tableNumericBreaks = [];
-  const tableNumericSkip = 'code, pre, a[href^="http"], .katex, .katex-mathml, script, style, svg';
+  const tableNumericSkip = 'code, pre, a[href^="http"], .katex, .katex-mathml, script, style, svg, sup[id^="fnref"], a.footnote-ref, a.footnote-backref, sup.sn-marker';
   for (const cell of document.querySelectorAll('.post-content td, .post-content th')) {
     if (cell.closest('.table-header-clone')) continue;
     const cs = getComputedStyle(cell);

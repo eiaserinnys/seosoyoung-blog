@@ -1876,6 +1876,120 @@ GNM_FIXED_TABLE_3 = """
 """
 
 
+CARD2789_TABLE_CONTENT = r"""---
+title: "card2789 table nowrap test"
+date: 2026-01-01
+math: true
+---
+
+| 항목 | 값 | 비고 |
+| --- | --- | --- |
+| 추가 단위 | 1,048.576 μs | 4.44 GFLOPs |
+| 추가 단위 2 | 2.58 MiB | 0.24 FLOPs |
+| 추가 단위 3 | 3~20 nm | 448×448 ROI |
+| 날짜 | 2026-03-21~2026-05-02 | Valve GDC 2026-03 |
+| 하이픈 | 1961-1997 | (shuf 1-100) |
+| 하이픈 2 | Tiers 1-3 | (128-64-16) |
+| 엔대시 | 2027년 7월–9월 | 2024년 3월–2025년 10월 |
+| 엔대시 2 | ~1–2 GB | 약 3.1–5.0배 |
+| 엔대시 3 | May 3–7 | Mar 21 – May 2 |
+| 엔대시 4 | KS1–2 | Platform 1–3 |
+| 곱셈 | 2,456 × 2,058 | 16GB × 8 |
+| 곱셈 2 | 2,200개 스캔 × 50시점 | 1,000개 × 1,000배 |
+| 비율 | $20/월 | $174B/년 |
+| 비율 2 | 1명/참여자 | 약 10크레딧/회 |
+| 슬래시 | 0.00% / 0.00% | 1.00× / 1.00× |
+| 슬래시 2 | 21.25 / 0.799 / 0.222 | 0.117 ~ 0.705 / 0.243 ~ 0.832 |
+| 슬래시 3 | 16~19 GB / 23~26 GB / 31 GB / 56 GB | +669억 / +308억 / +977억 달러 |
+| 슬래시 4 | 4비트 / 6비트 / 8비트 / BF16 | 4K / 8K / 16K |
+| 슬래시 5 | 1990 / 2000 / 2010 | 74.2% / 70.0% / 78.5% |
+| 강조 슬래시 | <strong>48.30%</strong> / <strong>60.20%</strong> | 1턴 / 5턴 |
+| 보호 코드 | `2026-05-29 $20/월 3-5` | [2026-05-29](https://example.com/2026-05-29/a-b?x=1&y=2 "2026-05-29 3-5") |
+| 수식 | $37 \times (50 - 2)$ | $1-2$ |
+"""
+
+
+class Card2789TableNowrapIntegrationTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.hugo = shutil.which("hugo")
+        if not cls.hugo:
+            raise unittest.SkipTest("hugo executable not found")
+        cls.repo = Path(__file__).resolve().parents[1]
+        cls.playwright = sync_playwright().start()
+        cls.browser = cls.playwright.chromium.launch()
+        cls.temp = tempfile.TemporaryDirectory()
+        root = Path(cls.temp.name)
+        page = root / "content" / "digest" / "card2789-table-test.md"
+        page.parent.mkdir(parents=True)
+        page.write_text(CARD2789_TABLE_CONTENT, encoding="utf-8")
+        result = subprocess.run(
+            [cls.hugo, "--source", str(cls.repo), "--contentDir", str(root / "content"),
+             "--destination", str(root / "public"), "--cacheDir", str(root / "cache"),
+             "--disableKinds=home,section,taxonomy,term,RSS,sitemap,404"],
+            capture_output=True, text=True, timeout=120, cwd=str(cls.repo),
+        )
+        if result.returncode != 0:
+            cls.temp.cleanup()
+            cls.browser.close()
+            cls.playwright.stop()
+            raise AssertionError(f"hugo build failed: {result.stdout}\n{result.stderr}")
+        built = (root / "public" / "digest" / "card2789-table-test" / "index.html").read_text(encoding="utf-8")
+        start = built.index('<div class="post-content">') + len('<div class="post-content">')
+        end = built.index('</div>', start)
+        cls.content = built[start:end]
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.browser.close()
+        cls.playwright.stop()
+        cls.temp.cleanup()
+
+    def setUp(self):
+        self.page = self.browser.new_page(viewport={"width": 360, "height": 740})
+
+    def tearDown(self):
+        self.page.close()
+
+    def render_table_page(self):
+        self.page.set_content(f"""<!doctype html><html lang="ko"><head><meta charset="utf-8"><style>
+          body {{ margin: 0; }}
+          .post-content {{ width: 320px; overflow-x: auto; font: 17px/1.6 sans-serif; word-break: keep-all; overflow-wrap: break-word; }}
+          .post-content table {{ table-layout: fixed; width: 240px; border-collapse: collapse; }}
+          .post-content td, .post-content th {{ padding: 0; vertical-align: top; overflow-wrap: normal; word-break: keep-all; }}
+          .nobr {{ white-space: nowrap; }}
+        </style></head><body><article class="post-single"><div class="post-content">{self.content}</div></article></body></html>""")
+
+    def test_hugo_nowrap_units_clears_table_numeric_breaks(self):
+        self.render_table_page()
+        for width in (360, 1280):
+            with self.subTest(width=width):
+                self.page.set_viewport_size({"width": width, "height": 900})
+                self.page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
+                res = self.page.evaluate(A9_JS)
+                self.assertEqual(res["tableNumericBreaks"], [])
+                ov = self.page.evaluate("() => ({sw: document.documentElement.scrollWidth, iw: window.innerWidth})")
+                self.assertEqual(max(0, ov["sw"] - ov["iw"]), 0)
+
+    def test_hugo_nowrap_units_table_preserves_protected_markup(self):
+        content = self.content
+        code = re.search(r'<code\b[^>]*>([\s\S]*?)</code>', content)
+        self.assertIsNotNone(code)
+        self.assertEqual(code.group(1), '2026-05-29 $20/월 3-5')
+        self.assertNotIn('nobr', code.group(1))
+        self.assertIn('<a href="https://example.com/2026-05-29/a-b?x=1&amp;y=2" title="2026-05-29 3-5">', content)
+        self.assertFalse(re.search(r'<[A-Za-z][^>]*<span class="nobr">', content))
+        self.assertIn(r'$37 \times (50 - 2)$', content)
+        self.assertIn('$1-2$', content)
+        self.assertNotIn('<span class="nobr">$37', content)
+        self.assertNotIn('<span class="nobr">1-2', content)
+        self.assertIn('<span class="nobr"><strong>48.30%</strong> / <strong>60.20%</strong></span>', content)
+        self.assertNotIn('&lt;strong&gt;', content)
+        self.assertEqual(content.count('<strong>'), content.count('</strong>'))
+        self.assertNotIn('@@KEEP', content)
+        self.assertFalse(re.search(r'&amp;(?:nbsp|#8288|lt|gt|quot|ldquo|rdquo);', content))
+
+
 def table_numeric_fixture_page(body):
     return f"""<!doctype html><html lang="ko"><head><meta charset="utf-8"><style>
       body {{ margin: 0; }}
@@ -2048,6 +2162,16 @@ class TableNumericBreakTest(unittest.TestCase):
         """
         self.assertEqual(self.render_breaks(inner, width=None), [])
 
+    def test_table_numeric_breaks_ignores_footnote_sup(self):
+        extra_css = ".post-content { font: 17px/1.6 sans-serif; }"
+        cases = [
+            '계를 완성한다<sup id="fnref:1"><a href="#fn:1" class="footnote-ref" role="doc-noteref">1</a></sup>.',
+            '30.6ms<sup id="fnref1:14"><a href="#fn:14" class="footnote-ref" role="doc-noteref">14</a></sup>, 원본 1',
+        ]
+        for cell in cases:
+            with self.subTest(cell=cell[:24]):
+                self.assertEqual(self.cell_breaks(cell, width=400, extra_css=extra_css), [])
+
 
 class TableNumericBreakGateTest(unittest.TestCase):
     def test_only_peek_fails_gnm_195a45f_fixture_and_passes_fixed_fixture(self):
@@ -2086,7 +2210,7 @@ class GnmPredictionCommitRegressionTest(unittest.TestCase):
         cls.hugo = shutil.which("hugo")
         cls.repo = Path(__file__).resolve().parents[1]
 
-    def build_and_peek(self, commit, temp):
+    def build_and_peek(self, commit, temp, legacy_layout=False):
         root = Path(temp)
         shown = subprocess.run(
             ["git", "-C", str(self.repo), "show", f"{commit}:content/digest/gnm-prediction.md"],
@@ -2096,12 +2220,15 @@ class GnmPredictionCommitRegressionTest(unittest.TestCase):
         content = root / "content" / "digest" / "gnm-prediction.md"
         content.parent.mkdir(parents=True)
         content.write_text(shown.stdout, encoding="utf-8")
-        built = subprocess.run(
-            [self.hugo, "--source", str(self.repo), "--contentDir", str(root / "content"),
-             "--destination", str(root / "public"), "--cacheDir", str(root / "cache"),
-             "--disableKinds=home,RSS,sitemap,404"],
-            capture_output=True, text=True, timeout=120, cwd=str(self.repo),
-        )
+        cmd = [self.hugo, "--source", str(self.repo), "--contentDir", str(root / "content"),
+               "--destination", str(root / "public"), "--cacheDir", str(root / "cache"),
+               "--disableKinds=home,RSS,sitemap,404"]
+        if legacy_layout:
+            layout = root / "layouts"
+            shutil.copytree(self.repo / "layouts", layout)
+            (layout / "partials" / "typography" / "nowrap-units.html").write_text("{{- return . -}}", encoding="utf-8")
+            cmd += ["--layoutDir", str(layout)]
+        built = subprocess.run(cmd, capture_output=True, text=True, timeout=120, cwd=str(self.repo))
         self.assertEqual(built.returncode, 0, built.stdout + built.stderr)
         return subprocess.run(
             [sys.executable, str(Path(__file__).with_name("verify_article_ui.py")),
@@ -2119,7 +2246,7 @@ class GnmPredictionCommitRegressionTest(unittest.TestCase):
         if exists.returncode != 0:
             self.skipTest("195a45f gnm-prediction.md unavailable")
         with tempfile.TemporaryDirectory() as temp:
-            old = self.build_and_peek("195a45f", temp)
+            old = self.build_and_peek("195a45f", temp, legacy_layout=True)
         with tempfile.TemporaryDirectory() as temp:
             head = self.build_and_peek("HEAD", temp)
         old_a9 = [line for line in old.stdout.splitlines() if line.startswith("A9 FAIL ")]

@@ -6,7 +6,7 @@
 {{- $text := printf "%s" . -}}
 {{- $protected := `<pre\b[^>]*>[\s\S]*?</pre>|<code\b[^>]*>[\s\S]*?</code>|<script\b[^>]*>[\s\S]*?</script>|<style\b[^>]*>[\s\S]*?</style>|<svg\b[^>]*>[\s\S]*?</svg>|<sup\b[^>]*>[\s\S]*?</sup>|<!--[\s\S]*?-->|\$\$[\s\S]*?\$\$|\$[^$ \t\r\n<](?:[^$\n<&]|<[^A-Za-z/!$\n]|&[^A-Za-z#$\n<]|<[A-Za-z][A-Za-z0-9:-]*[^A-Za-z0-9:/\- \t\r\n<>!$\n]){0,199}[^$ \t\r\n]\$|\$[^$ \t\r\n]\$|\\\([\s\S]*?\\\)|\\\[[\s\S]*?\\\]|</?[A-Za-z][A-Za-z0-9:-]*(?:[ \t\r\n](?:[^<>"']|"[^"]*"|'[^']*')*)?/?>` -}}
 {{- $tokenRE := printf `%s|[^<$\\]+|[\s\S]` $protected -}}
-{{- $unit := `시간|년|월|일|시|분|초|%|원|억|만|조|천|백|배|차|호|기|판|개|명|건|편|회|장|절|쪽|대|종|곳|층|점|위|등|단계|세대|표준편차|이상|미만|이하|초과|남짓|가량|쯤|mm|cm|m|km|mg|g|kg|ms|s|Hz|kHz|MHz|GHz|KB|MB|GB|TB|PB|B|K|M|T|px|pt|em|rem|fps|W|kW|MW|V|mV|A|mA|dB|USD|KRW|EUR|GBP|JPY|bit|bits|tok|tokens|x` -}}
+{{- $unit := `시간|년|월|일|시|분|초|%|원|억|만|조|천|백|배|차|호|기|판|개|명|건|편|회|장|절|쪽|대|종|곳|층|점|위|등|단계|세대|표준편차|이상|미만|이하|초과|남짓|가량|쯤|KiB|MiB|GiB|TiB|ROI|GFLOPs|TFLOPs|FLOPs|TOPS|Kbps|Mbps|Gbps|bps|µs|μs|us|ns|nm|µm|μm|mm|cm|m|km|mg|g|kg|ms|s|Hz|kHz|MHz|GHz|KB|MB|GB|TB|PB|B|K|M|T|px|pt|em|rem|fps|W|kW|MW|V|mV|A|mA|dB|USD|KRW|EUR|GBP|JPY|bit|bits|tok|tokens|x` -}}
 {{- $particle := `에서|에는|에도|으로|부터|까지|처럼|보다|만큼|이나|라도|에|의|은|는|이|가|을|를|과|와|로|도|만|나|다|까|서|요|씩|째|대|간|안|밖|당|쯤|[()\[\]{}.,!?:;…」』”’]|&rdquo;|&rsquo;|&ldquo;|&lsquo;|&quot;|&#[0-9]+;|&#x[0-9A-Fa-f]+;` -}}
 {{- $unitNext := printf `(?:%s)(?:%s)*` $unit $particle -}}
 {{- $bnd := `(?:[ \t\r\n]|&[A-Za-z#0-9]+;|$)` -}}
@@ -26,6 +26,83 @@
 {{- $glueSeq := `((?:(?:[%\)_\.]|[”’」』]|&rdquo;|&rsquo;)\p{L}{1,8}){1,3})` -}}
 {{- $symPat := `([\p{L}]{1,12})([↑↓=]|&gt;)` -}}
 {{- $emojiPat := `([\p{L}]{1,12})([\x{1F000}-\x{1FAFF}\x{2600}-\x{27BF}])` -}}
+{{- if and (strings.Contains $text "<table") (or (strings.Contains $text "<td") (strings.Contains $text "<th")) -}}
+  {{- $cnum := `(?:\d(?:[\d.,]*\d)?|\.\d+)` -}}
+  {{- $catt := `[A-Za-zµμ%가-힣]*` -}}
+  {{- $csign := `[+\-−±~$]?` -}}
+  {{- $cunit := `(?:GiB|MiB|KiB|TiB|GFLOPs|TFLOPs|FLOPs|TOPS|Kbps|Mbps|Gbps|bps|ROI|GB|MB|KB|TB|PB|ms|µs|μs|us|ns|min|시간|년|월|일|시|분|초|%|원|억|만|조|천|백|배|차|호|기|판|개|명|건|편|회|장|절|쪽|대|종|곳|층|점|위|등|단계|세대|표준편차|이상|미만|이하|초과|남짓|가량|쯤|nm|µm|μm|mm|cm|km|mg|g|kg|Hz|kHz|MHz|GHz|px|pt|em|rem|fps|W|kW|MW|V|mV|A|mA|dB|USD|KRW|EUR|GBP|JPY|bit|bits|tokens|tok|x|달러|비트|턴|종|시점|스캔)` -}}
+  {{- $cval := printf `%s%s%s×?\]*` $csign $cnum $catt -}}
+  {{- $craw := printf `%s(?:[ \t\x{00A0}]*[~–—\-][ \t\x{00A0}]*%s)?(?:[ \t\x{00A0}]+%s)?(?:[ \t\x{00A0}]+%s)?` $cval $cval $cunit $cval -}}
+  {{- $cinner := printf `(?:[가-힣]{1,8}[ \t\x{00A0}]+)?%s` $craw -}}
+  {{- $cwrap := printf `(?:<strong>%s</strong>|<em>%s</em>|<b>%s</b>|<i>%s</i>)` $cinner $cinner $cinner $cinner -}}
+  {{- $citem := printf `(?:[가-힣]{1,8}[ \t\x{00A0}]+)?(?:%s|%s|[A-Za-z]+\d+[A-Za-z0-9]*)` $cwrap $craw -}}
+  {{- $cslash := printf `(^|[^0-9A-Za-z._\-])((?:%s)(?:[ \t\x{00A0}]+/[ \t\x{00A0}]+(?:%s))+)` $citem $citem -}}
+  {{- $cnoslash := printf `(^|[^0-9A-Za-z._\-])(%s%s%s/[가-힣]+)` $csign $cnum $catt -}}
+  {{- $cmul := printf `(^|[^0-9A-Za-z._\-])(%s%s%s(?:[ \t\x{00A0}]+[가-힣]{1,8})?[ \t\x{00A0}]*×[ \t\x{00A0}]*[xX]?%s%s%s(?:[ \t\x{00A0}]+%s)?)` $csign $cnum $catt $csign $cnum $catt $cunit -}}
+  {{- $chyphen := printf `(^|[^0-9A-Za-z._\-])(%s(?:-%s)+%s(?:[ \t\x{00A0}]+(?:<strong>%s</strong>|%s))?)` $cnum $cnum $catt $cval $cval -}}
+  {{- $ckdash := `(^|[^0-9A-Za-z._\-])((?:\d{4}년[ \t\x{00A0}]+\d{1,2}월[ \t\x{00A0}]*–[ \t\x{00A0}]*(?:\d{4}년[ \t\x{00A0}]+)?\d{1,2}월))` -}}
+  {{- $cemdash := `(^|[^0-9A-Za-z._\-])((?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*[ \t\x{00A0}]+\d{1,2}[ \t\x{00A0}]*–[ \t\x{00A0}]*(?:(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*[ \t\x{00A0}]+)?\d{1,2})` -}}
+  {{- $cdash := printf `(^|[^0-9A-Za-z._\-])((?:[A-Za-z]{1,4})?%s[ \t\x{00A0}]*–[ \t\x{00A0}]*%s(?:[ \t\x{00A0}]+%s)?)` $cval $cval $cunit -}}
+  {{- $ctilde := printf `(^|[^0-9A-Za-z._\-])(%s[ \t\x{00A0}]*~[ \t\x{00A0}]*%s(?:[ \t\x{00A0}]+%s)?)` $cval $cval $cunit -}}
+  {{- $clabelNum := printf `(^|[^0-9A-Za-z._\-])([A-Za-z가-힣][A-Za-z0-9가-힣._\-]*[0-9])([ \t\x{00A0}]+)(%s)` $craw -}}
+  {{- $tableParts := slice -}}
+  {{- $cellTokens := slice -}}
+  {{- $cellKeep := slice -}}
+  {{- $inCell := false -}}
+  {{- range $tok := findRE $tokenRE $text -}}
+    {{- if not $inCell -}}
+      {{- if findRE `^<t[dh](?:[ \t\r\n][\s\S]*)?>` $tok -}}
+        {{- $inCell = true -}}
+        {{- $cellTokens = slice -}}
+        {{- $cellKeep = slice -}}
+      {{- end -}}
+      {{- $tableParts = $tableParts | append $tok -}}
+    {{- else -}}
+      {{- if findRE `^</t[dh][ \t\r\n]*>` $tok -}}
+        {{- $ct := delimit $cellTokens "" -}}
+        {{- $ct = replaceRE $cslash `${1}<span class="nobr">${2}</span>` $ct -}}
+        {{- $ct = replaceRE $cnoslash `${1}<span class="nobr">${2}</span>` $ct -}}
+        {{- $ct = replaceRE $cmul `${1}<span class="nobr">${2}</span>` $ct -}}
+        {{- $ct = replaceRE $chyphen `${1}<span class="nobr">${2}</span>` $ct -}}
+        {{- $ct = replaceRE $ckdash `${1}<span class="nobr">${2}</span>` $ct -}}
+        {{- $ct = replaceRE $cemdash `${1}<span class="nobr">${2}</span>` $ct -}}
+        {{- $ct = replaceRE $cdash `${1}<span class="nobr">${2}</span>` $ct -}}
+        {{- $ct = replaceRE $clabelNum `${1}${2}&nbsp;${4}` $ct -}}
+        {{- $ct = replaceRE $ctilde `${1}<span class="nobr">${2}</span>` $ct -}}
+        {{- range $ci, $cv := $cellKeep -}}
+          {{- $ct = replace $ct (printf "%c" (add 57344 $ci)) $cv -}}
+        {{- end -}}
+        {{- $tableParts = $tableParts | append $ct -}}
+        {{- $tableParts = $tableParts | append $tok -}}
+        {{- $inCell = false -}}
+      {{- else if or (findRE `^<pre\b` $tok) (findRE `^<code\b` $tok) (findRE `^<script\b` $tok) (findRE `^<style\b` $tok) (findRE `^<svg\b` $tok) (findRE `^<sup\b` $tok) (findRE `^<!--` $tok) -}}
+        {{- $idx := len $cellKeep -}}
+        {{- $cellKeep = $cellKeep | append $tok -}}
+        {{- $cellTokens = $cellTokens | append (printf "%c" (add 57344 $idx)) -}}
+      {{- else if findRE `^</?(?:strong|em|b|i)>$` $tok -}}
+        {{- $cellTokens = $cellTokens | append $tok -}}
+      {{- else if or (findRE `^\$\$` $tok) (findRE `^\$[^$]` $tok) (findRE `^\\[\(\[]` $tok) -}}
+        {{- $idx := len $cellKeep -}}
+        {{- $cellKeep = $cellKeep | append $tok -}}
+        {{- $cellTokens = $cellTokens | append (printf "%c" (add 57344 $idx)) -}}
+      {{- else if findRE `^<` $tok -}}
+        {{- $idx := len $cellKeep -}}
+        {{- $cellKeep = $cellKeep | append $tok -}}
+        {{- $cellTokens = $cellTokens | append (printf "%c" (add 57344 $idx)) -}}
+      {{- else -}}
+        {{- $cellTokens = $cellTokens | append $tok -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+  {{- if $inCell -}}
+    {{- $ct := delimit $cellTokens "" -}}
+    {{- range $ci, $cv := $cellKeep -}}
+      {{- $ct = replace $ct (printf "%c" (add 57344 $ci)) $cv -}}
+    {{- end -}}
+    {{- $tableParts = $tableParts | append $ct -}}
+  {{- end -}}
+  {{- $text = delimit $tableParts "" -}}
+{{- end -}}
 {{- $out := slice -}}
 {{- $keep := slice -}}
 {{- range $tok := findRE $tokenRE $text -}}
