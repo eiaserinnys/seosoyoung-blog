@@ -1842,5 +1842,294 @@ math: true
         self.assertEqual(res["bodyWordBreaks"], [])
 
 
+GNM_195A45F_TABLE_1 = """
+<table class="t1"><thead><tr><th>모델</th><th>백본과 입력</th><th>형식과 용량</th><th>출력</th></tr></thead><tbody>
+<tr><td><strong>GLR Large</strong></td><td>ViT-L(TIPSv2), 448×448 ROI</td><td>TFLite fp32, 1.59 GB</td><td>729개 2D 좌표와 분산</td></tr>
+<tr><td><strong>GLR Edge</strong></td><td>ViT Edge XXS, 448×448 ROI</td><td>TFLite fp32, 33 MB</td><td>729개 2D 좌표와 분산</td></tr>
+<tr><td><strong>GMR Head</strong></td><td>ViT-L + 교차 어텐션, 252×252 ROI</td><td>TFLite fp32, 1.87 GB</td><td>정체성 253, 표정 383, 회전과 이동</td></tr>
+<tr><td><strong>OpenXR Mapper</strong></td><td>경량 MLP, 383차원 표정 벡터</td><td>TFLite fp32, 2.58 MiB</td><td>68개 OpenXR 블렌드셰이프</td></tr>
+</tbody></table>
+"""
+GNM_195A45F_TABLE_3 = """
+<table class="t3"><thead><tr><th>모델</th><th>성별(여/남)</th><th>인종×성별</th><th>연령×성별</th><th>피부톤</th></tr></thead><tbody>
+<tr><td><strong>GLR Edge</strong></td><td>평균 2.36 / 2.40 px</td><td>평균 2.16–2.78 px</td><td>평균 2.26–2.66 px</td><td>평균 2.25–2.87 px</td></tr>
+<tr><td><strong>GLR Large</strong></td><td>평균 1.79 / 1.81 px</td><td>평균 1.64–2.05 px</td><td>평균 1.73–2.08 px</td><td>평균 1.74–2.19 px</td></tr>
+<tr><td><strong>GMR Head</strong></td><td>평균 6.72 / 6.81 px</td><td>중앙 5.91–7.03 px</td><td>중앙 6.32–7.61 px</td><td>중앙 6.07–7.24 px</td></tr>
+<tr><td><strong>OpenXR Mapper</strong></td><td>평균 1.38 / 1.47 mm</td><td>중앙 0.96–1.35 mm</td><td>중앙 1.06–1.31 mm</td><td>중앙 1.00–1.34 mm</td></tr>
+</tbody></table>
+"""
+GNM_FIXED_TABLE_1 = """
+<table class="t1"><thead><tr><th>모델</th><th>백본과 입력</th><th>용량</th><th>출력</th></tr></thead><tbody>
+<tr><td><strong>GLR Large</strong></td><td>ViT-L(TIPSv2), 448×448&nbsp;ROI</td><td>1.59&nbsp;GB</td><td>729개 2D 좌표와 분산</td></tr>
+<tr><td><strong>GLR Edge</strong></td><td>ViT Edge XXS, 448×448&nbsp;ROI</td><td>33&nbsp;MB</td><td>729개 2D 좌표와 분산</td></tr>
+<tr><td><strong>GMR Head</strong></td><td>ViT-L + 교차 어텐션, 252×252&nbsp;ROI</td><td>1.87&nbsp;GB</td><td>정체성 253, 표정 383, 회전과 이동</td></tr>
+<tr><td><strong>OpenXR Mapper</strong></td><td>경량 MLP, 383차원 표정 벡터</td><td>2.58&nbsp;MiB</td><td>68개 OpenXR 블렌드셰이프</td></tr>
+</tbody></table>
+"""
+GNM_FIXED_TABLE_3 = """
+<table class="t3"><thead><tr><th>모델</th><th>성별(여/남)</th><th>인종×성별</th><th>연령×성별</th><th>피부톤</th></tr></thead><tbody>
+<tr><td><strong>GLR Edge</strong></td><td>2.36 / 2.40</td><td>2.16–2.78</td><td>2.26–2.66</td><td>2.25–2.87</td></tr>
+<tr><td><strong>GLR Large</strong></td><td>1.79 / 1.81</td><td>1.64–2.05</td><td>1.73–2.08</td><td>1.74–2.19</td></tr>
+<tr><td><strong>GMR Head</strong></td><td>6.72 / 6.81</td><td>5.91–7.03</td><td>6.32–7.61</td><td>6.07–7.24</td></tr>
+<tr><td><strong>OpenXR Mapper</strong></td><td>1.38 / 1.47</td><td>0.96–1.35</td><td>1.06–1.31</td><td>1.00–1.34</td></tr>
+</tbody></table>
+"""
+
+
+def table_numeric_fixture_page(body):
+    return f"""<!doctype html><html lang="ko"><head><meta charset="utf-8"><style>
+      body {{ margin: 0; }}
+      .post-content {{ width: 600px; font: 16px/24px sans-serif; word-break: keep-all; overflow-wrap: break-word; }}
+      table {{ table-layout: fixed; border-collapse: collapse; width: max-content; }}
+      td, th {{ padding: 0; vertical-align: top; }}
+      .t1 td, .t1 th {{ width: 110px; }}
+      .t3 td, .t3 th {{ width: 110px; }}
+    </style></head><body><article class="post-single"><div class="post-content">{body}</div></article></body></html>"""
+
+
+def run_only_peek_html(html):
+    with tempfile.TemporaryDirectory() as temp:
+        root = Path(temp)
+        page = root / "build" / "digest" / "example" / "index.html"
+        page.parent.mkdir(parents=True)
+        page.write_text(html, encoding="utf-8")
+        return subprocess.run(
+            [sys.executable, str(Path(__file__).with_name("verify_article_ui.py")),
+             str(root / "build"), str(root / "out"), "--path", "/digest/example/", "--only-peek"],
+            capture_output=True, text=True, timeout=180,
+        )
+
+
+class TableNumericBreakTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.playwright = sync_playwright().start()
+        cls.browser = cls.playwright.chromium.launch()
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.browser.close()
+        cls.playwright.stop()
+
+    def setUp(self):
+        self.page = self.browser.new_page(viewport={"width": 800, "height": 900})
+
+    def tearDown(self):
+        self.page.close()
+
+    def render_breaks(self, inner_html, width=140, extra_css=""):
+        table_css = (f"table {{ table-layout: fixed; width: {width}px; border-collapse: collapse; }}"
+                     if width is not None else "table { border-collapse: collapse; }")
+        self.page.set_content(f"""<!doctype html><html lang="ko"><head><meta charset="utf-8"><style>
+          body {{ margin: 0; }}
+          .post-content {{ font: 14px/22px monospace; word-break: keep-all; }}
+          {table_css}
+          td, th {{ padding: 0; vertical-align: top; }}
+          span.b {{ display: inline-block; width: 100%; }}
+          .nobr {{ white-space: nowrap; }}
+          {extra_css}
+        </style></head><body><div class="post-content">{inner_html}</div></body></html>""")
+        res = self.page.evaluate(A9_JS)
+        self.assertIn("tableNumericBreaks", res)
+        return res["tableNumericBreaks"]
+
+    def cell_breaks(self, cell_html, width=140, extra_css=""):
+        return self.render_breaks(
+            f"<table><tbody><tr><td>{cell_html}</td></tr></tbody></table>", width, extra_css)
+
+    def parts_breaks(self, *parts):
+        cell = "".join(f'<span class="b">{part}</span>' for part in parts)
+        return self.cell_breaks(cell)
+
+    def cut_breaks(self, text, width):
+        extra = ".post-content{font:16px/24px monospace;word-break:normal} td{word-break:break-all;overflow-wrap:normal}"
+        return self.cell_breaks(text, width, extra)
+
+    def test_reports_numeric_separator_and_isolated_unit_line_breaks(self):
+        cases = {
+            "slash-after": (("평균 2.36 /", "2.40 px"), "평균 2.36 /|2.40 px"),
+            "slash-unit": (("평균 100 px /", "200 px"), "평균 100 px /|200 px"),
+            "slash-before": (("평균 2.36", "/ 2.40 px"), "평균 2.36|/ 2.40 px"),
+            "endash-after": (("평균 2.26–", "2.66 px"), "평균 2.26–|2.66 px"),
+            "endash-before": (("평균 2.26", "–2.66 px"), "평균 2.26|–2.66 px"),
+            "times-after": (("448×", "448"), "448×|448"),
+            "times-before": (("448", "×448"), "448|×448"),
+            "hyphen-range-after": (("2.16-", "2.78 px"), "2.16-|2.78 px"),
+            "hyphen-range-before": (("2.16", "-2.78 px"), "2.16|-2.78 px"),
+            "unit-px": (("평균 2.16–2.78", "px"), "평균 2.16–2.78|px"),
+            "unit-mm": (("평균 1.38 / 1.47", "mm"), "평균 1.38 / 1.47|mm"),
+            "unit-ms": (("12", "ms"), "12|ms"),
+            "unit-GB": (("1.59", "GB"), "1.59|GB"),
+            "unit-MB": (("500", "MB"), "500|MB"),
+            "unit-MiB": (("2.58", "MiB"), "2.58|MiB"),
+            "unit-ROI": (("448×448", "ROI"), "448×448|ROI"),
+        }
+        for label, (parts, expected) in cases.items():
+            with self.subTest(label):
+                hits = self.parts_breaks(*parts)
+                self.assertTrue(hits, label)
+                self.assertTrue(any(expected in hit for hit in hits), (label, expected, hits))
+
+    def test_reports_numeric_half_cuts(self):
+        cases = {
+            "2.36-width30": ("2.36", 30, "2.3|6"),
+            "2.36-width20": ("2.36", 20, "2.|36"),
+            "1,000-width30": ("1,000", 30, "1,0|00"),
+            "1,000-width20": ("1,000", 20, "1,|000"),
+        }
+        for label, (text, width, expected) in cases.items():
+            with self.subTest(label):
+                hits = self.cut_breaks(text, width)
+                self.assertTrue(hits, label)
+                self.assertTrue(any(expected in hit for hit in hits), (label, expected, hits))
+
+    def test_a9_checks_fails_on_table_numeric_breaks(self):
+        hits = self.parts_breaks("평균 2.36 /", "2.40 px")
+        self.assertTrue(hits)
+        configs = {
+            name: {"a9": {"codes": [], "tableNumericBreaks": hits, "bodyWordBreaks": []}}
+            for name in A9_TABLE_WORD_CONFIGS
+        }
+        failures = [entry for entry in a9_checks("/p/", configs) if not entry["ok"]]
+        self.assertEqual(len(failures), len(A9_TABLE_WORD_CONFIGS))
+        for entry in failures:
+            self.assertIn("표 칸 수치와 단위 줄바꿈", entry["detail"])
+            self.assertIn(hits[0], entry["detail"])
+
+    def test_false_positive_boundaries_pass(self):
+        cases = {
+            "parallel": ("설계 /", "구현"),
+            "slash-parallel": ("읽기/", "쓰기"),
+            "dash-parallel": ("항목 –", "설명"),
+            "english-hyphen": ("real-", "time"),
+            "non-numeric-unit": ("모델 입력", "ROI 추출"),
+            "non-numeric-unit-short": ("단위", "px"),
+            "unit-prefix-msg": ("3", "msg"),
+            "unit-prefix-model": ("2", "model"),
+            "unit-prefix-roi": ("2.5", "ROI분석"),
+            "model-hyphen": ("Qwen3.5-", "4B"),
+            "model-slash": ("Qwen3-30B /", "Mixtral"),
+            "hash-slash": ("6c8b7a1 /", "9304cc5"),
+            "product-slash": ("Forza 6 /", "RE Requiem"),
+            "quantized-slash": ("Qwen3 0.6B /", "Llama 3 1B"),
+            "period-word": ("(Next Fest)2", "기간에 데모 화제,"),
+            "slash-korean-prose": ("1.0초에 교차 /", "다음"),
+            "long-prose-slash": ("IT 지원 등 채용 확대 10곳 /", "전체의 3분의 2"),
+            "long-formula-times": ("기술 인력 500명 ×", "총보상 17만"),
+            "long-label-slash": ("+29.5% 전년 동기 /", "+57.5% 2024 대비"),
+            "formula-start-times": ("성공률 33%", "× 매출 기여 0.5%"),
+            "spaced-en-dash-date": ("Baseline (Mar 21 –", "May 2)"),
+        }
+        for label, parts in cases.items():
+            with self.subTest(label):
+                self.assertEqual(self.parts_breaks(*parts), [], label)
+        for cell in ("1.59<br>GB", "2.36 /<br>2.40", "평균 2.16–2.78<br>px"):
+            with self.subTest("br", cell=cell):
+                self.assertEqual(self.cell_breaks(cell), [], cell)
+        self.assertEqual(self.cell_breaks("1차 2024 2차 2025", width=80), [])
+
+    def test_skips_excluded_elements_hidden_cells_and_fixed_cells(self):
+        inner = """
+          <table><tbody>
+            <tr><td><code><span class="b">2.36 /</span><span class="b">2.40 px</span></code></td></tr>
+            <tr><td><a href="https://example.com/x"><span class="b">2.36 /</span><span class="b">2.40 px</span></a></td></tr>
+            <tr><td><span class="katex"><span class="b">2.36 /</span><span class="b">2.40 px</span></span></td></tr>
+            <tr><td style="display:none"><span class="b">2.36 /</span><span class="b">2.40 px</span></td></tr>
+          </tbody></table>
+          <div class="table-header-clone"><table><tbody>
+            <tr><td><span class="b">2.36 /</span><span class="b">2.40 px</span></td></tr>
+          </tbody></table></div>
+          <table><tbody><tr>
+            <td style="width:110px">448×448&nbsp;ROI</td>
+            <td style="width:80px">1.59&nbsp;GB</td>
+            <td style="width:90px"><span class="nobr">2.36 / 2.40 px</span></td>
+            <td style="width:90px"><span class="nobr">2.16–2.78 mm</span></td>
+          </tr></tbody></table>
+        """
+        self.assertEqual(self.render_breaks(inner, width=None), [])
+
+
+class TableNumericBreakGateTest(unittest.TestCase):
+    def test_only_peek_fails_gnm_195a45f_fixture_and_passes_fixed_fixture(self):
+        bad = run_only_peek_html(table_numeric_fixture_page(GNM_195A45F_TABLE_1 + GNM_195A45F_TABLE_3))
+        self.assertEqual(bad.returncode, 1, bad.stdout + bad.stderr)
+        self.assertIn("표 칸 수치와 단위 줄바꿈", bad.stdout)
+        good = run_only_peek_html(table_numeric_fixture_page(GNM_FIXED_TABLE_1 + GNM_FIXED_TABLE_3))
+        self.assertEqual(good.returncode, 0, good.stdout + good.stderr)
+
+    def test_rest_rejects_configs_missing_table_numeric_breaks(self):
+        configs = {
+            name: {"a9": {"codes": [], "bodyWordBreaks": []}}
+            for name in A9_TABLE_WORD_CONFIGS
+        }
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            page = root / "build" / "digest" / "example" / "index.html"
+            page.parent.mkdir(parents=True)
+            page.write_text("", encoding="utf-8")
+            saved = root / "out" / "example" / "configs.json"
+            saved.parent.mkdir(parents=True)
+            saved.write_text(json.dumps(configs), encoding="utf-8")
+            result = subprocess.run(
+                [sys.executable, str(Path(__file__).with_name("verify_article_ui.py")),
+                 str(root / "build"), str(root / "out"), "--path", "/digest/example/", "--stage", "rest"],
+                capture_output=True, text=True, timeout=30,
+            )
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("--stage configs", result.stderr)
+        self.assertNotIn("KeyError", result.stderr)
+
+
+class GnmPredictionCommitRegressionTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.hugo = shutil.which("hugo")
+        cls.repo = Path(__file__).resolve().parents[1]
+
+    def build_and_peek(self, commit, temp):
+        root = Path(temp)
+        shown = subprocess.run(
+            ["git", "-C", str(self.repo), "show", f"{commit}:content/digest/gnm-prediction.md"],
+            capture_output=True, text=True, timeout=30,
+        )
+        self.assertEqual(shown.returncode, 0, shown.stderr)
+        content = root / "content" / "digest" / "gnm-prediction.md"
+        content.parent.mkdir(parents=True)
+        content.write_text(shown.stdout, encoding="utf-8")
+        built = subprocess.run(
+            [self.hugo, "--source", str(self.repo), "--contentDir", str(root / "content"),
+             "--destination", str(root / "public"), "--cacheDir", str(root / "cache"),
+             "--disableKinds=home,RSS,sitemap,404"],
+            capture_output=True, text=True, timeout=120, cwd=str(self.repo),
+        )
+        self.assertEqual(built.returncode, 0, built.stdout + built.stderr)
+        return subprocess.run(
+            [sys.executable, str(Path(__file__).with_name("verify_article_ui.py")),
+             str(root / "public"), str(root / "out"), "--path", "/digest/gnm-prediction/", "--only-peek"],
+            capture_output=True, text=True, timeout=180,
+        )
+
+    def test_195a45f_gnm_fails_and_head_passes(self):
+        if not self.hugo:
+            self.skipTest("hugo executable not found")
+        exists = subprocess.run(
+            ["git", "-C", str(self.repo), "cat-file", "-e", "195a45f:content/digest/gnm-prediction.md"],
+            capture_output=True,
+        )
+        if exists.returncode != 0:
+            self.skipTest("195a45f gnm-prediction.md unavailable")
+        with tempfile.TemporaryDirectory() as temp:
+            old = self.build_and_peek("195a45f", temp)
+        with tempfile.TemporaryDirectory() as temp:
+            head = self.build_and_peek("HEAD", temp)
+        old_a9 = [line for line in old.stdout.splitlines() if line.startswith("A9 FAIL ")]
+        head_a9 = [line for line in head.stdout.splitlines() if line.startswith("A9 FAIL ")]
+        self.assertTrue(
+            any("표 칸 수치와 단위 줄바꿈" in line for line in old_a9),
+            old.stdout + old.stderr,
+        )
+        self.assertEqual(head_a9, [], head.stdout + head.stderr)
+
+
 if __name__ == '__main__':
     unittest.main()

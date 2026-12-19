@@ -353,6 +353,42 @@ A9_JS = r"""
       }
     }
   });
+  const commonUnitCore = '시간|년|월|일|시|분|초|%|원|억|만|조|천|백|배|차|호|기|판|개|명|건|편|회|장|절|쪽|대|종|곳|층|점|위|등|단계|세대|표준편차|이상|미만|이하|초과|남짓|가량|쯤|mm|cm|m|km|mg|g|kg|ms|s|Hz|kHz|MHz|GHz|KB|MB|GB|TB|PB|B|K|M|T|px|pt|em|rem|fps|W|kW|MW|V|mV|A|mA|dB|USD|KRW|EUR|GBP|JPY|bit|bits|tok|tokens|x';
+  const unitSuffix = '에서|에는|에도|으로|부터|까지|처럼|보다|만큼|이나|라도|에|의|은|는|이|가|을|를|과|와|로|도|만|나|다|까|서|요|씩|째|대|간|안|밖|당|쯤|[()\\[\\]{}.,!?:;…」』”’]';
+  const tableUnitCore = commonUnitCore + '|KiB|MiB|GiB|TiB|ROI|ns|µs|μs|us|nm|µm|μm|bps|Kbps|Mbps|Gbps|FLOPs|GFLOPs|TFLOPs|TOPS';
+  const tableUnitToken = new RegExp('^(?:' + tableUnitCore + ')(?:' + unitSuffix + ')*$');
+  const tableNumericPattern = /^[±+\-−~$]*(?:\d(?:[\d.,]*\d)?|\.\d+)%?(?:(?:[~–\-×→])(?:\d(?:[\d.,]*\d)?|\.\d+)%?)*(?:[A-Za-zµμ]+|[가-힣]+)?×?$/;
+  const tableNumericBody = /^(?:\d(?:[\d.,]*\d)?|\.\d+)%?(?:(?:[~–\-×→])(?:\d(?:[\d.,]*\d)?|\.\d+)%?)*([A-Za-zµμ]+|[가-힣]+)?$/;
+  const tableTrimToken = (raw) => raw.replace(/^[(\[{「『“‘]+/, '').replace(/[)\]},.;:!?…」』”’]+$/, '');
+  const tableNumericToken = (raw) => {
+    const matchToken = (value) => {
+      const token = tableTrimToken(value);
+      if (!token || !tableNumericPattern.test(token)) return false;
+      const base = token.endsWith('×') ? token.slice(0, -1) : token;
+      const body = base.replace(/^[±+\-−~$]*/, '');
+      const match = body.match(tableNumericBody);
+      if (!match) return false;
+      const suffix = match[1] || '';
+      return !suffix || /^[가-힣]+$/.test(suffix) || tableUnitToken.test(suffix)
+        || (suffix === 'p' && body.includes('%'));
+    };
+    if (matchToken(raw)) return true;
+    const paren = raw.match(/[(\[{「『“‘]([^(\[{「『“‘]*)$/);
+    return Boolean(paren) && matchToken(paren[1]);
+  };
+  const tableLineNumericBefore = (line, allowWord) => {
+    const words = line.slice(0, -1).trimEnd().split(/\s+/);
+    if (!words[0]) return false;
+    if (tableNumericToken(words[words.length - 1])) return true;
+    if (words.length < 2) return false;
+    const last = tableTrimToken(words[words.length - 1]);
+    return tableNumericToken(words[words.length - 2])
+      && (tableUnitToken.test(last) || (allowWord && /^[가-힣]+$/.test(last)));
+  };
+  const tableLineStartsLatin = (line) => {
+    const first = tableTrimToken((line.trim().split(/\s+/)[0]) || '');
+    return /^[A-Za-z]/.test(first) && !tableUnitToken.test(first);
+  };
   const tableWordBreaks = [];
   for (const cell of document.querySelectorAll('.post-content td, .post-content th')) {
     if (cell.closest('.table-header-clone')) continue;
@@ -382,6 +418,145 @@ A9_JS = r"""
       const before = chars.slice(Math.max(0, k - 8), k).map((x) => x.c).join('');
       const after = chars.slice(k, k + 6).map((x) => x.c).join('');
       tableWordBreaks.push(before + '|' + after);
+    }
+  }
+  const tableNumericBreaks = [];
+  const tableNumericSkip = 'code, pre, a[href^="http"], .katex, .katex-mathml, script, style, svg';
+  for (const cell of document.querySelectorAll('.post-content td, .post-content th')) {
+    if (cell.closest('.table-header-clone')) continue;
+    const cs = getComputedStyle(cell);
+    if (cs.display === 'none' || cs.visibility === 'hidden' || cs.visibility === 'collapse') continue;
+    const cr = cell.getBoundingClientRect();
+    if (cr.width === 0 || cr.height === 0) continue;
+    const segments = [];
+    let seg = [];
+    const cut = () => {
+      if (seg.length) {
+        segments.push(seg);
+        seg = [];
+      }
+    };
+    const addText = (node) => {
+      const parent = node.parentElement;
+      if (!parent || parent.closest(tableNumericSkip)) return;
+      for (let k = 0; k < node.data.length; k++) {
+        const ch = node.data[k];
+        if (ch === '\u2060') continue;
+        const range = document.createRange();
+        range.setStart(node, k);
+        range.setEnd(node, k + 1);
+        const rects = range.getClientRects();
+        if (!rects.length) continue;
+        seg.push({c: ch, top: rects[0].top});
+      }
+    };
+    const walk = (node) => {
+      if (node.nodeType === Node.TEXT_NODE) {
+        addText(node);
+        return;
+      }
+      if (node.nodeType !== Node.ELEMENT_NODE) return;
+      const el = node;
+      if (el !== cell) {
+        if (el.tagName === 'BR' || el.matches(tableNumericSkip)) {
+          cut();
+          return;
+        }
+        const st = getComputedStyle(el);
+        if (st.display === 'none') return;
+        if (st.visibility === 'hidden' || st.visibility === 'collapse') {
+          cut();
+          return;
+        }
+        const block = st.display !== 'contents' && !st.display.startsWith('inline');
+        if (block) cut();
+        for (const child of el.childNodes) walk(child);
+        if (block) cut();
+        return;
+      }
+      for (const child of el.childNodes) walk(child);
+    };
+    walk(cell);
+    cut();
+    for (const chars of segments) {
+      for (let k = 1; k < chars.length; k++) {
+        const prev = chars[k - 1], next = chars[k];
+        if (next.top - prev.top <= 4) continue;
+        if (/\s/.test(prev.c) || /\s/.test(next.c)) continue;
+        let hit = false;
+        if (/\d/.test(prev.c) && /[0-9.,%]/.test(next.c)) hit = true;
+        else if (/[.,]/.test(prev.c) && k >= 2 && /\d/.test(chars[k - 2].c) && /\d/.test(next.c)) hit = true;
+        else if (/\d/.test(prev.c) && next.c === '×') hit = true;
+        else if (prev.c === '×' && /\d/.test(next.c)) hit = true;
+        if (hit) {
+          const ctx = chars.slice(Math.max(0, k - 8), k).map((x) => x.c).join('') + '|' + chars.slice(k, k + 6).map((x) => x.c).join('');
+          tableNumericBreaks.push(ctx);
+        }
+      }
+      const lines = [];
+      for (const item of chars) {
+        const line = lines.find((l) => Math.abs(item.top - l.top) <= 4);
+        if (line) line.text += item.c;
+        else lines.push({top: item.top, text: item.c});
+      }
+      const nonEmpty = lines
+        .map((l) => ({top: l.top, text: l.text.replace(/\u00a0/g, ' ').trim()}))
+        .filter((l) => l.text.length > 0);
+      for (let i = 0; i + 1 < nonEmpty.length; i++) {
+        const a = nonEmpty[i].text, b = nonEmpty[i + 1].text;
+        let hit = false;
+        if (a.endsWith('/')) {
+          const first = (b.trim().split(/\s+/)[0]) || '';
+          if (/\s\/$/.test(a)) {
+            if (tableLineNumericBefore(a)
+              && (tableNumericToken(first) || tableUnitToken.test(first))) hit = true;
+          } else if (tableLineNumericBefore(a) && !tableLineStartsLatin(b)) {
+            hit = true;
+          }
+        } else if (a.endsWith('×')) {
+          const first = (b.trim().split(/\s+/)[0]) || '';
+          if (/\s×$/.test(a)) {
+            if (tableLineNumericBefore(a, true)
+              && (tableNumericToken(first) || /^x\d/i.test(first))) hit = true;
+          } else if (tableLineNumericBefore(a, true) || tableNumericToken(first)) {
+            hit = true;
+          }
+        } else if (a.endsWith('–')) {
+          const first = (b.trim().split(/\s+/)[0]) || '';
+          if (/\s–$/.test(a)) {
+            if (tableLineNumericBefore(a, true) && tableNumericToken(first)) hit = true;
+          } else if (tableLineNumericBefore(a, true) || tableNumericToken(first)) {
+            hit = true;
+          }
+        }
+        if (!hit && a.endsWith('-')) {
+          const words = a.slice(0, -1).trimEnd().split(/\s+/);
+          const first = (b.trim().split(/\s+/)[0]) || '';
+          if (tableNumericToken(words[words.length - 1]) && tableNumericToken(first)) hit = true;
+        }
+        if (!hit && /\d%?$/.test(a)) {
+          const words = a.split(/\s+/);
+          if (tableNumericToken(words[words.length - 1])) {
+            if (b.startsWith('/')) {
+              if (!tableLineStartsLatin(b.slice(1))) hit = true;
+            } else if (b.startsWith('–')) {
+              if (/\d/.test(b)) hit = true;
+            } else if (b.startsWith('×')) {
+              if (/^×\s*(?:\d|x\d)/i.test(b)) hit = true;
+            } else if (/^-\d/.test(b)) {
+              hit = true;
+            }
+          }
+        }
+        if (hit) {
+          tableNumericBreaks.push(a + '|' + b);
+          continue;
+        }
+        if (/\d$/.test(a)) {
+          const word = b.split(/\s+/)[0];
+          if (tableUnitToken.test(word) && !word.startsWith('기간')) tableNumericBreaks.push(a + '|' + b);
+        }
+      }
     }
   }
   const bodyWordBreaks = [];
@@ -418,7 +593,7 @@ A9_JS = r"""
   const bodyOpenNext = /^[(\[{「『“‘—–→←↔·~+]/;
   const bodyPunctEnd = /[.!?:;,—–…]$/;
   const bodyUnitEnd = /\d+(?:시간|년|월|일|시|분|초|억|만|조|천|백)$/;
-  const bodyUnitNext = /^(?:(?:시간|년|월|일|시|분|초|%|원|억|만|조|천|백|배|차|호|기|판|개|명|건|편|회|장|절|쪽|대|종|곳|층|점|위|등|단계|세대|표준편차|이상|미만|이하|초과|남짓|가량|쯤|mm|cm|m|km|mg|g|kg|ms|s|Hz|kHz|MHz|GHz|KB|MB|GB|TB|PB|B|K|M|T|px|pt|em|rem|fps|W|kW|MW|V|mV|A|mA|dB|USD|KRW|EUR|GBP|JPY|bit|bits|tok|tokens|x)(?:에서|에는|에도|으로|부터|까지|처럼|보다|만큼|이나|라도|에|의|은|는|이|가|을|를|과|와|로|도|만|나|다|까|서|요|씩|째|대|간|안|밖|당|쯤|[()\[\]{}.,!?:;…」』”’])*)$/;
+  const bodyUnitNext = new RegExp('^(?:(?:' + commonUnitCore + ')(?:' + unitSuffix + ')*)$');
   const bodyEnglishWord = /^[(\[{「『“‘]?[A-Za-z][A-Za-z&.-]{0,5}$/;
   const bodyModifier = /^(?:약|총|제|단|매|만)$/;
   const bodyRoman = /^(?:I{2,3}|IV|VI{1,3}|IX|XI{1,3}|XIV|XV)(?=$|[),.;:!?」』”’가-힣])/;
@@ -535,7 +710,7 @@ A9_JS = r"""
     for (const child of root.childNodes) visitBody(child);
     resetStream();
   }
-  return {codes: codes, loneCharCells: loneCharCells, durationBreaks: durationBreaks, bracketBreaks: bracketBreaks, dateBreaks: dateBreaks, hashBreaks: hashBreaks, pres: pres, headingBreaks: headingBreaks, productBreaks: productBreaks, tildeResidues: tildeResidues, affixBreaks: affixBreaks, tableWordBreaks: tableWordBreaks, bodyWordBreaks: bodyWordBreaks};
+  return {codes: codes, loneCharCells: loneCharCells, durationBreaks: durationBreaks, bracketBreaks: bracketBreaks, dateBreaks: dateBreaks, hashBreaks: hashBreaks, pres: pres, headingBreaks: headingBreaks, productBreaks: productBreaks, tildeResidues: tildeResidues, affixBreaks: affixBreaks, tableWordBreaks: tableWordBreaks, tableNumericBreaks: tableNumericBreaks, bodyWordBreaks: bodyWordBreaks};
 }
 """
 
@@ -1444,6 +1619,12 @@ def a9_checks(path, configs):
             entries.append({
                 "ok": False,
                 "detail": f"{path} {name}: 본문 낱말과 단위 묶음 줄 중간 줄바꿈 {len(body_breaks)}건 {body_breaks[:5]}",
+            })
+        table_num_breaks = (((configs.get(name) or {}).get("a9") or {}).get("tableNumericBreaks") or [])
+        if table_num_breaks:
+            entries.append({
+                "ok": False,
+                "detail": f"{path} {name}: 표 칸 수치와 단위 줄바꿈 {len(table_num_breaks)}건 {table_num_breaks[:5]}",
             })
     for name in A9_PRE_WIDE_CONFIGS:
         pres = (((configs.get(name) or {}).get("a9") or {}).get("pres") or [])

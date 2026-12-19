@@ -3133,7 +3133,9 @@ def main():
             saved_file = configs_file(args.out_dir, path)
             configs = json.loads(saved_file.read_text(encoding="utf-8"))
             if (any(name not in configs for name in A9_TABLE_WORD_CONFIGS)
-                    or any(not isinstance(config.get("a9"), dict) or "bodyWordBreaks" not in config["a9"]
+                    or any(not isinstance(config.get("a9"), dict)
+                           or "bodyWordBreaks" not in config["a9"]
+                           or "tableNumericBreaks" not in config["a9"]
                            for config in configs.values())):
                 sys.exit(f"{saved_file}: 이전 형식의 A9 본문 줄바꿈 측정값이다. --stage configs를 다시 실행한다.")
             if any(not {"inline", "textLength", "rectCount"}.issubset(code)
