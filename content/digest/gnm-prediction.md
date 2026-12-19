@@ -18,7 +18,7 @@ images:
 
 ## 3줄 요약
 
-1. 구글 디지털 휴먼 팀이 2026년 12월 17일 **GNM Prediction** v4.0을 Apache 2.0 라이선스의 오픈소스로 공개했다. 파라메트릭 3D 머리 모델 GNM Head용 인식 스택의 첫 배포판이다.
+1. 구글 디지털 휴먼 팀이 2026년 12월 17일 **GNM Prediction** v4.0을 Apache 2.0 라이선스의 오픈소스로 공개했다.
 2. 일반 사진이나 단안 영상을 넣으면 네 단계 모듈이 로컬에서 차례로 작동한다. 729개 2D 랜드마크 예측(GLR), 단일 패스 3D 메시 추정(GMR), JAX 기반 다단계 최적화(Fitter), 68개 표준 OpenXR 블렌드셰이프 변환(OpenXR Mapper) 순이다.
 3. 학습에는 동의받은 스튜디오 촬영 데이터와 합성 데이터만 썼다. 모든 LiteRT(TFLite) 체크포인트는 Hugging Face와 Kaggle에, 대화형 Colab 데모는 GitHub에 공개돼 있어 상업용 XR 아바타와 게임, VFX 파이프라인에 바로 연결할 수 있다.
 
@@ -52,7 +52,7 @@ images:
   <text x="162" y="174" font-family="var(--sans)" font-size="13" font-weight="700" fill="var(--ink)">2. GMR (3D 초기 추정)</text>
   <text x="162" y="196" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">252x252 ROI 입력</text>
   <text x="162" y="216" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">정체성 253, 표정 383</text>
-  <text x="162" y="236" font-family="var(--mono)" font-size="13" fill="var(--ink-2)">ViT-L (단일 패스)</text>
+  <text x="162" y="236" font-family="var(--mono)" font-size="13" fill="var(--ink-2)">ViT-L <tspan font-family="var(--sans)">(단일 패스)</tspan></text>
   <path d="M 348 72 L 360 72 L 360 124 L 371 124" fill="none" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arr-acc-d)"/>
   <path d="M 348 200 L 360 200 L 360 148 L 371 148" fill="none" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arr-acc-d)"/>
   <rect x="374" y="64" width="152" height="144" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
@@ -88,7 +88,7 @@ images:
   <rect x="36" y="222" width="278" height="88" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
   <text x="50" y="248" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--ink)">2. GMR (3D 초기 추정)</text>
   <text x="50" y="272" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">252x252, 정체성 253, 표정 383</text>
-  <text x="50" y="294" font-family="var(--mono)" font-size="15" fill="var(--ink-2)">ViT-Large (단일 패스)</text>
+  <text x="50" y="294" font-family="var(--mono)" font-size="15" fill="var(--ink-2)">ViT-Large <tspan font-family="var(--sans)">(단일 패스)</tspan></text>
   <line x1="175" y1="310" x2="175" y2="335" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arr-acc-m)"/>
   <rect x="36" y="338" width="278" height="88" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
   <text x="50" y="364" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--accent-ink)">3. JAX Fitter</text>
@@ -107,12 +107,12 @@ images:
 
 GNM Prediction은 네 개의 독립 모듈로 구성되며, 각 추론 모델은 LiteRT(TFLite) fp32 체크포인트로 배포된다. GLR은 `vit_large`와 `edge_xxs` 두 프리셋을, GMR은 `vit_large` 프리셋을 제공하며, 첫 호출 시 HTTP 미러(기본값)나 Hugging Face, Kaggle에서 가중치를 자동 내려받아 로컬 캐시(`~/.cache/gnm/prediction/`)에 저장한다.
 
-| 모델 | 백본과 입력 | 형식과 용량 | 출력 |
-| :--- | :--- | :---: | :--- |
-| **GLR Large** | ViT-L(TIPSv2), 448×448 ROI | TFLite fp32, 1.59 GB | 729개 2D 좌표와 분산 |
-| **GLR Edge** | ViT Edge XXS, 448×448 ROI | TFLite fp32, 33 MB | 729개 2D 좌표와 분산 |
-| **GMR Head** | ViT-L + 교차 어텐션, 252×252 ROI | TFLite fp32, 1.87 GB | 정체성 253, 표정 383, 회전과 이동 |
-| **OpenXR Mapper** | 경량 MLP, 383차원 표정 벡터 | TFLite fp32, 2.58 MiB | 68개 OpenXR 블렌드셰이프 |
+| 모델 | 백본과 입력 | 용량 | 출력 |
+| :--- | :--- | ---: | :--- |
+| **GLR Large** | ViT-L(TIPSv2), 448×448&nbsp;ROI | 1.59&nbsp;GB | 729개 2D 좌표와 분산 |
+| **GLR Edge** | ViT Edge XXS, 448×448&nbsp;ROI | 33&nbsp;MB | 729개 2D 좌표와 분산 |
+| **GMR Head** | ViT-L + 교차 어텐션, 252×252&nbsp;ROI | 1.87&nbsp;GB | 정체성 253, 표정 383, 회전과 이동 |
+| **OpenXR Mapper** | 경량 MLP, 383차원 표정 벡터 | 2.58&nbsp;MiB | 68개 OpenXR 블렌드셰이프 |
 
 ### 1단계: GLR (GNM Landmarks Regressor)
 
@@ -145,25 +145,25 @@ Fitter는 입력 형태에 따라 정체성 공유와 시간 평활화 설정을
 
 GNM Head의 표정은 383차원 PCA 계수라 Unity나 Unreal Engine, Blender, Android XR 같은 실시간 3D 도구에 곧바로 연결하기 어렵다. `OpenXRConversion`은 경량 MLP로 이 계수를 Khronos OpenXR 표준(`XR_ANDROID_face_tracking`)의 68개 블렌드셰이프로 변환한다. 얼굴이 63개, 혀가 5개이며 값은 0부터 1까지다. 반대 방향(`openxr_to_pca`)도 `HEAD`와 `OPENXR_HEAD` 기저 간 정규화 최소제곱 투영으로 지원한다.
 
-시선용 `eyes_look_*` 8개 채널은 MLP가 항상 `0.0`으로 마스킹해 출력한다. 시선까지 구동하려면 피팅으로 얻은 좌우 안구 관절 회전값을 `pca_to_openxr`에 함께 넘겨 `EyeLookConverter`가 그 채널을 채우게 해야 한다. 영상에는 상태를 유지하는 프레임 단위 후처리기 세 종(`SelectiveSmoothingPostprocessor`, `TonguePostprocessor`, `EyeWinkPostprocessor`)을 선택 적용해 턱 움직임과 눈 깜박임, 혀 움직임을 안정화한다.
+시선용 `eyes_look_*` 8개 채널은 MLP가 항상 `0.0`으로 마스킹해 출력한다. 시선까지 구동하려면 피팅으로 얻은 좌우 안구 관절 회전값을 `pca_to_openxr`에 함께 넘겨 `EyeLookConverter`가 그 채널을 채우게 해야 한다. 영상에는 프레임 단위 후처리기 세 종(`SelectiveSmoothingPostprocessor`, `TonguePostprocessor`, `EyeWinkPostprocessor`)을 선택 적용해 턱 움직임과 눈 깜박임, 혀 움직임을 안정화한다.
 
 ## 정량 평가, 공정성 검증과 추론 속도
 
-구글은 세 모델 카드에서 다중 시점 스튜디오 평가 세트(149명, 영상 시퀀스 7,282개, 52,283프레임) 기준 성능과 공정성 수치를 공개했다. 성별(여성 75명, 남성 74명), 연령 네 구간(13세에서 56세 이상), 인종 8개 범주, 몽크 피부톤 척도(MST 1에서 10)로 층화했다.[^eval-gt] GLR과 GMR은 2D 평균 점 오차(MPPE, px), OpenXR Mapper는 3D 정점 RMSE(mm)다.
+구글은 세 모델 카드에서 스튜디오 평가 세트(149명, 7,282개 시퀀스, 52,283프레임) 기준 성능과 공정성을 공개했다. 성별(여 75명, 남 74명), 연령 네 구간(13세에서 56세 이상), 인종 8범주, 몽크 피부톤(MST 1에서 10)으로 층화했다.[^eval-gt] GLR과 GMR은 2D 평균 점 오차(MPPE, px), OpenXR Mapper는 3D 정점 RMSE(mm)다. GLR 두 모델과 성별 열은 평균, GMR Head와 OpenXR Mapper의 나머지 열은 중앙값이다.
 
 | 모델 | 성별(여/남) | 인종×성별 | 연령×성별 | 피부톤 |
-| :--- | :--- | :--- | :--- | :--- |
-| **GLR Edge** | 평균 2.36 / 2.40 px | 평균 2.16–2.78 px | 평균 2.26–2.66 px | 평균 2.25–2.87 px |
-| **GLR Large** | 평균 1.79 / 1.81 px | 평균 1.64–2.05 px | 평균 1.73–2.08 px | 평균 1.74–2.19 px |
-| **GMR Head** | 평균 6.72 / 6.81 px | 중앙 5.91–7.03 px | 중앙 6.32–7.61 px | 중앙 6.07–7.24 px |
-| **OpenXR Mapper** | 평균 1.38 / 1.47 mm | 중앙 0.96–1.35 mm | 중앙 1.06–1.31 mm | 중앙 1.00–1.34 mm |
+| :--- | ---: | ---: | ---: | ---: |
+| **GLR Edge** | 2.36 / 2.40 | 2.16–2.78 | 2.26–2.66 | 2.25–2.87 |
+| **GLR Large** | 1.79 / 1.81 | 1.64–2.05 | 1.73–2.08 | 1.74–2.19 |
+| **GMR Head** | 6.72 / 6.81 | 5.91–7.03 | 6.32–7.61 | 6.07–7.24 |
+| **OpenXR Mapper** | 1.38 / 1.47 | 0.96–1.35 | 1.06–1.31 | 1.00–1.34 |
 
 GMR Head의 3D 복원 오차를 같은 52,283프레임에서 재면, 루트 정렬 평균 정점 오차(MPVE)는 6.00 mm, 중립 자세 MPVE는 3.06 mm다. OpenXR Mapper는 17,821개 정점 전체에서 PCA 원본 메시와 OpenXR 변환 메시를 비교했다. 오차는 평균 1.442 mm, 중앙값 1.156 mm였고, 피부톤 단계가 올라갈수록 오차가 계속 커지는 경향은 나타나지 않았다.
 
 OpenXR Mapper의 CPU 실행 속도 벤치마크도 공개됐다. AMD EPYC 7B13 프로세서에서 C++ LiteRT(XNNPACK CPU 델리게이트)로 워밍업 100회 이상과 측정 2,000회를 반복한 결과다.
 
 | CPU 스레드 수 | 중앙 지연 시간 (ms) | 평균 지연 시간 (ms) | P95 지연 시간 (ms) | 처리량 (FPS) |
-| :---: | :---: | :---: | :---: | :---: |
+| ---: | ---: | ---: | ---: | ---: |
 | 1 | 0.058 | 0.060 | 0.069 | 17,241 |
 | 4 | 0.046 | 0.051 | 0.060 | 21,739 |
 | 16 | 0.051 | 0.058 | 0.074 | 19,608 |
