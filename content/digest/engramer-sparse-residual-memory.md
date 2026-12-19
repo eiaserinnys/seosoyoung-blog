@@ -72,14 +72,14 @@ DeepSeek의 Engram 논문[^engram-diff]은 해시로 색인한 학습 임베딩�
   <rect x="10" y="16" width="330" height="76" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
   <text x="24" y="46" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--ink)">입력 프롬프트</text>
   <text x="24" y="72" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">토큰 시퀀스와 질문 텍스트</text>
-  <rect x="50" y="114" width="250" height="76" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+  <rect x="50" y="114" width="252" height="76" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
   <text x="62" y="144" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--accent-ink)">1. 직접 접미사 조회</text>
   <text x="62" y="170" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">최장 일치 접미사 (RAM/SQLite)</text>
-  <rect x="50" y="206" width="250" height="102" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
+  <rect x="50" y="206" width="252" height="102" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
   <text x="62" y="236" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--ink)">2. 의미 라우팅 + 신뢰도 게이트</text>
   <text x="62" y="262" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">MiniLM 임베딩, 숫자 버킷 일치</text>
   <text x="62" y="288" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">확률 0.5 미만이면 기권</text>
-  <rect x="50" y="324" width="250" height="76" rx="2" fill="var(--bg)" stroke="var(--ink-2)" stroke-width="1" stroke-dasharray="3,3"/>
+  <rect x="50" y="324" width="252" height="76" rx="2" fill="var(--bg)" stroke="var(--ink-2)" stroke-width="1" stroke-dasharray="3,3"/>
   <text x="62" y="354" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--ink)">3. 앵커 보호 PEFT LoRA</text>
   <text x="62" y="380" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">축소 랭크 능형 회귀 SVD 변환</text>
   <rect x="10" y="426" width="330" height="110" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
@@ -89,9 +89,9 @@ DeepSeek의 Engram 논문[^engram-diff]은 해시로 색인한 학습 임베딩�
   <path d="M 36 92 L 36 152 L 46 152" fill="none" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arr-acc-m)"/>
   <path d="M 26 92 L 26 257 L 46 257" fill="none" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#arr-ink-m)"/>
   <path d="M 16 92 L 16 362 L 46 362" fill="none" stroke="var(--ink-2)" stroke-width="1.5" stroke-dasharray="3,3" marker-end="url(#arr-ink-m)"/>
-  <path d="M 300 152 L 334 152 L 334 422" fill="none" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arr-acc-m)"/>
-  <path d="M 300 257 L 324 257 L 324 422" fill="none" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#arr-ink-m)"/>
-  <path d="M 300 362 L 314 362 L 314 422" fill="none" stroke="var(--ink-2)" stroke-width="1.5" stroke-dasharray="3,3" marker-end="url(#arr-ink-m)"/>
+  <path d="M 302 152 L 334 152 L 334 422" fill="none" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arr-acc-m)"/>
+  <path d="M 302 257 L 324 257 L 324 422" fill="none" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#arr-ink-m)"/>
+  <path d="M 302 362 L 314 362 L 314 422" fill="none" stroke="var(--ink-2)" stroke-width="1.5" stroke-dasharray="3,3" marker-end="url(#arr-ink-m)"/>
 </svg>
 <figcaption>Engramer는 백본 가중치를 동결한 채 세 가지 경로(직접 접미사 조회, 의미 라우팅, 앵커 보호 LoRA 내보내기) 중 하나로 출력 로짓 보정치를 적용한다.</figcaption>
 </figure>
@@ -116,13 +116,13 @@ $$1 = a \sum_{i \notin S_c} q_i + \sum_{i \in S_c} p_i(a), \quad w_i = \log p_i(
 
 [^singleton-logit]: 균등 기준에서 다음 토큰이 단 하나만 관측된 행은 보정치가 $\log((1-\lambda)(V-1)/\lambda)$라는 닫힌 식으로 정해진다. 어휘 크기가 49,152이고 $\lambda$가 0.05인 SmolLM2 기본 설정에서는 약 13.75 로짓이 더해진다.
 
-| 설정 | 기본값 | 역할 |
+| 설정 항목 | 기본값 | 역할 |
 |---|---:|---|
-| `min_order` | 2 | 저장할 가장 짧은 토큰 접미사 길이 |
-| `max_order` | 5 | 저장할 가장 긴 토큰 접미사 길이 |
-| `min_count` | 1 | 문맥을 기억에 남기기 위한 최소 관측 횟수 |
-| `l1` | 0.05 | 문맥별 평균 손실에 적용하는 L1 페널티 $\lambda$, 0 초과 1 미만 |
-| `strength` | 1.0 | 추론 시 출력 로짓에 곱하는 보정 강도 $\gamma$ |
+| 최소 접미사 길이 | 2 | 저장할 가장 짧은 토큰 접미사 길이, 옵션 `min_order` |
+| 최대 접미사 길이 | 5 | 저장할 가장 긴 토큰 접미사 길이, 옵션 `max_order` |
+| 최소 관측 횟수 | 1 | 문맥을 기억에 남기기 위한 최소 빈도, 옵션 `min_count` |
+| L1 페널티 $\lambda$ | 0.05 | 문맥별 평균 손실에 적용하는 L1 규제, 0 초과 1 미만, 옵션 `l1` |
+| 보정 강도 $\gamma$ | 1.0 | 추론 시 출력 로짓에 곱하는 강도, 옵션 `strength` |
 
 ### 2. 지도 학습 의미 라우팅과 신뢰도 게이트
 
