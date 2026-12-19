@@ -17,7 +17,7 @@
     <figure class="entry-cover">
       <img src="{{ .Params.cover.image }}" alt="{{ .Params.cover.alt | default "" }}" loading="eager" decoding="async">
     </figure>
-    {{- $content := replace (partial "typography/close-quotes.html" .Content) `</sup><sup id="fnref` `</sup><sup class="fn-adj" id="fnref` | safeHTML -}}
+    {{- $content := replace (partial "typography/nowrap-units.html" (partial "typography/close-quotes.html" .Content)) `</sup><sup id="fnref` `</sup><sup class="fn-adj" id="fnref` | safeHTML -}}
     <div class="post-content">{{ $content }}</div>
   </article>
 

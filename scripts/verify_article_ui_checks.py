@@ -384,7 +384,158 @@ A9_JS = r"""
       tableWordBreaks.push(before + '|' + after);
     }
   }
-  return {codes: codes, loneCharCells: loneCharCells, durationBreaks: durationBreaks, bracketBreaks: bracketBreaks, dateBreaks: dateBreaks, hashBreaks: hashBreaks, pres: pres, headingBreaks: headingBreaks, productBreaks: productBreaks, tildeResidues: tildeResidues, affixBreaks: affixBreaks, tableWordBreaks: tableWordBreaks};
+  const bodyWordBreaks = [];
+  const bodySkipped = 'table, td, th, .table-header-clone, pre, svg, script, style, .katex, .katex-mathml, sup[id^="fnref"], a.footnote-ref, a.footnote-backref, sup.sn-marker';
+  const bodyRootSet = new Set();
+  const bodyRoots = [];
+  const addBodyRoot = (el) => {
+    if (bodyRootSet.has(el) || el.closest(bodySkipped)) return;
+    bodyRootSet.add(el);
+    bodyRoots.push(el);
+  };
+  for (const el of document.querySelectorAll('.post-content p, .post-content li, .post-content figcaption, .post-content blockquote, aside.sidenote, .sn-body, .post-content .footnotes, .footnotes')) {
+    addBodyRoot(el);
+  }
+  for (const el of document.querySelectorAll('.post-content code, aside.sidenote code, .sn-body code, .footnotes code')) {
+    if (el.closest(bodySkipped)) continue;
+    let insideRoot = false;
+    for (let anc = el.parentElement; anc; anc = anc.parentElement) {
+      if (bodyRootSet.has(anc)) { insideRoot = true; break; }
+    }
+    if (!insideRoot) addBodyRoot(el);
+  }
+  const bodyHidden = (el, cs) => {
+    if (cs.display === 'none') return 'none';
+    if (cs.visibility === 'hidden' || cs.visibility === 'collapse') return 'hidden';
+    if (cs.display === 'contents') return null;
+    const rects = el.getClientRects();
+    const r = el.getBoundingClientRect();
+    if (!rects.length || r.width === 0 || r.height === 0) return 'zero';
+    return null;
+  };
+  const bodyNormalSpace = /[ \t\r\n]/;
+  const bodyPrevChar = /[0-9%)a-zA-Z._가-힣”’」』]/;
+  const bodyOpenNext = /^[(\[{「『“‘—–→←↔·~+]/;
+  const bodyPunctEnd = /[.!?:;,—–…]$/;
+  const bodyUnitEnd = /\d+(?:시간|년|월|일|시|분|초|억|만|조|천|백)$/;
+  const bodyUnitNext = /^(?:(?:시간|년|월|일|시|분|초|%|원|억|만|조|천|백|배|차|호|기|판|개|명|건|편|회|장|절|쪽|대|종|곳|층|점|위|등|단계|세대|표준편차|이상|미만|이하|초과|남짓|가량|쯤|mm|cm|m|km|mg|g|kg|ms|s|Hz|kHz|MHz|GHz|KB|MB|GB|TB|PB|B|K|M|T|px|pt|em|rem|fps|W|kW|MW|V|mV|A|mA|dB|USD|KRW|EUR|GBP|JPY|bit|bits|tok|tokens|x)(?:에서|에는|에도|으로|부터|까지|처럼|보다|만큼|이나|라도|에|의|은|는|이|가|을|를|과|와|로|도|만|나|다|까|서|요|씩|째|대|간|안|밖|당|쯤|[()\[\]{}.,!?:;…」』”’])*)$/;
+  const bodyEnglishWord = /^[(\[{「『“‘]?[A-Za-z][A-Za-z&.-]{0,5}$/;
+  const bodyModifier = /^(?:약|총|제|단|매|만)$/;
+  const bodyRoman = /^(?:I{2,3}|IV|VI{1,3}|IX|XI{1,3}|XIV|XV)(?=$|[),.;:!?」』”’가-힣])/;
+  for (const root of bodyRoots) {
+    if (bodyHidden(root, getComputedStyle(root))) continue;
+    let glyphRun = [];
+    let word = null;
+    let lastWord = null;
+    const finishGlyphRun = () => {
+      if (glyphRun.length > 24) {
+        glyphRun = [];
+        return;
+      }
+      for (let i = 1; i < glyphRun.length; i++) {
+        if (glyphRun[i].top - glyphRun[i - 1].top <= 4) continue;
+        if (!bodyPrevChar.test(glyphRun[i - 1].c)) continue;
+        if (bodyOpenNext.test(glyphRun[i].c)) continue;
+        const before = glyphRun.slice(Math.max(0, i - 8), i).map((x) => x.c).join('');
+        const after = glyphRun.slice(i, i + 6).map((x) => x.c).join('');
+        bodyWordBreaks.push('ㄱ ' + before + '|' + after);
+      }
+      glyphRun = [];
+    };
+    const finishWord = () => {
+      if (!word || !word.text) {
+        word = null;
+        return;
+      }
+      if (lastWord && word.firstTop - lastWord.lastTop > 4) {
+        const pLen = [...lastWord.text].length;
+        const nLen = [...word.text].length;
+        let hit = false;
+        if (!bodyPunctEnd.test(lastWord.text)) {
+          if (/\d$/.test(lastWord.text) && bodyUnitNext.test(word.text)) hit = true;
+          else if (bodyUnitEnd.test(lastWord.text) && /^\d/.test(word.text) && nLen <= 5) hit = true;
+          else if (/^\d/.test(word.text) && (bodyEnglishWord.test(lastWord.text) || bodyModifier.test(lastWord.text))) hit = true;
+          else if (bodyRoman.test(word.text) && pLen >= 1 && pLen <= 6) hit = true;
+        }
+        if (hit) bodyWordBreaks.push('ㄴ ' + lastWord.text + '|' + word.text);
+      }
+      lastWord = word;
+      word = null;
+    };
+    const resetStream = () => {
+      finishGlyphRun();
+      finishWord();
+      lastWord = null;
+    };
+    const processBodyText = (node) => {
+      const text = node.data;
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        if (ch === '\u2060') continue;
+        if (bodyNormalSpace.test(ch)) {
+          finishGlyphRun();
+          finishWord();
+          continue;
+        }
+        if (/\s/.test(ch)) {
+          finishGlyphRun();
+          if (word) word.text += ch;
+          continue;
+        }
+        const range = document.createRange();
+        range.setStart(node, i);
+        range.setEnd(node, i + 1);
+        const rects = range.getClientRects();
+        if (!rects.length) continue;
+        const top = Math.round(rects[0].top);
+        glyphRun.push({c: ch, top: top});
+        if (!word) word = {text: '', firstTop: top, lastTop: top};
+        word.text += ch;
+        word.lastTop = top;
+      }
+    };
+    const visitBody = (node) => {
+      if (node.nodeType === Node.TEXT_NODE) {
+        processBodyText(node);
+        return;
+      }
+      if (node.nodeType !== Node.ELEMENT_NODE) return;
+      const el = node;
+      if (el !== root && bodyRootSet.has(el)) {
+        resetStream();
+        return;
+      }
+      if (el.tagName === 'BR') {
+        resetStream();
+        return;
+      }
+      if (el !== root && el.matches(bodySkipped)) {
+        resetStream();
+        return;
+      }
+      const cs = getComputedStyle(el);
+      const hidden = bodyHidden(el, cs);
+      if (hidden === 'none' || hidden === 'zero') return;
+      if (hidden === 'hidden') {
+        resetStream();
+        return;
+      }
+      if (el !== root && cs.display === 'contents') {
+        for (const child of el.childNodes) visitBody(child);
+        return;
+      }
+      if (el !== root && !cs.display.startsWith('inline')) {
+        resetStream();
+        for (const child of el.childNodes) visitBody(child);
+        resetStream();
+        return;
+      }
+      for (const child of el.childNodes) visitBody(child);
+    };
+    for (const child of root.childNodes) visitBody(child);
+    resetStream();
+  }
+  return {codes: codes, loneCharCells: loneCharCells, durationBreaks: durationBreaks, bracketBreaks: bracketBreaks, dateBreaks: dateBreaks, hashBreaks: hashBreaks, pres: pres, headingBreaks: headingBreaks, productBreaks: productBreaks, tildeResidues: tildeResidues, affixBreaks: affixBreaks, tableWordBreaks: tableWordBreaks, bodyWordBreaks: bodyWordBreaks};
 }
 """
 
@@ -1287,6 +1438,12 @@ def a9_checks(path, configs):
             entries.append({
                 "ok": False,
                 "detail": f"{path} {name}: 표 칸 어절 가운데 줄바꿈 {len(word_breaks)}건 {word_breaks[:5]}",
+            })
+        body_breaks = (((configs.get(name) or {}).get("a9") or {}).get("bodyWordBreaks") or [])
+        if body_breaks:
+            entries.append({
+                "ok": False,
+                "detail": f"{path} {name}: 본문 낱말과 단위 묶음 줄 중간 줄바꿈 {len(body_breaks)}건 {body_breaks[:5]}",
             })
     for name in A9_PRE_WIDE_CONFIGS:
         pres = (((configs.get(name) or {}).get("a9") or {}).get("pres") or [])

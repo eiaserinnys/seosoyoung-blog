@@ -1,6 +1,8 @@
 """Exercise the math layout checks against passing and failing rendered content."""
 
 import json
+import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -9,10 +11,22 @@ from pathlib import Path
 
 from playwright.sync_api import sync_playwright
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 from verify_article_ui_checks import (
-    A10_JS, A11_JS, A15_JS, A16_JS, A31_JS, A9_JS, a3_checks, a24_checks, a11_checks, a12_checks, a13_checks, a14_checks, a15_checks,
+    A10_JS, A11_JS, A15_JS, A16_JS, A31_JS, A9_JS, A9_TABLE_WORD_CONFIGS, a3_checks, a24_checks, a11_checks, a12_checks, a13_checks, a14_checks, a15_checks,
     a16_checks, a26_checks, a31_checks, a9_checks, resized_sidenotes_ok, sidenote_presence_ok, strict_lightbox_checks, summarize_checks,
 )
+
+
+def body_word_break_page(body):
+    return f"""<!doctype html><html lang="ko"><head><meta charset="utf-8"><style>
+html {{ word-break: keep-all; overflow-wrap: break-word; }}
+body {{ margin: 0; }}
+.post-content {{ width: 320px; font: 16px/24px monospace; word-break: keep-all; overflow-wrap: break-word; }}
+p {{ margin: 0; }}
+code {{ font: 16px/24px monospace; background: #eee; }}
+.nobr {{ white-space: nowrap; }}
+</style></head><body><article class="post-single"><div class="post-content">{body}</div></article></body></html>"""
 
 
 def lightbox_row(src="image.png"):
@@ -1587,6 +1601,245 @@ class TableWordBreakAndCaptionTest(unittest.TestCase):
           </div>""")
         res_ok = self.page.evaluate(A9_JS)
         self.assertEqual(res_ok["dateBreaks"], [])
+
+
+class BodyWordBreakMeasurementTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.playwright = sync_playwright().start()
+        cls.browser = cls.playwright.chromium.launch()
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.browser.close()
+        cls.playwright.stop()
+
+    def setUp(self):
+        self.page = self.browser.new_page(viewport={"width": 360, "height": 740})
+
+    def tearDown(self):
+        self.page.close()
+
+    def test_body_word_breaks_flag_short_word_unit_pair_and_inline_code(self):
+        self.page.set_content(body_word_break_page("""
+          <p style="width:35px">30%가</p>
+          <p style="width:55px">Apple II)</p>
+          <p style="width:80px">2026년 12월</p>
+          <div style="width:45px"><code>shortId</code></div>
+        """))
+        res = self.page.evaluate(A9_JS)
+        self.assertIn("bodyWordBreaks", res)
+        hits = res["bodyWordBreaks"]
+        self.assertEqual(len(hits), 4, hits)
+        for expected in ("30%|가", "Apple|II)", "2026년|12월", "shor|tId"):
+            self.assertTrue(any(expected in hit for hit in hits), (expected, hits))
+        configs = {name: {"a9": res} for name in A9_TABLE_WORD_CONFIGS}
+        failures = [entry for entry in a9_checks("/p/", configs) if not entry["ok"]]
+        self.assertTrue(failures)
+        self.assertTrue(any("본문 낱말과 단위 묶음 줄 중간 줄바꿈" in entry["detail"] for entry in failures))
+
+    def test_body_word_breaks_accept_nbsp_nobr_long_url_and_safe_pairs(self):
+        self.page.set_content(body_word_break_page("""
+          <p style="width:35px"><span class="nobr">30%가</span></p>
+          <p style="width:55px"><span class="nobr">Apple II)</span></p>
+          <p style="width:140px">가나다라마 2026년&nbsp;12월</p>
+          <p style="width:100px">https://example.com/very-long-path-segment-abcdefghijklmnop</p>
+          <p style="width:80px">끝났다. 2026년</p>
+          <p style="width:35px">여기 In 다음</p>
+          <p style="width:35px">여기 CSS 다음</p>
+        """))
+        res = self.page.evaluate(A9_JS)
+        self.assertEqual(res["bodyWordBreaks"], [])
+        configs = {name: {"a9": res} for name in A9_TABLE_WORD_CONFIGS}
+        self.assertEqual([entry for entry in a9_checks("/p/", configs) if not entry["ok"]], [])
+
+    def test_body_word_breaks_skip_false_positives(self):
+        self.page.set_content(body_word_break_page("""
+          <p style="width:65px">논문(arXiv</p>
+          <p style="width:60px">팀이 2026년</p>
+          <p style="width:90px">선보였다.<sup id="fnref:1"><a class="footnote-ref">1</a></sup> 연구자가</p>
+          <p style="width:45px">5일 X에</p>
+          <p style="width:45px">v1 게시</p>
+        """))
+        res = self.page.evaluate(A9_JS)
+        self.assertEqual(res["bodyWordBreaks"], [])
+        configs = {name: {"a9": res} for name in A9_TABLE_WORD_CONFIGS}
+        self.assertEqual([entry for entry in a9_checks("/p/", configs) if not entry["ok"]], [])
+
+
+class BodyWordBreakGateTest(unittest.TestCase):
+    def run_only_peek(self, body):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            page = root / "build" / "digest" / "example" / "index.html"
+            page.parent.mkdir(parents=True)
+            page.write_text(body_word_break_page(body), encoding="utf-8")
+            return subprocess.run(
+                [sys.executable, str(Path(__file__).with_name("verify_article_ui.py")),
+                 str(root / "build"), str(root / "out"), "--path", "/digest/example/", "--only-peek"],
+                capture_output=True, text=True, timeout=180,
+            )
+
+    def test_only_peek_fails_body_word_break_page_and_passes_fixed_page(self):
+        bad = self.run_only_peek("""
+          <p style="width:35px">30%가</p>
+          <p style="width:55px">Apple II)</p>
+          <p style="width:80px">2026년 12월</p>
+          <div style="width:45px"><code>shortId</code></div>
+        """)
+        self.assertEqual(bad.returncode, 1, bad.stdout + bad.stderr)
+        self.assertIn("본문 낱말", bad.stdout)
+        good = self.run_only_peek("""
+          <p style="width:35px"><span class="nobr">30%가</span></p>
+          <p style="width:140px">가나다라마 2026년&nbsp;12월</p>
+          <p style="width:80px">끝났다. 2026년</p>
+        """)
+        self.assertEqual(good.returncode, 0, good.stdout + good.stderr)
+
+    def test_rest_rejects_configs_missing_body_word_break_measurements(self):
+        cases = {
+            "missing-config": {
+                name: {"a9": {"codes": [], "bodyWordBreaks": []}}
+                for name in A9_TABLE_WORD_CONFIGS if name != "narrow-light"
+            },
+            "missing-key": {
+                name: {"a9": {"codes": []}} for name in A9_TABLE_WORD_CONFIGS
+            },
+        }
+        for label, configs in cases.items():
+            with self.subTest(label):
+                with tempfile.TemporaryDirectory() as temp:
+                    root = Path(temp)
+                    page = root / "build" / "digest" / "example" / "index.html"
+                    page.parent.mkdir(parents=True)
+                    page.write_text("", encoding="utf-8")
+                    saved = root / "out" / "example" / "configs.json"
+                    saved.parent.mkdir(parents=True)
+                    saved.write_text(json.dumps(configs), encoding="utf-8")
+                    result = subprocess.run(
+                        [sys.executable, str(Path(__file__).with_name("verify_article_ui.py")),
+                         str(root / "build"), str(root / "out"), "--path", "/digest/example/", "--stage", "rest"],
+                        capture_output=True, text=True, timeout=30,
+                    )
+                    self.assertNotEqual(result.returncode, 0)
+                    self.assertIn("--stage configs", result.stderr)
+                    self.assertNotIn("KeyError", result.stderr)
+
+
+class HugoNowrapUnitsIntegrationTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.hugo = shutil.which("hugo")
+        if not cls.hugo:
+            raise unittest.SkipTest("hugo executable not found")
+        cls.repo = Path(__file__).resolve().parents[1]
+        cls.playwright = sync_playwright().start()
+        cls.browser = cls.playwright.chromium.launch()
+        cls.temp = tempfile.TemporaryDirectory()
+        root = Path(cls.temp.name)
+        page = root / "content" / "digest" / "nowrap-test.md"
+        page.parent.mkdir(parents=True)
+        page.write_text("""---
+title: "nowrap test"
+date: 2026-01-01
+math: true
+---
+
+<p style="width:35px">30%가</p>
+
+<p style="width:55px">Apple II)</p>
+
+<p style="width:140px">2026년 12월</p>
+
+<pre>30%가
+2026년 12월</pre>
+
+`30%가`
+
+<a href="https://example.com/a?x=1&amp;y=2">링크 30%가</a>
+
+수식 $a 30%가 2026년 12월$ 끝
+
+<img alt="각 단계의 <em>조직 논리</em>" height="825" src="https://img.example.com/a.png">
+
+절반만 건설 시 \\$875B/년) ... Bloomberg의 "$3T" 표기
+""", encoding="utf-8")
+        result = subprocess.run(
+            [cls.hugo, "--source", str(cls.repo), "--contentDir", str(root / "content"),
+             "--destination", str(root / "public"), "--cacheDir", str(root / "cache"),
+             "--disableKinds=home,section,taxonomy,term,RSS,sitemap,404"],
+            capture_output=True, text=True, timeout=120, cwd=str(cls.repo),
+        )
+        if result.returncode != 0:
+            cls.temp.cleanup()
+            cls.browser.close()
+            cls.playwright.stop()
+            raise AssertionError(f"hugo build failed: {result.stdout}\n{result.stderr}")
+        cls.page_path = root / "public" / "digest" / "nowrap-test" / "index.html"
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.browser.close()
+        cls.playwright.stop()
+        cls.temp.cleanup()
+
+    def setUp(self):
+        self.page = self.browser.new_page(viewport={"width": 360, "height": 740})
+
+    def tearDown(self):
+        self.page.close()
+
+    def test_hugo_nowrap_units_preserves_quoted_attribute_markup(self):
+        built = self.page_path.read_text(encoding="utf-8")
+        start = built.index('<div class="post-content">') + len('<div class="post-content">')
+        end = built.index('</div>', start)
+        content = built[start:end]
+        img = '<img alt="각 단계의 <em>조직 논리</em>" height="825" src="https://img.example.com/a.png">'
+        self.assertIn(img, content)
+        self.assertNotIn('&lt;img', content)
+        self.assertNotIn('nobr', img)
+
+    def test_hugo_nowrap_units_does_not_double_escape_currency_quotes(self):
+        built = self.page_path.read_text(encoding="utf-8")
+        start = built.index('<div class="post-content">') + len('<div class="post-content">')
+        end = built.index('</div>', start)
+        content = built[start:end]
+        self.assertIn('$875B/년)', content)
+        self.assertIn('&ldquo;$3T&rdquo;', content)
+        self.assertNotIn('&amp;ldquo;', content)
+        self.assertNotIn('&amp;rdquo;', content)
+
+    def test_hugo_nowrap_units_preserves_protected_markup_and_clears_body_breaks(self):
+        built = self.page_path.read_text(encoding="utf-8")
+        start = built.index('<div class="post-content">') + len('<div class="post-content">')
+        end = built.index('</div>', start)
+        content = built[start:end]
+        self.assertIn('<span class="nobr">30%가</span>', content)
+        self.assertIn('Apple&nbsp;II)', content)
+        self.assertIn('2026년&nbsp;12월', content)
+
+        pre = re.search(r'<pre\b[^>]*>([\s\S]*?)</pre>', content)
+        self.assertIsNotNone(pre)
+        self.assertIn('30%가', pre.group(1))
+        self.assertIn('2026년 12월', pre.group(1))
+        self.assertNotIn('nobr', pre.group(1))
+        self.assertNotIn('&nbsp;', pre.group(1))
+
+        code = re.search(r'<code\b[^>]*>([\s\S]*?)</code>', content)
+        self.assertIsNotNone(code)
+        self.assertEqual(code.group(1), '30%가')
+        self.assertNotIn('nobr', code.group(1))
+        self.assertNotIn('&nbsp;', code.group(1))
+
+        self.assertIn('href="https://example.com/a?x=1&amp;y=2"', content)
+        self.assertIn('$a 30%가 2026년 12월$', content)
+        math = content[content.index('$a 30%가 2026년 12월$'):content.index('$a 30%가 2026년 12월$') + len('$a 30%가 2026년 12월$')]
+        self.assertNotIn('nobr', math)
+        self.assertNotIn('&nbsp;', math)
+
+        self.page.set_content(body_word_break_page(content))
+        res = self.page.evaluate(A9_JS)
+        self.assertEqual(res["bodyWordBreaks"], [])
 
 
 if __name__ == '__main__':

@@ -36,7 +36,7 @@ from playwright.sync_api import Error as PlaywrightError, TimeoutError as Playwr
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from verify_article_ui_checks import (
-    A10_CONFIGS, A10_JS, A11_JS, A15_JS, A16_JS, A17_CONFIGS, A31_JS, A9_JS, a9_checks, a10_checks, a11_checks,
+    A10_CONFIGS, A10_JS, A11_JS, A15_JS, A16_JS, A17_CONFIGS, A31_JS, A9_JS, A9_TABLE_WORD_CONFIGS, a9_checks, a10_checks, a11_checks,
     a12_checks, a13_checks, a14_checks, a15_checks, a16_checks, a17_checks, a18_checks, a19_checks,
     a5_overflow_checks, a21_checks, a22_checks, a22_rule_checks, a23_checks, a23_synthetic_coverage, a24_checks,
     a26_checks, a29_checks, a30_checks, a31_checks, a3_checks,
@@ -2466,7 +2466,7 @@ PEEK_STATE_SCENES = (
 )
 
 
-def run_peek_states(browser, base_url, out_dir):
+def run_peek_states(browser, base_url, out_dir, build_dir=None):
     """A28: 요약 펼치기의 로딩(peek.json을 붙잡음)과 실패(peek.json을 막음) 표시를 화면별로 잰다.
     캡처는 out_dir/peek-states/<loading|error>-<화면>-<폭>-light.png."""
     from urllib.parse import quote
@@ -2474,6 +2474,8 @@ def run_peek_states(browser, base_url, out_dir):
     shots.mkdir(parents=True, exist_ok=True)
     rows = []
     for scene, width, path, selector in PEEK_STATE_SCENES:
+        if build_dir is not None and not (build_dir / path.strip('/') / 'index.html').exists():
+            continue
         info = None
         height = 740 if width < 500 else 900
 
@@ -2539,7 +2541,10 @@ def run_peek_math(browser, base_url, build_dir, path, out_dir):
     if len(parts) < 2 or parts[0] not in ('digest', 'posts'):
         return []
     section, slug = parts[0], parts[1]
-    payload = json.loads((build_dir / section / slug / 'peek.json').read_text(encoding='utf-8'))
+    peek_file = build_dir / section / slug / 'peek.json'
+    if not peek_file.exists():
+        return []
+    payload = json.loads(peek_file.read_text(encoding='utf-8'))
     page_math = 'katex.min.js' in (build_dir / section / slug / 'index.html').read_text(encoding='utf-8')
     source_has_dollar = '$' in payload['html']
     probe_js = """(id) => {
@@ -3037,6 +3042,7 @@ def capture_configs(browser, url, out_dir, path):
 
 def only_peek(args, port):
     base_url = f"http://127.0.0.1:{port}"
+    config_by_name = {name: (width, height, dpr, scheme) for name, width, height, dpr, scheme in CONFIGS}
     failed = 0
     all_ops = []
     with sync_playwright() as p:
@@ -3051,7 +3057,22 @@ def only_peek(args, port):
                     failed += 0 if row['ok'] else 1
                 if args.operations_md and 'math' in path_flags(args.build_dir, path):
                     all_ops.append((path, run_peek_ops(browser, base_url, args.build_dir, path)))
-            for row in run_peek_states(browser, base_url, args.out_dir):
+                a9_configs = {}
+                for name in A9_TABLE_WORD_CONFIGS:
+                    width, height, dpr, scheme = config_by_name[name]
+                    ctx = open_context(browser, width, height, dpr, scheme, touch=name in TOUCH_CONFIGS)
+                    page = ctx.new_page()
+                    try:
+                        page.goto(f"{base_url}{path}", wait_until='load', timeout=60000)
+                        settle(page)
+                        a9_configs[name] = {"a9": page.evaluate(A9_JS)}
+                    finally:
+                        ctx.close()
+                for entry in a9_checks(path, a9_configs):
+                    if not entry.get("na") and not entry["ok"]:
+                        print('A9', 'FAIL', entry['detail'])
+                        failed += 1
+            for row in run_peek_states(browser, base_url, args.out_dir, build_dir=args.build_dir):
                 print('A28', 'OK ' if row['ok'] else 'FAIL', json.dumps(row, ensure_ascii=False))
                 failed += 0 if row['ok'] else 1
         finally:
@@ -3095,6 +3116,8 @@ def main():
     required = [item.strip().upper() for item in args.require.split(',') if item.strip()]
     if any(item not in {f'A{i}' for i in range(1, 32)} for item in required):
         parser.error('--require에 알 수 없는 검사 ID가 있다')
+    if args.stage in ("all", "rest") and "A9" not in required:
+        required.append("A9")
 
     paths = args.path or DEFAULT_PATHS
     saved_by_path = {}
@@ -3109,6 +3132,10 @@ def main():
                 continue
             saved_file = configs_file(args.out_dir, path)
             configs = json.loads(saved_file.read_text(encoding="utf-8"))
+            if (any(name not in configs for name in A9_TABLE_WORD_CONFIGS)
+                    or any(not isinstance(config.get("a9"), dict) or "bodyWordBreaks" not in config["a9"]
+                           for config in configs.values())):
+                sys.exit(f"{saved_file}: 이전 형식의 A9 본문 줄바꿈 측정값이다. --stage configs를 다시 실행한다.")
             if any(not {"inline", "textLength", "rectCount"}.issubset(code)
                    for config in configs.values() for table in config["tables"]
                    for code in table.get("codeMetrics") or []):

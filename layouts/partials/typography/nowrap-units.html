@@ -1,0 +1,129 @@
+{{- /*
+  본문 낱말과 숫자 단위 묶음의 줄 중간 줄바꿈을 막는다.
+  pre, code, script, style, svg, sup, HTML 태그, KaTeX 수식(보존 토큰)은 그대로 두고
+  일반 텍스트 조각에만 치환한다.
+*/ -}}
+{{- $text := printf "%s" . -}}
+{{- $protected := `<pre\b[^>]*>[\s\S]*?</pre>|<code\b[^>]*>[\s\S]*?</code>|<script\b[^>]*>[\s\S]*?</script>|<style\b[^>]*>[\s\S]*?</style>|<svg\b[^>]*>[\s\S]*?</svg>|<sup\b[^>]*>[\s\S]*?</sup>|<!--[\s\S]*?-->|\$\$[\s\S]*?\$\$|\$[^$ \t\r\n<](?:[^$\n<&]|<[^A-Za-z/!$\n]|&[^A-Za-z#$\n<]|<[A-Za-z][A-Za-z0-9:-]*[^A-Za-z0-9:/\- \t\r\n<>!$\n]){0,199}[^$ \t\r\n]\$|\$[^$ \t\r\n]\$|\\\([\s\S]*?\\\)|\\\[[\s\S]*?\\\]|</?[A-Za-z][A-Za-z0-9:-]*(?:[ \t\r\n](?:[^<>"']|"[^"]*"|'[^']*')*)?/?>` -}}
+{{- $tokenRE := printf `%s|[^<$\\]+|[\s\S]` $protected -}}
+{{- $unit := `시간|년|월|일|시|분|초|%|원|억|만|조|천|백|배|차|호|기|판|개|명|건|편|회|장|절|쪽|대|종|곳|층|점|위|등|단계|세대|표준편차|이상|미만|이하|초과|남짓|가량|쯤|mm|cm|m|km|mg|g|kg|ms|s|Hz|kHz|MHz|GHz|KB|MB|GB|TB|PB|B|K|M|T|px|pt|em|rem|fps|W|kW|MW|V|mV|A|mA|dB|USD|KRW|EUR|GBP|JPY|bit|bits|tok|tokens|x` -}}
+{{- $particle := `에서|에는|에도|으로|부터|까지|처럼|보다|만큼|이나|라도|에|의|은|는|이|가|을|를|과|와|로|도|만|나|다|까|서|요|씩|째|대|간|안|밖|당|쯤|[()\[\]{}.,!?:;…」』”’]|&rdquo;|&rsquo;|&ldquo;|&lsquo;|&quot;|&#[0-9]+;|&#x[0-9A-Fa-f]+;` -}}
+{{- $unitNext := printf `(?:%s)(?:%s)*` $unit $particle -}}
+{{- $bnd := `(?:[ \t\r\n]|&[A-Za-z#0-9]+;|$)` -}}
+{{- $rule1 := printf `([0-9])([ \t\r\n]+)(%s)(%s)` $unitNext $bnd -}}
+{{- $rule2 := printf `([0-9]+(?:시간|년|월|일|시|분|초|억|만|조|천|백))([ \t\r\n]+)([0-9][^ \t\r\n&<]{0,4})(%s)` $bnd -}}
+{{- $quote := `(?:[(\[{「『“‘]|&ldquo;|&lsquo;|&quot;|&#8220;|&#8216;)` -}}
+{{- $echar := `(?:[A-Za-z.\x{2060}-]|&amp;)` -}}
+{{- $english := printf `%s?[A-Za-z](?:%s){0,5}` $quote $echar -}}
+{{- $rule3a := printf `(^|[ \t\r\n])(%s)([ \t\r\n]+)([0-9])` $english -}}
+{{- $rule3b := `(^|[ \t\r\n])(약|총|제|단|매|만)([ \t\r\n]+)([0-9])` -}}
+{{- $ent := `&(?:[A-Za-z][A-Za-z0-9]+|#[0-9]+|#x[0-9A-Fa-f]+);` -}}
+{{- $shortUnit := printf `(?:%s|[^ \t\r\n<>&.!?:;,—–…])` $ent -}}
+{{- $shortWord := printf `%s{1,6}` $shortUnit -}}
+{{- $roman := `(?:I{2,3}|IV|VI{1,3}|IX|XI{1,3}|XIV|XV)` -}}
+{{- $rule4 := printf `(^|[ \t\r\n])(%s)([ \t\r\n]+)(%s)([),.;:!?」』”’가-힣& \t\r\n<]|$)` $shortWord $roman -}}
+{{- $glue := `(?:[%\)_\.]|[”’」』]|&rdquo;|&rsquo;)\p{L}` -}}
+{{- $glueSeq := `((?:(?:[%\)_\.]|[”’」』]|&rdquo;|&rsquo;)\p{L}{1,8}){1,3})` -}}
+{{- $symPat := `([\p{L}]{1,12})([↑↓=]|&gt;)` -}}
+{{- $emojiPat := `([\p{L}]{1,12})([\x{1F000}-\x{1FAFF}\x{2600}-\x{27BF}])` -}}
+{{- $out := slice -}}
+{{- $keep := slice -}}
+{{- range $tok := findRE $tokenRE $text -}}
+  {{- if or (findRE `^<pre\b` $tok) (findRE `^<script\b` $tok) (findRE `^<style\b` $tok) (findRE `^<svg\b` $tok) (findRE `^<sup\b` $tok) (findRE `^<!--` $tok) -}}
+    {{- $idx := len $keep -}}
+    {{- $keep = $keep | append $tok -}}
+    {{- $out = $out | append (printf "@@KEEP%d@@" $idx) -}}
+  {{- else if findRE `^<code\b` $tok -}}
+    {{- $open := index (findRE `^<code\b[^>]*>` $tok) 0 -}}
+    {{- $inner := replaceRE `^<code\b[^>]*>|</code>$` "" $tok -}}
+    {{- $codeEN := printf `(^|[ \t\r\n(])(%s)([ \t\r\n]+)([0-9][^ \t\r\n<]*)` $english -}}
+    {{- $inner = replaceRE $codeEN `${1}<span class="nobr">${2}${3}${4}</span>` $inner -}}
+    {{- $inner = replaceRE $codeEN `${1}<span class="nobr">${2}${3}${4}</span>` $inner -}}
+    {{- $inner = replaceRE `([가-힣][가-힣A-Za-z0-9_]*_[가-힣][가-힣A-Za-z0-9_]*)` `<span class="nobr">${1}</span>` $inner -}}
+    {{- $inner = replaceRE `(&lt;[\p{L}][^< \t\r\n]*&gt;)` `<span class="nobr">${1}</span>` $inner -}}
+    {{- $out = $out | append (printf "%s%s</code>" $open $inner) -}}
+  {{- else if findRE `^[$\\]` $tok -}}
+    {{- $mtok := replaceRE `<` `&lt;` $tok -}}
+    {{- $mtok = replaceRE `>` `&gt;` $mtok -}}
+    {{- $out = $out | append $mtok -}}
+  {{- else if findRE `^<` $tok -}}
+    {{- if eq $tok "<" -}}
+      {{- $out = $out | append "&lt;" -}}
+    {{- else -}}
+      {{- $out = $out | append $tok -}}
+    {{- end -}}
+  {{- else -}}
+    {{- $chunk := $tok -}}
+    {{- $chunk = replaceRE $rule2 `${1}&nbsp;${3}${4}` $chunk -}}
+    {{- $chunk = replaceRE $rule2 `${1}&nbsp;${3}${4}` $chunk -}}
+    {{- $chunk = replaceRE $rule2 `${1}&nbsp;${3}${4}` $chunk -}}
+    {{- $chunk = replaceRE $rule2 `${1}&nbsp;${3}${4}` $chunk -}}
+    {{- $chunk = replaceRE $rule2 `${1}&nbsp;${3}${4}` $chunk -}}
+    {{- $chunk = replaceRE $rule2 `${1}&nbsp;${3}${4}` $chunk -}}
+    {{- $chunk = replaceRE $rule1 `${1}&nbsp;${3}${4}` $chunk -}}
+    {{- $chunk = replaceRE $rule1 `${1}&nbsp;${3}${4}` $chunk -}}
+    {{- $chunk = replaceRE $rule1 `${1}&nbsp;${3}${4}` $chunk -}}
+    {{- $chunk = replaceRE $rule3a `${1}${2}&nbsp;${4}` $chunk -}}
+    {{- $chunk = replaceRE $rule3a `${1}${2}&nbsp;${4}` $chunk -}}
+    {{- $chunk = replaceRE $rule3b `${1}${2}&nbsp;${4}` $chunk -}}
+    {{- $chunk = replaceRE $rule3b `${1}${2}&nbsp;${4}` $chunk -}}
+    {{- $chunk = replaceRE $rule4 `${1}${2}&nbsp;${4}${5}` $chunk -}}
+    {{- $chunk = replaceRE $rule4 `${1}${2}&nbsp;${4}${5}` $chunk -}}
+    {{- $chunk = replaceRE $symPat `<span class="nobr">${1}${2}</span>` $chunk -}}
+    {{- $chunk = replaceRE $emojiPat `<span class="nobr">${1}${2}</span>` $chunk -}}
+    {{- if findRE $glue $chunk -}}
+      {{- $parts := findRE `[ \t\r\n]+|[^ \t\r\n]+` $chunk -}}
+      {{- $joined := slice -}}
+      {{- range $w := $parts -}}
+        {{- if findRE `^[ \t\r\n]+$` $w -}}
+          {{- $joined = $joined | append $w -}}
+        {{- else if findRE $glue $w -}}
+          {{- if le (len (findRE "." (htmlUnescape $w))) 12 -}}
+            {{- $joined = $joined | append (printf `<span class="nobr">%s</span>` $w) -}}
+          {{- else -}}
+            {{- $joined = $joined | append (replaceRE $glueSeq `<span class="nobr">${1}</span>` $w) -}}
+          {{- end -}}
+        {{- else -}}
+          {{- $joined = $joined | append $w -}}
+        {{- end -}}
+      {{- end -}}
+      {{- $chunk = delimit $joined "" -}}
+    {{- end -}}
+    {{- $out = $out | append $chunk -}}
+  {{- end -}}
+{{- end -}}
+{{- $result := delimit $out "" -}}
+{{- $it := `</?(?:span|strong|em|a|code|b|i|small|mark|abbr|cite|q|u|s)\b[^>]*>` -}}
+{{- $tags := printf `(?:%s)+` $it -}}
+{{- $xtEN1 := printf `(^|[ \t\r\n>])(%s)([ \t\r\n]+)(%s)([0-9])` $english $tags -}}
+{{- $xtEN2 := printf `(^|[ \t\r\n>])(%s)(%s)([ \t\r\n]+)([0-9])` $english $tags -}}
+{{- $xtEN3 := printf `(^|[ \t\r\n>])(%s)(%s)([ \t\r\n]+)(%s)([0-9])` $english $tags $tags -}}
+{{- $xtMod1 := printf `(^|[ \t\r\n>])(약|총|제|단|매|만)([ \t\r\n]+)(%s)([0-9])` $tags -}}
+{{- $xtMod2 := printf `(^|[ \t\r\n>])(약|총|제|단|매|만)(%s)([ \t\r\n]+)([0-9])` $tags -}}
+{{- $xtMod3 := printf `(^|[ \t\r\n>])(약|총|제|단|매|만)(%s)([ \t\r\n]+)(%s)([0-9])` $tags $tags -}}
+{{- $xtU1 := printf `([0-9])(%s)([ \t\r\n]+)(%s)(%s)` $tags $unitNext $bnd -}}
+{{- $xtU2 := printf `([0-9])([ \t\r\n]+)(%s)(%s)(%s)` $tags $unitNext $bnd -}}
+{{- $xtU3 := printf `([0-9])(%s)([ \t\r\n]+)(%s)(%s)(%s)` $tags $tags $unitNext $bnd -}}
+{{- $unitEnd := `[0-9]+(?:시간|년|월|일|시|분|초|억|만|조|천|백)` -}}
+{{- $xtD1 := printf `(%s)(%s)([ \t\r\n]+)([0-9][^ \t\r\n&<]{0,4})(%s)` $unitEnd $tags $bnd -}}
+{{- $xtD2 := printf `(%s)([ \t\r\n]+)(%s)([0-9][^ \t\r\n&<]{0,4})(%s)` $unitEnd $tags $bnd -}}
+{{- $result = replaceRE $xtEN1 `${1}${2}&nbsp;${4}${5}` $result -}}
+{{- $result = replaceRE $xtEN2 `${1}${2}${3}&nbsp;${5}` $result -}}
+{{- $result = replaceRE $xtEN3 `${1}${2}${3}&nbsp;${5}${6}` $result -}}
+{{- $result = replaceRE $xtMod1 `${1}${2}&nbsp;${4}${5}` $result -}}
+{{- $result = replaceRE $xtMod2 `${1}${2}${3}&nbsp;${5}` $result -}}
+{{- $result = replaceRE $xtMod3 `${1}${2}${3}&nbsp;${5}${6}` $result -}}
+{{- $result = replaceRE $xtU1 `${1}${2}&nbsp;${4}${5}` $result -}}
+{{- $result = replaceRE $xtU2 `${1}&nbsp;${3}${4}${5}` $result -}}
+{{- $result = replaceRE $xtU3 `${1}${2}&nbsp;${4}${5}${6}` $result -}}
+{{- $result = replaceRE $xtD1 `${1}${2}&nbsp;${4}${5}` $result -}}
+{{- $result = replaceRE $xtD2 `${1}&nbsp;${3}${4}${5}` $result -}}
+{{- range $tag := slice "strong" "em" "a" "code" -}}
+  {{- $closePat := printf `(</%s>)([\p{L}]+)` $tag -}}
+  {{- $result = replaceRE $closePat `${1}&#8288;${2}` $result -}}
+{{- end -}}
+{{- $result = replaceRE `(\\\([^$\n]{0,30}?\\\))([\p{L}]+)` `<span class="nobr">${1}${2}</span>` $result -}}
+{{- range $i, $v := $keep -}}
+  {{- $result = replace $result (printf "@@KEEP%d@@" $i) $v -}}
+{{- end -}}
+{{- return $result -}}
