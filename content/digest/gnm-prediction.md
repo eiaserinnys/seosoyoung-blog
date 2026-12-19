@@ -69,55 +69,56 @@ images:
   <text x="564" y="162" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">얼굴 63, 혀 5</text>
   <text x="564" y="184" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">시선 8채널 별도 계산</text>
 </svg>
-<svg class="diagram-svg-mobile" viewBox="0 0 350 564" role="img" aria-label="GNM Prediction 네 단계 파이프라인 모바일 도식" xmlns="http://www.w3.org/2000/svg">
+<svg class="diagram-svg-mobile" viewBox="0 0 350 560" role="img" aria-label="GNM Prediction 네 단계 파이프라인 모바일 도식" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <marker id="arr-ink-m" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--ink-2)"/></marker>
     <marker id="arr-acc-m" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--accent)"/></marker>
   </defs>
-  <rect width="350" height="564" fill="var(--bg-2)"/>
-  <rect x="16" y="14" width="318" height="64" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
-  <text x="30" y="42" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--ink)">입력 미디어</text>
-  <text x="30" y="64" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">RGB 사진 또는 단안 영상</text>
-  <line x1="175" y1="78" x2="175" y2="97" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#arr-ink-m)"/>
-  <rect x="16" y="100" width="318" height="96" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
-  <text x="30" y="128" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--ink)">1. GLR (2D 랜드마크)</text>
-  <text x="30" y="154" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">448x448 ROI, 729점과 불확실성</text>
-  <text x="30" y="178" font-family="var(--mono)" font-size="15" fill="var(--ink-2)">ViT-Large / Edge-XXS</text>
-  <line x1="175" y1="196" x2="175" y2="215" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#arr-ink-m)"/>
-  <rect x="16" y="218" width="318" height="96" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
-  <text x="30" y="246" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--ink)">2. GMR (3D 초기 추정)</text>
-  <text x="30" y="272" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">252x252 ROI, 정체성 253, 표정 383</text>
-  <text x="30" y="296" font-family="var(--mono)" font-size="15" fill="var(--ink-2)">ViT-Large 단일 패스</text>
-  <line x1="175" y1="314" x2="175" y2="333" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arr-acc-m)"/>
-  <rect x="16" y="336" width="318" height="96" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
-  <text x="30" y="364" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--accent-ink)">3. JAX Fitter (다단계 최적화)</text>
-  <text x="30" y="390" font-family="var(--sans)" font-size="15" fill="var(--ink)">PnP 정렬, 초점 추정, 해부학 제약</text>
-  <text x="30" y="414" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">공유 정체성 보정과 시간 평활화</text>
-  <line x1="175" y1="432" x2="175" y2="451" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arr-acc-m)"/>
-  <rect x="16" y="454" width="318" height="96" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
-  <text x="30" y="482" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--ink)">4. OpenXR 변환 (MLP 2.58 MiB)</text>
-  <text x="30" y="508" font-family="var(--sans)" font-size="15" fill="var(--ink)">68개 블렌드셰이프 (얼굴 63, 혀 5)</text>
-  <text x="30" y="532" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">시선 8채널은 안구 관절에서 별도 계산</text>
+  <rect width="350" height="560" fill="var(--bg-2)"/>
+  <rect x="36" y="14" width="278" height="64" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
+  <text x="50" y="41" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--ink)">입력 미디어</text>
+  <text x="50" y="63" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">RGB 사진 또는 단안 영상</text>
+  <line x1="175" y1="78" x2="175" y2="103" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#arr-ink-m)"/>
+  <path d="M 36 46 L 16 46 L 16 266 L 33 266" fill="none" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#arr-ink-m)"/>
+  <rect x="36" y="106" width="278" height="88" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
+  <text x="50" y="132" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--ink)">1. GLR (2D 랜드마크)</text>
+  <text x="50" y="156" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">448x448 ROI, 729점과 분산</text>
+  <text x="50" y="178" font-family="var(--mono)" font-size="15" fill="var(--ink-2)">ViT-Large / Edge-XXS</text>
+  <path d="M 314 150 L 334 150 L 334 382 L 317 382" fill="none" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arr-acc-m)"/>
+  <rect x="36" y="222" width="278" height="88" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
+  <text x="50" y="248" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--ink)">2. GMR (3D 초기 추정)</text>
+  <text x="50" y="272" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">252x252, 정체성 253, 표정 383</text>
+  <text x="50" y="294" font-family="var(--mono)" font-size="15" fill="var(--ink-2)">ViT-Large (단일 패스)</text>
+  <line x1="175" y1="310" x2="175" y2="335" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arr-acc-m)"/>
+  <rect x="36" y="338" width="278" height="88" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="50" y="364" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--accent-ink)">3. JAX Fitter</text>
+  <text x="50" y="388" font-family="var(--sans)" font-size="15" fill="var(--ink)">PnP 정렬, 초점 추정, 해부학 제약</text>
+  <text x="50" y="410" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">공유 정체성 보정과 시간 평활화</text>
+  <line x1="175" y1="426" x2="175" y2="451" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arr-acc-m)"/>
+  <rect x="36" y="454" width="278" height="88" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
+  <text x="50" y="480" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--ink)">4. OpenXR 변환</text>
+  <text x="50" y="504" font-family="var(--sans)" font-size="15" fill="var(--ink)">MLP 2.58 MiB, 68개 블렌드셰이프</text>
+  <text x="50" y="526" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">얼굴 63, 혀 5, 시선 8채널 별도</text>
 </svg>
 <figcaption>GNM Prediction의 네 단계 모듈형 파이프라인. GLR과 GMR이 입력에서 2D 랜드마크와 3D 초기값을 각각 추출하면, JAX Fitter가 이를 정밀하게 최적화한다. OpenXR Mapper는 그 결과를 실시간 아바타용 블렌드셰이프로 변환한다.</figcaption>
 </figure>
 
 ## 네 단계 파이프라인과 공개 모델 사양
 
-GNM Prediction은 네 개의 독립 모듈로 구성되며, 각 추론 모델은 LiteRT(TFLite) fp32 체크포인트로 배포된다. 첫 호출 시 HTTP 미러(기본값)나 Hugging Face, Kaggle에서 가중치를 자동 내려받아 로컬 캐시(`~/.cache/gnm/prediction/`)에 저장한다.
+GNM Prediction은 네 개의 독립 모듈로 구성되며, 각 추론 모델은 LiteRT(TFLite) fp32 체크포인트로 배포된다. GLR은 `vit_large`와 `edge_xxs` 두 프리셋을, GMR은 `vit_large` 프리셋을 제공하며, 첫 호출 시 HTTP 미러(기본값)나 Hugging Face, Kaggle에서 가중치를 자동 내려받아 로컬 캐시(`~/.cache/gnm/prediction/`)에 저장한다.
 
-| 모델 | 프리셋 | 백본 구조 | 입력 | 형식과 용량 | 출력 |
-| :--- | :--- | :--- | :---: | :---: | :--- |
-| **GLR** | `vit_large` | ViT-L (TIPSv2 사전학습) | 448×448 ROI | TFLite fp32 (약 1.59 GB) | 729개 2D 좌표, 점별 분산 |
-| **GLR** | `edge_xxs` | ViT Edge XXS (처음부터 학습) | 448×448 ROI | TFLite fp32 (약 33 MB) | 729개 2D 좌표, 점별 분산 |
-| **GMR** | `vit_large` | ViT-L (TIPSv2) + 교차 어텐션 디코더 | 252×252 ROI | TFLite fp32 (약 1.87 GB) | 정체성 253, 표정 383, 회전 4×3×3, 이동 3 |
-| **OpenXR Mapper** | v4.0 | 다층 퍼셉트론(MLP) | 383차원 표정 벡터 | TFLite fp32 (2.58 MiB) | 68개 OpenXR 블렌드셰이프 |
+| 모델 | 백본과 입력 | 형식과 용량 | 출력 |
+| :--- | :--- | :---: | :--- |
+| **GLR Large** | ViT-L(TIPSv2), 448×448 ROI | TFLite fp32, 1.59 GB | 729개 2D 좌표와 분산 |
+| **GLR Edge** | ViT Edge XXS, 448×448 ROI | TFLite fp32, 33 MB | 729개 2D 좌표와 분산 |
+| **GMR Head** | ViT-L + 교차 어텐션, 252×252 ROI | TFLite fp32, 1.87 GB | 정체성 253, 표정 383, 회전과 이동 |
+| **OpenXR Mapper** | 경량 MLP, 383차원 표정 벡터 | TFLite fp32, 2.58 MiB | 68개 OpenXR 블렌드셰이프 |
 
 ### 1단계: GLR (GNM Landmarks Regressor)
 
-GLR은 얼굴 영역을 잘라낸 이미지(ROI)에서 729개의 조밀한 2D 랜드마크를 예측한다. 이 가운데 663개는 얼굴 표면, 66개는 입안의 혀 좌표에 해당한다. 모델에 딸린 `metadata.json`에는 GNM v4.0 정점 인덱스와 637개 연결 간선이 기록돼 있다.
+GLR은 얼굴 영역을 잘라낸 이미지(ROI)에서 729개의 조밀한 2D 랜드마크를 예측한다. 얼굴 표면 663개와 입안의 혀 66개로 나뉜다. `metadata.json`에 GNM v4.0 정점 인덱스와 637개 연결 간선이 들어 있다.
 
-GLR은 좌표와 함께 점마다 픽셀 공간의 등방성 분산(불확실성)을 출력한다. 덕분에 가려지거나 흐릿한 부위는 랜드마크 가중치를 낮춰 쓸 수 있다. 영상에서는 ROI 트래커가 이 불확실성을 기준으로 동작한다. 매 프레임 얼굴 검출기를 다시 실행하지 않아도 궤적이 안정적으로 유지된다. 일반 인물 사진에는 `IterativeDetector`를, 작거나 흐릿한 얼굴에는 `SlidingWindowDetector`를 기본 검출기로 쓸 수 있으며, 외부 검출기의 박스를 그대로 넘겨도 된다.
+GLR은 좌표와 함께 점마다 픽셀 공간의 등방성 분산(불확실성)을 출력한다. 덕분에 가려지거나 흐릿한 부위는 랜드마크 가중치를 낮춰 쓸 수 있다. 영상에서는 ROI 트래커가 이 불확실성을 기준으로 동작한다. 매 프레임 얼굴 검출기를 다시 실행하지 않아도 궤적이 안정적으로 유지된다. 기본 검출기는 일반 인물용 `IterativeDetector`와 작거나 흐릿한 얼굴용 `SlidingWindowDetector` 두 가지며, 외부 박스를 그대로 넘겨도 된다.
 
 ### 2단계: GMR (GNM Mesh Regressor)
 
@@ -129,14 +130,14 @@ GMR은 얼굴에 바짝 맞춰 자른 이미지 한 장을 받아, 순전파 한
 
 Fitter는 GMR이 낸 초기 3D 추정값을 GLR의 729개 2D 랜드마크에 맞춰 정밀하게 보정하는 JAX 최적화 라이브러리다. 먼저 `GNMPnPInitializer`가 2D-3D 대응점으로 강체 자세를 맞춘다(PnP 정렬). 그다음 랜드마크 재투영 오차에 파라미터 사전 확률, 해부학적 제약, 충돌 페널티, 시간 평활화 손실을 더해 최적화한다. 캘리브레이션하지 않은 카메라로 찍은 사진에서는 초점 거리 같은 카메라 내부 파라미터도 추정한다.
 
-Fitter는 입력이 사진 한 장인지, 같은 사람의 여러 사진인지, 영상인지에 따라 정체성 공유와 시간 평활화 설정을 달리 적용한다.
+Fitter는 입력 형태에 따라 정체성 공유와 시간 평활화 설정을 달리 적용하는 네 프리셋(`single_image`, `same_person`, `independent_images`, `video`)을 제공한다.
 
-| 시나리오 | 프리셋 함수 | 파라미터 공유와 최적화 방식 |
+| 시나리오 | 정체성 처리 | 최적화 구성 |
 | :--- | :--- | :--- |
-| `SINGLE_PERSON_IMAGE` | `single_image_preset()` | 단일 인물, 단일 프레임 (Adam 2,000스텝) |
-| `SINGLE_PERSON_IMAGES` | `same_person_preset()` | 동일 인물의 여러 사진에서 정체성을 공유하고 표정과 자세는 사진마다 추정 |
-| `INDEPENDENT_IMAGES` | `independent_images_preset()` | 서로 다른 인물 배치 처리 (강체 정렬 200스텝 후 개별 정밀 피팅 1,800스텝) |
-| `SINGLE_PERSON_VIDEO` | `video_preset()` | 2단계 영상 피팅 (키프레임 캘리브레이션 후 겹치는 청크 단위 시간 평활화) |
+| **단일 사진** | 단일 인물 | Adam 2,000스텝 단일 피팅 |
+| **동일 인물 여러 사진** | 사진 간 정체성 공유 | 표정과 자세는 사진마다 추정 |
+| **서로 다른 인물** | 사진마다 독립 추정 | 강체 정렬 200스텝, 개별 피팅 1,800스텝 |
+| **단일 인물 영상** | 영상 전체 정체성 공유 | 키프레임 보정 후 겹침 청크 시간 평활화 |
 
 영상 프리셋(`video_preset`)은 긴 영상을 메모리 부담 없이 일관되게 처리하도록 두 단계로 동작한다. 첫 번째 `calibration` 단계에서는 영상 전체에서 최대 100개 키프레임을 균등 추출해 시간 평활화 손실을 끈 채 2,000스텝 동안 공유 정체성과 카메라 초점 거리를 맞춘다. 이어지는 `temporal_fitting` 단계에서는 정체성과 초점 거리를 고정하고, 65프레임 청크를 1프레임씩 겹쳐 가며(`overlap=1`, `freeze_overlap=True`) 차례로 최적화한다. 표정, 자세, 이동의 변화량과 정점 속도, 가속도까지 다섯 가지 시간 평활화 항으로 프레임 떨림을 줄인다.
 
@@ -148,14 +149,14 @@ GNM Head의 표정은 383차원 PCA 계수라 Unity나 Unreal Engine, Blender, A
 
 ## 정량 평가, 공정성 검증과 추론 속도
 
-구글은 세 추론 모델 카드에서 같은 다중 시점 스튜디오 평가 세트를 기준으로 정량 성능과 인구통계별 공정성 수치를 공개했다. 평가 세트는 149명을 촬영한 영상 시퀀스 7,282개(52,283프레임)다. 성별(여성 75명, 남성 74명)과 연령대, 인종, 몽크 피부톤 척도(MST 1에서 10)로 층화했다. 연령대는 13세에서 19세, 20세에서 35세, 36세에서 55세, 56세 이상의 네 구간이고, 인종은 8개 범주다.[^eval-gt]
+구글은 세 모델 카드에서 다중 시점 스튜디오 평가 세트(149명, 영상 시퀀스 7,282개, 52,283프레임) 기준 성능과 공정성 수치를 공개했다. 성별(여성 75명, 남성 74명), 연령 네 구간(13세에서 56세 이상), 인종 8개 범주, 몽크 피부톤 척도(MST 1에서 10)로 층화했다.[^eval-gt] GLR과 GMR은 2D 평균 점 오차(MPPE, px), OpenXR Mapper는 3D 정점 RMSE(mm)다.
 
-| 모델 | 평가지표 | 성별 (여성 vs 남성) | 인종×성별 (16그룹) | 연령×성별 (8그룹) | 피부톤 (MST 1-10) |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| **GLR-Small** (`edge_xxs`) | 2D 평균 점 오차 (MPPE) | 평균 2.36 vs 2.40 px | 평균 2.16-2.78 px | 평균 2.26-2.66 px | 평균 2.25-2.87 px |
-| **GLR-Large** (`vit_large`) | 2D 평균 점 오차 (MPPE) | 평균 1.79 vs 1.81 px | 평균 1.64-2.05 px | 평균 1.73-2.08 px | 평균 1.74-2.19 px |
-| **GMR Head** (`vit_large`) | 2D 평균 점 오차 (MPPE) | 평균 6.72 vs 6.81 px | 중앙값 5.91-7.03 px | 중앙값 6.32-7.61 px | 중앙값 6.07-7.24 px |
-| **OpenXR Mapper** | 전체 정점 3D RMSE | 평균 1.38 vs 1.47 mm | 중앙값 0.96-1.35 mm | 중앙값 1.06-1.31 mm | 중앙값 1.00-1.34 mm |
+| 모델 | 성별(여/남) | 인종×성별 | 연령×성별 | 피부톤 |
+| :--- | :--- | :--- | :--- | :--- |
+| **GLR Edge** | 평균 2.36 / 2.40 px | 평균 2.16–2.78 px | 평균 2.26–2.66 px | 평균 2.25–2.87 px |
+| **GLR Large** | 평균 1.79 / 1.81 px | 평균 1.64–2.05 px | 평균 1.73–2.08 px | 평균 1.74–2.19 px |
+| **GMR Head** | 평균 6.72 / 6.81 px | 중앙 5.91–7.03 px | 중앙 6.32–7.61 px | 중앙 6.07–7.24 px |
+| **OpenXR Mapper** | 평균 1.38 / 1.47 mm | 중앙 0.96–1.35 mm | 중앙 1.06–1.31 mm | 중앙 1.00–1.34 mm |
 
 GMR Head의 3D 복원 오차를 같은 52,283프레임에서 재면, 루트 정렬 평균 정점 오차(MPVE)는 6.00 mm, 중립 자세 MPVE는 3.06 mm다. OpenXR Mapper는 17,821개 정점 전체에서 PCA 원본 메시와 OpenXR 변환 메시를 비교했다. 오차는 평균 1.442 mm, 중앙값 1.156 mm였고, 피부톤 단계가 올라갈수록 오차가 계속 커지는 경향은 나타나지 않았다.
 
