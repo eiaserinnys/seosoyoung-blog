@@ -11,6 +11,7 @@ TocOpen: false
 cover:
   image: "https://img.seosoyoung.eiaserinnys.me/images/eyeline-labs-id-v2v/01-teaser.jpg"
   alt: "원본 영상과 편집한 첫 프레임을 입력해 배경과 조명을 바꾸면서도 배우의 얼굴과 표정을 유지하는 ID-V2V 결과 비교"
+  og_focus: "85%"
 images:
   - "https://img.seosoyoung.eiaserinnys.me/images/eyeline-labs-id-v2v/01-teaser.jpg"
 ---
