@@ -1443,7 +1443,7 @@ def a9_checks(path, configs):
         if body_breaks:
             entries.append({
                 "ok": False,
-                "detail": f"{path} {name}: 본문 낱말·단위 묶음 줄 중간 줄바꿈 {len(body_breaks)}건 {body_breaks[:5]}",
+                "detail": f"{path} {name}: 본문 낱말과 단위 묶음 줄 중간 줄바꿈 {len(body_breaks)}건 {body_breaks[:5]}",
             })
     for name in A9_PRE_WIDE_CONFIGS:
         pres = (((configs.get(name) or {}).get("a9") or {}).get("pres") or [])

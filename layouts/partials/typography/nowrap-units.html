@@ -4,7 +4,7 @@
   일반 텍스트 조각에만 치환한다.
 */ -}}
 {{- $text := printf "%s" . -}}
-{{- $protected := `<pre\b[^>]*>[\s\S]*?</pre>|<code\b[^>]*>[\s\S]*?</code>|<script\b[^>]*>[\s\S]*?</script>|<style\b[^>]*>[\s\S]*?</style>|<svg\b[^>]*>[\s\S]*?</svg>|<sup\b[^>]*>[\s\S]*?</sup>|<!--[\s\S]*?-->|\$\$[\s\S]*?\$\$|\$[^$ \t\r\n<](?:[^$\n<]|<[^A-Za-z/!$\n]|<[A-Za-z][A-Za-z0-9:-]*[^A-Za-z0-9:/\- \t\r\n<>!$\n]){0,199}[^$ \t\r\n]\$|\$[^$ \t\r\n]\$|\\\([\s\S]*?\\\)|\\\[[\s\S]*?\\\]|</?[A-Za-z][A-Za-z0-9:-]*(?:[ \t\r\n][^<>]*)?/?>` -}}
+{{- $protected := `<pre\b[^>]*>[\s\S]*?</pre>|<code\b[^>]*>[\s\S]*?</code>|<script\b[^>]*>[\s\S]*?</script>|<style\b[^>]*>[\s\S]*?</style>|<svg\b[^>]*>[\s\S]*?</svg>|<sup\b[^>]*>[\s\S]*?</sup>|<!--[\s\S]*?-->|\$\$[\s\S]*?\$\$|\$[^$ \t\r\n<](?:[^$\n<&]|<[^A-Za-z/!$\n]|&[^A-Za-z#$\n<]|<[A-Za-z][A-Za-z0-9:-]*[^A-Za-z0-9:/\- \t\r\n<>!$\n]){0,199}[^$ \t\r\n]\$|\$[^$ \t\r\n]\$|\\\([\s\S]*?\\\)|\\\[[\s\S]*?\\\]|</?[A-Za-z][A-Za-z0-9:-]*(?:[ \t\r\n](?:[^<>"']|"[^"]*"|'[^']*')*)?/?>` -}}
 {{- $tokenRE := printf `%s|[^<$\\]+|[\s\S]` $protected -}}
 {{- $unit := `시간|년|월|일|시|분|초|%|원|억|만|조|천|백|배|차|호|기|판|개|명|건|편|회|장|절|쪽|대|종|곳|층|점|위|등|단계|세대|표준편차|이상|미만|이하|초과|남짓|가량|쯤|mm|cm|m|km|mg|g|kg|ms|s|Hz|kHz|MHz|GHz|KB|MB|GB|TB|PB|B|K|M|T|px|pt|em|rem|fps|W|kW|MW|V|mV|A|mA|dB|USD|KRW|EUR|GBP|JPY|bit|bits|tok|tokens|x` -}}
 {{- $particle := `에서|에는|에도|으로|부터|까지|처럼|보다|만큼|이나|라도|에|의|은|는|이|가|을|를|과|와|로|도|만|나|다|까|서|요|씩|째|대|간|안|밖|당|쯤|[()\[\]{}.,!?:;…」』”’]|&rdquo;|&rsquo;|&ldquo;|&lsquo;|&quot;|&#[0-9]+;|&#x[0-9A-Fa-f]+;` -}}
@@ -43,8 +43,7 @@
     {{- $inner = replaceRE `(&lt;[\p{L}][^< \t\r\n]*&gt;)` `<span class="nobr">${1}</span>` $inner -}}
     {{- $out = $out | append (printf "%s%s</code>" $open $inner) -}}
   {{- else if findRE `^[$\\]` $tok -}}
-    {{- $mtok := replaceRE `&` `&amp;` $tok -}}
-    {{- $mtok = replaceRE `<` `&lt;` $mtok -}}
+    {{- $mtok := replaceRE `<` `&lt;` $tok -}}
     {{- $mtok = replaceRE `>` `&gt;` $mtok -}}
     {{- $out = $out | append $mtok -}}
   {{- else if findRE `^<` $tok -}}

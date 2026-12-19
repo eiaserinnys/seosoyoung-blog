@@ -1636,7 +1636,7 @@ class BodyWordBreakMeasurementTest(unittest.TestCase):
         configs = {name: {"a9": res} for name in A9_TABLE_WORD_CONFIGS}
         failures = [entry for entry in a9_checks("/p/", configs) if not entry["ok"]]
         self.assertTrue(failures)
-        self.assertTrue(any("본문 낱말·단위 묶음 줄 중간 줄바꿈" in entry["detail"] for entry in failures))
+        self.assertTrue(any("본문 낱말과 단위 묶음 줄 중간 줄바꿈" in entry["detail"] for entry in failures))
 
     def test_body_word_breaks_accept_nbsp_nobr_long_url_and_safe_pairs(self):
         self.page.set_content(body_word_break_page("""
@@ -1759,6 +1759,10 @@ math: true
 <a href="https://example.com/a?x=1&amp;y=2">링크 30%가</a>
 
 수식 $a 30%가 2026년 12월$ 끝
+
+<img alt="각 단계의 <em>조직 논리</em>" height="825" src="https://img.example.com/a.png">
+
+절반만 건설 시 \\$875B/년) ... Bloomberg의 "$3T" 표기
 """, encoding="utf-8")
         result = subprocess.run(
             [cls.hugo, "--source", str(cls.repo), "--contentDir", str(root / "content"),
@@ -1784,6 +1788,26 @@ math: true
 
     def tearDown(self):
         self.page.close()
+
+    def test_hugo_nowrap_units_preserves_quoted_attribute_markup(self):
+        built = self.page_path.read_text(encoding="utf-8")
+        start = built.index('<div class="post-content">') + len('<div class="post-content">')
+        end = built.index('</div>', start)
+        content = built[start:end]
+        img = '<img alt="각 단계의 <em>조직 논리</em>" height="825" src="https://img.example.com/a.png">'
+        self.assertIn(img, content)
+        self.assertNotIn('&lt;img', content)
+        self.assertNotIn('nobr', img)
+
+    def test_hugo_nowrap_units_does_not_double_escape_currency_quotes(self):
+        built = self.page_path.read_text(encoding="utf-8")
+        start = built.index('<div class="post-content">') + len('<div class="post-content">')
+        end = built.index('</div>', start)
+        content = built[start:end]
+        self.assertIn('$875B/년)', content)
+        self.assertIn('&ldquo;$3T&rdquo;', content)
+        self.assertNotIn('&amp;ldquo;', content)
+        self.assertNotIn('&amp;rdquo;', content)
 
     def test_hugo_nowrap_units_preserves_protected_markup_and_clears_body_breaks(self):
         built = self.page_path.read_text(encoding="utf-8")
