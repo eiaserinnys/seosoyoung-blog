@@ -389,11 +389,6 @@ A9_JS = r"""
     const first = tableTrimToken((line.trim().split(/\s+/)[0]) || '');
     return /^[A-Za-z]/.test(first) && !tableUnitToken.test(first);
   };
-  const tableLineStrongNumeric = (line) => {
-    const first = (line.trim().split(/\s+/)[0]) || '';
-    return /^[±+\-−~$]/.test(first) && tableNumericToken(first);
-  };
-  const tableLineHasNumeric = (line) => line.split(/\s+/).some((word) => tableNumericToken(word));
   const tableWordBreaks = [];
   for (const cell of document.querySelectorAll('.post-content td, .post-content th')) {
     if (cell.closest('.table-header-clone')) continue;
@@ -511,14 +506,28 @@ A9_JS = r"""
         const a = nonEmpty[i].text, b = nonEmpty[i + 1].text;
         let hit = false;
         if (a.endsWith('/')) {
-          if (tableLineNumericBefore(a)) {
-            if (!tableLineStartsLatin(b)) hit = true;
-          } else if (tableLineStrongNumeric(b) && tableLineHasNumeric(a)) {
+          const first = (b.trim().split(/\s+/)[0]) || '';
+          if (/\s\/$/.test(a)) {
+            if (tableLineNumericBefore(a)
+              && (tableNumericToken(first) || tableUnitToken.test(first))) hit = true;
+          } else if (tableLineNumericBefore(a) && !tableLineStartsLatin(b)) {
             hit = true;
           }
-        } else if (a.endsWith('–') || a.endsWith('×')) {
+        } else if (a.endsWith('×')) {
           const first = (b.trim().split(/\s+/)[0]) || '';
-          if (tableLineNumericBefore(a, true) || tableNumericToken(first)) hit = true;
+          if (/\s×$/.test(a)) {
+            if (tableLineNumericBefore(a, true)
+              && (tableNumericToken(first) || /^x\d/i.test(first))) hit = true;
+          } else if (tableLineNumericBefore(a, true) || tableNumericToken(first)) {
+            hit = true;
+          }
+        } else if (a.endsWith('–')) {
+          const first = (b.trim().split(/\s+/)[0]) || '';
+          if (/\s–$/.test(a)) {
+            if (tableLineNumericBefore(a, true) && tableNumericToken(first)) hit = true;
+          } else if (tableLineNumericBefore(a, true) || tableNumericToken(first)) {
+            hit = true;
+          }
         }
         if (!hit && a.endsWith('-')) {
           const words = a.slice(0, -1).trimEnd().split(/\s+/);
@@ -532,7 +541,9 @@ A9_JS = r"""
               if (!tableLineStartsLatin(b.slice(1))) hit = true;
             } else if (b.startsWith('–')) {
               if (/\d/.test(b)) hit = true;
-            } else if (b.startsWith('×') || /^-\d/.test(b)) {
+            } else if (b.startsWith('×')) {
+              if (/^×\s*(?:\d|x\d)/i.test(b)) hit = true;
+            } else if (/^-\d/.test(b)) {
               hit = true;
             }
           }

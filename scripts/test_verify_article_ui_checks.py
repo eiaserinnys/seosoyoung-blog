@@ -2014,6 +2014,11 @@ class TableNumericBreakTest(unittest.TestCase):
             "quantized-slash": ("Qwen3 0.6B /", "Llama 3 1B"),
             "period-word": ("(Next Fest)2", "기간에 데모 화제,"),
             "slash-korean-prose": ("1.0초에 교차 /", "다음"),
+            "long-prose-slash": ("IT 지원 등 채용 확대 10곳 /", "전체의 3분의 2"),
+            "long-formula-times": ("기술 인력 500명 ×", "총보상 17만"),
+            "long-label-slash": ("+29.5% 전년 동기 /", "+57.5% 2024 대비"),
+            "formula-start-times": ("성공률 33%", "× 매출 기여 0.5%"),
+            "spaced-en-dash-date": ("Baseline (Mar 21 –", "May 2)"),
         }
         for label, parts in cases.items():
             with self.subTest(label):
