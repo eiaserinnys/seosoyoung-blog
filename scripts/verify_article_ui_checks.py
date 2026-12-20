@@ -2780,6 +2780,21 @@ def a26_checks(path, configs):
                 entries.append({'ok': False,
                                 'detail': f"{path} {width} table {t.get('i')} ({t.get('cols')}칸): "
                                           f"표 칸 안 괄호 표지 줄바꿈 위반 tableParenTagBreaks={paren_breaks}"})
+            orphan_ordinals = t.get('tableOrphanOrdinals') or []
+            if orphan_ordinals:
+                entries.append({'ok': False,
+                                'detail': f"{path} {width} table {t.get('i')} ({t.get('cols')}칸): "
+                                          f"표 첫 열 번호만 남은 줄바꿈 위반 tableOrphanOrdinals={orphan_ordinals}"})
+            first_paren_splits = t.get('firstColParenSplits') or []
+            if first_paren_splits:
+                entries.append({'ok': False,
+                                'detail': f"{path} {width} table {t.get('i')} ({t.get('cols')}칸): "
+                                          f"표 첫 열 괄호 표지 줄바꿈 위반 firstColParenSplits={first_paren_splits}"})
+            range_breaks = t.get('tableRangeBreaks') or []
+            if range_breaks:
+                entries.append({'ok': False,
+                                'detail': f"{path} {width} table {t.get('i')} ({t.get('cols')}칸): "
+                                          f"표 칸 안 범위 줄바꿈 위반 tableRangeBreaks={range_breaks}"})
             adj_repeats = t.get('firstColAdjacentRepeats') or []
             if bool(t.get('sticky')) and adj_repeats:
                 entries.append({'ok': False,

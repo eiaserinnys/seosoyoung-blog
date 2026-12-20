@@ -824,6 +824,18 @@ class NewArticleChecksTest(unittest.TestCase):
         entries = a26_checks('/x/', {'min360-light': {'tables': [wrap_no_sticky_360]}})
         self.assertTrue(any(not e['ok'] and 'is-wrap-first가 붙었으나' in e['detail'] for e in entries))
 
+        ordinal_360 = dict(passing_360, tableOrphanOrdinals=['3. 포어풋 로커 -> 3. / 포어풋 / 로커'])
+        entries = a26_checks('/x/', {'min360-light': {'tables': [ordinal_360]}})
+        self.assertTrue(any(not e['ok'] and '번호만 남은 줄바꿈 위반' in e['detail'] for e in entries))
+
+        paren_1440 = dict(passing_360, firstColParenSplits=['광근군 (허벅지 앞) -> 광근군 (허벅지 / 앞)'])
+        entries = a26_checks('/x/', {'wide-light': {'tables': [paren_1440]}})
+        self.assertTrue(any(not e['ok'] and '첫 열 괄호 표지 줄바꿈 위반' in e['detail'] for e in entries))
+
+        range_1440 = dict(passing_360, tableRangeBreaks=['4에서 10 -> 4에서 / 10'])
+        entries = a26_checks('/x/', {'wide-light': {'tables': [range_1440]}})
+        self.assertTrue(any(not e['ok'] and '범위 줄바꿈 위반' in e['detail'] for e in entries))
+
 class RevisedChecksTest(unittest.TestCase):
     def test_run_table_checks_without_tables_are_na(self):
         from verify_article_ui_checks import run_table_checks

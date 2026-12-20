@@ -568,6 +568,93 @@ MEASURE_JS = r"""
         }
         return bad;
       })(),
+      tableOrphanOrdinals: (() => {
+        const bad = [];
+        for (const cell of t.querySelectorAll('tbody tr > :first-child')) {
+          const walker = document.createTreeWalker(cell, NodeFilter.SHOW_TEXT);
+          const lines = [];
+          let n;
+          while ((n = walker.nextNode())) {
+            if (n.parentElement && n.parentElement.closest('.katex, script, style')) continue;
+            for (let k = 0; k < n.data.length; k++) {
+              const r = document.createRange();
+              r.setStart(n, k); r.setEnd(n, k + 1);
+              const rects = r.getClientRects();
+              if (!rects.length) continue;
+              const mid = (rects[0].top + rects[0].bottom) / 2;
+              let ln = lines.find(l => Math.abs(l.mid - mid) <= 9);
+              if (!ln) { ln = {mid, text: ''}; lines.push(ln); }
+              ln.text += n.data[k];
+            }
+          }
+          const texts = lines.sort((a, b) => a.mid - b.mid).map(l => l.text.trim()).filter(Boolean);
+          if (texts.length > 1 && texts.some(tx => /^\d+\.$/.test(tx))) {
+            bad.push(cell.textContent.replace(/\s+/g, ' ').trim() + ' -> ' + texts.join(' / '));
+          }
+        }
+        return bad;
+      })(),
+      firstColParenSplits: (() => {
+        const bad = [];
+        for (const cell of t.querySelectorAll('tbody tr > :first-child')) {
+          const walker = document.createTreeWalker(cell, NodeFilter.SHOW_TEXT);
+          const lines = [];
+          let n;
+          while ((n = walker.nextNode())) {
+            if (n.parentElement && n.parentElement.closest('.katex, script, style')) continue;
+            for (let k = 0; k < n.data.length; k++) {
+              const r = document.createRange();
+              r.setStart(n, k); r.setEnd(n, k + 1);
+              const rects = r.getClientRects();
+              if (!rects.length) continue;
+              const mid = (rects[0].top + rects[0].bottom) / 2;
+              let ln = lines.find(l => Math.abs(l.mid - mid) <= 9);
+              if (!ln) { ln = {mid, text: ''}; lines.push(ln); }
+              ln.text += n.data[k];
+            }
+          }
+          const texts = lines.sort((a, b) => a.mid - b.mid).map(l => l.text.trim()).filter(Boolean);
+          const full = cell.textContent.replace(/\s+/g, ' ').trim();
+          const shortParens = [...full.matchAll(/\(([^()]{1,8})\)/g)].map(m => m[0]);
+          if (texts.length > 1 && shortParens.length > 0 && texts.some(tx => (tx.match(/\(/g) || []).length > (tx.match(/\)/g) || []).length)) {
+            bad.push(full + ' -> ' + texts.join(' / '));
+          }
+        }
+        return bad;
+      })(),
+      tableRangeBreaks: (() => {
+        const bad = [];
+        for (const cell of t.querySelectorAll('tbody td')) {
+          const full = cell.textContent.replace(/\s+/g, ' ').trim();
+          if (full.length > 20) continue;
+          const walker = document.createTreeWalker(cell, NodeFilter.SHOW_TEXT);
+          const lines = [];
+          let n;
+          while ((n = walker.nextNode())) {
+            if (n.parentElement && n.parentElement.closest('.katex, code, pre, script, style')) continue;
+            for (let k = 0; k < n.data.length; k++) {
+              const r = document.createRange();
+              r.setStart(n, k); r.setEnd(n, k + 1);
+              const rects = r.getClientRects();
+              if (!rects.length) continue;
+              const mid = (rects[0].top + rects[0].bottom) / 2;
+              let ln = lines.find(l => Math.abs(l.mid - mid) <= 9);
+              if (!ln) { ln = {mid, text: ''}; lines.push(ln); }
+              ln.text += n.data[k];
+            }
+          }
+          const texts = lines.sort((a, b) => a.mid - b.mid).map(l => l.text.trim()).filter(Boolean);
+          if (texts.length > 1) {
+            for (let li = 0; li < texts.length - 1; li++) {
+              if (/\d+(?:에서|-|~)$/.test(texts[li]) && /^\d/.test(texts[li + 1])) {
+                bad.push(full + ' -> ' + texts[li] + ' / ' + texts[li + 1]);
+                break;
+              }
+            }
+          }
+        }
+        return bad;
+      })(),
       firstColAdjacentRepeats: (() => {
         const bodyRows = t.tBodies && t.tBodies.length
           ? [...t.tBodies].flatMap((tb) => [...tb.rows])
