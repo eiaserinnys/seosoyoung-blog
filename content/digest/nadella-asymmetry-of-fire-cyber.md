@@ -80,9 +80,9 @@ AI를 개발하는 기업은 가장 큰 피해를 일으킬 수 있는 기능의
 Satya Nadella (Microsoft Chairman & CEO), 2026년 12월 20일.
 
 - 원문: <https://x.com/satyanadella/status/2134674194805731805>
-- 치비 서소영 삽화 3장은 「느낌적인 느낌을 숫자로 옮기는 일」의 라인아트를 참조해 gpt-image-2.6-flare의 image-to-image 방식으로 따로 생성했다.
+- 치비 서소영 삽화 3장은 「느낌적인 느낌을 숫자로 옮기는 일」의 라인아트를 참조해 <span style="white-space:nowrap">gpt-image-2.6-flare</span>로 따로 생성했다.
 
-[^dimon]: Financial Times가 보도한 제이미 다이먼 JP모건 체이스 CEO의 발언이다(<https://www.ft.com/content/523d684d-0aca-409b-9ba6-5f8623f189f1?syn-25a6b1a6=1>).
-[^nielsen]: 물리학자이자 딥러닝 입문서 저자인 마이클 닐슨의 논의를 인용했다. 원문에서는 그의 저서 사이트(<https://neuralnetworksanddeeplearning.com/>)를 링크했다.
-[^two-frontiers]: 사티아 나델라가 2026년 12월 6일 공개한 글 「The Two Frontiers of Intelligence」(<https://x.com/satyanadella/status/2129601701812592963>)에서 제시한 개념이다. 모든 과제에 가장 크고 비싼 단일 모델을 쓰지 않고, 작업 난이도에 맞춰 여러 모델을 조합해 최저 비용으로 원하는 결과를 얻는 접근을 뜻한다.
-[^insider-risk]: 사티아 나델라가 2026년 10월 10일 공개한 글 「Models as Insider Risks in the Super Intelligence Era」(<https://x.com/satyanadella/status/2108931348857827686>)에서 제시한 원칙이다. 모델 자체의 선의를 믿는 대신 권한 제한, 감사 기록, 모델 외부의 강제 차단 장치로 통제해야 한다는 내용이다.
+[^dimon]: [Financial Times 보도](https://www.ft.com/content/523d684d-0aca-409b-9ba6-5f8623f189f1?syn-25a6b1a6=1)에 실린 제이미 다이먼 JP모건 체이스 CEO의 발언이다.
+[^nielsen]: 물리학자이자 딥러닝 입문서 저자인 마이클 닐슨의 논의를 인용했다. 원문에서는 그의 [저서 사이트](https://neuralnetworksanddeeplearning.com/)를 링크했다.
+[^two-frontiers]: 사티아 나델라가 2026년 12월 6일 공개한 글 [「The Two Frontiers of Intelligence」](https://x.com/satyanadella/status/2129601701812592963)에서 제시한 개념이다. 모든 과제에 가장 크고 비싼 단일 모델을 쓰지 않고, 작업 난이도에 맞춰 여러 모델을 조합해 최저 비용으로 원하는 결과를 얻는 접근을 뜻한다.
+[^insider-risk]: 사티아 나델라가 2026년 10월 10일 공개한 글 [「Models as Insider Risks in the Super Intelligence Era」](https://x.com/satyanadella/status/2108931348857827686)에서 제시한 원칙이다. 모델 자체의 선의를 믿는 대신 권한 제한, 감사 기록, 모델 외부의 강제 차단 장치로 통제해야 한다는 내용이다.
