@@ -11,6 +11,7 @@ TocOpen: false
 cover:
   image: "https://img.seosoyoung.eiaserinnys.me/images/gregisenberg-one-person-ios-app-agents/00-cover.jpg"
   alt: "안경을 쓴 1인 창업자 옆으로 리서치, 엔지니어링, 가격 책정, 광고 제작, 성장, 고객 지원 에이전트가 각각 담긴 스마트폰 여섯 대가 펼쳐진 일러스트"
+  og_focus: "27%"
 images:
   - "https://img.seosoyoung.eiaserinnys.me/images/gregisenberg-one-person-ios-app-agents/00-cover.jpg"
 ---
