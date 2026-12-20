@@ -1,0 +1,9 @@
+{{- $class := .Attributes.class | default "" -}}
+{{- if findRE `^https?://` (.Text | plainify | strings.TrimSpace) -}}
+  {{- $class = printf "%s url-link" $class | strings.TrimSpace -}}
+{{- end -}}
+<a href="{{ .Destination | safeURL }}"{{ with .Title }} title="{{ . }}"{{ end }}{{ with $class }} class="{{ . }}"{{ end }}
+  {{- range $name, $value := .Attributes -}}
+    {{- if ne $name "class" }} {{ $name | safeHTMLAttr }}="{{ $value }}"{{ end -}}
+  {{- end -}}
+>{{ .Text | safeHTML }}</a>

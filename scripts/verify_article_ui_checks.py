@@ -2805,3 +2805,56 @@ def a26_checks(path, configs):
         return [{'ok': True, 'na': True,
                  'detail': f'{path}: 375px 넘치는 3칸 이상 표 0건 (A26 해당 없음)'}]
     return entries
+
+
+TYPOGRAPHY_JS = r"""
+() => {
+  const fractions = [], urls = [];
+  for (const root of document.querySelectorAll('.post-content')) {
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    const blocks = new Map();
+    for (let node; (node = walker.nextNode());) {
+      const parent = node.parentElement;
+      if (parent.closest('code, pre, .katex, script, style, svg, sup')) continue;
+      const block = parent.closest('p, td, th, li, div, h1, h2, h3, h4, figcaption') || root;
+      if (!blocks.has(block)) blocks.set(block, []);
+      blocks.get(block).push(node);
+    }
+    for (const nodes of blocks.values()) {
+      const text = nodes.map(n => n.data).join('');
+      const rect = offset => {
+        for (const node of nodes) {
+          if (offset < node.length) {
+            const range = document.createRange();
+            range.setStart(node, offset);
+            range.setEnd(node, offset + 1);
+            return range.getBoundingClientRect();
+          }
+          offset -= node.length;
+        }
+      };
+      for (const m of text.matchAll(/\d+분의[ \u00a0]\d/g)) {
+        const first = rect(m.index), last = rect(m.index + m[0].length - 1);
+        if (first.height && last.height)
+          fractions.push({text: m[0], ok: first.bottom > last.top && last.bottom > first.top});
+      }
+    }
+    for (const link of root.querySelectorAll('a')) {
+      const text = link.textContent.trim();
+      if (/^https?:\/\//.test(text))
+        urls.push({text, ok: getComputedStyle(link).fontVariantLigatures === 'none'});
+    }
+  }
+  return {fractions, urls};
+}
+"""
+
+
+def typography_checks(path, configs, kind):
+    checks = []
+    for name, config in configs.items():
+        rows = config['typography'][kind]
+        failures = [row['text'] for row in rows if not row['ok']]
+        checks.append(dict(ok=not failures, na=not rows,
+                           detail=f"{path} {name} {kind} {len(rows)}건, 위반 {failures}"))
+    return checks

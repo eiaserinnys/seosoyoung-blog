@@ -280,6 +280,10 @@
   text-underline-offset: 0.2em;
 }
 
+.post-content a.url-link {
+  font-variant-ligatures: none;
+}
+
 .post-content a:hover {
   text-decoration-thickness: var(--line-strong);
 }
