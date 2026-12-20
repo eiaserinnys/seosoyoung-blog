@@ -1474,6 +1474,21 @@ A16_JS = r"""
 """
 
 
+def a4_link_checks(path, configs):
+    for name, metric in configs.items():
+        if metric["viewport"]["w"] < 1200:
+            continue
+        for note in metric["sidenotes"]:
+            body = note["text"]["color"]
+            for index, link in enumerate(note["externalLinks"], 1):
+                yield {
+                    "ok": link["color"] != body or "underline" in link["decoration"],
+                    "na": False,
+                    "detail": f"{path} {name} sidenote {note['i']} link {index}: "
+                              f"body={body} color={link['color']} decoration={link['decoration']}",
+                }
+
+
 def sidenote_presence_ok(wide):
     return not wide["footnoteMarkers"] or bool(wide["sidenotes"])
 

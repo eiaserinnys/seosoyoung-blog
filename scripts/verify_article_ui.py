@@ -38,7 +38,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from verify_article_ui_checks import (
     A10_CONFIGS, A10_JS, A11_JS, A15_JS, A16_JS, A17_CONFIGS, A31_JS, TYPOGRAPHY_JS, typography_checks, A9_JS, A9_TABLE_WORD_CONFIGS, a9_checks, a10_checks, a11_checks,
     a12_checks, a13_checks, a14_checks, a15_checks, a16_checks, a17_checks, a18_checks, a19_checks,
-    a5_overflow_checks, a21_checks, a22_checks, a22_rule_checks, a23_checks, a23_synthetic_coverage, a24_checks,
+    a4_link_checks, a5_overflow_checks, a21_checks, a22_checks, a22_rule_checks, a23_checks, a23_synthetic_coverage, a24_checks,
     a26_checks, a29_checks, a30_checks, a31_checks, a3_checks,
     list_peek_css_row, list_peek_math_row, list_peek_row, list_peek_state_row, resized_sidenotes_ok, run_table_checks, sidenote_presence_ok, strict_lightbox_checks, summarize_checks,
 )
@@ -735,6 +735,10 @@ MEASURE_JS = r"""
     return {i: i + 1, rect: nr, markerY: marker ? r(marker).y : null,
       offsetFromMarker: marker ? +(nr.y - r(marker).y).toFixed(1) : null,
       gapFromContent: +(nr.x - r(content).right).toFixed(1), beyondViewport: nr.right > innerWidth, text: textInfo(n, 'sidenote'),
+      externalLinks: [...n.querySelectorAll('a[href^="http"]')].map(link => {
+        const style = getComputedStyle(link);
+        return {color: style.color, decoration: style.textDecorationLine};
+      }),
       numberText: numText,
       numberIsFirst: !!num && (n.firstElementChild === num || (n.firstElementChild && n.firstElementChild.firstElementChild === num)),
       startsWithNumber: !!numText && text.startsWith(numText),
@@ -2919,6 +2923,7 @@ def path_checks(report, strict_lightbox=False):
 
     wide = configs["wide-light"]
     mid = configs["mid-light"]
+    checks["A4"].extend(a4_link_checks(path, configs))
     for note in wide["sidenotes"]:
         add("A4", note["numberText"] is not None and note["numberIsFirst"]
             and note["startsWithNumber"] and note["numberText"] == note["markerText"],
@@ -3234,6 +3239,8 @@ def main():
                 sys.exit(f"{saved_file}: 이전 형식의 코드 측정값이다. --stage configs를 다시 실행한다.")
             if any("typography" not in config for config in configs.values()):
                 sys.exit(f"{saved_file}: 분수와 URL 측정값이 없다. --stage configs를 다시 실행한다.")
+            if any("externalLinks" not in note for config in configs.values() for note in config["sidenotes"]):
+                sys.exit(f"{saved_file}: 사이드 노트 링크 측정값이 없다. --stage configs를 다시 실행한다.")
             saved_by_path[path] = configs
     args.out_dir.mkdir(parents=True, exist_ok=True)
     port = free_port()

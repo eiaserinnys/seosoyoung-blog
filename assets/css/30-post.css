@@ -955,14 +955,16 @@ aside.sidenote .footnote-backref {
   margin-bottom: 0;
 }
 
-.sn-body a {
+.sn-body a,
+aside.sidenote a:not(.footnote-backref) {
   color: var(--accent);
   text-decoration: underline;
   text-decoration-thickness: var(--line);
   text-underline-offset: 0.2em;
 }
 
-.sn-body a:hover {
+.sn-body a:hover,
+aside.sidenote a:not(.footnote-backref):hover {
   color: var(--ink);
 }
 
