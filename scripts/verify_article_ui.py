@@ -36,7 +36,7 @@ from playwright.sync_api import Error as PlaywrightError, TimeoutError as Playwr
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from verify_article_ui_checks import (
-    A10_CONFIGS, A10_JS, A11_JS, A15_JS, A16_JS, A17_CONFIGS, A31_JS, A9_JS, A9_TABLE_WORD_CONFIGS, a9_checks, a10_checks, a11_checks,
+    A10_CONFIGS, A10_JS, A11_JS, A15_JS, A16_JS, A17_CONFIGS, A31_JS, TYPOGRAPHY_JS, typography_checks, A9_JS, A9_TABLE_WORD_CONFIGS, a9_checks, a10_checks, a11_checks,
     a12_checks, a13_checks, a14_checks, a15_checks, a16_checks, a17_checks, a18_checks, a19_checks,
     a4_link_checks, a5_overflow_checks, a21_checks, a22_checks, a22_rule_checks, a23_checks, a23_synthetic_coverage, a24_checks,
     a26_checks, a29_checks, a30_checks, a31_checks, a3_checks,
@@ -1701,6 +1701,7 @@ def capture_config(browser, url, out_dir, name, width, height, dpr, scheme, a10=
     m = page.evaluate(MEASURE_JS)
     m["failedRequests"] = failed
     m["a9"] = page.evaluate(A9_JS)
+    m["typography"] = page.evaluate(TYPOGRAPHY_JS)
     m["a31"] = page.evaluate(A31_JS)
     m["diagrams"] = page.evaluate(A16_JS)
     m["diagramTextLengths"] = page.evaluate("""() => [...document.querySelectorAll('.post-content .blog-diagram .diagram-svg-mobile text')]
@@ -2894,7 +2895,7 @@ A7_MAX_SQUEEZE_LINES = 2
 
 
 def path_checks(report, strict_lightbox=False):
-    checks = {key: [] for key in ("A1", "A2", "A3", "A4", "A5", "A6", "A7", "A8", "A9", "A10", "A11", "A12", "A13", "A14", "A15", "A16", "A17", "A18", "A19", "A20", "A21", "A22", "A23", "A24", "A26", "A27", "A29", "A30", "A31")}
+    checks = {key: [] for key in ("A1", "A2", "A3", "A4", "A5", "A6", "A7", "A8", "A9", "A10", "A11", "A12", "A13", "A14", "A15", "A16", "A17", "A18", "A19", "A20", "A21", "A22", "A23", "A24", "A26", "A27", "A29", "A30", "A31", "A32", "A33")}
 
     def add(key, ok, detail, na=False):
         checks[key].append({"ok": bool(ok), "na": na, "detail": detail})
@@ -3064,7 +3065,9 @@ def path_checks(report, strict_lightbox=False):
                          ('A26', a26_checks(path, configs)),
                          ('A29', a29_checks(path, configs)),
                          ('A30', a30_checks(path, configs)),
-                         ('A31', a31_checks(path, configs))):
+                         ('A31', a31_checks(path, configs)),
+                         ('A32', typography_checks(path, configs, 'fractions')),
+                         ('A33', typography_checks(path, configs, 'urls'))):
         for entry in entries:
             add(key, entry['ok'], entry['detail'], na=entry.get('na', False))
 
@@ -3234,6 +3237,8 @@ def main():
                    for config in configs.values() for table in config["tables"]
                    for code in table.get("codeMetrics") or []):
                 sys.exit(f"{saved_file}: 이전 형식의 코드 측정값이다. --stage configs를 다시 실행한다.")
+            if any("typography" not in config for config in configs.values()):
+                sys.exit(f"{saved_file}: 분수와 URL 측정값이 없다. --stage configs를 다시 실행한다.")
             if any("externalLinks" not in note for config in configs.values() for note in config["sidenotes"]):
                 sys.exit(f"{saved_file}: 사이드 노트 링크 측정값이 없다. --stage configs를 다시 실행한다.")
             saved_by_path[path] = configs
@@ -3316,7 +3321,7 @@ def main():
                 "configs": [{"name": c[0], "width": c[1], "height": c[2], "dpr": c[3], "colorScheme": c[4]}
                             for c in CONFIGS],
                 "skipped": skipped, "paths": reports, "summary": {}}
-    aggregate = {key: [] for key in ("A1", "A2", "A3", "A4", "A5", "A6", "A7", "A8", "A9", "A10", "A11", "A12", "A13", "A14", "A15", "A16", "A17", "A18", "A19", "A20", "A21", "A22", "A23", "A24", "A25", "A26", "A27", "A28", "A29", "A30", "A31")}
+    aggregate = {key: [] for key in ("A1", "A2", "A3", "A4", "A5", "A6", "A7", "A8", "A9", "A10", "A11", "A12", "A13", "A14", "A15", "A16", "A17", "A18", "A19", "A20", "A21", "A22", "A23", "A24", "A25", "A26", "A27", "A28", "A29", "A30", "A31", "A32", "A33")}
     aggregate["A4"].append(scan_build_footnote_classes(args.build_dir))
     for row in peek_states:
         aggregate['A28'].append({'ok': row['ok'], 'na': False,

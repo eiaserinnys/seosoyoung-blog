@@ -13,7 +13,7 @@ from playwright.sync_api import sync_playwright
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from verify_article_ui_checks import (
-    A10_JS, A11_JS, A15_JS, A16_JS, A31_JS, A9_JS, A9_TABLE_WORD_CONFIGS, a3_checks, a24_checks, a11_checks, a12_checks, a13_checks, a14_checks, a15_checks,
+    A10_JS, A11_JS, A15_JS, A16_JS, A31_JS, TYPOGRAPHY_JS, typography_checks, A9_JS, A9_TABLE_WORD_CONFIGS, a3_checks, a24_checks, a11_checks, a12_checks, a13_checks, a14_checks, a15_checks,
     a16_checks, a26_checks, a31_checks, a9_checks, resized_sidenotes_ok, sidenote_presence_ok, strict_lightbox_checks, summarize_checks,
 )
 
@@ -154,6 +154,7 @@ class ArticleUiChecksTest(unittest.TestCase):
 
         def config(width):
             return {"tocGap": 32, "tables": [], "sidenotes": [], "footnoteMarkers": 0,
+                    "typography": {"fractions": [], "urls": []},
                     "footnotesSection": None, "docScrollWidth": width,
                     "viewport": {"w": width}, "a9": {"codes": []}, "quotes": None,
                     "postImages": [], "diagrams": {"figs": []}}
@@ -616,6 +617,7 @@ class ArticleUiChecksTest(unittest.TestCase):
                 overflowing = wide_overflowing if is_wide else True
                 out[name] = {
                     "tocGap": 32,
+                    "typography": {"fractions": [], "urls": []},
                     "tables": [{
                         "i": 1, "cols": 6, "overflowing": overflowing,
                         "maxContentWidth": max_content, "wrapClient": wrap, "wrapScroll": wrap,
@@ -1501,6 +1503,23 @@ class TableWordBreakAndCaptionTest(unittest.TestCase):
 
     def tearDown(self):
         self.page.close()
+
+    def typography(self, html, kind):
+        self.page.set_content(f'<div class="post-content">{html}</div>')
+        config = {"typography": self.page.evaluate(TYPOGRAPHY_JS)}
+        return typography_checks("/", {"test": config}, kind)[0]
+
+    def test_fraction_lines(self):
+        for space, expected in ((" ", False), ("&nbsp;", True)):
+            row = self.typography(f'<p style="width:1px;word-break:keep-all"><b>9분의</b>{space}1</p>', "fractions")
+            self.assertFalse(row["na"])
+            self.assertEqual(row["ok"], expected)
+
+    def test_url_ligatures(self):
+        for style, expected in (("normal", False), ("none", True)):
+            row = self.typography(f'<a style="font-variant-ligatures:{style}"> https://example.org/3x7 </a><a>원문</a>', "urls")
+            self.assertFalse(row["na"])
+            self.assertEqual(row["ok"], expected)
 
     def table_word_breaks(self, cell_html, cell_width):
         self.page.set_content(f"""<style>body{{margin:0;font:16px/24px monospace}} table{{table-layout:fixed;width:{cell_width}px;

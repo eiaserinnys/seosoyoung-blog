@@ -130,7 +130,7 @@
       {{- $out = $out | append $tok -}}
     {{- end -}}
   {{- else -}}
-    {{- $chunk := $tok -}}
+    {{- $chunk := replaceRE `([0-9]+분의)([ \t\r\n]+)([0-9])` `${1}&nbsp;${3}` $tok -}}
     {{- $chunk = replaceRE $rule2 `${1}&nbsp;${3}${4}` $chunk -}}
     {{- $chunk = replaceRE $rule2 `${1}&nbsp;${3}${4}` $chunk -}}
     {{- $chunk = replaceRE $rule2 `${1}&nbsp;${3}${4}` $chunk -}}
@@ -182,6 +182,9 @@
 {{- $xtU2 := printf `([0-9])([ \t\r\n]+)(%s)(%s)(%s)` $tags $unitNext $bnd -}}
 {{- $xtU3 := printf `([0-9])(%s)([ \t\r\n]+)(%s)(%s)(%s)` $tags $tags $unitNext $bnd -}}
 {{- $unitEnd := `[0-9]+(?:시간|년|월|일|시|분|초|억|만|조|천|백)` -}}
+{{- $fractionTags := replace $tags "|code" "" -}}
+{{- $xtFraction1 := printf `([0-9]+분의%s)[ \t\r\n]+((?:%s)?[0-9])` $fractionTags $fractionTags -}}
+{{- $xtFraction2 := printf `([0-9]+분의)[ \t\r\n]+(%s[0-9])` $fractionTags -}}
 {{- $xtD1 := printf `(%s)(%s)([ \t\r\n]+)([0-9][^ \t\r\n&<]{0,4})(%s)` $unitEnd $tags $bnd -}}
 {{- $xtD2 := printf `(%s)([ \t\r\n]+)(%s)([0-9][^ \t\r\n&<]{0,4})(%s)` $unitEnd $tags $bnd -}}
 {{- $result = replaceRE $xtEN1 `${1}${2}&nbsp;${4}${5}` $result -}}
@@ -193,6 +196,8 @@
 {{- $result = replaceRE $xtU1 `${1}${2}&nbsp;${4}${5}` $result -}}
 {{- $result = replaceRE $xtU2 `${1}&nbsp;${3}${4}${5}` $result -}}
 {{- $result = replaceRE $xtU3 `${1}${2}&nbsp;${4}${5}${6}` $result -}}
+{{- $result = replaceRE $xtFraction1 `${1}&nbsp;${2}` $result -}}
+{{- $result = replaceRE $xtFraction2 `${1}&nbsp;${2}` $result -}}
 {{- $result = replaceRE $xtD1 `${1}${2}&nbsp;${4}${5}` $result -}}
 {{- $result = replaceRE $xtD2 `${1}&nbsp;${3}${4}${5}` $result -}}
 {{- range $tag := slice "strong" "em" "a" "code" -}}
