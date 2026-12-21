@@ -280,7 +280,7 @@
   text-underline-offset: 0.2em;
 }
 
-.post-content a.url-link {
+:is(.post-content, aside.sidenote) a.url-link {
   font-variant-ligatures: none;
 }
 
