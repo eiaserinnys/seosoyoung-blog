@@ -595,6 +595,20 @@ A9_JS = r"""
   const bodyUnitEnd = /\d+(?:시간|년|월|일|시|분|초|억|만|조|천|백)$/;
   const bodyUnitNext = new RegExp('^(?:(?:' + commonUnitCore + ')(?:' + unitSuffix + ')*)$');
   const bodyEnglishWord = /^[(\[{「『“‘]?[A-Za-z][A-Za-z&.-]{0,5}$/;
+  const bodyBigEnd = /\d(?:억|만|조|천|백)$/;
+  const bodyDatePair = (a, b) => (/\d년$/.test(a) && /^\d{1,2}월/.test(b)) || (/\d월$/.test(a) && /^\d{1,2}일/.test(b));
+  const bodyAfterOpen = (t) => t.replace(/^.*[가-힣][(\[{「『“‘](?=.)/u, '');
+  const bodyNumberCut = (run, i) => {
+    let s = i;
+    let e = i;
+    while (s > 0 && /[\d.,]/.test(run[s - 1].c)) s--;
+    while (e < run.length && /[\d.,]/.test(run[e].c)) e++;
+    while (e > i && /[.,]/.test(run[e - 1].c)) e--;
+    if (e === i || s === i || run[i].code || run[i - 1].code) return false;
+    if (s > 0 && !/[(\[{「『“‘가-힣~≈]/.test(run[s - 1].c)) return false;
+    const num = run.slice(s, e).map((x) => x.c).join('');
+    return /^(?:\d+\.\d+|\d{1,3}(?:,\d{3})+(?:\.\d+)?)$/.test(num);
+  };
   const bodyModifier = /^(?:약|총|제|단|매|만)$/;
   const bodyRoman = /^(?:I{2,3}|IV|VI{1,3}|IX|XI{1,3}|XIV|XV)(?=$|[),.;:!?」』”’가-힣])/;
   for (const root of bodyRoots) {
@@ -603,13 +617,12 @@ A9_JS = r"""
     let word = null;
     let lastWord = null;
     const finishGlyphRun = () => {
-      if (glyphRun.length > 24) {
-        glyphRun = [];
-        return;
-      }
+      const longRun = glyphRun.length > 24;
       for (let i = 1; i < glyphRun.length; i++) {
         if (glyphRun[i].top - glyphRun[i - 1].top <= 4) continue;
-        if (!bodyPrevChar.test(glyphRun[i - 1].c)) continue;
+        const numCut = bodyNumberCut(glyphRun, i);
+        if (longRun && !numCut) continue;
+        if (!numCut && !bodyPrevChar.test(glyphRun[i - 1].c)) continue;
         if (bodyOpenNext.test(glyphRun[i].c)) continue;
         const before = glyphRun.slice(Math.max(0, i - 8), i).map((x) => x.c).join('');
         const after = glyphRun.slice(i, i + 6).map((x) => x.c).join('');
@@ -623,13 +636,16 @@ A9_JS = r"""
         return;
       }
       if (lastWord && word.firstTop - lastWord.lastTop > 4) {
-        const pLen = [...lastWord.text].length;
+        const prevTail = bodyAfterOpen(lastWord.text);
+        const pLen = [...prevTail].length;
         const nLen = [...word.text].length;
         let hit = false;
         if (!bodyPunctEnd.test(lastWord.text)) {
           if (/\d$/.test(lastWord.text) && bodyUnitNext.test(word.text)) hit = true;
           else if (bodyUnitEnd.test(lastWord.text) && /^\d/.test(word.text) && nLen <= 5) hit = true;
-          else if (/^\d/.test(word.text) && (bodyEnglishWord.test(lastWord.text) || bodyModifier.test(lastWord.text))) hit = true;
+          else if (bodyBigEnd.test(lastWord.text) && /^\d/.test(word.text)) hit = true;
+          else if (bodyDatePair(lastWord.text, word.text)) hit = true;
+          else if (/^\d/.test(word.text) && (bodyEnglishWord.test(prevTail) || bodyModifier.test(lastWord.text))) hit = true;
           else if (bodyRoman.test(word.text) && pLen >= 1 && pLen <= 6) hit = true;
         }
         if (hit) bodyWordBreaks.push('ㄴ ' + lastWord.text + '|' + word.text);
@@ -644,6 +660,7 @@ A9_JS = r"""
     };
     const processBodyText = (node) => {
       const text = node.data;
+      const inCode = !!node.parentElement.closest('code');
       for (let i = 0; i < text.length; i++) {
         const ch = text[i];
         if (ch === '\u2060') continue;
@@ -663,7 +680,7 @@ A9_JS = r"""
         const rects = range.getClientRects();
         if (!rects.length) continue;
         const top = Math.round(rects[0].top);
-        glyphRun.push({c: ch, top: top});
+        glyphRun.push({c: ch, top: top, code: inCode});
         if (!word) word = {text: '', firstTop: top, lastTop: top};
         word.text += ch;
         word.lastTop = top;
