@@ -1697,6 +1697,36 @@ class BodyWordBreakMeasurementTest(unittest.TestCase):
         configs = {name: {"a9": res} for name in A9_TABLE_WORD_CONFIGS}
         self.assertEqual([entry for entry in a9_checks("/p/", configs) if not entry["ok"]], [])
 
+    def test_body_word_breaks_flag_long_numbers_and_hangul_bracket_cuts(self):
+        cases = (
+            ('<p style="width:120px">벤치마크는 9만 2,000줄짜리</p>', "9만|2,000"),
+            ('<p style="width:180px">조사 임상시험(Phase IV)이</p>', "Phase|IV)이"),
+            ('<p style="width:130px">쓴 모델(Opus 4.7,</p>', "모델(Opus|4.7"),
+            ('<p style="width:120px">2026년&nbsp;12월 16일(한국</p>', "12월|16일"),
+            ('<p style="width:335px"><code>av4_diet6700_heart9k_R1_sink_k24</code>(0.6781, 2.987B)</p>', "0|.6781"),
+            ('<p style="width:340px"><code>av4_diet6700_heart9k_R1_sink_k24</code>(2,000)</p>', "2,|000"),
+        )
+        for html, expected in cases:
+            with self.subTest(expected=expected):
+                self.page.set_content(body_word_break_page(html))
+                res = self.page.evaluate(A9_JS)
+                self.assertTrue(any(expected in hit for hit in res["bodyWordBreaks"]), (expected, res["bodyWordBreaks"]))
+
+    def test_body_word_breaks_ignore_nbsp_joined_and_excluded_cuts(self):
+        cases = (
+            '<p style="width:150px">벤치마크는 9만&nbsp;2,000줄짜리</p>',
+            '<p style="width:80px">2026년 1,847개</p>',
+            '<p style="width:200px">https://arxiv.org/abs/2601.12345</p>',
+            '<p style="width:150px"><code>[0.1234, 0.5678, 0.9012, 0.3456]</code></p>',
+            '<p style="width:335px"><code>av4_diet6700_heart9k_R1_sink_k24</code><wbr>(0.6781, 2.987B)</p>',
+            '<p style="width:110px">mem0(LoCoMo 68.5%)</p>',
+        )
+        for html in cases:
+            with self.subTest(html=html):
+                self.page.set_content(body_word_break_page(html))
+                res = self.page.evaluate(A9_JS)
+                self.assertEqual(res["bodyWordBreaks"], [])
+
 
 class BodyWordBreakGateTest(unittest.TestCase):
     def run_only_peek(self, body):
@@ -1794,6 +1824,29 @@ math: true
 <img alt="각 단계의 <em>조직 논리</em>" height="825" src="https://img.example.com/a.png">
 
 절반만 건설 시 \\$875B/년) ... Bloomberg의 "$3T" 표기
+
+<p>벤치마크는 9만 2,000줄짜리</p>
+
+<p><strong>9만</strong> 2,000줄짜리</p>
+
+<p>9만 <strong>2,000줄짜리</strong></p>
+
+<p><strong>9만</strong> <strong>2,000줄짜리</strong></p>
+
+<p>2026년 12월 16일</p>
+
+<p>모델(Opus 4.7, 12월 16일(한국</p>
+
+<p>임상시험(Phase IV)이</p>
+
+<p><code>av4_diet6700_heart9k_R1_sink_k24</code>(0.6781, 2.987B)</p>
+
+<p>mem0(LoCoMo 68.5%)</p>
+
+| 항목 | 값 |
+| --- | --- |
+| 코드 | <code>av4_diet6700_heart9k_R1_sink_k24</code>(0.6781, 2.987B) |
+| 모델 | mem0(LoCoMo 68.5%) |
 """, encoding="utf-8")
         result = subprocess.run(
             [cls.hugo, "--source", str(cls.repo), "--contentDir", str(root / "content"),
@@ -1871,6 +1924,41 @@ math: true
         self.page.set_content(body_word_break_page(content))
         res = self.page.evaluate(A9_JS)
         self.assertEqual(res["bodyWordBreaks"], [])
+
+    def test_hugo_nowrap_units_joins_big_numbers_dates_bracket_words_and_wbr_after_long_code(self):
+        built = self.page_path.read_text(encoding="utf-8")
+        start = built.index('<div class="post-content">') + len('<div class="post-content">')
+        end = built.index('</div>', start)
+        content = built[start:end]
+        for expected in (
+            "9만&nbsp;2,000줄짜리",
+            "<strong>9만</strong>&nbsp;2,000줄짜리",
+            "9만&nbsp;<strong>2,000줄짜리</strong>",
+            "<strong>9만</strong>&nbsp;<strong>2,000줄짜리</strong>",
+            "2026년&nbsp;12월&nbsp;16일",
+            "모델(Opus&nbsp;4.7,",
+            "12월&nbsp;16일(한국",
+            "임상시험(Phase&nbsp;IV<span class=\"nobr\">)이</span>",
+            "<code>av4_diet6700_heart9k_R1_sink_k24</code><wbr>(0.6781, 2.987B)",
+        ):
+            self.assertIn(expected, content)
+        self.assertIn("mem0(LoCoMo 68.5%)", content)
+        self.assertNotIn("mem0(&nbsp;", content)
+        self.assertNotIn("LoCoMo&nbsp;", content)
+
+    def test_hugo_nowrap_units_leaves_table_long_code_and_english_bracket_unchanged(self):
+        built = self.page_path.read_text(encoding="utf-8")
+        start = built.index('<div class="post-content">') + len('<div class="post-content">')
+        end = built.index('</div>', start)
+        content = built[start:end]
+        table_start = content.index("<table")
+        table_end = content.index("</table>", table_start)
+        table = content[table_start:table_end]
+        self.assertIn("<code>av4_diet6700_heart9k_R1_sink_k24</code>(0.6781, 2.987B)", table)
+        self.assertNotIn("</code><wbr>", table)
+        self.assertIn("mem0(LoCoMo 68.5%)", table)
+        self.assertNotIn("mem0(&nbsp;", table)
+        self.assertNotIn("LoCoMo&nbsp;", table)
 
 
 GNM_195A45F_TABLE_1 = """
