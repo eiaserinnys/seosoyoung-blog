@@ -203,7 +203,7 @@ M5 Avengers 실험 코드(`research/qwen4_35b_lab/decomposition`)는 Apple Silic
 | 항목 | 리포지터리에 명시된 재현 사양 |
 |---|---|
 | 하드웨어와 운영체제 | Apple Silicon 맥(저자 환경 Apple M5, macOS) 및 병행 U1–U23용 NVIDIA H100 80GB |
-| 파이썬과 MLX 스택 | Python 3.12.15, MLX 0.32.5, MLX-VLM 0.8.5, MLX-LM 0.32.2, `transformers` 5.26.0 |
+| 파이썬과 MLX 스택 | Python 3.12.15, MLX 0.32.5, MLX‑VLM 0.8.5, MLX‑LM 0.32.2, `transformers` 5.26.0 |
 | 커스텀 런타임 패치 | `jundot/omlx` 커밋 `d0f6124b` (Qwen4 HyperConnections 및 PLE 메모리 매핑 로더 포함) |
 | 기준 모델 체크포인트 | `mlx-community/Qwen4-35B-A3B-oQ3e-mtp` 리비전 `95e250a4` |
 | 로컬 외부 의존성 | macOS Seatbelt 샌드박스, 별도 `Topia` 에이전트 하네스, 로컬 `out/` 캘리브레이션 궤적과 풀백 그람 캐시 |
@@ -222,9 +222,9 @@ M5 Avengers 실험 코드(`research/qwen4_35b_lab/decomposition`)는 Apple Silic
 
 | 항목 | `av1b` 내부 암산 | 실제 정답 | `calc` 도구 호출과 채택 |
 |---|---|---:|---|
-| `OPT-1` | 42−15 = 25 | 27 | 원본 수식 전체를 `calc`에 전달 |
-| `OPT-2` | 80−29 = 59 | 51 | 도구 반환값 102 수신 |
-| `OPT-3` | 35−11 = 60 | 24 | "Wait, the total is 102."로 암산 폐기 |
+| `OPT‑1` | 42−15 = 25 | 27 | 원본 수식 전체를 `calc`에 전달 |
+| `OPT‑2` | 80−29 = 59 | 51 | 도구 반환값 102 수신 |
+| `OPT‑3` | 35−11 = 60 | 24 | "Wait, the total is 102."로 암산 폐기 |
 | **총합** | **60** | **102** | `report.md`와 최종 답변에 **102** 기록 |
 
 모델은 두 자릿수 뺄셈 세 개와 덧셈까지 전부 틀려 합계를 `60`이라고 적었다(자기 중간값 `25 + 59 + 60`의 합인 144조차 맞히지 못했다). 그런데 계산기 도구에 원본 식을 넘겨 `102`를 받자, 자기 암산을 버리고 최종 보고서에 `102`를 기록했다. MoE 뉴런 96.83%가 사라져 기본적인 두 자릿수 뺄셈조차 못 하는 상태에서도, 외부 도구 결과를 자기 추측보다 우선하는 판단 절차는 남아 있었다.
