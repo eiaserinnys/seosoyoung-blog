@@ -91,7 +91,7 @@ Shonu가 스레드 네 번째 글에서 "거의 다 푼 사례"로 소개한 `V6
   <text x="206" y="88" font-family="var(--sans)" font-size="13" fill="var(--ink)">L12–L19 구간</text>
   <text x="206" y="108" font-family="var(--sans)" font-size="13" fill="var(--ink)">최대 2.45배 배분</text>
   <text x="206" y="128" font-family="var(--sans)" font-size="13" fill="var(--ink)">최소 96 전문가 보장</text>
-  <text x="206" y="152" font-family="var(--mono)" font-size="13" fill="var(--accent)">min_e=96, mt=16</text>
+  <text x="206" y="152" font-family="var(--mono)" font-size="13" fill="var(--accent-ink)">min_e=96, mt=16</text>
   <line x1="348" y1="95" x2="368" y2="95" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arr-acc)"/>
   <rect x="372" y="22" width="154" height="146" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
   <text x="384" y="46" font-family="var(--sans)" font-size="13" font-weight="700" fill="var(--ink)">3. 분모 보존 라우팅</text>
@@ -107,7 +107,7 @@ Shonu가 스레드 네 번째 글에서 "거의 다 푼 사례"로 소개한 `V6
   <text x="562" y="88" font-family="var(--sans)" font-size="13" fill="var(--ink)">절반 B로 rel_chol 검증</text>
   <text x="562" y="108" font-family="var(--sans)" font-size="13" fill="var(--ink)">최적 릿지 선택 후</text>
   <text x="562" y="128" font-family="var(--sans)" font-size="13" fill="var(--ink)">A+B 합쳐 FP64 확정</text>
-  <text x="562" y="152" font-family="var(--mono)" font-size="13" fill="var(--accent)">0 SGD, Closed-Form</text>
+  <text x="562" y="152" font-family="var(--mono)" font-size="13" fill="var(--accent-ink)">SGD 0, 폐형식</text>
 </svg>
 <svg class="diagram-svg-mobile" viewBox="0 0 350 470" role="img" aria-label="Qwen 35B에서 재학습 없이 3B 미만 추론 코어를 추출하는 4단계 파이프라인 (모바일)" xmlns="http://www.w3.org/2000/svg">
   <defs>
@@ -222,9 +222,9 @@ M5 Avengers 실험 코드(`research/qwen4_35b_lab/decomposition`)는 Apple Silic
 
 | 항목 | `av1b` 내부 암산 | 실제 정답 | `calc` 도구 호출과 채택 |
 |---|---|---:|---|
-| `OPT‑1` | 42−15 = 25 | 27 | 원본 수식 전체를 `calc`에 전달 |
-| `OPT‑2` | 80−29 = 59 | 51 | 도구 반환값 102 수신 |
-| `OPT‑3` | 35−11 = 60 | 24 | "Wait, the total is 102."로 암산 폐기 |
+| `OPT‑1` | 42−15&nbsp;=&nbsp;25 | 27 | 원본 수식 전체를 `calc`에 전달 |
+| `OPT‑2` | 80−29&nbsp;=&nbsp;59 | 51 | 도구 반환값 102 수신 |
+| `OPT‑3` | 35−11&nbsp;=&nbsp;60 | 24 | "Wait, the total is 102."로 암산 폐기 |
 | **총합** | **60** | **102** | `report.md`와 최종 답변에 **102** 기록 |
 
 모델은 두 자릿수 뺄셈 세 개와 덧셈까지 전부 틀려 합계를 `60`이라고 적었다(자기 중간값 `25 + 59 + 60`의 합인 144조차 맞히지 못했다). 그런데 계산기 도구에 원본 식을 넘겨 `102`를 받자, 자기 암산을 버리고 최종 보고서에 `102`를 기록했다. MoE 뉴런 96.83%가 사라져 기본적인 두 자릿수 뺄셈조차 못 하는 상태에서도, 외부 도구 결과를 자기 추측보다 우선하는 판단 절차는 남아 있었다.
@@ -243,5 +243,5 @@ Shonu (`@shonuudle` / GitHub `ParkingSoman`), 2026년 12월 22일 공개.
 - 병행 H100 무PLE 실험 현황 (`CURRENT_FOCUS.md`): <https://github.com/ParkingSoman/Cale_Experimentation/blob/feat/qwen4-35b-bookmark-core/CURRENT_FOCUS.md>
 
 [^1]: Shonu는 스레드 후속 답글에서 "LLM은 우리가 가진 최고의 지능 아키텍처이지만 그중 99%는 거기 있을 필요가 없다"며, 이 기법을 안정화한 뒤 Kimi나 DeepSeek 같은 대형 MoE 모델에도 적용할 계획이라고 밝혔다.
-[^2]: X 스레드 표지 그래프의 4단계(0.754, 0.725, 0.678, 0.659)는 리포지터리 `avengers_results/FIELD_LOG.md`에 기록된 `av2_M3_R1_sink_k24_r50`(0.7544), `av1b_clean_R1_sink_k24_r50`(0.7252), `av4_diet6700_heart9k_R1_sink_k24`(0.6781, 2.987B), `av8_dnz6300_balheart_mt16f96_sink8`(0.6595, 2.965B)의 `mean_rel_chol`과 소수점 셋째 자리까지 대응한다(`av8`의 0.6595는 그래프에 0.659로 표기됐다).
+[^2]: X 스레드 표지 그래프의 4단계(0.754, 0.725, 0.678, 0.659)는 리포지터리 `avengers_results/FIELD_LOG.md`에 기록된 `av2_M3_R1_sink_k24_r50`<wbr>(0.7544), `av1b_clean_R1_sink_k24_r50`<wbr>(0.7252), `av4_diet6700_heart9k_R1_sink_k24`<wbr>(0.6781, 2.987B), <code>av8_dnz6300_balheart_<wbr>mt16f96_sink8</code><wbr>(0.6595, 2.965B)의 `mean_rel_chol`과 소수점 셋째 자리까지 대응한다(`av8`의 0.6595는 그래프에 0.659로 표기됐다).
 [^3]: Qwen4-35B-A3B의 원형 언어 본체 35.038B와 20.480B 4비트 PLE 구성, 그리고 M5 로컬 실행 환경 사양은 리포지터리의 `research/qwen4_35b_lab/decomposition/README.md`에 기록되어 있다.
