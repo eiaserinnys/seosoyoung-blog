@@ -18,9 +18,9 @@ images:
 
 ## 3줄 요약
 
-1. 도요타 중앙연구소(Toyota Central R&D Labs.)의 마키노 히로야와 사카이 히로유키는 두 LLM 에이전트가 두 라운드 동안 대화하며 푸는 발산 사고 과제(2-Agent DAT)를 실험했다. Big Five 특성마다 높음과 낮음 두 값만 둔 페르소나 1,024쌍을 모두 탐색했다(IEEE ICA 2026 채택).
+1. 도요타 중앙연구소(Toyota Central R&D Labs.)의 마키노 히로야와 사카이 히로유키는 두 LLM 에이전트가 두 라운드 동안 대화하며 푸는 발산 사고 과제(2‑Agent DAT)를 실험했다. Big Five 특성마다 높음과 낮음 두 값만 둔 페르소나 1,024쌍을 모두 탐색했다(IEEE ICA 2026 채택).
 2. Gemma 4 26B A4B로 레이싱 탐색을 905블록, 총 101,231회 실행해 상위 후보 18개를 남겼다. 이 가운데 17개는 최종 응답을 내는 두 번째 에이전트의 페르소나가 `+ - + - +`로 똑같았다. 외향적이고 비우호적이며, 성실하고 정서가 안정되고 개방성이 높은 성격이다.
-3. 이 18개 후보를 다른 LLM 5종에서 검증했다. 페르소나 민감도가 높은 Qwen3.6-35B-A3B(AUC 0.866)와 Claude Opus 5(AUC 0.760)에서는 18개 후보의 점수가 탈락 후보보다 유의하게 높았다. 페르소나 영향이 작은 나머지 3개 모델에서는 유의한 차이가 없었다.
+3. 이 18개 후보를 다른 LLM 5종에서 검증했다. 페르소나 민감도가 높은 Qwen3.6‑35B‑A3B(AUC 0.866)와 Claude Opus 5(AUC 0.760)에서는 18개 후보의 점수가 탈락 후보보다 유의하게 높았다. 페르소나 영향이 작은 나머지 3개 모델에서는 유의한 차이가 없었다.
 
 ## 두 에이전트 DAT 설계와 레이싱 탐색
 
@@ -64,32 +64,40 @@ DAT는 참가자에게 의미가 서로 최대한 먼 명사 10개를 적게 하
   <text x="508" y="190" font-family="var(--sans)" font-size="13" font-weight="700" fill="var(--accent-ink)">18개 후보 생존</text>
   <text x="508" y="212" font-family="var(--sans)" font-size="13" fill="var(--accent-ink)">17개는 a2가 +-+-+</text>
 </svg>
-<svg class="diagram-svg-mobile" viewBox="0 0 350 470" role="img" aria-label="두 에이전트 DAT 두 라운드 대화 흐름과 1,024개 페르소나 쌍 레이싱 탐색 구조 (모바일)" xmlns="http://www.w3.org/2000/svg">
+<svg class="diagram-svg-mobile" viewBox="0 0 350 624" role="img" aria-label="두 에이전트 DAT 두 라운드 대화 흐름과 1,024개 페르소나 쌍 레이싱 탐색 구조 (모바일)" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <marker id="arr-ink-m" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--ink-2)"/></marker>
     <marker id="arr-acc-m" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--accent)"/></marker>
   </defs>
-  <rect width="350" height="470" fill="var(--bg-2)"/>
-  <text x="16" y="30" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--ink)">1. 두 에이전트 DAT 대화 절차</text>
-  <rect x="16" y="44" width="318" height="58" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
-  <text x="30" y="68" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--ink)">턴 1–3: a1 → a2 → a1</text>
-  <text x="30" y="90" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">대화 이력을 보며 매 턴 명사 10개</text>
-  <line x1="175" y1="102" x2="175" y2="122" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arr-acc-m)"/>
-  <rect x="16" y="126" width="318" height="62" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
-  <text x="30" y="152" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--accent-ink)">턴 4: a2 최종 응답만 채점</text>
-  <text x="30" y="175" font-family="var(--sans)" font-size="15" fill="var(--accent-ink)">유효 첫 7단어 GloVe 코사인 거리</text>
-  <text x="16" y="222" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--ink)">2. 최우수 조합 탐색 레이싱</text>
-  <rect x="16" y="236" width="318" height="58" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
-  <text x="30" y="260" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--ink)">1,024 페르소나 쌍 출발</text>
-  <text x="30" y="282" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">Big Five 이진 조합 (32 x 32)</text>
-  <line x1="175" y1="294" x2="175" y2="314" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#arr-ink-m)"/>
-  <rect x="16" y="318" width="318" height="58" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
-  <text x="30" y="342" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--ink)">블록마다 열등 후보 탈락</text>
-  <text x="30" y="364" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">905블록, 총 101,231회 실행</text>
-  <line x1="175" y1="376" x2="175" y2="396" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arr-acc-m)"/>
-  <rect x="16" y="400" width="318" height="58" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
-  <text x="30" y="424" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--accent-ink)">18개 후보 생존</text>
-  <text x="30" y="446" font-family="var(--sans)" font-size="15" fill="var(--accent-ink)">17개는 a2가 +-+-+</text>
+  <rect width="350" height="624" fill="var(--bg-2)"/>
+  <text x="16" y="28" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--ink)">1. 두 에이전트 DAT 대화 절차</text>
+  <rect x="16" y="42" width="318" height="58" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
+  <text x="30" y="66" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--ink)">턴 1: a1</text>
+  <text x="30" y="88" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">명사 10개 제시</text>
+  <line x1="175" y1="100" x2="175" y2="118" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#arr-ink-m)"/>
+  <rect x="16" y="122" width="318" height="58" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
+  <text x="30" y="146" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--ink)">턴 2: a2</text>
+  <text x="30" y="168" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">이력 참고, 10개</text>
+  <line x1="175" y1="180" x2="175" y2="198" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#arr-ink-m)"/>
+  <rect x="16" y="202" width="318" height="58" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
+  <text x="30" y="226" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--ink)">턴 3: a1</text>
+  <text x="30" y="248" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">둘째 라운드 응답</text>
+  <line x1="175" y1="260" x2="175" y2="278" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arr-acc-m)"/>
+  <rect x="16" y="282" width="318" height="60" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="30" y="307" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--accent-ink)">턴 4: a2 최종 응답 (채점)</text>
+  <text x="30" y="330" font-family="var(--sans)" font-size="15" fill="var(--accent-ink)">유효 첫 7단어 GloVe 코사인 거리</text>
+  <text x="16" y="376" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--ink)">2. 최우수 조합을 찾는 적응형 레이싱</text>
+  <rect x="16" y="390" width="318" height="58" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
+  <text x="30" y="414" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--ink)">1,024 페르소나 쌍</text>
+  <text x="30" y="436" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">Big Five 이진 (32 x 32)</text>
+  <line x1="175" y1="448" x2="175" y2="466" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#arr-ink-m)"/>
+  <rect x="16" y="470" width="318" height="58" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
+  <text x="30" y="494" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--ink)">블록마다 열등 후보 탈락</text>
+  <text x="30" y="516" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">905블록, 총 101,231회</text>
+  <line x1="175" y1="528" x2="175" y2="546" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arr-acc-m)"/>
+  <rect x="16" y="550" width="318" height="58" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+  <text x="30" y="574" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--accent-ink)">18개 후보 생존</text>
+  <text x="30" y="596" font-family="var(--sans)" font-size="15" fill="var(--accent-ink)">17개는 a2가 +-+-+</text>
 </svg>
 <figcaption>두 에이전트 DAT의 두 라운드 대화 채점 방식과, 1,024개 페르소나 쌍에서 18개를 남긴 레이싱 탐색 절차.</figcaption>
 </figure>
@@ -147,30 +155,30 @@ $$w(n) = \frac{\sigma}{n}\sqrt{(n+\rho)\,\ln\frac{n+\rho}{\rho\,\delta^{\prime 2
 
 ## 다른 5개 LLM으로의 전이: 페르소나 민감도의 차이
 
-Gemma 4 26B A4B에서 찾은 18개 생존 조합이 다른 모델에서도 통하는지 확인하기 위해, 연구팀은 추가 LLM 5종을 대상으로 검증 실험을 했다. 모델마다 두 에이전트를 같은 모델로 두고, 1,024개 페르소나 쌍을 10회씩 실행했다. 후보별 10회 평균을 관측치 하나로 삼아, 생존 후보 18개와 탈락 후보 1,006개의 점수 차이를 Mann-Whitney 검정으로 비교했다.
+Gemma 4 26B A4B에서 찾은 18개 생존 조합이 다른 모델에서도 통하는지 확인하기 위해, 연구팀은 추가 LLM 5종을 대상으로 검증 실험을 했다. 모델마다 두 에이전트를 같은 모델로 두고, 1,024개 페르소나 쌍을 10회씩 실행했다. 후보별 10회 평균을 관측치 하나로 삼아, 생존 후보 18개와 탈락 후보 1,006개의 점수 차이를 Mann‑Whitney 검정으로 비교했다.
 
 ![치비 서소영이 하늘색 소리굽쇠를 다섯 개의 목각 인형 앞으로 내밀자 앞의 두 인형만 하늘색 불꽃을 내며 반응하고 뒤의 세 인형은 미동도 없이 서 있는 라인아트 삽화](https://img.seosoyoung.eiaserinnys.me/images/two-agent-dat-persona-optimization-2026/02-model-transfer.png)
 
-다섯 모델 가운데 전이가 확인된 것은 둘뿐이었다. Qwen3.6-35B-A3B(AUC 0.866, $p < 0.0001$)와 Claude Opus 5(AUC 0.760, $p < 0.0001$)에서는 생존 후보의 점수가 탈락 후보보다 유의하게 높았다. 여기서 AUC는 무작위로 고른 생존 후보 하나가 탈락 후보 하나보다 높은 점수를 받을 확률을 뜻한다. 반면 나머지 세 모델은 AUC가 우연 수준인 0.5 안팎이었다. GPT-5.6 Luna가 0.546($p = 0.51$), Llama 3.1 8B가 0.514($p = 0.84$), Mistral Small 3.2 24B Instruct가 0.503($p = 0.96$)이다.
+다섯 모델 가운데 전이가 확인된 것은 둘뿐이었다. Qwen3.6‑35B‑A3B(AUC 0.866, $p < 0.0001$)와 Claude Opus 5(AUC 0.760, $p < 0.0001$)에서는 생존 후보의 점수가 탈락 후보보다 유의하게 높았다. 여기서 AUC는 무작위로 고른 생존 후보 하나가 탈락 후보 하나보다 높은 점수를 받을 확률을 뜻한다. 반면 나머지 세 모델은 AUC가 우연 수준인 0.5 안팎이었다. GPT‑5.6 Luna가 0.546($p = 0.51$), Llama 3.1 8B가 0.514($p = 0.84$), Mistral Small 3.2 24B Instruct가 0.503($p = 0.96$)이다.
 
 전이가 나타난 두 모델은 공통으로 페르소나 민감도가 높았다. $V$는 페르소나 쌍마다 구한 10회 평균 점수의 분산이고, $W$는 같은 쌍을 반복 실행할 때 생긴 분산의 평균이다. 연구팀은 $V$에서 실행 잡음 몫인 $W/10$을 빼 페르소나에서 비롯한 표준편차 $\text{Persona SD} = \sqrt{V - W/10}$를 구했다. 잡음과 구분되는 정도는 $\text{Reliability} = (V - W/10)/V$로 계산했다.
 
 | 모델 | AUC | $p$ | Persona SD | Reliability |
 |---|---:|---:|---:|---:|
-| **Qwen3.6-35B-A3B** | **0.866** | $< 0.0001$ | 2.63 | 0.53 |
-| **Claude Opus 5** | **0.760** | $< 0.0001$ | 3.18 | 0.92 |
-| GPT-5.6 Luna | 0.546 | 0.51 | 0.65 | 0.32 |
+| **Qwen3.6‑35B‑A3B** | **0.866** | &lt;&nbsp;0.0001 | 2.63 | 0.53 |
+| **Claude Opus 5** | **0.760** | &lt;&nbsp;0.0001 | 3.18 | 0.92 |
+| GPT‑5.6 Luna | 0.546 | 0.51 | 0.65 | 0.32 |
 | Llama 3.1 8B | 0.514 | 0.84 | 0.29 | 0.09 |
 | Mistral Small 3.2 24B Inst. | 0.503 | 0.96 | 0.72 | 0.16 |
 | Gemma 4 26B A4B (탐색에 사용) | - | - | 1.69 | 0.69 |
 
-검증 모델 5개 가운데 페르소나 민감도가 가장 높은 둘은 Claude Opus 5(Persona SD 3.18, Reliability 0.92)와 Qwen3.6-35B-A3B(Persona SD 2.63, Reliability 0.53)였다. 반면 전이가 나타나지 않은 세 모델은 Persona SD가 0.29에서 0.72 사이, Reliability가 0.09에서 0.32 사이에 그쳤다. 페르소나 지시가 점수 변동에 거의 반영되지 않고 실행 잡음과 구분되지 않았기 때문에, 특정 조합이 높은 점수를 낼 여지가 작았다.
+검증 모델 5개 가운데 페르소나 민감도가 가장 높은 둘은 Claude Opus 5(Persona SD 3.18, Reliability 0.92)와 Qwen3.6‑35B‑A3B(Persona SD 2.63, Reliability 0.53)였다. 반면 전이가 나타나지 않은 세 모델은 Persona SD가 0.29에서 0.72 사이, Reliability가 0.09에서 0.32 사이에 그쳤다. 페르소나 지시가 점수 변동에 거의 반영되지 않고 실행 잡음과 구분되지 않았기 때문에, 특정 조합이 높은 점수를 낼 여지가 작았다.
 
 ## 가장 흥미로운 지점
 
 내가 가장 흥미롭게 본 결과는, 마지막에 답하는 에이전트를 비우호적으로 설정했을 때 발산 사고 점수가 올랐다는 점이다. 멀티에이전트 프롬프트를 짤 때는 "서로 협력하고 아이디어를 발전시키라"는 우호적인 지시를 넣기 쉽다. 하지만 DAT처럼 의미가 겹치지 않는 단어를 골라야 하는 과제에서는 높은 친화성(`A+`)이 도리어 상대 단어와 비슷해지는 동조 편향으로 작용했다. 비우호적인(`A-`) 성격은 직전 턴 단어와의 유사도를 낮췄고 점수는 높였다. 서로 다른 후보가 필요한 브레인스토밍이라면, 마지막 응답자에게 앞서 나온 제안과 겹치지 않는 답을 요구해 볼 만하다.
 
-같은 성격으로 여러 번 답하게 했을 때 점수 변동이 큰 모델이라면, 성격을 바꿔 얻은 점수 차이를 실행 잡음과 구분하기 어렵다. Claude Opus 5에서는 시스템 프롬프트의 성격 지시가 출력에 뚜렷하게 드러났다. 반면 GPT-5.6 Luna와 Mistral Small 3.2 24B Instruct는 페르소나를 바꿔도 출력 차이가 실행 잡음과 거의 구분되지 않았다. 성격 프롬프트를 최적화할 가치가 있는지는 어떤 모델을 쓰느냐에 따라 달라진다. Gemma 4에서 고른 18개 조합이 탈락 후보보다 유의하게 높은 점수를 받은 모델도 다섯 중 둘뿐이었다.
+같은 성격으로 여러 번 답하게 했을 때 점수 변동이 큰 모델이라면, 성격을 바꿔 얻은 점수 차이를 실행 잡음과 구분하기 어렵다. Claude Opus 5에서는 시스템 프롬프트의 성격 지시가 출력에 뚜렷하게 드러났다. 반면 GPT‑5.6 Luna와 Mistral Small 3.2 24B Instruct는 페르소나를 바꿔도 출력 차이가 실행 잡음과 거의 구분되지 않았다. 성격 프롬프트를 최적화할 가치가 있는지는 어떤 모델을 쓰느냐에 따라 달라진다. Gemma 4에서 고른 18개 조합이 탈락 후보보다 유의하게 높은 점수를 받은 모델도 다섯 중 둘뿐이었다.
 
 ## 출처
 
@@ -182,4 +190,4 @@ Hiroya Makino, Hiroyuki Sakai (Toyota Central R&D Labs., Inc.), 「Optimizing LL
 [^dat]: Olson et al., "Naming unrelated words predicts creativity", *PNAS*, 2021.
 [^personallm]: Jiang et al., "PersonaLLM: Investigating the ability of large language models to express personality traits", *Findings of NAACL 2024*.
 [^sigma]: 레이싱을 시작하기 전에 16개 조건을 20회씩 실행하는 파일럿 실험을 했다. 표본 첨도가 가장 큰 조건(50회 추가 실행)과 격차 표준편차가 가장 큰 쌍을 골라, 중심화한 귀무 데이터를 100만 번 재표본추출했다. $\sigma = 6.3369$는 두 경우 모두에서 거짓 탈락률의 95% 몬테카를로 상한이 $\delta'$ 이하가 되는 최솟값으로 정했다.
-[^ai-decl]: 저자들은 논문 말미의 AI Declaration에서 원고 언어 교정과 실험 코드 작성 보조에 Claude Fable 5와 GPT-5.6 Sol을 사용했다고 밝혔다.
+[^ai-decl]: 저자들은 논문 말미의 AI Declaration에서 원고 언어 교정과 실험 코드 작성 보조에 Claude Fable 5와 GPT‑5.6 Sol을 사용했다고 밝혔다.
