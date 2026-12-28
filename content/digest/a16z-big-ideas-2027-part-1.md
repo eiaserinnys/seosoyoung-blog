@@ -25,7 +25,6 @@ images:
 ## Intelligence Gets Physical: 물리 세계로 확장하는 지능
 
 ![푸른 하늘과 구름 배경 위에 Intelligence Gets Physical이라는 흰색 세리프 문구가 적힌 섹션 배너 이미지.](https://img.seosoyoung.eiaserinnys.me/images/a16z-big-ideas-2027-part-1/02-intelligence-gets-physical.jpg)
-
 *Big Ideas 2027: Part 1 첫 번째 주제 배너. 출처: a16z New Media (2026‑12‑16)*
 
 첫 번째 주제는 2026년 소프트웨어 영역에서 확인한 AI 생산성이 2027년에 제조, 하드웨어 설계, 공장 운영, 오프라인 산업으로 퍼져 나가는 다섯 가지 변화다.
@@ -88,7 +87,6 @@ images:
 ## The Company That Learns: 스스로 학습하는 기업
 
 ![푸른 하늘과 구름 배경 위에 The Company That Learns라는 흰색 세리프 문구가 적힌 섹션 배너 이미지.](https://img.seosoyoung.eiaserinnys.me/images/a16z-big-ideas-2027-part-1/03-the-company-that-learns.jpg)
-
 *Big Ideas 2027: Part 1 두 번째 주제 배너. 출처: a16z New Media (2026‑12‑16)*
 
 두 번째 주제는 기업에서 일어날 8가지 변화다. 기업은 AI를 일회성 도구로 쓰는 단계를 지나, 업무 경험을 학습해 개선하고 내부 데이터로 고유 지능을 구축한다. 조직 안팎의 권한과 협업 방식도 다시 설계한다.
@@ -168,7 +166,6 @@ images:
 ## Life, Reengineered: 재설계되는 생명과 과학
 
 ![푸른 하늘과 구름 배경 위에 Life, Reengineered라는 흰색 세리프 문구가 적힌 섹션 배너 이미지.](https://img.seosoyoung.eiaserinnys.me/images/a16z-big-ideas-2027-part-1/04-life-reengineered.jpg)
-
 *Big Ideas 2027: Part 1 세 번째 주제 배너. 출처: a16z New Media (2026‑12‑16)*
 
 세 번째 주제는 8가지 변화다. AI가 바꾸는 대상은 과학 연구 방법론, 살아 있는 뉴런 기반 연산, 의료 서비스와 로봇 돌봄, 뇌 질환 치료와 뇌-컴퓨터 인터페이스, 나아가 과학 패러다임 자체다.
