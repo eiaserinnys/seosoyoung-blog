@@ -28,7 +28,6 @@ images:
 1단계는 2026년 11월 15일부터 23일까지, 약 8일(7일 19시간 57분) 동안 이어졌다. 바스케비치는 Claude Fable 5.2와 Opus 5.5에 기획서와 클라우드 PC, 100억 토큰이라는 목표치를 주고 개입을 최소화했다. 코드를 한 줄도 쓰기 전에 폭포 위 하얀 도시가 보이는 키아트를 먼저 생성해 에이전트들이 그 장면을 목표로 삼게 했다. 에이전트는 실제 가동 64.2시간 만에 누적 126.6억 토큰(API 정가 6,528달러)을 쓰고 멈췄다.[^token-cutoff] 이때 나온 첫 완성본(빌드 3.1)에는 5개 종족과 5개 직업, 16개 퀘스트, 탈것 6종, 글라이더 비행이 들어 있었다. 그러나 초원 상당 부분이 비어 있었고, 그림자가 너무 짙어 캐릭터가 어둠 속에 묻혔으며, 갑옷은 몸체와 한 덩어리로 붙어 있어 갈아입을 수 없었다.
 
 ![왼쪽 초기 기획 키아트와 오른쪽 약 10억 토큰 시점의 첫 플레이 가능 빌드 1 비교](https://img.seosoyoung.eiaserinnys.me/images/world-of-oldcraft-broken-sky/02-brief-vs-build1.jpg)
-
 *왼쪽은 코드 작성 전에 만든 초기 기획 키아트, 오른쪽은 약 10억 토큰 시점에 처음으로 플레이할 수 있었던 빌드다. 출처: Stefan Vaskevich, World of Oldcraft: The Broken Sky (CC BY 4.0)*
 
 바스케비치가 1단계 결과를 유튜브에 올리자 "일주일만 더 다듬어 달라"는 댓글이 가장 많은 추천을 받았다. 그는 11월 30일부터 팀원 맥스(Max)와 함께 2단계에 착수했다. 이번에는 에이전트에게만 맡겨 두지 않았다. 월 200달러짜리 구독 9개를 NVIDIA L4(VRAM 24GB) 클라우드 PC 한 대에 연결해 2주 넘게 쉬지 않고 에이전트를 돌렸다. 구성은 바스케비치의 Claude 구독 5개와 GPT 구독 1개, 팀원의 Claude 구독 3개였다. 두 사람이 매 빌드를 직접 플레이해 가장 거슬리는 문제를 먼저 골라 메모를 보내면, 에이전트들이 그 순서대로 고쳤다.
@@ -53,7 +52,6 @@ images:
 주 도로인 리프트웨이(Riftway)는 원래 빈 들판을 가로지르는 노란 띠에 가까웠다. 이번에는 도로에 바퀴 자국을 넣고 가장자리에 키 큰 풀과 덤불, 농가 소품을 배치했다. 구역 전체의 나무 수는 8,339그루에서 26,074그루로 세 배 이상 늘었다. 평평한 회색 면이던 강에는 맑은 수면과 갈대, 수련, 흙길이 난 강둑을 더했고, 건너편 새 마을로 이어지도록 협곡 위에 밧줄 다리를 놓았다.
 
 ![협곡 양쪽 절벽을 가로지르는 밧줄 다리와 원경 안개, 숲 풍경](https://img.seosoyoung.eiaserinnys.me/images/world-of-oldcraft-broken-sky/03-rift-bridge.jpg)
-
 *2단계에서 협곡 위에 새로 놓은 밧줄 다리와 원경에 더한 안개. 출처: Stefan Vaskevich, World of Oldcraft: The Broken Sky (CC BY 4.0)*
 
 ### 2. 마을 세 곳과 퀘스트 확장
@@ -65,13 +63,11 @@ images:
 초기 버전에서는 에이전트가 캐릭터를 자동으로 조립하다 보니 목이 어긋난 모델이 많았다. 옷과 몸체가 하나의 3D 덩어리로 붙어 있어 장비를 교체해도 겉모습이 바뀌지 않았다. 이번에는 캐릭터와 장비를 분리해 착용 부위마다 3D 외형이 즉시 바뀌는 모듈형 구조로 고쳤다. 시청자 요청을 받아 여섯 번째 종족인 워 피그(War Pig)도 추가했다.
 
 ![Seedream 5.5로 생성한 6종족 남녀 12체형 캐릭터 시트](https://img.seosoyoung.eiaserinnys.me/images/world-of-oldcraft-broken-sky/04-six-races-sheets.jpg)
-
 *Higgsfield의 Seedream 5.5로 생성한 캐릭터 시트. 인간, 라이트 엘프, 다크 엘프, 오크, 드래코니드, 워 피그의 6개 종족, 남녀 12체형을 담았다. 출처: Stefan Vaskevich, World of Oldcraft: The Broken Sky (CC BY 4.0)*
 
 2D 캐릭터 시트와 갑옷 시트는 모두 Higgsfield에서 만들기 시작했다. 이미지와 3D 모델을 생성하는 플랫폼이다. 먼저 Nano Banana Pro에서 240장을 생성한 뒤, 같은 시트를 Seedream 5.5로 다시 시험해 그 결과물을 채택하고 190장을 더 만들었다. 선택한 시트는 2D 이미지를 3D 메시로 바꿔 주는 Tripo에 넣었다. 그 결과 영웅 체형 12개와 갑옷 풀 세트 16종, 무기 56종, 망토 10종, 방패 9종이 갖춰졌다.
 
 ![16종 모듈형 갑옷 풀 세트 시트 중 10종](https://img.seosoyoung.eiaserinnys.me/images/world-of-oldcraft-broken-sky/05-armour-sheets.jpg)
-
 *16종 모듈형 갑옷 풀 세트 중 일부. 장비를 착용하면 해당 부위의 3D 외형이 바뀐다. 출처: Stefan Vaskevich, World of Oldcraft: The Broken Sky (CC BY 4.0)*
 
 그러나 3D 모델 조립과 리깅(골격 연결)은 아직 자동화하기 어려웠다. 12개 몸체는 워 피그처럼 큰 체격부터 엘프처럼 호리호리한 체격까지 제각각이다. 갑옷 16종을 입혀도 살이나 망토가 갑옷을 뚫고 나오지 않게 맞추는 일은 바스케비치가 Blender에서 며칠 동안 직접 했다. 재질 광택과 명도를 통일하고 체격별로 무기 위치를 맞추는 일에서는 Claude Fable 5.2가 고전했다. 후반에 합류한 GPT‑6.3 Astra와 Nano Banana 3가 갑옷 텍스처 37개의 명도와 재질감을 일괄 정리했고, 체격이 다른 종족에 맞춰 무기 위치를 잡는 작업도 GPT‑6.3 Astra가 도우며 해결됐다.
@@ -81,13 +77,11 @@ images:
 바스케비치가 가장 만족스러운 결과물로 꼽은 부분은 로딩 화면이다. 게임 속 실제 장소에서 스크린샷을 찍은 뒤 Higgsfield의 Seedream 5.0 Pro로 다시 그렸다. 카메라 구도는 그대로 두고 가장자리가 연필 선처럼 풀어지는 회화풍으로 마무리했다. 체력바 옆 원형 초상화는 게임 속 3D 영웅 두상 렌더를 Nano Banana 3로 덧칠해 만들었고, 아이템 아이콘은 GPT Image 2.6으로 한 장에 16개씩 시트로 생성해 화풍을 맞췄다.
 
 ![위 3D 영웅 두상 렌더와 아래 Nano Banana 3 리페인팅 초상화 비교](https://img.seosoyoung.eiaserinnys.me/images/world-of-oldcraft-broken-sky/06-portraits-paint.jpg)
-
 *위쪽은 게임 엔진에서 뽑은 3D 두상 렌더, 아래쪽은 Nano Banana 3로 리페인팅한 원형 초상화용 원화다. 출처: Stefan Vaskevich, World of Oldcraft: The Broken Sky (CC BY 4.0)*
 
 전투에서는 모든 스킬과 크리처 기술의 이펙트를 언리얼 엔진의 Niagara 시스템으로 옮겼다. 처음에는 일반 공격과 특수 기술이 구분되지 않았다. 이번에는 기술별 빛 궤적과 피격 반응, 상태 이상 표시를 넣고, 영웅 등급과 전설 등급 무기에는 고유 이펙트를 더했다. 화면만 보고도 전투 상황을 읽을 수 있게 됐다. 비밀 악마 보스에는 한 번에 수정 메모 8건이 들어왔다. 발이 땅에 닿기 전에 불꽃 고리가 먼저 생긴다거나, 떨어뜨린 검이 계속 떨린다는 식이었다. 메모를 반영해 보스의 공격력과 체력을 절반으로 줄이고 타이밍을 조정했다.
 
 ![리프트웨이 도로 위에서 멧돼지와 전투하며 스킬 이펙트와 HUD가 표시된 게임 화면](https://img.seosoyoung.eiaserinnys.me/images/world-of-oldcraft-broken-sky/07-combat-hud.jpg)
-
 *리프트웨이 도로의 전투 화면. 리페인팅 초상화, 아이콘, 개선된 스킬 이펙트가 함께 보인다. 출처: Stefan Vaskevich, World of Oldcraft: The Broken Sky (CC BY 4.0)*
 
 ### 5. 싱글플레이어에서 전용 서버 멀티플레이어로
@@ -123,13 +117,11 @@ images:
 ## 495억 토큰의 비용 구조: API 정가와 실제 지출
 
 ![1단계 126.6억, 2단계 335.9억, 마지막 3일 약 33억 토큰과 모델별 비중 차트](https://img.seosoyoung.eiaserinnys.me/images/world-of-oldcraft-broken-sky/08-chart-cost-v2.png)
-
 *1단계(11월 15일부터 23일까지), 2단계(11월 30일부터 12월 13일까지), 마지막 3일(빌드 3.14 마감)의 토큰 소모와 모델별 비중. 출처: Stefan Vaskevich, Higgsfield 블로그*
 
 1단계에서는 토큰의 63%를 Claude Fable 5.2가 썼다. 2단계의 335.9억 토큰 가운데서는 Opus 5.5가 70%, Fable 5.2가 23%, 후반에 합류한 GPT‑6.3 Astra가 7%를 썼다. GPT‑6.3 Astra는 Fable 5.2보다 사용량 한도를 덜 소모하면서 UI와 텍스처 정리에서 강점을 보였다. 바스케비치가 다음 1,000억 토큰 단계에서 Astra 비중을 크게 늘리려는 까닭이다.
 
 ![2단계 9개 영역별 토큰 소모량과 API 정가 환산 막대 차트](https://img.seosoyoung.eiaserinnys.me/images/world-of-oldcraft-broken-sky/09-chart-tokens-by-area.png)
-
 *2단계(총 335.9억 토큰) 영역별 소모량과 API 정가 환산액. 출처: Stefan Vaskevich, Higgsfield 블로그*
 
 영역별 소모량에서는 온라인 전환(59.6억 토큰, API 정가 2,530달러)이 가장 컸고, 조명과 지형(47.8억 토큰), 영웅과 갑옷(44.9억 토큰), 퀘스트(41.8억 토큰)가 뒤를 이었다. 반면 에셋 생성 비용은 예상보다 훨씬 적었다. Higgsfield에서 2단계 종족과 갑옷 시트, 초상화, 로딩 화면, 아이콘을 만들며 모두 577번 생성했다. 든 비용은 1,592.25크레딧으로, 약 78달러다. 이 금액은 API 정가 기준 전체 예산의 0.5%에도 미치지 못한다.

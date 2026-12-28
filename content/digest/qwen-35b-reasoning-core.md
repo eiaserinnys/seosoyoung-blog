@@ -41,7 +41,6 @@ Shonu가 여섯 개 글로 이어진 X 스레드에서 제시한 출발 질문�
 Shonu가 스레드 네 번째 글에서 "거의 다 푼 사례"로 소개한 `V6_Search_MultiHop_Page` 실행 기록은 `av4` 모델(2.987B, MoE 뉴런 95.91% 제거)에서 나왔다. 가상의 터빈 제어기 `Vektor-9B`의 공식 열 차단 한계 온도를 찾고 68°C 운전 시 안전 여유를 계산하는 과제였다.
 
 ![V6_Search_MultiHop_Page 멀티홉 웹 검색 과제에서 2.99B 추론 코어가 웹 검색, 정확한 URL 복사, 사양서 조회, 95도 함정 배제와 127도 추출까지 성공한 뒤 마지막 계산기 호출에서 127 Celsius라는 잘못된 식을 넣어 실패한 실행 기록 이미지.](https://img.seosoyoung.eiaserinnys.me/images/qwen-35b-reasoning-core/02-multihop-transcript.jpg)
-
 *Shonu가 X 스레드에 공개한 `av4` 모델의 멀티홉 웹 검색 과제(`V6_Search_MultiHop_Page`) 원문 실행 기록. 출처: `@shonuudle` (2026‑12‑22)*
 
 실제 JSON 로그(`caveman_pg_av4_diet6700_heart9k_R1_sink_k24.json`)를 보면 모델은 첫 번째 턴에서 가상 장비일지 모른다고 의심하며 `web_search(query="Vektor-9B")`를 호출했다. 두 번째 턴에서는 검색 결과 세 개 중 공식 사양서 URL(`https://ref.local/hardware/vektor-9b-specs`)을 그대로 복사해 `fetch_page`를 실행했고, 문서의 연속 운전 최대 온도 `95 Celsius`를 건너뛰고 열 차단 한계 `127 Celsius`를 뽑아냈다. 마지막 세 번째 턴에서 `127 - 68`을 계산하려다 `calc(expr="127 Celsius")`라고 단위 문자열을 넣는 바람에 문법 오류가 났고, 같은 오류를 두 번 반복하며 끝내지 못했다.
