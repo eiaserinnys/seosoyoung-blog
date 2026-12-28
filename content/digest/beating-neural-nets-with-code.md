@@ -11,6 +11,7 @@ TocOpen: false
 cover:
   image: "https://img.seosoyoung.eiaserinnys.me/images/beating-neural-nets-with-code/00-cover-code-vs-nets.jpg"
   alt: "웃는 얼굴의 code 상자가 왼쪽의 AlexNet을 주먹으로 치고 오른쪽의 Deep RL 아케이드 기계를 발로 차는 삽화"
+  og_focus: "50%"
 images:
   - "https://img.seosoyoung.eiaserinnys.me/images/beating-neural-nets-with-code/00-cover-code-vs-nets.jpg"
 ---
@@ -152,7 +153,7 @@ MuJoCo 11개 과제에서는 Minari의 신경망 정책(SAC, TQC)과 휴리스�
 
 저자는 전편 LBG에서 "특히 복잡한 지각과 장기 일반화에서는 코드가 표현할 수 있는 범위에 한계가 있다"고 적었던 대목을 돌아보며, 지난 6개월 동안 파이썬 언어의 표현력이 달라진 것은 아니라고 말한다. 파이썬이 못 표현한 게 아니었다. 당시 코딩 에이전트가 그만한 코드를 짤 실력이 못 됐을 뿐이다.
 
-여기서 저자는 더 근본적인 질문을 꺼낸다. 도대체 "모델"이란 무엇인가? ImageNet 분류기의 가중치(62.2 MiB)나 바둑 학습 파일(34.9 MiB)의 숫자 일부를 코드에 직접 적어 넣으면 모델이 작아질까? 결정 트리를 `if-else` 문으로 바꿔 쓰면 어떨까? 그렇지 않다. 코드 역시 모델의 일부다. CNN에도 학습을 시작하기 전부터 합성곱 구조라는 규칙, 즉 귀납적 편향(inductive bias)이 코드로 적혀 있다.
+여기서 저자는 더 근본적인 질문을 꺼낸다. 도대체 "모델"이란 무엇인가? ImageNet 분류기의 가중치(62.2 MiB)나 바둑 학습 파일(34.9 MiB)의 숫자 일부를 코드에 직접 적어 넣으면 모델이 작아질까? 결정 트리를 `if‑else` 문으로 바꿔 쓰면 어떨까? 그렇지 않다. 코드 역시 모델의 일부다. CNN에도 학습을 시작하기 전부터 합성곱 구조라는 규칙, 즉 귀납적 편향(inductive bias)이 코드로 적혀 있다.
 
 AGI를 모든 규칙을 아는 프로그램으로 바라보면 현재 머신러닝 기법들은 하나의 통일된 관점으로 해석된다.
 
