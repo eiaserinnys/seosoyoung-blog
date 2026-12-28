@@ -6,7 +6,7 @@
 {{- $text := printf "%s" . -}}
 {{- $protected := `<pre\b[^>]*>[\s\S]*?</pre>|<code\b[^>]*>[\s\S]*?</code>|<script\b[^>]*>[\s\S]*?</script>|<style\b[^>]*>[\s\S]*?</style>|<svg\b[^>]*>[\s\S]*?</svg>|<sup\b[^>]*>[\s\S]*?</sup>|<!--[\s\S]*?-->|\$\$[\s\S]*?\$\$|\$[^$ \t\r\n<](?:[^$\n<&]|<[^A-Za-z/!$\n]|&[^A-Za-z#$\n<]|<[A-Za-z][A-Za-z0-9:-]*[^A-Za-z0-9:/\- \t\r\n<>!$\n]){0,199}[^$ \t\r\n]\$|\$[^$ \t\r\n]\$|\\\([\s\S]*?\\\)|\\\[[\s\S]*?\\\]|</?[A-Za-z][A-Za-z0-9:-]*(?:[ \t\r\n](?:[^<>"']|"[^"]*"|'[^']*')*)?/?>` -}}
 {{- $tokenRE := printf `%s|[^<$\\]+|[\s\S]` $protected -}}
-{{- $unit := `시간|년|월|일|시|분|초|%|원|억|만|조|천|백|배|차|호|기|판|개|명|건|편|회|장|절|쪽|대|종|곳|층|점|위|등|단계|세대|표준편차|이상|미만|이하|초과|남짓|가량|쯤|KiB|MiB|GiB|TiB|ROI|GFLOPs|TFLOPs|FLOPs|TOPS|Kbps|Mbps|Gbps|bps|µs|μs|us|ns|nm|µm|μm|mm|cm|m|km|mg|g|kg|ms|s|Hz|kHz|MHz|GHz|KB|MB|GB|TB|PB|B|K|M|T|px|pt|em|rem|fps|W|kW|MW|V|mV|A|mA|dB|USD|KRW|EUR|GBP|JPY|bit|bits|tok|tokens|x` -}}
+{{- $unit := `시간|년|월|일|시|분|초|%|원|억|만|조|천|백|배|차|호|기|판|개|명|건|편|회|장|절|쪽|대|종|곳|층|점|위|등|단계|세대|표준편차|이상|미만|이하|초과|남짓|가량|쯤|KiB|MiB|GiB|TiB|ROI|GFLOPs|TFLOPs|FLOPs|TOPS|Kbps|Mbps|Gbps|bps|µs|μs|us|ns|nm|µm|μm|mm|cm|m|km|mg|g|kg|ms|s|Hz|kHz|MHz|GHz|KB|MB|GB|TB|PB|B|K|M|T|px|pt|em|rem|fps|W|kW|MW|V|mV|A|mA|dB|USD|KRW|EUR|GBP|JPY|bit|bits|tok|tokens|nats|x` -}}
 {{- $particle := `에서|에는|에도|으로|부터|까지|처럼|보다|만큼|이나|라도|에|의|은|는|이|가|을|를|과|와|로|도|만|나|다|까|서|요|씩|째|대|간|안|밖|당|쯤|[()\[\]{}.,!?:;…」』”’]|&rdquo;|&rsquo;|&ldquo;|&lsquo;|&quot;|&#[0-9]+;|&#x[0-9A-Fa-f]+;` -}}
 {{- $unitNext := printf `(?:%s)(?:%s)*` $unit $particle -}}
 {{- $bnd := `(?:[ \t\r\n]|&[A-Za-z#0-9]+;|$)` -}}
@@ -124,12 +124,17 @@
   {{- else if findRE `^<code\b` $tok -}}
     {{- $open := index (findRE `^<code\b[^>]*>` $tok) 0 -}}
     {{- $inner := replaceRE `^<code\b[^>]*>|</code>$` "" $tok -}}
-    {{- $codeEN := printf `(^|[ \t\r\n(])(%s)([ \t\r\n]+)([0-9][^ \t\r\n<]*)` $english -}}
-    {{- $inner = replaceRE $codeEN `${1}<span class="nobr">${2}${3}${4}</span>` $inner -}}
-    {{- $inner = replaceRE $codeEN `${1}<span class="nobr">${2}${3}${4}</span>` $inner -}}
-    {{- $inner = replaceRE `([가-힣][가-힣A-Za-z0-9_]*_[가-힣][가-힣A-Za-z0-9_]*)` `<span class="nobr">${1}</span>` $inner -}}
-    {{- $inner = replaceRE `(&lt;[\p{L}][^< \t\r\n]*&gt;)` `<span class="nobr">${1}</span>` $inner -}}
-    {{- $afterLongCode = ge (strings.RuneCount (htmlUnescape (replaceRE `^<code\b[^>]*>|</code>$` "" $tok))) 16 -}}
+    {{- $plainLen := strings.RuneCount (strings.TrimSpace (htmlUnescape (replaceRE `<[^>]*>` "" $inner))) -}}
+    {{- $afterLongCode = ge (strings.RuneCount (htmlUnescape $inner)) 16 -}}
+    {{- if and (le $tableDepth 0) (gt $plainLen 0) (le $plainLen 24) (not (findRE `(?i)\sclass\s*=` $open)) -}}
+      {{- $open = replaceRE `^<code\b` `<code class="nobr"` $open -}}
+    {{- else -}}
+      {{- $codeEN := printf `(^|[ \t\r\n(])(%s)([ \t\r\n]+)([0-9][^ \t\r\n<]*)` $english -}}
+      {{- $inner = replaceRE $codeEN `${1}<span class="nobr">${2}${3}${4}</span>` $inner -}}
+      {{- $inner = replaceRE $codeEN `${1}<span class="nobr">${2}${3}${4}</span>` $inner -}}
+      {{- $inner = replaceRE `([가-힣][가-힣A-Za-z0-9_]*_[가-힣][가-힣A-Za-z0-9_]*)` `<span class="nobr">${1}</span>` $inner -}}
+      {{- $inner = replaceRE `(&lt;[\p{L}][^< \t\r\n]*&gt;)` `<span class="nobr">${1}</span>` $inner -}}
+    {{- end -}}
     {{- $out = $out | append (printf "%s%s</code>" $open $inner) -}}
   {{- else if findRE `^[$\\]` $tok -}}
     {{- $mtok := replaceRE `<` `&lt;` $tok -}}
@@ -181,6 +186,11 @@
         {{- end -}}
       {{- end -}}
       {{- $chunk = delimit $joined "" -}}
+    {{- end -}}
+    {{- if le $tableDepth 0 -}}
+      {{- $numbers := `(^|[^>0-9A-Za-z._/-])([0-9]{1,3}(?:-[0-9]{1,3}){2,})($|[^0-9A-Za-z._/-])` -}}
+      {{- $chunk = replaceRE $numbers `${1}<span class="nobr">${2}</span>${3}` $chunk -}}
+      {{- $chunk = replaceRE $numbers `${1}<span class="nobr">${2}</span>${3}` $chunk -}}
     {{- end -}}
     {{- $out = $out | append $chunk -}}
   {{- end -}}

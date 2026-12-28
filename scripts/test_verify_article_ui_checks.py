@@ -154,6 +154,7 @@ class ArticleUiChecksTest(unittest.TestCase):
 
         def config(width):
             return {"tocGap": 32, "tables": [], "sidenotes": [], "footnoteMarkers": 0,
+                    "bodyCodeMetrics": [], "bodyShortCodeCount": 0,
                     "typography": {"fractions": [], "urls": []},
                     "footnotesSection": None, "docScrollWidth": width,
                     "viewport": {"w": width}, "a9": {"codes": []}, "quotes": None,
@@ -1342,10 +1343,68 @@ def table_configs(wrapper, width):
 
 
 class A30ChecksTest(unittest.TestCase):
+    def test_body_code(self):
+        from verify_article_ui_checks import a30_checks
+
+        for text in ("if-else", "3x + 5 = 20"):
+            for value, inline, rects, ok in (
+                (text, True, 2, False), (text, True, 1, True), (text, True, 0, False),
+                (text, False, 2, True), ("x" * 25, True, 2, True),
+            ):
+                with self.subTest(value=value, inline=inline, rects=rects):
+                    code = dict(text=value, textLength=len(value), inline=inline, rectCount=rects)
+                    config = dict(viewport={"w": 360}, tables=[], bodyCodeMetrics=[code])
+                    entry = a30_checks("/p/", {"small": config})[0]
+                    self.assertEqual(entry["ok"], ok)
+                    self.assertEqual(bool(entry.get("na")), not inline or len(value) > 24)
+
+    def test_missing_body_metrics_fail(self):
+        from verify_article_ui_checks import a30_checks
+
+        for data in ({}, {"bodyCodeMetrics": None}, {"bodyCodeMetrics": {}},
+                     {"bodyCodeMetrics": [], "bodyShortCodeCount": 1}):
+            with self.subTest(data=data):
+                entry = a30_checks("/p/", {"small": dict(data, tables=[])})[0]
+                self.assertFalse(entry["ok"])
+                self.assertFalse(entry.get("na"))
+
+    def test_cli_requires_a30(self):
+        from unittest.mock import patch
+        import verify_article_ui as ui
+
+        with tempfile.TemporaryDirectory() as temp:
+            for stage in ("all", "rest"):
+                args = ["verify_article_ui.py", temp, temp, "--path", "/absent/", "--stage", stage]
+                with self.subTest(stage=stage), patch.object(sys, "argv", args), \
+                        patch.object(ui, "run_peek_states", return_value=[]), \
+                        patch.object(ui, "run_inline_code_sizes", return_value={}), \
+                        patch("builtins.print") as output, self.assertRaises(SystemExit) as caught:
+                    ui.main()
+                self.assertEqual(caught.exception.code, 1)
+                self.assertIn("A30", output.call_args.args[-1])
+
+    def test_rest_rejects_missing_body_metrics(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            page = root / "digest/example/index.html"
+            page.parent.mkdir(parents=True)
+            page.touch()
+            saved = root / "example/configs.json"
+            saved.parent.mkdir()
+            config = dict(tables=[], a9=dict(bodyWordBreaks=[], tableNumericBreaks=[]))
+            saved.write_text(json.dumps(dict.fromkeys(A9_TABLE_WORD_CONFIGS, config)), encoding="utf-8")
+            result = subprocess.run(
+                [sys.executable, str(Path(__file__).with_name("verify_article_ui.py")),
+                 temp, temp, "--path", "/digest/example/", "--stage", "rest"],
+                capture_output=True, text=True, timeout=30)
+            self.assertIn("코드 측정값", result.stderr)
+            self.assertIn("--stage configs", result.stderr)
+
+
     def test_short_code_without_client_rects_fails(self):
         from verify_article_ui_checks import a30_checks
 
-        configs = {"wide-light": {"viewport": {"w": 1440}, "tables": [{
+        configs = {"wide-light": {"viewport": {"w": 1440}, "bodyCodeMetrics": [], "tables": [{
             "i": 1, "overflowing": False, "codeMetrics": [
                 {"text": "short-code", "textLength": 10, "rectCount": 0, "inline": True},
             ],
@@ -1362,7 +1421,7 @@ class A30ChecksTest(unittest.TestCase):
             page.write_text("", encoding="utf-8")
             saved = root / "out" / "example" / "configs.json"
             saved.parent.mkdir(parents=True)
-            configs = {"wide-light": {"tables": [{"overflowing": False, "codeMetrics": [
+            configs = {"wide-light": {"bodyCodeMetrics": [], "tables": [{"overflowing": False, "codeMetrics": [
                 {"text": "short-code", "lines": 1},
             ]}]}}
             saved.write_text(json.dumps(configs), encoding="utf-8")
@@ -1378,7 +1437,7 @@ class A30ChecksTest(unittest.TestCase):
     def test_short_code_split_in_nonoverflowing_table_fails(self):
         from verify_article_ui_checks import a30_checks
 
-        configs = {"phablet640-light": {"viewport": {"w": 640}, "tables": [{
+        configs = {"phablet640-light": {"viewport": {"w": 640}, "bodyCodeMetrics": [], "tables": [{
             "i": 1, "overflowing": False, "codeMetrics": [
                 {"text": "short-code", "textLength": 10, "rectCount": 2, "inline": True},
             ],
@@ -1398,7 +1457,7 @@ class A30ChecksTest(unittest.TestCase):
         )
         for overflowing, code in cases:
             with self.subTest(overflowing=overflowing, code=code):
-                configs = {"phablet640-light": {"viewport": {"w": 640}, "tables": [{
+                configs = {"phablet640-light": {"viewport": {"w": 640}, "bodyCodeMetrics": [], "tables": [{
                     "i": 1, "overflowing": overflowing, "codeMetrics": [code],
                 }]}}
                 entries = a30_checks("/p/", configs)
@@ -1817,6 +1876,14 @@ math: true
 
 `30%가`
 
+`if-else` `3x + 5 = 20` `+-+-+` `abcdefghijklmnopqrstuvwxyz`
+
+<pre><code>block</code></pre>
+
+<code class="math-nowrap">math</code>
+
+60-30-10 1-1-1 2026-12-28 010-1234-5678 v1-2-3 /1-2-3/ 0.003 nats
+
 <a href="https://example.com/a?x=1&amp;y=2">링크 30%가</a>
 
 수식 $a 30%가 2026년 12월$ 끝
@@ -1845,6 +1912,7 @@ math: true
 
 | 항목 | 값 |
 | --- | --- |
+| 짧음 | `cell` |
 | 코드 | <code>av4_diet6700_heart9k_R1_sink_k24</code>(0.6781, 2.987B) |
 | 모델 | mem0(LoCoMo 68.5%) |
 """, encoding="utf-8")
@@ -1945,6 +2013,16 @@ math: true
         self.assertIn("mem0(LoCoMo 68.5%)", content)
         self.assertNotIn("mem0(&nbsp;", content)
         self.assertNotIn("LoCoMo&nbsp;", content)
+
+    def test_body_nowrap(self):
+        html = self.page_path.read_text(encoding="utf-8")
+        for value in ("if-else", "3x + 5 = 20", "+-+-+"):
+            self.assertIn(f'<code class="nobr">{value}</code>', html)
+        for fragment in ('<code>abcdefghijklmnopqrstuvwxyz</code>', '<pre><code>block</code></pre>',
+                         '<code>cell</code>', '<code class="math-nowrap">math</code>',
+                         '<span class="nobr">60-30-10</span> <span class="nobr">1-1-1</span>',
+                         '2026-12-28 010-1234-5678 v1-2-3 /1-2-3/', '0.003&nbsp;nats'):
+            self.assertIn(fragment, html)
 
     def test_hugo_nowrap_units_leaves_table_long_code_and_english_bracket_unchanged(self):
         built = self.page_path.read_text(encoding="utf-8")

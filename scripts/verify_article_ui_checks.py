@@ -2699,14 +2699,20 @@ def a29_checks(path, configs):
 def a30_checks(path, configs):
     entries = []
     for name, config in configs.items():
-        for table in config["tables"]:
-            if table["overflowing"]:
-                continue
-            for code in table.get("codeMetrics") or []:
-                if not code["inline"] or code["textLength"] > 24:
-                    continue
+        body = config.get("bodyCodeMetrics")
+        if not isinstance(body, list):
+            entries.append({"ok": False, "detail": f"{path} {name}: 본문 코드 측정값 누락"})
+            body = []
+        groups = [("본문", body)]
+        groups.extend((f"table {table['i']}", table.get("codeMetrics") or [])
+                      for table in config["tables"] if not table["overflowing"])
+        for label, codes in groups:
+            short = [c for c in codes if c["inline"] and 1 <= c["textLength"] <= 24]
+            if codes is body and len(short) < config.get("bodyShortCodeCount", 0):
+                entries.append({"ok": False, "detail": f"{path} {name}: 본문 짧은 코드 측정 개수 부족"})
+            for code in short:
                 entries.append({"ok": code["rectCount"] == 1,
-                                "detail": f"{path} {name}@{config['viewport']['w']}px table {table['i']}: "
+                                "detail": f"{path} {name}@{config['viewport']['w']}px {label}: "
                                           f"code={code['text']!r} rects={code['rectCount']}"})
     if not entries:
         return [{"ok": True, "na": True, "detail": f"{path}: 검사할 짧은 인라인 코드 없음 (A30 해당 없음)"}]
