@@ -33,10 +33,10 @@ Aspas Labs는 설계를 바꾸어 더 얕고 넓은 희소 코어를 시험했�
 
 | 변형 | 코어 반복과 가중치 공유 방식 | 동일 연산량 손실 개선 (vs A0) | 2차 통과에 1차 라우팅 강제 시 손실 증가 |
 | --- | --- | --- | --- |
-| `A0` | 비순환 베이스라인 (1회 통과) | 기준 | 해당 없음 |
-| `A2` | 얕고 넓은 코어 2회 통과, 라우터 공유 | +0.064 (시드1), +0.005 (시드2) | +0.009 nats |
-| `A3c` | 2회 통과, 어텐션과 정규화 공유, **라우터만 분리** | +0.047–0.090 (36M과 118M 5회) | +0.203 nats |
-| `A6` | 2회 통과, 전문가만 공유, 어텐션과 정규화와 라우터 분리 | +0.003 nats | +0.221 nats |
+| A0 | 비순환 베이스라인 (1회 통과) | 기준 | 해당 없음 |
+| A2 | 얕고 넓은 코어 2회 통과, 라우터 공유 | +0.064 (시드1), +0.005 (시드2) | +0.009 nats |
+| **A3c** | 2회 통과, 어텐션과 정규화 공유, **라우터만 분리** | +0.047–0.090 (36M과 118M 5회) | +0.203 nats |
+| A6 | 2회 통과, 전문가만 공유, 어텐션과 정규화와 라우터 분리 | +0.003 nats | +0.221 nats |
 
 연구진은 두 번째 통과에 자유도를 더 주면 성능이 오를 것으로 예상하고 `A6`를 시험했다. 전문가는 공유하되 어텐션, 정규화, 라우팅 가중치를 모두 통과별로 따로 두자 베이스라인 대비 이득이 0.003 nats로 거의 사라졌다. 이 결과를 바탕으로 어텐션과 정규화 가중치는 공유하고 라우터만 통과별로 분리하는 `A3c` 구조를 최종 채택했다. 한편 연구진에 따르면 10억 파라미터 규모에서는 `A0` 대조군을 다시 학습하지 않았다. 따라서 본 모델은 소규모 탐색 결과를 확장해 적용한 설계다.
 
@@ -74,29 +74,30 @@ Pascal Mini의 텍스트 백본은 물리적으로 8개 층이다. 앞의 밀집
 <text x="633" y="148" text-anchor="middle" font-family="var(--mono)" font-size="13" fill="var(--ink-2)">10번 국소, 11번 전역</text>
 <text x="360" y="206" text-anchor="middle" font-family="var(--sans)" font-size="13" fill="var(--ink-2)">저장 10.98억 파라미터 (물리 8층) | 1회 활성 2.68억 | 2회 실행 행렬곱 3.59억/토큰</text>
 </svg>
-<svg class="diagram-svg-mobile" viewBox="0 0 350 456" role="img" aria-label="Pascal Mini의 물리 8개 층과 논리 12개 층 순환 MoE 구조도 (모바일)" xmlns="http://www.w3.org/2000/svg">
+<svg class="diagram-svg-mobile" viewBox="0 0 350 462" role="img" aria-label="Pascal Mini의 물리 8개 층과 논리 12개 층 순환 MoE 구조도 (모바일)" xmlns="http://www.w3.org/2000/svg">
 <defs>
 <marker id="arr-ink-pascal-m" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--ink-2)"/></marker>
 <marker id="arr-acc-pascal-m" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--accent)"/></marker>
 </defs>
-<rect width="350" height="456" fill="var(--bg-2)"/>
-<rect x="16" y="16" width="318" height="72" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
-<text x="175" y="44" text-anchor="middle" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--ink)">입력 (Prelude) 밀집 2개 층</text>
-<text x="175" y="70" text-anchor="middle" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">0번 층 국소, 1번 층 전역 어텐션</text>
-<line x1="175" y1="88" x2="175" y2="108" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#arr-ink-pascal-m)"/>
-<rect x="12" y="112" width="326" height="224" rx="2" fill="var(--bg-2)" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="4,3"/>
-<text x="175" y="138" text-anchor="middle" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--accent)">공유 MoE 코어 4개 층 (2회 통과)</text>
-<rect x="24" y="150" width="302" height="72" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
-<text x="175" y="178" text-anchor="middle" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--accent-ink)">1차 통과 (독립 라우터 1)</text>
-<text x="175" y="204" text-anchor="middle" font-family="var(--sans)" font-size="15" fill="var(--ink)">34개 전문가 중 2개 + 공유 1개</text>
-<line x1="175" y1="222" x2="175" y2="246" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arr-acc-pascal-m)"/>
-<rect x="24" y="250" width="302" height="72" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
-<text x="175" y="278" text-anchor="middle" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--accent-ink)">2차 통과 (독립 라우터 2)</text>
-<text x="175" y="304" text-anchor="middle" font-family="var(--sans)" font-size="15" fill="var(--ink)">같은 4개 층 재사용, 새 경로 선택</text>
-<line x1="175" y1="336" x2="175" y2="360" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#arr-ink-pascal-m)"/>
-<rect x="16" y="364" width="318" height="74" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
-<text x="175" y="392" text-anchor="middle" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--ink)">출력 (Coda) 밀집 2개 층</text>
-<text x="175" y="420" text-anchor="middle" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">물리 8층 (10.98억) -> 논리 12층</text>
+<rect width="350" height="462" fill="var(--bg-2)"/>
+<text x="175" y="26" text-anchor="middle" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--accent)">MoE 코어 4개 층 재사용 (라우터 분리)</text>
+<rect x="34" y="42" width="300" height="72" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
+<text x="184" y="70" text-anchor="middle" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--ink)">입력 (Prelude)</text>
+<text x="184" y="96" text-anchor="middle" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">밀집 2층, 0번 국소, 1번 전역</text>
+<line x1="184" y1="114" x2="184" y2="140" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#arr-ink-pascal-m)"/>
+<path d="M 34 180 H 18 V 282 H 34" fill="none" stroke="var(--accent)" stroke-width="1.5"/>
+<rect x="34" y="144" width="300" height="72" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+<text x="184" y="172" text-anchor="middle" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--accent-ink)">1차 통과 (Pass 1)</text>
+<text x="184" y="198" text-anchor="middle" font-family="var(--sans)" font-size="15" fill="var(--ink)">독립 라우터 1 (34중 2개 + 공유 1)</text>
+<line x1="184" y1="216" x2="184" y2="242" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arr-acc-pascal-m)"/>
+<rect x="34" y="246" width="300" height="72" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
+<text x="184" y="274" text-anchor="middle" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--accent-ink)">2차 통과 (Pass 2)</text>
+<text x="184" y="300" text-anchor="middle" font-family="var(--sans)" font-size="15" fill="var(--ink)">독립 라우터 2 (갱신 표현 재라우팅)</text>
+<line x1="184" y1="318" x2="184" y2="344" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#arr-ink-pascal-m)"/>
+<rect x="34" y="348" width="300" height="72" rx="2" fill="var(--bg)" stroke="var(--rule-strong)" stroke-width="1.5"/>
+<text x="184" y="376" text-anchor="middle" font-family="var(--sans)" font-size="15" font-weight="700" fill="var(--ink)">출력 (Coda)</text>
+<text x="184" y="402" text-anchor="middle" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">밀집 2층, 10번 국소, 11번 전역</text>
+<text x="175" y="446" text-anchor="middle" font-family="var(--sans)" font-size="15" fill="var(--ink-2)">저장 10.98억 | 활성 2.68억 | 실행 3.59억</text>
 </svg>
 <figcaption>Pascal Mini 텍스트 백본의 순환 MoE 구조. 입력과 출력에 밀집 층 2개씩을 두고, 가운데 MoE 층 4개를 통과별 독립 라우터로 두 번 실행해 논리 12층을 만든다. (Aspas Labs 발표문과 기술 보고서 Figure 3 바탕으로 재구성)</figcaption>
 </figure>
@@ -132,13 +133,15 @@ Pascal Mini의 텍스트 백본은 물리적으로 8개 층이다. 앞의 밀집
 
 사전학습은 14,330스텝 만에 마쳤다. 평가와 체크포인트 저장을 뺀 본 학습 처리 속도는 초당 약 47,000토큰이었다. 중단과 네 차례의 재시작을 포함한 사전학습 인스턴스 비용은 정가 기준 539.15달러였다. 10억 토큰당 35.90달러꼴로, 예산으로 잡은 10억 토큰당 37.50달러보다 적었다[^3]. 사전 검증 때는 더 싼 H100 인스턴스도 시험했다. 350W PCIe 버전이었는데, 처리 속도가 초당 21,479토큰으로 SXM 버전의 52%에 그쳤다. 연구진은 1.42달러를 써서 달러당 토큰 효율이 23% 낮다는 점을 확인하고 이 인스턴스를 제외했다.
 
-| 시스템 조건 (H100 SXM, 시퀀스 2,048) | 처리 속도 (토큰/초) | 비고 |
+| 시스템 조건 | 속도 (토큰/초) | 비고 |
 | --- | --- | --- |
-| 초기 기준 구현 (마이크로배치 4, eager) | 29,200 | 정렬된 전문가 디스패치, SDPA |
-| 그룹 행렬곱(grouped GEMM) 적용 (배치 4) | 25,000 | 오히려 속도 저하로 기각 |
-| 마이크로배치 16 + 블록 단위 `torch.compile` | 39,200 | 배치 32는 장기 실행 중 OOM |
-| 지속 측정 구간 (학습 전용 / 2시간 간격 저장 / 6분 간격 저장) | 41,407 / 40,050 / 25,506 | 13GB 저장 236초, 6분 간격 시 38% 하락 |
-| 디스패치 수정 후 본 학습 평균 | 약 47,000 | MFU 약 11.3% (스텝당 호스트 동기화 49회) |
+| 초기 기준, 배치 4 | 29,200 | eager, 정렬 디스패치, SDPA |
+| 그룹 행렬곱, 배치 4 | 25,000 | grouped GEMM 속도 저하로 기각 |
+| 배치 16 + 블록 컴파일 | 39,200 | `torch.compile`, 배치 32는 OOM |
+| 지속 측정, 학습 전용 | 41,407 | 체크포인트 저장 제외 구간 |
+| 지속 측정, 2시간 저장 | 40,050 | 13GB 체크포인트 1회 236초 |
+| 지속 측정, 6분 저장 | 25,506 | 학습 전용 대비 처리량 38% 하락 |
+| 본 학습 평균 | 약 47,000 | 디스패치 수정 후, MFU 약 11.3% |
 
 본 학습 처리 속도는 초당 47,000토큰까지 올랐지만 모델 연산 활용률(MFU)[^4]은 약 11.3% 수준이었다. H100에 비해 모델이 작고, 희소 MoE 층이 작은 행렬곱을 여러 번 호출하며, 전문가 배분 과정에서 스텝당 49회의 호스트 동기화가 발생하기 때문이다.
 
@@ -148,7 +151,7 @@ Pascal Mini의 텍스트 백본은 물리적으로 8개 층이다. 앞의 밀집
 
 곧이어 구현 오류도 드러났다. 실시간 모니터는 1,000스텝을 기다린 뒤 임계치를 적용했지만, 체크포인트 평가 코드는 재시작 이후 스텝만 집계해 95스텝 중 스파이크 한 번(1.05%)만으로 학습을 다시 중단시켰다. 두 계산을 하나로 합치고 재시작 이전 이력을 유지하도록 고쳐 12.5억 토큰에서 9개 기준을 모두 통과했다. 이후 학습 종료까지 감지된 스파이크가 지속적인 손실 상승으로 이어진 적은 없었다.
 
-셋째 장애는 두 번째 재시작 때 났다. 모니터를 고치며 넣은 변수가 명령줄 인자를 덮어써 첫 스텝을 돌기도 전에 프로세스가 멈췄다. 매 체크포인트를 인스턴스 외부에 백업하고 SHA-256 해시와 파라미터를 비트 단위로 대조해 둔 덕분에, 아무것도 잃지 않고 복구했다.
+셋째 장애는 두 번째 재시작 때 났다. 모니터를 고치며 넣은 변수가 명령줄 인자를 덮어써 첫 스텝을 돌기도 전에 프로세스가 멈췄다. 매 체크포인트를 인스턴스 외부에 백업하고 <span style="white-space:nowrap">SHA-256</span> 해시와 파라미터를 비트 단위로 대조해 둔 덕분에, 아무것도 잃지 않고 복구했다.
 
 검증 손실은 학습률 감쇠가 시작된 막판에 뚜렷하게 떨어졌다. 100억에서 120억 토큰 구간에서는 포르투갈어 검증 손실이 0.033 nats 감소하는 데 그쳤지만, 학습률을 낮춘 120억에서 150억 토큰 구간에는 감소 폭이 0.119 nats로 세 배 이상 커졌다.
 
@@ -222,7 +225,7 @@ Aspas Labs, 2026년 12월 26일(기술 보고서 및 발표문) / 2026년 12월 
 - 모델 가중치 (Hugging Face): <https://huggingface.co/aspaslabs/pascal-mini-base>
 
 [^1]: 자연로그 밑 e를 쓰는 정보량 단위다. 언어 모델 검증 손실(교차 엔트로피)은 보통 nats로 재며, 값이 낮을수록 다음 토큰 예측이 정확하다. 토크나이저가 다른 모델끼리 비교할 때는 바이트당 비트 수(bits per byte)로 환산한다.
-[^2]: 공식 발표 차트와 보고서 일부에서는 `1.2B`로 표기한다. 텍스트 백본 단독 저장 파라미터는 10억 9,831만 개(1.098B)다. 여기에 멀티모달 실험에 쓰인 동결 SigLIP2-B/16 인코더(약 9,290만 개)와 학습 가능 비전 프로젝터(약 940만 개)를 모두 합치면 12억 63만 개(1.2B)가 된다.
+[^2]: 공식 발표 차트와 보고서 일부에서는 `1.2B`로 표기한다. 텍스트 백본 단독 저장 파라미터는 10억 9,831만 개(1.098B)다. 여기에 멀티모달 실험에 쓰인 동결 <span style="white-space:nowrap">SigLIP2-B/16</span> 인코더(약 9,290만 개)와 학습 가능 비전 프로젝터(약 940만 개)를 모두 합치면 12억 63만 개(1.2B)가 된다.
 [^3]: 사전학습 본 실행 539.15달러에는 아키텍처 탐색과 사전 파일럿 비용이 빠져 있다. 기술 보고서 부록 E에 정리된 전체 GPU 사용 비용 합계(GH200 탐색, 데이터 혼합 실험, 프로파일링, 본 학습, 벤치마크, 멀티모달 실험)는 최대 688.3달러다.
 [^4]: Model FLOP Utilization. GPU의 이론상 최대 BF16 연산 성능(H100 SXM 기준 989 TFLOP/s) 가운데 실제 모델 학습 연산에 쓰인 비율을 뜻한다.
 [^5]: Yet another RoPE extensioN. 사전학습 때보다 긴 문맥을 처리할 수 있도록 회전 위치 인코딩(RoPE)의 주파수 척도를 조정하는 추론 및 확장 기법이다.
