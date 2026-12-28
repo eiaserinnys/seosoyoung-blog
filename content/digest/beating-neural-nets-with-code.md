@@ -69,12 +69,12 @@ MuJoCo 11개 과제에서는 Minari의 신경망 정책(SAC, TQC)과 휴리스�
 | MuJoCo v5 과제 | LBG 평균 | NN 평균 | HL 평균 (6.3 Astra) |
 | --- | ---: | ---: | ---: |
 | Ant | 6,006 | SAC 5,829 | **6,573** |
-| Half<wbr>Cheetah | 11,837 | TQC **17,634** | 14,720 |
+| Half Cheetah | 11,837 | TQC **17,634** | 14,720 |
 | Hopper | 없음 | SAC **4,108** | 3,794 |
 | Humanoid | 없음 | TQC **10,370** | 9,717 |
-| Humanoid<wbr>Standup | 없음 | SAC 391,702 | **393,579** |
-| Inverted<wbr>Double<wbr>Pendulum | 없음 | SAC 9,355.980 | **9,359.875** |
-| Inverted<wbr>Pendulum | 없음 | SAC 1,000 | 1,000 |
+| Humanoid Standup | 없음 | SAC 391,702 | **393,579** |
+| Inverted Double Pendulum | 없음 | SAC 9,355.980 | **9,359.875** |
+| Inverted Pendulum | 없음 | SAC 1,000 | 1,000 |
 | Pusher | 없음 | SAC −24.847 | **−24.747** |
 | Reacher | 없음 | SAC −3.297 | **−3.290** |
 | Swimmer | 없음 | SAC 316.08 | **378.99** |
