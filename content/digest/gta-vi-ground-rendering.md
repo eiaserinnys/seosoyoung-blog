@@ -134,8 +134,8 @@ images:
 
 이제 첫 사진의 오른쪽에 있던 3D 돌로 돌아가 보자. 주변 도로를 숨겨 확인해 보니 돌 아랫부분은 이미 땅속에 파묻혀 있었다.
 
-![주변 지면을 숨긴 상태에서 16개 삼각형으로 구성된 3D 돌 메시를 분홍색 와이어프레임으로 표시한 화면](https://img.seosoyoung.eiaserinnys.me/images/gta-vi-ground-rendering/03c-3d-rock-mesh.jpg)
-*주변 도로를 숨기면 삼각형 16개로 이뤄진 3D 돌 메시의 아랫부분이 이미 땅속에 들어가 있는 것이 보인다. 출처: firtoz X 아티클*
+![왼쪽은 도로가 있는 상태에서 3D 돌 메시의 왼쪽 아래 꼭짓점이 흙에 묻힌 모습이고, 오른쪽은 도로를 숨겨 묻혀 있던 꼭짓점이 드러난 모습](https://img.seosoyoung.eiaserinnys.me/images/gta-vi-ground-rendering/03c-3d-rock-mesh-compare.jpg)
+*도로가 있을 때(왼쪽)는 돌의 왼쪽 아래 꼭짓점이 흙에 묻혀 있다가, 도로를 숨기면(오른쪽) 드러난다. 출처: firtoz X 아티클*
 
 돌이 떠 보인 것은 좌표가 지면보다 높아서가 아니었다. 좌표를 더 내렸더라도 돌만 더 파묻혔을 것이다. 빠져 있던 것은 돌 밑동이 흙과 맞닿는 곳의 가느다란 어두운 띠였다.
 
