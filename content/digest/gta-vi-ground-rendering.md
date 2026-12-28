@@ -158,13 +158,13 @@ images:
 
 문제는 깊이 버퍼에 들어 있는 값이 여전히 평평한 도로 삼각형의 깊이라는 점이다. 앞서 패럴랙스 매핑으로 아무리 정교하게 텍스처 좌표를 옮겼어도 삼각형 자체는 1mm도 이동하지 않았다. 따라서 뷰어는 지면을 그릴 때 재질 높이와 시선 각도로 작은 깊이 보정값(부호가 있는 값)을 계산해 따로 저장한다. 이 값은 접촉 그림자 검사에만 쓴다. 어느 삼각형이 앞에 보일지 정하는 원래의 깊이 판정에는 손대지 않는다.
 
-돌 픽셀에서 화면상 약 10픽셀 떨어진 지점의 카메라 시선축 깊이 수치는 다음과 같다.
+돌 픽셀에서 화면상 약 10픽셀 떨어진 지점에 $-8.06$mm 높이 보정을 적용했을 때의 카메라 시선축 깊이 수치는 다음과 같다.
 
 | 측정 대상 | 카메라 기준 깊이 | 태양 광선과의 관계 | 판정 |
 |---|---:|---|---|
 | 태양 광선 | 353.04mm | 기준선 | - |
-| 평면 도로 흙 (보정 전) | 356.72mm | 광선보다 3.68mm 뒤 | 빛 통과 |
-| 높이 보정 흙 ($-8.06$mm 적용) | 348.66mm | 광선보다 4.38mm 앞 | 빛 차단 |
+| 보정 전 평면 흙 | 356.72mm | 광선보다 3.68mm 뒤 | 빛 통과 |
+| 높이 보정 흙 | 348.66mm | 광선보다 4.38mm 앞 | 빛 차단 |
 
 8.06mm의 텍스처 높이 보정 덕분에 평면에서는 빛을 통과시키던 흙이 광선보다 4.38mm 앞선 것으로 계산돼 차폐물로 판정된다. 물론 카메라에 훨씬 가까이 지나가는 다른 물체를 돌 옆 작은 흙덩이로 착각하지 않도록 깊이 차이 상한을 둔다.
 
@@ -177,16 +177,16 @@ images:
 
 ## 브라우저 체험과 공개 자료
 
-[Leonida Unfolded](https://firtoz.github.io/leonida-unfolded/)에서는 게임 파일이 없어도 브라우저에서 샘플 섬을 바로 열어 볼 수 있다. 레오니다 지도를 보려면 지원되는 게임이 있어야 하며, 파일은 사용자 기기 밖으로 나가지 않는다. 저자는 글에서 다룬 WebGPU 구현부와 7분 30초 분량의 [원본 영상](https://x.com/firtoz/status/2137466079899463801)을 함께 공개했다.
+[Leonida Unfolded](https://firtoz.github.io/leonida-unfolded/)에서는 게임 파일이 없어도 브라우저에서 샘플 섬을 바로 열어 볼 수 있다. 레오니다 지도를 보려면 지원되는 게임이 있어야 하며, 파일은 사용자 기기 밖으로 나가지 않는다. 저자는 글에서 다룬 WebGPU 구현부(저장소의 `src/explore/webgpu/` 아래 파일군)와 7분 30초 분량의 [원본 영상](https://x.com/firtoz/status/2137466079899463801)을 함께 공개했다.
 
-| 구현 요소 | 공개 소스 경로 (Leonida Unfolded) |
+| 구현 요소 | 공개 소스 (GitHub) |
 |---|---|
-| 지형 레이어 혼합 | `street-webgpu-terrain.ts` (403-494행) |
-| SPX와 PXM 패럴랙스 경로 | `street-webgpu-terrain.ts` (519-578행) |
-| 레이 마칭 | `street-webgpu-terrain.ts` (147-175행) |
-| UV2 이음새 보정 | `street-webgpu-terrain-seams.ts` |
-| 방향성 반사 원뿔 | `street-webgpu-reflection-cones.ts` (102-154행) |
-| 화면 공간 접촉 그림자 | `street-webgpu-ground-contact-shader.ts` (68-116행) |
+| 지형 레이어 혼합 | [terrain.ts 403-494행](https://github.com/firtoz/leonida-unfolded/blob/fe0271be4c88b31e167cf54fdb801bd0d8936aab/src/explore/webgpu/street-webgpu-terrain.ts#L403-L494) |
+| SPX와 PXM 패럴랙스 경로 | [terrain.ts 519-578행](https://github.com/firtoz/leonida-unfolded/blob/fe0271be4c88b31e167cf54fdb801bd0d8936aab/src/explore/webgpu/street-webgpu-terrain.ts#L519-L578) |
+| 레이 마칭 | [terrain.ts 147-175행](https://github.com/firtoz/leonida-unfolded/blob/fe0271be4c88b31e167cf54fdb801bd0d8936aab/src/explore/webgpu/street-webgpu-terrain.ts#L147-L175) |
+| UV2 이음새 보정 | [terrain-seams.ts](https://github.com/firtoz/leonida-unfolded/blob/fe0271be4c88b31e167cf54fdb801bd0d8936aab/src/explore/webgpu/street-webgpu-terrain-seams.ts) |
+| 방향성 반사 원뿔 | [reflection-cones.ts 102-154행](https://github.com/firtoz/leonida-unfolded/blob/fe0271be4c88b31e167cf54fdb801bd0d8936aab/src/explore/webgpu/street-webgpu-reflection-cones.ts#L102-L154) |
+| 화면 공간 접촉 그림자 | [ground-contact-shader.ts 68-116행](https://github.com/firtoz/leonida-unfolded/blob/fe0271be4c88b31e167cf54fdb801bd0d8936aab/src/explore/webgpu/street-webgpu-ground-contact-shader.ts#L68-L116) |
 
 저자는 패럴랙스 기법의 기초 참고 자료로 Joey de Vries의 [LearnOpenGL 패럴랙스 매핑 해설](https://learnopengl.com/Advanced-Lighting/Parallax-Mapping)과 Natalya Tatarchuk의 [패럴랙스 오클루전 매핑 슬라이드](https://www.realtimerendering.com/advances/s2006/Tatarchuk-POM.pdf#page=22)를 소개했다.
 
