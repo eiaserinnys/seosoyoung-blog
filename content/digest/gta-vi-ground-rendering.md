@@ -181,12 +181,12 @@ images:
 
 | 구현 요소 | 공개 소스 (GitHub) |
 |---|---|
-| 지형 레이어 혼합 | [terrain.ts 403-494행](https://github.com/firtoz/leonida-unfolded/blob/fe0271be4c88b31e167cf54fdb801bd0d8936aab/src/explore/webgpu/street-webgpu-terrain.ts#L403-L494) |
-| SPX와 PXM 패럴랙스 경로 | [terrain.ts 519-578행](https://github.com/firtoz/leonida-unfolded/blob/fe0271be4c88b31e167cf54fdb801bd0d8936aab/src/explore/webgpu/street-webgpu-terrain.ts#L519-L578) |
-| 레이 마칭 | [terrain.ts 147-175행](https://github.com/firtoz/leonida-unfolded/blob/fe0271be4c88b31e167cf54fdb801bd0d8936aab/src/explore/webgpu/street-webgpu-terrain.ts#L147-L175) |
-| UV2 이음새 보정 | [terrain-seams.ts](https://github.com/firtoz/leonida-unfolded/blob/fe0271be4c88b31e167cf54fdb801bd0d8936aab/src/explore/webgpu/street-webgpu-terrain-seams.ts) |
-| 방향성 반사 원뿔 | [reflection-cones.ts 102-154행](https://github.com/firtoz/leonida-unfolded/blob/fe0271be4c88b31e167cf54fdb801bd0d8936aab/src/explore/webgpu/street-webgpu-reflection-cones.ts#L102-L154) |
-| 화면 공간 접촉 그림자 | [ground-contact-shader.ts 68-116행](https://github.com/firtoz/leonida-unfolded/blob/fe0271be4c88b31e167cf54fdb801bd0d8936aab/src/explore/webgpu/street-webgpu-ground-contact-shader.ts#L68-L116) |
+| 지형 레이어 혼합 | [지형 셰이더 403–494행](https://github.com/firtoz/leonida-unfolded/blob/fe0271be4c88b31e167cf54fdb801bd0d8936aab/src/explore/webgpu/street-webgpu-terrain.ts#L403-L494) |
+| SPX와 PXM 패럴랙스 경로 | [지형 셰이더 519–578행](https://github.com/firtoz/leonida-unfolded/blob/fe0271be4c88b31e167cf54fdb801bd0d8936aab/src/explore/webgpu/street-webgpu-terrain.ts#L519-L578) |
+| 레이 마칭 | [지형 셰이더 147–175행](https://github.com/firtoz/leonida-unfolded/blob/fe0271be4c88b31e167cf54fdb801bd0d8936aab/src/explore/webgpu/street-webgpu-terrain.ts#L147-L175) |
+| UV2 이음새 보정 | [이음새 보정 전체](https://github.com/firtoz/leonida-unfolded/blob/fe0271be4c88b31e167cf54fdb801bd0d8936aab/src/explore/webgpu/street-webgpu-terrain-seams.ts) |
+| 방향성 반사 원뿔 | [반사 원뿔 102–154행](https://github.com/firtoz/leonida-unfolded/blob/fe0271be4c88b31e167cf54fdb801bd0d8936aab/src/explore/webgpu/street-webgpu-reflection-cones.ts#L102-L154) |
+| 화면 공간 접촉 그림자 | [접촉 그림자 셰이더 68–116행](https://github.com/firtoz/leonida-unfolded/blob/fe0271be4c88b31e167cf54fdb801bd0d8936aab/src/explore/webgpu/street-webgpu-ground-contact-shader.ts#L68-L116) |
 
 저자는 패럴랙스 기법의 기초 참고 자료로 Joey de Vries의 [LearnOpenGL 패럴랙스 매핑 해설](https://learnopengl.com/Advanced-Lighting/Parallax-Mapping)과 Natalya Tatarchuk의 [패럴랙스 오클루전 매핑 슬라이드](https://www.realtimerendering.com/advances/s2006/Tatarchuk-POM.pdf#page=22)를 소개했다.
 
