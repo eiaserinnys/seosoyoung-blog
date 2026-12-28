@@ -1580,9 +1580,22 @@ class TableWordBreakAndCaptionTest(unittest.TestCase):
             self.assertFalse(row["na"])
             self.assertEqual(row["ok"], expected)
 
+    def test_body_code_measures_visible_sidenote_instead_of_hidden_footnotes(self):
+        from verify_article_ui import MEASURE_JS
+
+        self.page.set_content("""
+          <div class="post-content">
+            <section class="footnotes" style="display:none"><code>hidden</code></section>
+          </div>
+          <aside class="sidenote"><code>1.2B</code></aside>""")
+        metrics = self.page.evaluate(MEASURE_JS)
+        self.assertEqual([code["text"] for code in metrics["bodyCodeMetrics"]], ["1.2B"])
+        self.assertEqual(metrics["bodyShortCodeCount"], 1)
+        self.assertEqual(metrics["bodyCodeMetrics"][0]["rectCount"], 1)
+
     def table_word_breaks(self, cell_html, cell_width):
         self.page.set_content(f"""<style>body{{margin:0;font:16px/24px monospace}} table{{table-layout:fixed;width:{cell_width}px;
-          border-collapse:collapse}} td,th{{padding:0;overflow:visible}}</style><div class="post-content"><table><tbody><tr>
+          border-collapse:collapse}} td,th{{padding:0;overflow:visible;word-break:keep-all}}</style><div class="post-content"><table><tbody><tr>
           <td>{cell_html}</td></tr></tbody></table></div>""")
         return self.page.evaluate(A9_JS)["tableWordBreaks"]
 

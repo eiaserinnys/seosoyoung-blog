@@ -323,7 +323,12 @@ MEASURE_JS = r"""
               textLength: [...c.textContent.trim()].length, rectCount: c.getClientRects().length,
               inline: !c.closest('pre'), right: +b.right.toFixed(1), cellContentRight};
   };
-  const bodyCodes = [...content.querySelectorAll('code')].filter(c => !c.closest('table'));
+  const isHiddenFootnotes = (el) => {
+    const fn = el.closest('.footnotes');
+    return Boolean(fn && getComputedStyle(fn).display === 'none');
+  };
+  const bodyCodes = [...content.querySelectorAll('code'), ...document.querySelectorAll('aside.sidenote code')]
+    .filter(c => !c.closest('table') && !isHiddenFootnotes(c));
   out.bodyShortCodeCount = bodyCodes.filter(c => {
     const length = [...c.textContent.trim()].length;
     return !c.closest('pre') && length > 0 && length <= 24;
