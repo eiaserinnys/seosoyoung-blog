@@ -309,6 +309,31 @@ MEASURE_JS = r"""
     });
   }
 
+  const measureCode = (c) => {
+    const cs = getComputedStyle(c);
+    const lineHeight = parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.4;
+    const b = c.getBoundingClientRect();
+    const cell = c.closest('td, th');
+    let cellContentRight = null;
+    if (cell) {
+      const ccs = getComputedStyle(cell);
+      cellContentRight = +(cell.getBoundingClientRect().right - parseFloat(ccs.paddingRight) - parseFloat(ccs.borderRightWidth)).toFixed(1);
+    }
+    return {text: c.textContent.trim().slice(0, 48), lines: lineHeight > 0 ? +(b.height / lineHeight).toFixed(2) : null,
+              textLength: [...c.textContent.trim()].length, rectCount: c.getClientRects().length,
+              inline: !c.closest('pre'), right: +b.right.toFixed(1), cellContentRight};
+  };
+  const isHiddenFootnotes = (el) => {
+    const fn = el.closest('.footnotes');
+    return Boolean(fn && getComputedStyle(fn).display === 'none');
+  };
+  const bodyCodes = [...content.querySelectorAll('code'), ...document.querySelectorAll('aside.sidenote code')]
+    .filter(c => !c.closest('table') && !isHiddenFootnotes(c));
+  out.bodyShortCodeCount = bodyCodes.filter(c => {
+    const length = [...c.textContent.trim()].length;
+    return !c.closest('pre') && length > 0 && length <= 24;
+  }).length;
+  out.bodyCodeMetrics = bodyCodes.map(measureCode);
   out.tables = [...content.querySelectorAll('table')].filter(t => !t.closest('.table-header-clone')).map((t, i) => {
     const wrap = t.closest('.table-scroll');
     const th = t.querySelector('thead th');
@@ -328,20 +353,7 @@ MEASURE_JS = r"""
 
     const firstBodyCell = t.querySelector('tbody td') || t.querySelector('td');
     const firstCellStyle = firstBodyCell ? getComputedStyle(firstBodyCell) : null;
-    const codeMetrics = [...t.querySelectorAll('td code, th code')].map((c) => {
-      const cs = getComputedStyle(c);
-      const lineHeight = parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.4;
-      const b = c.getBoundingClientRect();
-      const cell = c.closest('td, th');
-      let cellContentRight = null;
-      if (cell) {
-        const ccs = getComputedStyle(cell);
-        cellContentRight = +(cell.getBoundingClientRect().right - parseFloat(ccs.paddingRight) - parseFloat(ccs.borderRightWidth)).toFixed(1);
-      }
-      return {text: c.textContent.trim().slice(0, 48), lines: lineHeight > 0 ? +(b.height / lineHeight).toFixed(2) : null,
-              textLength: [...c.textContent.trim()].length, rectCount: c.getClientRects().length,
-              inline: !c.closest('pre'), right: +b.right.toFixed(1), cellContentRight};
-    });
+    const codeMetrics = [...t.querySelectorAll('td code, th code')].map(measureCode);
     const colWidths = [...t.querySelectorAll('tbody tr:first-child td')].map((c) => Math.round(c.getBoundingClientRect().width));
     const dataRows = (t.tBodies[0] ? [...t.tBodies[0].rows] : rows.slice(t.tHead ? t.tHead.rows.length : 1)).filter((row) => [...row.children].every((c) => (c.colSpan || 1) === 1));
     const colTextLengths = Array.from({length: cols}, (_, ci) => dataRows.reduce((sum, row) => sum + (row.children[ci] ? row.children[ci].textContent.trim().length : 0), 0));
@@ -3211,8 +3223,8 @@ def main():
     required = [item.strip().upper() for item in args.require.split(',') if item.strip()]
     if any(item not in {f'A{i}' for i in range(1, 32)} for item in required):
         parser.error('--require에 알 수 없는 검사 ID가 있다')
-    if args.stage in ("all", "rest") and "A9" not in required:
-        required.append("A9")
+    if args.stage in ("all", "rest"):
+        required.extend(key for key in ("A9", "A30") if key not in required)
 
     paths = args.path or DEFAULT_PATHS
     saved_by_path = {}
@@ -3233,9 +3245,11 @@ def main():
                            or "tableNumericBreaks" not in config["a9"]
                            for config in configs.values())):
                 sys.exit(f"{saved_file}: 이전 형식의 A9 본문 줄바꿈 측정값이다. --stage configs를 다시 실행한다.")
-            if any(not {"inline", "textLength", "rectCount"}.issubset(code)
-                   for config in configs.values() for table in config["tables"]
-                   for code in table.get("codeMetrics") or []):
+            if any(not isinstance(config.get("bodyCodeMetrics"), list)
+                   or any(not isinstance(code, dict) or not {"inline", "textLength", "rectCount"}.issubset(code)
+                          for group in [config["bodyCodeMetrics"], *(t.get("codeMetrics") or [] for t in config["tables"])]
+                          for code in group)
+                   for config in configs.values()):
                 sys.exit(f"{saved_file}: 이전 형식의 코드 측정값이다. --stage configs를 다시 실행한다.")
             if any("typography" not in config for config in configs.values()):
                 sys.exit(f"{saved_file}: 분수와 URL 측정값이 없다. --stage configs를 다시 실행한다.")
