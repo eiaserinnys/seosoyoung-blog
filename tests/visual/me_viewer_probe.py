@@ -81,7 +81,7 @@ def scenario(probe):
             if 'favicon-32x32.png' in path: return r.fulfill(path='static/favicon-32x32.png')
             if path.endswith('/js/scene.js'):
                 scene=Path('static/me/js/scene.js').read_text().replace('return update;', '''
-                window.readScene=()=>({nodes:NODES,stage:current?.stage,screen,cam,plan:S.plan,lines,size,liveQ,roleOf,dim,cocLive,points,gems})
+                window.readScene=()=>({moving:!!stepMorph,nodes:NODES,stage:current?.stage,screen,cam,plan:S.plan,lines,size,liveQ,roleOf,dim,cocLive,points,gems})
                 return update;''')
                 return r.fulfill(body=scene,content_type='text/javascript')
             if name in ('tables','realdoc') and path.endswith('.md'): return r.fulfill(body=sources[docs[path]['markdownPath']],content_type='text/plain')

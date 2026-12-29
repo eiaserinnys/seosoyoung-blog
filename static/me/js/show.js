@@ -58,6 +58,7 @@ export function show(stage, g, idx, points, audio, bindSearch) {
       const main = cue(stage, t);
       if (main !== sounding) {
         sounding = main;
+        if (search && main === target) stage.onLock();
         if (search) bindSearch(main === finder ? [finder] : [finder, main]);
         if (candidates.includes(main)) audio.scan(idx.get(main));
         else audio.select(idx.get(main));

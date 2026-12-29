@@ -97,12 +97,12 @@ def tables(page,width,out,sources):
 def real_document(page):
     page.context.grant_permissions(['clipboard-read','clipboard-write'])
     page.click('#sound')
-    page.fill('#query','html-diagram')
+    page.fill('#query','work-plan-execute')
     page.press('#query','Enter')
     copy=page.locator('article .copy').first
     copy.wait_for()
     page.wait_for_timeout(950)
-    assert page.inner_text('aside h2')=='html-diagram'
+    assert page.inner_text('aside h2')=='work-plan-execute'
     for selector in ['strong','li','pre code','a[data-node]']:
         assert page.locator('article '+selector).first.is_visible(), selector
     copy.evaluate("el=>el.scrollIntoView({block:'center'})")
@@ -113,6 +113,7 @@ def real_document(page):
 
 def filters(page,width,out):
     page.wait_for_timeout(2300)
+    page.wait_for_function("!readScene().moving")
     initial=page.evaluate('readScene().cam.D')
     stats={}
     for name in ('rule','skill','catalog','five','zero','clear'):
@@ -122,6 +123,7 @@ def filters(page,width,out):
         else:
             page.click('#chips [value="'+name+'"]')
         page.wait_for_timeout(950)
+        page.wait_for_function("!readScene().moving")
         state=page.evaluate("""async name=>{
           const {nodes,cam,roleOf,dim,cocLive,lines,points,size,gems,plan}=readScene()
           const {filter}=await import('./js/data.js')
@@ -166,6 +168,8 @@ def search_labels(page,locked):
       const titles=[...document.querySelectorAll('#labels .is-on')].map(e=>e.title)
       const title=id=>nodes.find(n=>n.id===id).title
       const scan=stage.candidates.findLast((id,i)=>performance.now()-stage.start>=900+i*140)
+      if(document.querySelector('#stage p').textContent.includes(title(target))!==locked)
+        throw Error('탐색 설명과 락온 시점 불일치')
       return {titles,expected:[title(finder),title(locked?target:scan)]}
     }""",locked)
     assert sorted(state['titles'])==sorted(state['expected']),state

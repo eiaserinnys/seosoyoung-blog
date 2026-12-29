@@ -95,8 +95,8 @@ export function placeLabel(sl, s, pref, W, H, chrome, placed, discs) {
       Math.hypot(Math.max(b.x - x, 0, x - b.x - w), Math.max(b.y - y, 0, y - b.y - h)) >= r + 2,
     );
   }
-  if (sl.last === -2 && sl.on) {
-    const b = { x: sl.x, y: sl.y, w, h };
+  if (sl.last === -2 && sl.on && Math.abs(sl.dy) < r + 2 * h && Math.abs(sl.dx) < r + w + 8) {
+    const b = { x: Math.round(s.x + sl.dx), y: Math.round(s.y + sl.dy), w, h };
     if (clear(b, 3, true)) return b;
   }
   const keys = new Set([sl.last, ...pref, ...order]);
@@ -121,10 +121,12 @@ export function placeLabel(sl, s, pref, W, H, chrome, placed, discs) {
   const left = Math.round(s.x - w / 2), top = Math.round(s.y - h / 2);
   const range = Math.max(W, H);
   for (let d = 8; d <= range; d += 8) {
-    for (let v = -d; v <= d; v += 8) {
-      for (const [dx, dy] of [[v, d], [v, -d], [d, v], [-d, v]]) {
+    for (let v = 0; v <= d; v += 8) {
+      for (const [dx, dy] of [[v, d], [v, -d], [-v, d], [-v, -d], [d, v], [-d, v], [d, -v], [-d, -v]]) {
         const b = { x: left + dx, y: top + dy, w, h };
         if (!clear(b, 3, false)) continue;
+        sl.dx = b.x - s.x;
+        sl.dy = b.y - s.y;
         sl.last = -2;
         return b;
       }
@@ -262,7 +264,7 @@ export function labelLayer(layer, nodes, screen, select, palette) {
           hide(sl);
           continue;
         }
-        if (sl.on && last !== sl.last && Math.hypot(sl.x - b.x, sl.y - b.y) > 8) hide(sl);
+        if (sl.on && (last !== sl.last || last === -2) && Math.hypot(sl.x - b.x, sl.y - b.y) > 8) hide(sl);
         placed.push(b);
         sl.el.classList.toggle("lit", nodes[sl.id].id === highlight);
         show(sl, b);

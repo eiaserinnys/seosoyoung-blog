@@ -241,21 +241,31 @@ function show(i) {
     );
   $("#stage h1").textContent = stage.headline.replace(/^\d+\.\s*/, "");
   slice($("#stage h1"));
-  const caption = [
-    "필수 규칙을 먼저 읽고, 필요한 스킬을 찾을 색인을 켭니다.",
-    [identifier("find-skill이"), " 후보를 살펴보고 ", identifier(target.slug + "를"), " 선택합니다."],
-    "선택한 스킬에서 지금 필요한 작업 지침을 불러옵니다.",
-    "연결된 스킬과 카탈로그가 켜지면 작업 준비가 끝납니다.",
-  ][i];
-  $("#stage p").replaceChildren(...(i === 1 ? caption : [caption]));
+  const caption = $("#stage p");
   const chips = [...new Set([...stage.fresh, ...stage.activeNodeIds])].slice(0, 3);
-  $("#active").replaceChildren(
-    ...chips.map((id) => {
+  function showChips(ids) {
+    $("#active").replaceChildren(...ids.map((id) => {
       const chip = document.createElement("span");
       chip.textContent = g.byId.get(id).title;
       return chip;
-    }),
-  );
+    }));
+  }
+  if (i === 1) {
+    caption.replaceChildren(identifier("find-skill이"), " 후보를 살펴보고 알맞은 스킬을 찾습니다.");
+    showChips(chips.filter((id) => id !== target.id));
+    stage.onLock = () => {
+      caption.replaceChildren(identifier("find-skill이"), " 후보를 살펴보고 ", identifier(target.slug + "를"), " 선택합니다.");
+      showChips(chips);
+    };
+  } else {
+    caption.textContent = [
+      "필수 규칙을 먼저 읽고, 필요한 스킬을 찾을 색인을 켭니다.",
+      "",
+      "선택한 스킬에서 지금 필요한 작업 지침을 불러옵니다.",
+      "연결된 스킬과 카탈로그가 켜지면 작업 준비가 끝납니다.",
+    ][i];
+    showChips(chips);
+  }
   const current = stage;
   function count(now) {
     if (stage !== current) return;
