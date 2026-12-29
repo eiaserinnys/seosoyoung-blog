@@ -185,12 +185,12 @@ Citrini Research의 설립자 James van Geelen과 LOTUS의 Alap Shah는 보고�
 
 | 지수 및 주요 종목 | 2026년 2월 23일 등락 | 관련 배경 |
 | --- | --- | --- |
-| 다우존스, S&P 500, 나스닥 | 각각 1.7%(822포인트), 1.0%, 1.1% 하락 | 보고서 확산과 무역 정책 불확실성 동시 작용 |
+| 다우존스, S&P 500, 나스닥 | 각각 1.7%, 1.0%, 1.1% 하락 | 다우 822포인트 낙폭, 보고서 확산과 무역 정책 불확실성 동시 작용 |
 | IBM | 13% 급락 (2000년 이후 최대 일일 낙폭) | 같은 날 Anthropic의 COBOL 현대화 블로그 발표 |
 | DoorDash | 6% 이상 하락 | 보고서가 습관적 중개 해체 대표 사례로 지목 |
 | Apollo, Blue Owl, 결제 및 SaaS주 | Apollo 5%, Blue Owl 3.4% 등 동반 하락 | American Express, Mastercard, ServiceNow, Blackstone 등 거명 종목 약세 |
 
-[^3]: 2026년 2월 23일 시장 반응과 개별 종목 낙폭은 Wall Street Journal(2026-02-25), Reuters(2026-02-24), Investor's Business Daily(2026-02-26) 보도를 기준으로 정리했다.
+[^3]: 2026년 2월 23일 시장 반응과 개별 종목 낙폭은 Wall Street Journal(2026년 2월 25일), Reuters(2026년 2월 24일), Investor's Business Daily(2026년 2월 26일) 보도를 기준으로 정리했다.
 
 보고서 확산 직후 DoorDash 공동창업자 Andy Fang은 X에 "발밑의 지반이 변하고 있으며 업계가 적응해야 한다"고 적었다. 반면 Salesforce 최고경영자 Marc Benioff와 Workday 최고경영자 Aneel Bhusri는 실적 발표에서 바이브 코딩만으로 기업용 핵심 소프트웨어를 대체할 수 없다며 종말론을 반박했다.
 
@@ -215,5 +215,5 @@ Citrini Research의 설립자 James van Geelen과 LOTUS의 Alap Shah는 보고�
 Citrini Research (James van Geelen), Alap Shah, 2026년 2월 22일
 
 - 원문: <https://www.citriniresearch.com/p/2028gic>
-- 참고 보도 (시장 반응): Wall Street Journal, *Viral Doomsday Report Lays Bare Wall Street’s Deep Anxiety About AI Future* (2026-02-25); Reuters, *Skittish investors spooked as dystopian AI outlooks go viral* (2026-02-24); Investor's Business Daily, *IBM Stock: Fear Of AI Impact On Software Hits Big Blue, DoorDash* (2026-02-26)
-- 참고 반론: Fortune, *Citadel Securities demolishes viral AI doomsday essay* (2026-02-26, <https://fortune.com/2026/02/26/citadel-demolishes-viral-doomsday-ai-essay-citrini-macro-fundamentals-engels-pause/>); Alex Imas, *What will be scarce?* (<https://aleximas.substack.com/p/what-will-be-scarce>)
+- 참고 보도 (시장 반응): Wall Street Journal, *Viral Doomsday Report Lays Bare Wall Street’s Deep Anxiety About AI Future* (2026년 2월 25일); Reuters, *Skittish investors spooked as dystopian AI outlooks go viral* (2026년 2월 24일); Investor's Business Daily, *IBM Stock: Fear Of AI Impact On Software Hits Big Blue, DoorDash* (2026년 2월 26일)
+- 참고 반론: Fortune, *Citadel Securities demolishes viral AI doomsday essay* (2026년 2월 26일, <https://fortune.com/2026/02/26/citadel-demolishes-viral-doomsday-ai-essay-citrini-macro-fundamentals-engels-pause/>); Alex Imas, *What will be scarce?* (<https://aleximas.substack.com/p/what-will-be-scarce>)
