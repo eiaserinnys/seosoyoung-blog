@@ -62,7 +62,8 @@ export function labelLayer(layer, tip, meshes, titles, focused) {
         tip.offsetLeft + tip.offsetWidth / 2,
         tip.offsetTop + tip.offsetHeight,
       ]);
-    for (const { mesh, el, leader, width, height } of tags) {
+    for (const tag of tags) {
+      const { mesh, el, leader, width, height } = tag;
       el.classList.toggle("lit", mesh.name === highlight);
       const center = projected.get(mesh);
       el.style.visibility = leader.style.visibility = "hidden";
@@ -82,10 +83,16 @@ export function labelLayer(layer, tip, meshes, titles, focused) {
         for (let left = 6; left + width < w - 5; left += 8) {
           const dx = left + width / 2 - x,
             dy = top + height / 2 - y;
-          const dist = dx * dx + dy * dy;
+          const distance = Math.hypot(dx, dy);
+          const previous = tag.left === left && tag.top === top;
+          const dist = distance - (previous ? 32 : 0);
+          const padding = previous ? 2 : 7;
           if (
             dist >= score ||
-            blocked.some(([a, b, c, d]) => left < c + 4 && left + width > a - 4 && top < d + 4 && top + height > b - 4)
+            blocked.some(
+              ([a, b, c, d]) =>
+                left < c + padding && left + width > a - padding && top < d + padding && top + height > b - padding,
+            )
           )
             continue;
           const box = [left, top, left + width, top + height];
@@ -100,13 +107,15 @@ export function labelLayer(layer, tip, meshes, titles, focused) {
       }
       if (!best) continue;
       const { left, top, dx, dy } = best;
+      tag.left = left;
+      tag.top = top;
       const rect = [left, top, left + width, top + height];
       blocked.push(rect);
       placed.push(rect);
       lines.push([x, y, left + width / 2, top + height / 2]);
       el.style.visibility = leader.style.visibility = "visible";
       el.style.transform = `translate(${left}px,${top}px)`;
-      leader.style.width = Math.sqrt(score) - r + "px";
+      leader.style.width = Math.hypot(dx, dy) - r + "px";
       leader.style.transform = `translate(${x}px,${y}px) rotate(${Math.atan2(dy, dx)}rad) translateX(${r}px)`;
     }
   };

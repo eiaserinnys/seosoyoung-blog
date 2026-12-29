@@ -27,7 +27,7 @@
   left: 0;
   top: 0;
   width: max-content;
-  max-width: min(210px, 48%);
+  max-width: min(210px, 41%);
   font-size: 14px;
   padding: 2px 9px;
   background: var(--bg);
@@ -75,6 +75,7 @@ article a {
   user-select: text;
 }
 nav {
+  background: var(--bg);
   position: relative;
   z-index: 3;
 }

@@ -107,7 +107,7 @@ function updateFlare() {
   RU.uRayTime.value = LV.t;
   RU.uRaySoft.value = OV.mix;
   const ru = bgPass.rays.uniforms;
-  const wide = S.plan.overview ? 1 - WIDE_RAY_CUT : 0.32;
+  const wide = S.plan.overview ? 0.18 : 0.32;
   ru.uRayGain.value = L.fx.rayGain * wide;
   ru.uRayShadow.value = L.fx.rayShadow * wide;
   dustPts.material.uniforms.uRayBoost.value = L.fx.dustRay * wide;
@@ -117,7 +117,7 @@ function updateFlare() {
   fu.uDpr.value = dpr;
   fxPass.slim = slimK();
   fu.uSlim.value = fxPass.slim;
-  fu.uStreakGain.value = L.fx.streakGain * pk * (S.plan.overview ? 0.32 : 0.12);
+  fu.uStreakGain.value = L.fx.streakGain * pk * (S.plan.overview ? 0.08 : 0.12);
   fu.uLight.value.set(sx * W * dpr, 1.16 * H * dpr, LV.lightI, 0);
   fu.uStarRot.value = 0.12 * Math.sin(LV.t * 0.21) + LV.rigYaw * 0.2;
   let n = 0;
@@ -143,7 +143,7 @@ function updateFlare() {
     for (let k = 0; k < rn; k++) if (RING_G[k] >= 0.12 && (best < 0 || RING_G[k] > RING_G[best])) best = k;
     if (best < 0) break;
     const s = screen[RING_I[best]];
-    fu.uSrc.value[n].set(s.x * dpr, (H - s.y) * dpr, 0.85 * RING_G[best], 0.6);
+    fu.uSrc.value[n].set(s.x * dpr, (H - s.y) * dpr, 0.44 * RING_G[best], Math.min(0.48, s.r / 48));
     LV.glints[n++] = RING_G[best];
     RING_G[best] = -1;
   }

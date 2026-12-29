@@ -186,6 +186,7 @@ export const FG_FS = `
     col += tir * uFlash * uGlint * (uLight > 0.5 ? 0.25 : 0.9);
     float peakL = max(col.r, max(col.g, col.b));
     if (uKnee > 0.0 && peakL > uKnee) col *= (uKnee + (peakL - uKnee) * 0.3) / peakL;
+    if (uLight < 0.5) col *= mix(vec3(1.0), uCore, 0.64);
     gl_FragColor = vec4(col + uLift, 1.0);
   }`;
 export const BG_FS = `
@@ -217,6 +218,14 @@ export const BG_FS = `
       float glow;
       float line = facetLine(vB, glow);
       col = mix(col, uEdgeCol, clamp(line * uEdge + glow * uEdge * 0.4, 0.0, 1.0));
+    }
+    vec3 pigment = kind < 0.5 ? uPost : uCores[int(vInfo.y + 0.5)];
+    if (uLight < 0.5) {
+      vec3 dye = pow(pigment, vec3(1.7));
+      float intensity = max(col.r, max(col.g, col.b));
+      col = (0.065 + dye) * (0.22 + intensity / (0.7 + intensity));
+    } else {
+      col = mix(col, pigment, 0.32);
     }
     col += pow(max(dot(reflect(V, N), uKey), 0.0), 160.0) * uSpark * (0.4 + 0.6 * fres);
     float gap = step(0.5, vInfo.w);

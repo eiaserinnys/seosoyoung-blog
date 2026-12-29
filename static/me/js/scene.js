@@ -254,7 +254,7 @@ function styleFg() {
     const n = NODES[i];
     const u = m.material.uniforms;
     const sel = i === S.sel;
-    u.uTint.value.set(L.glass.tint);
+    u.uTint.value.set(L.glass.tint).lerp(new THREE.Color(palette[S.look][n.category]),0.25);
     u.uRefr.value = L.glass.refr * (sel ? 1.15 : 1);
     u.uDisp.value = L.glass.disp;
     u.uEnv.value = L.glass.env;
@@ -282,7 +282,7 @@ function writeFg() {
     m.scale.setScalar(size[i]);
     m.visible = roleOf[i] === ROLE_FG;
     m.material.uniforms.uFlash.value = story?m.userData.flash:i === S.sel && S.fx ? LV.flash * peakK() : 0;
-    m.material.uniforms.uKnee.value = i === S.sel && peakK() < 1 ? (isMobile() ? SEL_KNEE_MOBILE : SEL_KNEE) : 0;
+    m.material.uniforms.uKnee.value = S.plan.overview ? 0.82 : isMobile() ? SEL_KNEE_MOBILE : SEL_KNEE;
   }
   brassRings.forEach((r) => { r.visible = false; });
   if (S.look === 'amber') {
@@ -357,7 +357,7 @@ function applyLook(look) {
   haloThru.material.color.copy(halo.material.color).lerp(new THREE.Color(L.glass.tint), 0.25);
   const su = sky.material.uniforms;
   su.uC1.value.set(L.sky.c[0]); su.uC2.value.set(L.sky.c[1]); su.uC3.value.set(L.sky.c[2]);
-  su.uNeb.value.set(L.sky.neb); su.uGain.value = L.sky.gain; su.uNebGain.value = L.sky.nebGain; su.uLight.value = L.sky.light;
+  su.uNeb.value.set(L.sky.neb); su.uGain.value = L.sky.gain * 0.46; su.uNebGain.value = L.sky.nebGain; su.uLight.value = L.sky.light;
   su.uBg.value.copy(bgColor);
   const lu = lineMesh.material.uniforms;
   lu.uLight.value = L.light ? 1 : 0;
@@ -372,7 +372,7 @@ function applyLook(look) {
   const du = dustPts.material.uniforms;
   du.uDust.value.set(fx.dust);
   du.uDustHot.value.set(fx.dustHot);
-  du.uGain.value = fx.dustGain;
+  du.uGain.value = fx.dustGain * 0.4;
   dustPts.material.blending = fx.mix ? THREE.NormalBlending : THREE.AdditiveBlending;
   dustPts.material.needsUpdate = true;
   const fu = fxPass.flare.uniforms;
@@ -382,7 +382,7 @@ function applyLook(look) {
   fu.uRingCol.value.set(fx.ring);
   fu.uStarN.value = fx.starN;
   fu.uMix.value = fx.mix;
-  fu.uGain.value = fx.flare;
+  fu.uGain.value = fx.flare * 0.36;
   fxPass.bright.uniforms.uTh.value = fx.th;
 }
 const DPR_CAP = () => (2);
@@ -447,7 +447,7 @@ function update(state){
    const front=hubs?hubs.has(m.name):on;
    m.position.fromArray(pos,3*i);
    m.userData.pickable=on;
-   size[i]=points[i].size*(i===S.sel?1.85:hubs?1.42:1);
+   size[i]=points[i].size*(i===S.sel?1.85:hubs?2.05:1);
    m.scale.setScalar(size[i]);
    roleOf[i]=front?ROLE_FG:ROLE_BG;
    dim[i]=on?1:0.18;
