@@ -7,6 +7,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 from urllib.request import urlretrieve
 
 parser = argparse.ArgumentParser()
@@ -56,8 +57,18 @@ with tempfile.TemporaryDirectory(dir=out.parent) as tmp:
     def call(command,*params,check=True):
         return subprocess.run([sys.executable,ctl,command,'--meta',meta,*params],check=check)
 
-    call('acquire','--no-gpu-fallback','--pool','default','--label','me-viewer','--run-dir',root,
-         *[v for key,val in options.items() for v in ('--'+key,str(val))])
+    deadline = time.monotonic() + 600
+    allocation = root/'runpod_job_report.json'
+    while True:
+        allocation.unlink(missing_ok=True)
+        request = call('acquire','--no-gpu-fallback','--pool','default','--label','me-viewer','--run-dir',root,
+                       *[v for key,val in options.items() for v in ('--'+key,str(val))],check=False)
+        if request.returncode == 0:
+            break
+        reason = json.loads(allocation.read_text()).get('failure_kind') if allocation.exists() else None
+        if reason not in ('gpu_unavailable','pool_limit') or time.monotonic() + 30 >= deadline:
+            request.check_returncode()
+        time.sleep(30)
     try:
         remote = json.loads(meta.read_text())['job_workdir']
         call('upload','--remote',remote,'--local',stage)
