@@ -80,19 +80,21 @@ function bakeNebula() {
   renderer.setRenderTarget(prev);
   quad.dispose();
   mat.dispose();
-  return rt.texture;
+  return rt;
 }
 function buildSky() {
+  const nebula = bakeNebula();
   sky = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 24), new THREE.ShaderMaterial({
     uniforms: {
       tDepth: { value: null }, tBlur: { value: null }, uRes: { value: new THREE.Vector2(1, 1) }, uBlurOn: { value: 0 }, uBg: { value: new THREE.Color() },
       uC1: { value: new THREE.Color() }, uC2: { value: new THREE.Color() }, uC3: { value: new THREE.Color() }, uNeb: { value: new THREE.Color() },
-      tNeb: { value: bakeNebula() }, uGain: { value: 1 }, uNebGain: { value: 0.1 }, uTime: { value: 0 },
+      tNeb: { value: nebula.texture }, uGain: { value: 1 }, uNebGain: { value: 0.1 }, uTime: { value: 0 },
       uTwinkle: { value: 1 }, uPx: { value: 0.001 }, uDpr: { value: 1 }, uLight: { value: 0 },
     },
     vertexShader: SKY_VS, fragmentShader: SKY_FS, side: THREE.BackSide, transparent: true, depthTest: false, depthWrite: false,
     blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor,
   }));
+  sky.material.addEventListener('dispose', () => nebula.dispose());
   sky.frustumCulled = false;
   sky.scale.setScalar(SKY_R);
   skyScene.add(sky);

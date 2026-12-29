@@ -80,7 +80,7 @@ const depthOf = new Float32Array(N);
 const frontA = new Float32Array(N);
 function initEngine() {
   renderer = new THREE.WebGLRenderer({ canvas, context, antialias: false, powerPreference: 'high-performance', alpha: false });
-  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, DPR_CAP()));
+  renderer.setPixelRatio(pixelRatio());
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -367,17 +367,21 @@ function applyLook() {
   fu.uGain.value = fx.flare;
   fxPass.bright.uniforms.uTh.value = fx.th;
 }
-const DPR_CAP = () => (2);
+const pixelRatio = () => Math.min(devicePixelRatio || 1, 2);
 function resize() {
-  const W = canvas.clientWidth, H = canvas.clientHeight;
-  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, DPR_CAP()));
+  const W = canvas.clientWidth, H = canvas.clientHeight, dpr = pixelRatio();
+  bgPass.dpr = dpr;
+  if (renderer.getPixelRatio() !== dpr) {
+    renderer.setPixelRatio(dpr);
+    composer.setPixelRatio(dpr);
+  }
+  if (width === W && height === H) return;
+  width = W;
+  height = H;
   renderer.setSize(W, H, false);
-  bgPass.dpr = renderer.getPixelRatio();
-  composer.setPixelRatio(renderer.getPixelRatio());
   composer.setSize(W, H);
   camera.aspect = W / H;
   camera.fov = W < H ? 44 : 32;
-
   camera.updateProjectionMatrix();
 }
 const LV = {
@@ -413,7 +417,6 @@ function update(state){
  current=state;
  const {selected,stage,visible}=state;
  if(!canvas.clientWidth||!canvas.clientHeight)return;
- width=canvas.clientWidth;height=canvas.clientHeight;
  resize();
  const previous=S.sel;
  S.sel=idx.get(selected)??null;
@@ -461,15 +464,25 @@ window.addEventListener('pagehide',event=>{
  if(event.persisted)return;
  observer.disconnect();
  renderer.setAnimationLoop(null);
+ composer.passes.forEach(pass=>pass.dispose?.());
  composer.dispose();
  pmrem.dispose();
  envRT?.dispose();
+ const resources=new Set(Object.values(geo));
+ for(const layer of [bgScene,fgScene,frontScene,overlayScene,ringScene,skyScene,dustScene]){
+  layer.traverse(mesh=>{
+   if(mesh.geometry)resources.add(mesh.geometry);
+   if(mesh.material)resources.add(mesh.material);
+   if(mesh.isInstancedMesh)mesh.dispose();
+  });
+ }
+ resources.forEach(resource=>resource.dispose());
  renderer.dispose();
  context.getExtension('WEBGL_lose_context')?.loseContext();
 });
 renderer.setAnimationLoop(now=>{
  if(!current||!S.plan||!canvas.clientWidth||context.isContextLost())return;
- if(renderer.getPixelRatio()!==Math.min(devicePixelRatio,DPR_CAP()))update(current);
+ if(renderer.getPixelRatio()!==pixelRatio())update(current);
  const dt=Math.min(60,now-last);last=now;
  if(stepMorph&&!stepMorph(now))stepMorph=null;
  updateLive(dt);
@@ -482,5 +495,4 @@ renderer.setAnimationLoop(now=>{
  if(!reduceMotion.matches)audio.frame(now,cam.Q,orbit.automatic,!!LV.spin,S.plan.fg,PH,LV);
 });
 return update;
-
 }

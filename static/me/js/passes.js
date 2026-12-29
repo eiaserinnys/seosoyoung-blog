@@ -95,6 +95,10 @@ class FgPass extends Pass {
     });
     this.quad = new FullScreenQuad(this.copy);
   }
+  dispose() {
+    this.copy.dispose();
+    this.quad.dispose();
+  }
   render(renderer, writeBuffer) {
     this.copy.uniforms.tColor.value = this.bgPass.rtDof.texture;
     this.copy.uniforms.tDepth.value = this.bgPass.rtBg.depthTexture;
@@ -127,6 +131,9 @@ class FxPass extends Pass {
     });
     this.quad = new FullScreenQuad(this.flare);
     this.slim = 1;
+  }
+  dispose() {
+    [this.rtA, this.rtB, this.bright, this.streak, this.flare, this.quad].forEach(d => d.dispose());
   }
   setSize(w, h) {
     const sw = Math.max(1, w >> 2), sh = Math.max(1, h >> 1);
@@ -164,6 +171,10 @@ class LensPass extends Pass {
       vertexShader: VS_QUAD, fragmentShader: LENS_FS, depthTest: false, depthWrite: false,
     });
     this.quad = new FullScreenQuad(this.mat);
+  }
+  dispose() {
+    this.mat.dispose();
+    this.quad.dispose();
   }
   setSize(w, h) { this.mat.uniforms.uRes.value.set(w, h); }
   render(renderer, writeBuffer, readBuffer) {

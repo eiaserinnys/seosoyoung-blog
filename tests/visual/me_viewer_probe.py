@@ -40,29 +40,12 @@ def scenario(probe):
         assert page.inner_text('#loaded')==f"누적 {current[i]['loadedChars']:,}자" and '절감' not in page.inner_text('#stage')
         assert page.is_visible('#stage') and page.is_visible('canvas')
         assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
-    errors = []
     def visit(page, ctx):
         width, name, out = ctx['width'], ctx['name'], Path(ctx['out'])
         page.set_viewport_size(dict(width=width, height=HEIGHT[width]))
-        errors.clear()
+        errors = []
         mock=name.startswith('mockup-')
         path=('/?mockup='+name[-1] if mock else '/')+'#'+name
-        reused=page.url.startswith(url)
-        if reused and name.startswith('story'): return story(page,ctx)
-        if reused:
-            page.evaluate('window.captureFrame=false')
-            page.mouse.move(0,0)
-            page.emulate_media(reduced_motion='reduce')
-            page.evaluate("""path=>{
-              history.replaceState(null,'',path)
-              const el=id=>document.getElementById(id)
-              if(!el('stage').hidden) el('exit').click()
-              if(!el('list').hidden) el('view').click()
-              for(const id of ['query','profile','mode']) el(id).value=''
-              el('scenario').selectedIndex=0
-              el('chips').firstElementChild.click()
-              document.activeElement.blur()
-            }""",path)
         page.emulate_media(reduced_motion='reduce' if name in ('resize','hubs','touch','landscape','density') else 'no-preference')
         if name in ('touch','density','landscape'):
             cdp = page.context.new_cdp_session(page)
@@ -72,18 +55,17 @@ def scenario(probe):
         if name == 'boot':
             page.add_init_script('''const get=fetch; window.fetch=(u,...args)=>String(u).endsWith('graph.json')&&!window.ready?
               new Promise((resolve,reject)=>window.fail=()=>reject(Error('offline'))):get(u,...args)''')
-        if not reused:
-            page.on('response', lambda r: errors.append(r.url) if r.status >= 400 else None)
-            page.on('pageerror', lambda e: errors.append(str(e)))
-            page.on('console', lambda m: errors.append(m.text) if m.type == 'error' else None)
-            page.add_init_script("""window.lost=0;document.addEventListener('webglcontextlost',()=>window.lost++,true)
-              window.__THREE_DEVTOOLS__=new EventTarget()
-              __THREE_DEVTOOLS__.addEventListener('observe',({detail:r})=>{
-                if(!r.isWebGLRenderer)return
-                const set=r.setAnimationLoop.bind(r)
-                r.setAnimationLoop=fn=>set(fn && (t=>{if(!window.captureFrame)fn(t)}))
-              })""")
-            page.set_default_timeout(10000)
+        page.on('response', lambda r: errors.append(r.url) if r.status >= 400 else None)
+        page.on('pageerror', lambda e: errors.append(str(e)))
+        page.on('console', lambda m: errors.append(m.text) if m.type == 'error' else None)
+        page.add_init_script("""window.lost=0;document.addEventListener('webglcontextlost',()=>window.lost++,true)
+          window.__THREE_DEVTOOLS__=new EventTarget()
+          __THREE_DEVTOOLS__.addEventListener('observe',({detail:r})=>{
+            if(!r.isWebGLRenderer)return
+            const set=r.setAnimationLoop.bind(r)
+            r.setAnimationLoop=fn=>set(fn && (t=>{if(!window.captureFrame)fn(t)}))
+          })""")
+        page.set_default_timeout(10000)
         if name in ('fallback','tables'): page.add_init_script("const originalContext=HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext=function(kind,...args){return kind.includes('webgl')?null:originalContext.call(this,kind,...args)}")
         failed = name == 'retry'
         def route(r):
@@ -101,12 +83,12 @@ def scenario(probe):
                 "## 처리 기준\n- 항목에 **강조** 표시\n- 사용자 요청을 확인한 뒤 관련 문서를 엽니다.\n"
                 "| 구분 | 내용 |\n| --- | --- |\n| 문서 | **본 문서** |\n"
                 "```js\nconst value = 1\n```\n<retro-card>"), content_type='text/plain')
-        if not reused: page.route('**/*', route)
+        page.route('**/*', route)
         if name in ('loading','retry'):
             page.add_init_script("""const original = fetch;window.fetch = (url,...args) =>
               String(url).endsWith('.md') && !window.ready ?
               (location.hash === '#loading' ? new Promise(()=>{}) : Promise.reject(Error('offline'))) : original(url,...args)""")
-        if not reused: page.goto(url+path)
+        page.goto(url+path)
         page.evaluate('document.fonts.ready')
         assert page.evaluate('''[...document.fonts].some(f=>f.family.includes("Pretendard") && f.status==="loaded")''')
         if name == 'boot':
@@ -271,7 +253,11 @@ def scenario(probe):
                         return sheet.scrollWidth <= sheet.clientWidth && sheet.getBoundingClientRect().bottom <= innerHeight
                     }''')
         page.wait_for_timeout(950)
-        if page.is_visible('aside'): page.evaluate('window.captureFrame=true')
+        if page.is_visible('canvas'):
+            page.evaluate('''() => new Promise(resolve => requestAnimationFrame(() => {
+                window.captureFrame = true
+                resolve()
+            }))''')
         assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
         assert not errors and page.evaluate("window.lost===0"), errors
     for name, widths in {
@@ -283,8 +269,7 @@ def scenario(probe):
         'retry':[390],'loading':[360],'search':[1280],'fallback':[1440,390],
         'empty':[360], 'touch':[390], 'landscape':[844]
     }.items():
-        reuse=None if name in ('boot','retry','loading','fallback','empty','density','tables') else 'viewer'
-        probe.state(name,visit,widths=widths,reuse_key=reuse,exclusive=reuse is None,themes=['dark'],
+        probe.state(name,visit,widths=widths,reuse_key=None,exclusive=name=='density',themes=['dark'],
                     allow=[{'rule':'pill-shape','selector':'*','why':'Index 디자인 시스템 직각 0px 모서리 정본 적용'}])
 def check_cards(page):
     assert page.locator('#list button').count() > 0
