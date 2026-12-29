@@ -271,7 +271,8 @@ const value = 1
         'empty':[360]
     }.items():
         reuse='tour' if name=='map' or name.startswith('story') else None
-        probe.state(name,visit,widths=widths,reuse_key=reuse,themes=['light' if name in ('resize','search','escape','ice','empty') else 'dark'])
+        probe.state(name,visit,widths=widths,reuse_key=reuse,exclusive=name=='density',
+                    themes=['light' if name in ('resize','search','escape','ice','empty') else 'dark'])
 
 def check_cards(page):
     assert page.locator('#list button').count() > 0
