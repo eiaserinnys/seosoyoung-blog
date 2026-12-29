@@ -61,6 +61,7 @@ def scenario(probe):
         page.on('response', lambda r: errors.append(r.url) if r.status >= 400 else None)
         page.on('pageerror', lambda e: errors.append(str(e)))
         page.on('console', lambda m: errors.append(m.text) if m.type == 'error' else None)
+        page.add_init_script("window.lost=0;document.addEventListener('webglcontextlost',()=>window.lost++,true)")
         page.set_default_timeout(10000)
         if name in ('fallback','tables'):
             page.add_init_script("const originalContext=HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext=function(kind,...args){return kind.includes('webgl')?null:originalContext.call(this,kind,...args)}")
@@ -140,6 +141,12 @@ const value = 1
             page.wait_for_timeout(1400)
             assert page.get_attribute('#stage','data-mockup')==name[-1]
             assert page.inner_text('#loaded').startswith('누적 ')
+            labels(page,2)
+        if mock or name == 'map':
+            assert page.is_visible('a[href="https://github.com/eiaserinnys/seosoyoung"]')
+            for pressed in ('false','true'):
+                page.click('#sound')
+                assert page.get_attribute('#sound','aria-pressed')==pressed
         if name=='tables': tables(page,width,out,sources)
         if name=='landscape':
             page.wait_for_timeout(1200)
@@ -260,7 +267,7 @@ const value = 1
                     }''')
         page.wait_for_timeout(950)
         assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
-        assert not errors, errors
+        assert not errors and page.evaluate("window.lost===0"), errors
     for name, widths in {
         'map':list(HEIGHT), **{f'story{i}':[1440,834,844,390,360] for i in range(4)},
         'boot':[1440,390], 'document':[1440,1024,844,834,768,600,390,360],
@@ -273,7 +280,6 @@ const value = 1
         reuse='tour' if name=='map' or name.startswith('story') else None
         probe.state(name,visit,widths=widths,reuse_key=reuse,exclusive=name=='density',
                     themes=['light' if name in ('resize','search','escape','ice','empty') else 'dark'])
-
 def check_cards(page):
     assert page.locator('#list button').count() > 0
     failures = page.locator('#list button').evaluate_all("""buttons => buttons.flatMap(b => {
@@ -287,11 +293,11 @@ def check_cards(page):
     })""")
     assert page.locator("#list").evaluate("el => el.scrollWidth <= el.clientWidth + 1")
     assert not failures, failures[:1]
-
 def labels(page, minimum=1):
     bounds = page.evaluate("""() => {
         const frame=document.querySelector('canvas').getBoundingClientRect()
         const tags=[...document.querySelectorAll('#labels span')].filter(e=>e.checkVisibility({visibilityProperty:true}))
+        if(window.lost) throw Error('WebGL 컨텍스트 손실')
         const boxes=tags.map(e=>e.getBoundingClientRect())
         const selected=tags.filter(e=>e.matches('.selected'))
         const stage=document.querySelector('#stage')
@@ -314,7 +320,6 @@ def labels(page, minimum=1):
             a.right<=b.left || b.right<=a.left || a.bottom<=b.top || b.bottom<=a.top))]
     }""")
     assert bounds[0]>=minimum and bounds[1], bounds
-
 def document(page, width, out):
     if width == 844: assert page.locator('canvas').bounding_box()['height'] >= 195
     page.fill('#query','digest-post')
@@ -344,6 +349,7 @@ def document(page, width, out):
         !document.querySelector('article h1') && document.querySelector('article p a[data-node]')!==null
     }""")
     page.wait_for_timeout(900)
+    assert not page.locator('article retro-card').count() and '<retro-card>' in page.inner_text('article')
     labels(page,7)
     assert page.inner_text('#labels .selected')=='digest-post'
     page.screenshot(path=str(out/f'hub-{width}.png'))
@@ -373,7 +379,6 @@ def document(page, width, out):
     assert len(page.inner_text('aside h2'))>=50
     assert page.locator('#close').evaluate('b=>b.offsetWidth>=44 && b.offsetHeight===44')
     assert page.locator('aside .scroll').bounding_box()['height']>140
-
 def scroll(page):
     page.click('#view')
     page.locator('#list').evaluate('l=>l.scrollTop=l.scrollHeight/2')
@@ -387,7 +392,6 @@ def scroll(page):
     assert item.evaluate(visible)
     page.click('#close')
     assert item.evaluate(visible) and item.evaluate('b=>b===document.activeElement')
-
 def hover(page):
     page.wait_for_timeout(1000)
     for x in range(520,960,12):
@@ -400,11 +404,9 @@ def hover(page):
                 page.wait_for_timeout(950)
                 labels(page)
                 return
-    raise AssertionError('보석 포인터 인식 실패')
-
+    raise AssertionError('노드 포인터 인식 실패')
 def density(cdp, dpr, width=390):
     cdp.send('Emulation.setDeviceMetricsOverride', dict(width=width,height=HEIGHT[width],mobile=True,deviceScaleFactor=dpr))
-
 def measure(page, cdp, out):
     samples=[]
     for ratio in (1,2,3):
@@ -426,7 +428,6 @@ def measure(page, cdp, out):
     for metric in ('gem','photon'):
         values=[s[metric] for s in samples]
         assert max(values)-min(values)<=2, samples
-
 def sizes(path, ratio):
     from PIL import Image
     image=Image.open(path).convert('RGB')
@@ -440,7 +441,6 @@ def sizes(path, ratio):
         elif high>180 and high-low>40:
             gems.add(pos)
     return dict(width=image.width,gem=median_size(gems,ratio,3),photon=median_size(photons,ratio,0))
-
 def median_size(points, ratio, minimum):
     from statistics import median
     sizes=[]
@@ -458,12 +458,10 @@ def median_size(points, ratio, minimum):
         if size>=minimum:
             sizes.append(size)
     return median(sizes)
-
 def check_locked(page):
     assert page.evaluate('''()=>{const start=getComputedStyle(document.querySelector('#start'))
         return start.backgroundColor===getComputedStyle(document.querySelector('#view')).backgroundColor &&
         start.boxShadow==='none'}'''), '잠긴 시연 단추 배경 불일치'
-
 def tables(page,width,out,sources):
     page.fill('#query','code-delegation')
     page.locator('#list button').first.click()

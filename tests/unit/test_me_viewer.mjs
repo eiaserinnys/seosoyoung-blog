@@ -12,6 +12,7 @@ test("세 축의 분포가 균형을 이룬다", () => {
     const values = points.map((p) => p[key]);
     return Math.max(...values) - Math.min(...values);
   });
+  assert.ok(Math.min(...spans) >= 200, spans.join(", "));
   const ratio = Math.min(...spans) / Math.max(...spans);
   assert.ok(ratio >= 0.55, "최소/최대 축 비율 " + ratio);
 });
@@ -23,7 +24,9 @@ test("연결된 문서는 평균 거리가 30% 이상 짧다", () => {
     for (let j = 0; j < i; j++) {
       const b = points[j];
       const linked = links.has(pair(graph.nodes[i].id, graph.nodes[j].id));
-      distances[+linked].push(Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z));
+      const d = Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
+      assert.ok(d >= (a.size + b.size) * 1.5 + 2);
+      distances[+linked].push(d);
     }
   });
   const [far, near] = distances.map((ds) => ds.reduce((a, b) => a + b, 0) / ds.length);
@@ -38,4 +41,60 @@ test("시연에는 누적 적재량만 표시한다", () => {
     });
   for (const path of ["index.html", "js/main.js"])
     assert.doesNotMatch(readFileSync(new URL(path, root), "utf8"), /절감|절약|#amount/);
+});
+
+test("조감 전경에는 연결이 많은 허브 8개만 둔다", async () => {
+  const { overviewHubs } = await import("../../static/me/js/layout.js");
+  const hubs = overviewHubs(graph.nodes);
+  assert.equal(hubs.size, 8);
+  const degrees = graph.nodes.map((n) => n.degree).sort((a, b) => b - a);
+  assert.deepEqual(
+    graph.nodes
+      .filter((n) => hubs.has(n.id))
+      .map((n) => n.degree)
+      .sort((a, b) => b - a),
+    degrees.slice(0, 8),
+  );
+});
+test("누적 점등을 유지하며 탐색, 후보, 선택 순서로 강조한다", async () => {
+  const { cue } = await import("../../static/me/js/presentation.js");
+  for (const scenario of graph.presentationScenarios) {
+    const stages = scenario.steps.map((_, i) => step(scenario, i));
+    for (const [i, s] of stages.entries()) {
+      if (i) assert.ok(stages[i - 1].activeNodeIds.every((id) => s.activeNodeIds.includes(id)));
+    }
+    const s = stages[1];
+    s.candidates = ["one", "two"];
+    assert.deepEqual(
+      [0, 0.95, 1.1, 3].map((t) => cue(s, t)),
+      [s.search[0], "one", "two", s.search[1]],
+    );
+    assert.equal(graph.nodes.find((n) => n.id === s.search[0]).slug, "find-skill");
+  }
+});
+test("첫 입력에서 소리를 열고 룩, 음량과 음소거를 반영한다", async () => {
+  const { kalimba } = await import("../../static/me/js/sound.js");
+  let starts = 0;
+  const audio = kalimba(() => ({
+    state: "suspended",
+    resume() {
+      starts++;
+      this.state = "running";
+    },
+  }));
+  assert.equal(starts, 0);
+  await audio.unlockSound();
+  await audio.unlockSound();
+  assert.equal(starts, 1);
+  assert.equal(audio.volume, 0.3);
+  assert.deepEqual(
+    ["obsidian", "ice", "amber"].map((k) => audio.timbre(k).lp),
+    [2600, 7200, 3400],
+  );
+  audio.setVolume(0.6);
+  audio.setSound(false);
+  assert.equal(audio.gain, 0);
+  audio.setSound(true);
+  assert.equal(audio.volume, 0.6);
+  assert.ok(audio.gain > 0);
 });
