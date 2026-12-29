@@ -53,6 +53,9 @@
       {{- $outWidth = $small.Width -}}
       {{- $outHeight = $small.Height -}}
     {{- end -}}
+  {{- else -}}
+    {{- $outWidth = .Width -}}
+    {{- $outHeight = .Height -}}
   {{- end -}}
 {{- end -}}
 <img src="{{ $outSrc }}"{{ with $outSrcset }} srcset="{{ . }}"{{ end }}{{ if gt $outWidth 0 }} width="{{ $outWidth }}" height="{{ $outHeight }}"{{ end }}{{ with $class }} class="{{ . }}"{{ end }}{{ with $focus }} style="object-position: {{ . }}"{{ end }} loading="{{ if $eager }}eager{{ else }}lazy{{ end }}" decoding="async" alt="{{ $alt }}">
