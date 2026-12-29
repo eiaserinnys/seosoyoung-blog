@@ -66,7 +66,12 @@ const PREF_SEL = [3, 2, 0, 1],
 const order = Array.from({ length: 12 }, (_, i) => i);
 const overlaps = (a, b, g) => a.x < b.x + b.w + g && a.x + a.w > b.x - g && a.y < b.y + b.h + g && a.y + a.h > b.y - g;
 
+function labelRight(width) {
+  return width - (width <= 420 ? 16 : 4);
+}
+
 export function placeLabel(sl, s, pref, W, H, chrome, placed, discs) {
+  const right = labelRight(W);
   const { w, h } = sl;
   const r = Math.max(4, s.r) + 6;
   const c = [
@@ -91,11 +96,11 @@ export function placeLabel(sl, s, pref, W, H, chrome, placed, discs) {
       let x = Math.round(c[k][0]),
         y = Math.round(c[k][1]);
       if (pass || kept) {
-        x = Math.min(Math.max(4, x), Math.floor(W - w - 4));
+        x = Math.min(Math.max(4, x), Math.floor(right - w));
         y = Math.min(Math.max(4, y), Math.floor(H - h - 4));
       }
       const b = { x, y, w, h };
-      if (x < 4 || y < 4 || x + w > W - 4 || y + h > H - 4) continue;
+      if (x < 4 || y < 4 || x + w > right || y + h > H - 4) continue;
       if (chrome.some((o) => overlaps(b, o, kept ? 0 : 3))) continue;
       const gap = W <= 420 || (pass && W <= 500) ? 3 : kept ? 13 : 15;
       if (placed.some((o) => overlaps(b, o, gap))) continue;
@@ -132,7 +137,7 @@ function show(sl, { x, y }) {
     }
   });
 }
-export function labelLayer(layer, tip, nodes, screen, select) {
+export function labelLayer(layer, nodes, screen, select) {
   const slots = Array.from({ length: 36 }, () => {
     const el = document.createElement("span");
     el.hidden = true;
@@ -150,7 +155,7 @@ export function labelLayer(layer, tip, nodes, screen, select) {
     chromeCache,
     W,
     H;
-  const chrome = [...document.querySelectorAll("header,nav,aside,footer,#stage,#story-nav,output")];
+  const chrome = [...document.querySelectorAll("header,nav,aside,footer,#stage,#story-nav")];
   function measure() {
     const frame = layer.getBoundingClientRect();
     W = frame.width;
@@ -168,7 +173,6 @@ export function labelLayer(layer, tip, nodes, screen, select) {
   }
   const observer = new ResizeObserver(measure);
   for (const el of [layer, ...chrome]) observer.observe(el);
-  new MutationObserver(measure).observe(tip, { attributes: true });
   document.fonts.addEventListener("loadingdone", measure);
   return {
     bind(ids, plan, links) {
@@ -241,7 +245,7 @@ export function labelLayer(layer, tip, nodes, screen, select) {
         let b = s.on && placeLabel(sl, anchor, pref, W, H, chromeCache, placed, discs);
         if (!b && sl.selected && s.on) {
           b = {
-            x: Math.round(Math.max(4, Math.min(W - sl.w - 4, s.x - sl.w / 2))),
+            x: Math.round(Math.max(4, Math.min(labelRight(W) - sl.w, s.x - sl.w / 2))),
             y: Math.round(Math.max(4, Math.min(H - sl.h - 4, s.y + anchor.r + 6))),
             w: sl.w,
             h: sl.h,

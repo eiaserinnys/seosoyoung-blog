@@ -403,7 +403,7 @@ const {updateLive,glintOf,PH}=motion({NODES,N,E,S,reduceMotion,LU,LV,pos,livePos
 const {setLines,writeLines}=fibers({lineMesh,livePos,depthOf,camera,size,NODES,LESSON,S});
 const render=optics({canvas,camera,renderer,composer,L,S,E,OV,cam,LV,LU,RU,sky,fxPass,bgPass,bloomPass,lensPass,fxaaPass,causticMesh,dustPts,lineMesh,lessonInst,articleInst,bokehInst,fgActive,halo,haloBg,haloThru,HALO_SCALE,reduceMotion,screen,roleOf,ROLE_FG,ROLE_BG,ROLE_HIDDEN,ROLE_FRONT,C0,R97,depthOf,coc,cocLive,frontA,size,N,NODES,LESSON,livePos,peakK,slimK,glintOf,smooth,lerp,clamp01,writeInstances,writeFg,writeLines});
 const orbit=controller(canvas,cam,screen,gems,g,tip,select,reduceMotion,camera,LV,approach,hashUnit,R97);
-const labels=labelLayer(document.querySelector("#labels"),tip,NODES,screen,id=>{if(current?.stage){document.querySelector("#exit").click()}select(id)});
+const labels=labelLayer(document.querySelector("#labels"),NODES,screen,id=>{if(current?.stage){document.querySelector("#exit").click()}select(id)});
 const basePos=pos.slice();
 let stepMorph,width,height;
 let current,last=0,story,lines;
