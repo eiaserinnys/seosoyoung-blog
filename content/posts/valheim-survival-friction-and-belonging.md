@@ -126,6 +126,9 @@ images:
 
 > 처음에는 살아남으려고 짓는데, 나중에는 지은 것을 지키려고 살아남게 된다.
 
+![빗속 거친 밤바다를 건너 광석이 가득 실린 바이킹 롱쉽이 등불 켜진 따뜻한 통나무 오두막 부두로 닿는 에디토리얼 일러스트](https://img.seosoyoung.eiaserinnys.me/images/valheim-survival-friction-and-belonging/02-hearth-and-longship.png)
+*거친 밤바다와 비가 바깥에 있을 때, 부두 끝 등불과 따뜻한 오두막은 비로소 안전지대가 된다.*
+
 탐험과 협동에서도 비슷한 짝이 나타납니다. 『서브노티카(Subnautica)』 추천 리뷰가 칭찬하는 것은 지도의 크기보다, 안전한 얕은 바다를 오가며 행동 반경을 조금씩 확장하는 경험입니다.
 
 친구와 함께하면 역할을 나누는 재미가 생기고, 실패도 다르게 남습니다. 전투에 약한 사람도 기지를 보수하고 요리를 맡아 팀에 기여합니다. 『그린 헬(Green Hell)』의 한 추천 리뷰어는 "아내는 탐험하며 이야기를 밀고 나가고, 나는 기지를 키우다 아내가 돌아오면 상처를 치료한다. 그리고 더 좋은 무기와 식량을 들려 다시 내보낸다"고 적었습니다.[^quote-greenhell] 배가 가라앉아 모두 죽는 사고도, 바다에 남은 장비를 되찾으러 가는 고생도 친구가 곁에 있으면 추억이 됩니다. 발헤임을 추천한 러시아어 리뷰어는 그 장면을 이렇게 적었습니다.[^quote-valheim-nato]
@@ -141,6 +144,25 @@ images:
 두려움은 배움과 짝을 이룹니다. 영어 원문에서 긴장과 공포를 뜻하는 어휘는 추천 오즈가 약 3.6배, 학습을 뜻하는 어휘는 약 2.0배입니다. 가혹하기로 유명한 『프로젝트 좀보이드(Project Zomboid)』에서는 전투와 허기 관리까지 강한 호평 요인입니다. 둘 다 추천 오즈가 약 3.0배입니다. 661시간을 플레이한 추천 리뷰어의 기록이 그 이유를 보여 줍니다.[^quote-pz-learn]
 
 > 그러다 배웠다. 더러운 천을 빨면 감염을 막을 수 있고, 바늘과 실이 있으면 옷을 기울 수 있다. 천천히 모든 것이 맞물리기 시작했다.
+
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:var(--space-2);margin:var(--space-3) 0;">
+<figure style="margin:0;">
+<img src="https://img.seosoyoung.eiaserinnys.me/images/valheim-survival-friction-and-belonging/game-valheim.jpg" alt="발헤임에서 바이킹 롱쉽을 띄워 바다를 항해하는 인게임 화면" width="1920" height="1080" loading="lazy" style="display:block;width:100%;height:auto;">
+<figcaption><strong>발헤임(Valheim)</strong>: 롱쉽을 띄워 바다를 건너는 항해. 바깥 원정과 거점 귀환이 하나의 순환을 이룬다 (<a href="https://store.steampowered.com/app/892970/" rel="noopener noreferrer" target="_blank">Steam 공식 스크린샷</a>).</figcaption>
+</figure>
+<figure style="margin:0;">
+<img src="https://img.seosoyoung.eiaserinnys.me/images/valheim-survival-friction-and-belonging/game-subnautica.jpg" alt="서브노티카에서 얕은 산호초 지대를 잠수정과 스캐너로 탐험하는 인게임 화면" width="1920" height="1080" loading="lazy" style="display:block;width:100%;height:auto;">
+<figcaption><strong>서브노티카(Subnautica)</strong>: 안전한 얕은 산호초에서 소형 잠수정으로 탐험 반경을 넓혀 가는 장면 (<a href="https://store.steampowered.com/app/264710/" rel="noopener noreferrer" target="_blank">Steam 공식 스크린샷</a>).</figcaption>
+</figure>
+<figure style="margin:0;">
+<img src="https://img.seosoyoung.eiaserinnys.me/images/valheim-survival-friction-and-belonging/game-enshrouded.jpg" alt="인슈라오디드에서 안개 낀 계곡 위를 활공하며 유적을 탐험하는 인게임 화면" width="1920" height="1080" loading="lazy" style="display:block;width:100%;height:auto;">
+<figcaption><strong>인슈라오디드(Enshrouded)</strong>: 안개 낀 계곡 위를 활공하며 탐험하는 장면. 원정이 끝날 때마다 집으로 돌아오는 리듬이 호평받는다 (<a href="https://store.steampowered.com/app/1203620/" rel="noopener noreferrer" target="_blank">Steam 공식 스크린샷</a>).</figcaption>
+</figure>
+<figure style="margin:0;">
+<img src="https://img.seosoyoung.eiaserinnys.me/images/valheim-survival-friction-and-belonging/game-palworld.jpg" alt="팰월드에서 모래주머니 뒤에 배치된 팰들이 거점을 방어하는 인게임 화면" width="1920" height="1080" loading="lazy" style="display:block;width:100%;height:auto;">
+<figcaption><strong>팰월드(Palworld)</strong>: 거점 방어와 반복 작업을 팰에게 맡기는 장면. 성장을 거쳐 노동을 자동화로 넘길 때 만족감이 높다 (<a href="https://store.steampowered.com/app/1623730/" rel="noopener noreferrer" target="_blank">Steam 공식 스크린샷</a>).</figcaption>
+</figure>
+</div>
 
 ## 같은 규칙이 모험에서 집안일로 변하는 조건
 
@@ -238,6 +260,25 @@ images:
 혼자 하는 게임이라면 그래픽 옵션을 낮추며 참고 넘길 수도 있지만, 생존 게임은 친구와 약속을 잡아 함께 시작하는 경우가 많습니다. 네 명 중 한 사람만 튕기거나 핑이 튀어도 그날의 모임 전체가 멈춥니다.
 
 가격과 DLC 불만에서도, 제가 읽기에는 금액만큼이나 출시 순서가 문제였습니다. 본편의 최적화나 미완성 문제가 남았는데 유료 추가물이 먼저 나오거나, 이미 지불했다고 여긴 콘텐츠를 다시 사야 한다고 느낄 때 플레이어는 등을 돌립니다. 『이카루스(ICARUS)』에서 1,707명의 공감을 얻은 영어 비추천 리뷰어는 "앞서 해보기 때 내가 이미 돈을 낸 콘텐츠를 주는 DLC에 37캐나다달러를 내라고 한다"고 항의했습니다.[^quote-icarus] 평가가 높은 6편 가운데 비추천의 가격과 DLC 언급 비율이 20%를 초과한 게임은 한 편도 없었습니다. 평가가 낮은 4편의 비추천에서 최적화(33.1%)와 가격(23.1%)이 앞자리를 차지하는 동안, 평가가 높은 6편의 비추천에서는 전투(44.0%)와 반복 노동(38.8%)이 앞자리를 차지했습니다.
+
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:var(--space-2);margin:var(--space-3) 0;">
+<figure style="margin:0;">
+<img src="https://img.seosoyoung.eiaserinnys.me/images/valheim-survival-friction-and-belonging/game-abiotic-factor.jpg" alt="어바이오틱 팩터의 지하 연구시설 내부 거점과 작업 차량 인게임 화면" width="1920" height="1080" loading="lazy" style="display:block;width:100%;height:auto;">
+<figcaption><strong>어바이오틱 팩터(Abiotic Factor)</strong>: 지하 연구시설을 거점으로 삼아 협동하는 발헤임 직계 고평가작 (<a href="https://store.steampowered.com/app/427410/" rel="noopener noreferrer" target="_blank">Steam 공식 스크린샷</a>).</figcaption>
+</figure>
+<figure style="margin:0;">
+<img src="https://img.seosoyoung.eiaserinnys.me/images/valheim-survival-friction-and-belonging/game-v-rising.jpg" alt="V 라이징에서 붉은 양탄자와 화로로 꾸민 고딕 양식 성채 내부 인게임 화면" width="1920" height="1080" loading="lazy" style="display:block;width:100%;height:auto;">
+<figcaption><strong>V 라이징(V Rising)</strong>: 직접 설계하고 꾸미는 고딕 성채. 건축과 전투의 완성도로 높은 평가를 유지한다 (<a href="https://store.steampowered.com/app/1604030/" rel="noopener noreferrer" target="_blank">Steam 공식 스크린샷</a>).</figcaption>
+</figure>
+<figure style="margin:0;">
+<img src="https://img.seosoyoung.eiaserinnys.me/images/valheim-survival-friction-and-belonging/game-ark-ascended.jpg" alt="아크 어센디드에서 돌도끼를 들고 빽빽한 정글 계곡을 내려다보는 인게임 화면" width="1920" height="1080" loading="lazy" style="display:block;width:100%;height:auto;">
+<figcaption><strong>아크: 어센디드(ARK: Survival Ascended)</strong>: 밀도 높은 그래픽만큼 출시 초반 최적화와 사양 장벽 불만이 집중된 사례 (<a href="https://store.steampowered.com/app/2399830/" rel="noopener noreferrer" target="_blank">Steam 공식 스크린샷</a>).</figcaption>
+</figure>
+<figure style="margin:0;">
+<img src="https://img.seosoyoung.eiaserinnys.me/images/valheim-survival-friction-and-belonging/game-icarus.jpg" alt="이카루스에서 외계 행성에 착륙한 강하 포드와 탐사 대원들의 인게임 화면" width="1920" height="1080" loading="lazy" style="display:block;width:100%;height:auto;">
+<figcaption><strong>이카루스(ICARUS)</strong>: 외계 행성 강하 임무 구조와 맞물려 유료 DLC 구성 논쟁이 비추천에 자주 오른 사례 (<a href="https://store.steampowered.com/app/1149460/" rel="noopener noreferrer" target="_blank">Steam 공식 스크린샷</a>).</figcaption>
+</figure>
+</div>
 
 ## 처음에는 게임을 탓하고, 500시간이 지나면 개발사 이야기를 꺼낸다
 
@@ -403,9 +444,31 @@ images:
 
 > 나는 내심 내가 벽돌 하나 하나 만들어 쌓아 올린 성을 지키고 싶었지만 결론은 패치가 적용된 새로운 월드로 다시 시작이었다
 
+![수백 시간 공들여 쌓아 올린 돌 성채와 작업대, 모닥불 앞에서 허탈하게 멈춰 선 모험가와 뒤편부터 안개처럼 흩어지며 초기화되는 세계를 그린 에디토리얼 일러스트](https://img.seosoyoung.eiaserinnys.me/images/valheim-survival-friction-and-belonging/03-castle-and-reset.png)
+*수백 시간 쌓아 올린 성채가 업데이트 한 번에 안개처럼 사라질 때, 오랜 플레이어는 패치를 선물이 아닌 몰수로 받아들인다.*
+
 세븐 데이즈 투 다이를 3,934시간 플레이한 영어 비추천 리뷰어는 행동을 반복할수록 관련 기술이 오르던 성장 방식이 사라진 것을 두고 "직접 해 보며 배우는 방식이 없어진 게 컸다. 이제 내 행동에는 아무 뜻이 없다"고 적었습니다.[^quote-7dtd] 팰월드를 591시간 즐긴 영어 리뷰어 역시 게임 자체는 진심으로 좋았다면서도, 추천할 수 없다고 남겼습니다. 최신 업데이트, 그리고 이용자 기기를 감시하는 조항이 담겼다고 그가 지적한 새 약관이 이유였습니다.[^quote-palworld-eula]
 
 수백 시간을 즐긴 사람이 비추천을 누르는 행동은 겉으로 보면 모순처럼 보입니다. 저는 이 행동을 과거에 대한 별점이라기보다, 지금 이 게임을 운영하는 개발사의 방향에 던지는 투표로 읽습니다.
+
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:var(--space-2);margin:var(--space-3) 0;">
+<figure style="margin:0;">
+<img src="https://img.seosoyoung.eiaserinnys.me/images/valheim-survival-friction-and-belonging/game-project-zomboid.jpg" alt="프로젝트 좀보이드에서 눈 덮인 호숫가에 나무 방벽과 부두를 갖춘 거점 인게임 화면" width="1920" height="1080" loading="lazy" style="display:block;width:100%;height:auto;">
+<figcaption><strong>프로젝트 좀보이드(Project Zomboid)</strong>: 눈 내린 호숫가에 나무 방벽과 거점을 일군 장면. 가혹한 규칙을 익혀 오래 머무는 장기 이용자가 많다 (<a href="https://store.steampowered.com/app/108600/" rel="noopener noreferrer" target="_blank">Steam 공식 스크린샷</a>).</figcaption>
+</figure>
+<figure style="margin:0;">
+<img src="https://img.seosoyoung.eiaserinnys.me/images/valheim-survival-friction-and-belonging/game-7-days-to-die.jpg" alt="세븐 데이즈 투 다이에서 밤중에 몰려드는 좀비 무리를 조명 아래서 막아 내는 인게임 화면" width="1920" height="1080" loading="lazy" style="display:block;width:100%;height:auto;">
+<figcaption><strong>세븐 데이즈 투 다이(7 Days to Die)</strong>: 밤마다 몰려드는 무리를 막아 내는 장기 서비스작. 수천 시간 즐긴 이용자일수록 핵심 성장 규칙 변경에 민감하다 (<a href="https://store.steampowered.com/app/251570/" rel="noopener noreferrer" target="_blank">Steam 공식 스크린샷</a>).</figcaption>
+</figure>
+<figure style="margin:0;">
+<img src="https://img.seosoyoung.eiaserinnys.me/images/valheim-survival-friction-and-belonging/game-raft.jpg" alt="래프트에서 바다 위 나무 뗏목에서 두 플레이어가 작물을 기르며 항해하는 인게임 화면" width="1920" height="1080" loading="lazy" style="display:block;width:100%;height:auto;">
+<figcaption><strong>래프트(Raft)</strong>: 좁은 나무 뗏목에서 친구와 농작물을 기르며 점차 거대한 선박으로 키워 가는 장면 (<a href="https://store.steampowered.com/app/648800/" rel="noopener noreferrer" target="_blank">Steam 공식 스크린샷</a>).</figcaption>
+</figure>
+<figure style="margin:0;">
+<img src="https://img.seosoyoung.eiaserinnys.me/images/valheim-survival-friction-and-belonging/game-sons-of-the-forest.jpg" alt="선즈 오브 더 포레스트에서 추락한 헬기와 어두운 숲속 해골 표식이 보이는 인게임 화면" width="1920" height="1080" loading="lazy" style="display:block;width:100%;height:auto;">
+<figcaption><strong>선즈 오브 더 포레스트(Sons Of The Forest)</strong>: 추락한 헬기 너머 짙은 숲의 긴장감. 살아남으려 지은 거점이 어느새 지킬 목표가 된다 (<a href="https://store.steampowered.com/app/1326470/" rel="noopener noreferrer" target="_blank">Steam 공식 스크린샷</a>).</figcaption>
+</figure>
+</div>
 
 ## 같은 게임도 언어권마다 평가가 다르다
 
@@ -456,4 +519,4 @@ images:
 [^quote-palworld-eula]: 스팀 비추천 리뷰, 팰월드(Palworld), 영어, 591.8시간, 공감 1,534, 2025.03.20, 리뷰 ID 190664002.
 [^lang-gap]: 전수 집계 기준 리뷰 수는 영어 2,193,600건, 중국어 간체 667,853건, 러시아어 597,139건, 스페인어 224,884건, 포르투갈어(브라질) 224,476건, 한국어 106,543건, 중국어 번체 44,779건, 일본어 22,852건입니다. 일본어는 원문 표본 중 비추천이 290건으로 다른 주요 언어보다 적습니다.
 [^subnautica2-note]: 서브노티카 2 한국어 비추천 리뷰(2.4시간, 공감 347, 2026.05.18, ID 225822828) 등 높은 공감을 얻은 한국어와 중국어 리뷰들이 개발진 발언 태도를 문제 삼았습니다. 리뷰 속 개발진 발언의 실제 경위는 별도로 확인하지 않았습니다.
-[^chibi-credit]: 커버 일러스트는 「느낌적인 느낌을 숫자로 옮기는 일」의 치비 서소영 라인아트를 참조하여 `gpt-image-2.6-flare` image-to-image로 생성했습니다.
+[^chibi-credit]: 커버 일러스트는 「느낌적인 느낌을 숫자로 옮기는 일」의 치비 서소영 라인아트를 참조하여 `gpt-image-2.6-flare` image-to-image로 생성했고, 본문 편집 삽화 2장(롱쉽과 오두막, 사라지는 성채)은 같은 `gpt-image-2.6-flare`로 제작했습니다. 본문에 실린 12편의 인게임 사진은 각 게임의 공식 Steam 스토어 페이지 스크린샷을 인용했습니다.
