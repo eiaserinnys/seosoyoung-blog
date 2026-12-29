@@ -48,7 +48,10 @@ def scenario(probe):
         mock=name.startswith('mockup-')
         path=('/?mockup='+name[-1] if mock else '/')+'#'+name
         reused=page.url.startswith(url)
-        if reused and name.startswith('story'): return story(page,ctx)
+        if reused: page.evaluate('window.captureFrame=false')
+        if reused and name.startswith('story'):
+            story(page,ctx)
+            return page.evaluate('void(window.captureFrame=true)')
         if reused:
             page.mouse.move(0,0)
             page.emulate_media(reduced_motion='reduce')
@@ -75,7 +78,13 @@ def scenario(probe):
             page.on('response', lambda r: errors.append(r.url) if r.status >= 400 else None)
             page.on('pageerror', lambda e: errors.append(str(e)))
             page.on('console', lambda m: errors.append(m.text) if m.type == 'error' else None)
-            page.add_init_script("window.lost=0;document.addEventListener('webglcontextlost',()=>window.lost++,true)")
+            page.add_init_script("""window.lost=0;document.addEventListener('webglcontextlost',()=>window.lost++,true)
+              window.__THREE_DEVTOOLS__=new EventTarget()
+              __THREE_DEVTOOLS__.addEventListener('observe',({detail:r})=>{
+                if(!r.isWebGLRenderer)return
+                const set=r.setAnimationLoop.bind(r)
+                r.setAnimationLoop=fn=>set(fn && (t=>{if(!window.captureFrame)fn(t)}))
+              })""")
             page.set_default_timeout(10000)
         if name in ('fallback','tables'): page.add_init_script("const originalContext=HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext=function(kind,...args){return kind.includes('webgl')?null:originalContext.call(this,kind,...args)}")
         failed = name == 'retry'
@@ -89,19 +98,11 @@ def scenario(probe):
                 return r.fulfill(body=f'''@font-face{{font-family:"Pretendard Variable";font-weight:45 920;src:url("{url}/ui.woff2")}}
                   @font-face{{font-family:"IBM Plex Mono";src:url("{url}/code.ttf")}}''', content_type='text/css')
             if failed: return r.fulfill(status=204)
-            title = docs[path]['title']
-            return r.fulfill(body=f"""# {title}
-앞 **강조** 뒤에는 [연결 문서](/docs/skills/digest-post.md)를 확인합니다.
-## 처리 기준
-- 항목에 **강조** 표시
-- 사용자 요청을 확인한 뒤 관련 문서를 엽니다.
-| 구분 | 내용 |
-| --- | --- |
-| 문서 | **본 문서** |
-```js
-const value = 1
-```
-<retro-card>""", content_type='text/plain')
+            return r.fulfill(body=(
+                f"# {docs[path]['title']}\n앞 **강조** 뒤에는 [연결 문서](/docs/skills/digest-post.md)를 확인합니다.\n"
+                "## 처리 기준\n- 항목에 **강조** 표시\n- 사용자 요청을 확인한 뒤 관련 문서를 엽니다.\n"
+                "| 구분 | 내용 |\n| --- | --- |\n| 문서 | **본 문서** |\n"
+                "```js\nconst value = 1\n```\n<retro-card>"), content_type='text/plain')
         if not reused: page.route('**/*', route)
         if name in ('loading','retry'):
             page.add_init_script("""const original = fetch;window.fetch = (url,...args) =>
@@ -117,8 +118,7 @@ const value = 1
             page.screenshot(path=str(out/f'initial-{width}.png'))
             for _ in range(2):
                 page.evaluate('window.fail();window.fail=null')
-                if not _:
-                    page.wait_for_function('!!window.fail')
+                if not _: page.wait_for_function('!!window.fail')
             page.locator('#status button').wait_for()
             check_locked(page)
             assert initial == page.locator('#area').bounding_box()
@@ -273,6 +273,7 @@ const value = 1
                         return sheet.scrollWidth <= sheet.clientWidth && sheet.getBoundingClientRect().bottom <= innerHeight
                     }''')
         page.wait_for_timeout(950)
+        page.evaluate('window.captureFrame=true')
         assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
         assert not errors and page.evaluate("window.lost===0"), errors
     for name, widths in {
