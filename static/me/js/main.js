@@ -1,3 +1,4 @@
+import { kalimba } from "./sound.js";
 import { body, loadGraph, filter } from "./data.js";
 import { markdown } from "./markdown.js";
 import { step } from "./presentation.js";
@@ -6,10 +7,38 @@ import { setupPanel } from "./panel.js";
 const canvas = $("canvas"),
   view = $("#view"),
   list = $("#list"),
-  query = $("input"),
+  query = $("#query"),
   status = $("#status"),
   aside = $("aside"),
   scenario = $("#scenario");
+const audio = kalimba();
+const sound = $("#sound"),
+  volume = $("#volume");
+function syncSound() {
+  sound.setAttribute("aria-pressed", String(audio.enabled));
+  volume.value = Math.round(audio.volume * 100);
+}
+for (const event of ["pointerdown", "keydown", "click"]) {
+  document.addEventListener(
+    event,
+    () =>
+      audio.unlockSound().catch((error) => {
+        console.warn("소리를 시작하지 못했습니다.", error);
+        sound.disabled = volume.disabled = true;
+      }),
+    { capture: true },
+  );
+}
+sound.onclick = () => {
+  audio.setSound(!audio.enabled);
+  audio.previewVolume();
+  syncSound();
+};
+volume.oninput = () => {
+  audio.setVolume(volume.valueAsNumber / 100);
+  syncSound();
+};
+volume.onchange = audio.previewVolume;
 let g,
   draw,
   selected,
@@ -160,7 +189,6 @@ function show(i) {
   const previous = stage?.loadedChars ?? 0;
   stage = step(s, i);
   stage.start = performance.now();
-  stage.search = s.steps[1].activeNodeIds.filter((id) => !s.steps[0].activeNodeIds.includes(id));
   const target = g.byId.get(stage.search[1]);
   const related = new Set(
     g.edges.flatMap((e) => (e.source === target.id ? [e.target] : e.target === target.id ? [e.source] : [])),
@@ -194,6 +222,7 @@ function show(i) {
   $("#stage").dataset.step = i + 1;
   const number = (n) => String(n).padStart(2, "0");
   const progress = $("#progress");
+  progress.style.setProperty("--progress", (100 * i) / (s.steps.length - 1) + "%");
   progress.textContent = number(i + 1) + (mockup === "c" ? "" : " / " + number(s.steps.length));
   if (mockup === "b")
     progress.replaceChildren(
@@ -267,6 +296,7 @@ view.onclick = () => {
   render();
 };
 $("#theme").onchange = (e) => {
+  audio.look(e.target.value);
   document.documentElement.dataset.theme = e.target.value;
   if (!$("nav").inert) render();
 };
@@ -330,7 +360,7 @@ async function init() {
   const gl = canvas.getContext("webgl2", { failIfMajorPerformanceCaveat: true });
   if (gl) {
     const { scene } = await import("./scene.js");
-    draw = scene(canvas, gl, g, openNode, $("output"));
+    draw = scene(canvas, gl, g, openNode, $("output"), audio);
     listing = false;
   }
   $("nav").inert = false;

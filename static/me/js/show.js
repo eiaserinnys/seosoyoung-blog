@@ -1,7 +1,8 @@
+import { cue, scanStart, lockStart } from "./presentation.js";
 import { Vector3, Quaternion, MathUtils } from "three";
 const up = new Vector3(0, 1, 0),
   spin = new Quaternion();
-export function show(stage, g, idx, points) {
+export function show(stage, g, idx, points, audio) {
   const search = stage.id === "search";
   const boot = stage.id === "boot";
   const [finder, target] = stage.search;
@@ -18,55 +19,65 @@ export function show(stage, g, idx, points) {
   const schedule = new Map(ordered.map((id, j) => [id, boot ? (j * 1.5) / ordered.length : j * 0.34]));
   if (search) {
     schedule.set(finder, 0);
-    schedule.set(target, 2.1);
-    candidates.forEach((id, j) => schedule.set(id, 0.9 + 0.14 * j));
+    schedule.set(target, lockStart);
+    candidates.forEach((id, j) => schedule.set(id, scanStart(j)));
   }
-  const hero = search ? finder : boot ? stage.fresh[0] : target;
+  const hero = search ? finder : stage.fresh[0];
   const slots = search ? [finder, target, ...candidates] : [hero, ...stage.fresh.filter((id) => id !== hero)];
   const centers = new Map(
     slots.map((id, i) => {
       const angle = (2 * Math.PI * (i - 1)) / (slots.length - 1 || 1);
       return [
         id,
-        new Vector3(i ? 15 * Math.cos(angle) : 0, i ? 13 * Math.sin(angle) : 0, i ? 14 + 4 * Math.sin(angle) : 20),
+        new Vector3(i ? 18 * Math.cos(angle) : 0, i ? 16 * Math.sin(angle) : 0, i ? 10 + 4 * Math.sin(angle) : 20),
       ];
     }),
   );
+  const loaded = stage.activeNodeIds.filter((id) => !centers.has(id));
+  loaded.forEach((id, i) => {
+    const angle = i * 2.399963;
+    const radius = 26 + (i % 3) * 6;
+    centers.set(id, new Vector3(radius * Math.cos(angle), radius * Math.sin(angle), -12 - (i % 5) * 6));
+  });
+  let sounding;
   const fade = (x) => MathUtils.smoothstep(x, 0, 1);
   const start = stage.start;
   return {
+    get highlight() {
+      return sounding;
+    },
     links,
     candidates,
     frame(now, meshes, lines, livePos, liveQ, size, reduced, highlight) {
       const t = Math.max(0, (now - start) / 1000);
-      const lock = search ? fade((t - 2.1) / 0.85) : 0;
-      const main = lock > 0 ? target : hero;
+      const lock = search ? fade((t - lockStart) / 0.72) : 0;
+      const main = cue(stage, t);
+      if (main !== sounding) {
+        sounding = main;
+        if (candidates.includes(main)) audio.scan(idx.get(main));
+        else audio.select(idx.get(main));
+      }
       for (const m of meshes) {
         const i = m.userData.i,
           id = g.nodes[i].id;
         const age = t - (schedule.get(id) ?? -5);
         const preview = candidates.includes(id);
-        const level = fade(age / 0.38) * (preview ? 1 - lock : 1);
         const hot = id === main || i === highlight;
-        const flash = reduced ? 0 : Math.exp(-((age - 0.24) ** 2) / 0.065);
+        const level = fade(age / 0.34) * (preview ? 1 - lock : 1);
+        const flash = reduced ? 0 : 0.38 * Math.exp(-((age - 0.24) ** 2) / 0.065);
         const v = centers.get(id);
-        if (v) {
-          const a = preview ? 1 - lock : 1;
-          for (let k = 0; k < 3; k++)
-            livePos[3 * i + k] = MathUtils.lerp(
-              livePos[3 * i + k],
-              v.getComponent(k) + (id === target && k === 0 ? -10 * lock : 0),
-              a,
-            );
-        } else livePos[3 * i + 2] -= 10;
+        const shift = id === finder || id === target ? 14 * lock : 0;
+        livePos[3 * i] = v.x - shift;
+        livePos[3 * i + 1] = v.y;
+        livePos[3 * i + 2] = v.z + (id === target ? 12 * lock : 0);
         if (!reduced)
-          liveQ[i].multiply(spin.setFromAxisAngle(up, Math.PI * 2 * (fade(age / 0.86) + (hot ? 0.18 * t : 0))));
-        size[i] = points[i].size * (hot ? 2.05 : preview ? 1.18 : 1) * (0.25 + 0.75 * level) * (1 + 0.35 * flash);
+          liveQ[i].multiply(spin.setFromAxisAngle(up, Math.PI * 2 * (fade(age / 0.86) + (hot ? 0.18 * age : 0))));
+        const scale = preview ? (hot ? 1.55 : 1.07) : hot ? 2.15 : slots.includes(id) ? 1.4 : 0.78;
+        size[i] = points[i].size * scale * (0.22 + 0.78 * level) * (1 + flash);
         const u = m.material.uniforms;
-        u.uCoreGain.value = level * (hot ? 5.8 : preview ? 1.6 : 2.4);
-        u.uCoreR.value = hot ? 0.48 : 0.32;
-        u.uLift.value = 0.08 * level;
-        m.userData.flash = flash + Number(hot) * 0.3;
+        u.uCoreGain.value = level * (hot ? 2.4 : preview ? 0.95 : 1.65);
+        u.uCoreR.value = hot ? 0.44 : 0.32;
+        m.userData.flash = flash;
       }
       for (const line of lines) {
         const id = g.nodes[line.b].id;
@@ -74,9 +85,9 @@ export function show(stage, g, idx, points) {
         const age = t - (schedule.get(id) ?? -5);
         line.alpha = pulse
           ? id === target
-            ? 0.22 + 0.77 * lock
-            : (0.2 + 0.45 * fade(age / 0.3)) * (1 - lock)
-          : 0.7 * fade((age + 0.24) / 0.5);
+            ? 0.08 + 0.72 * lock
+            : (id === main ? 0.8 : 0.35 * fade(age / 0.3)) * (1 - lock)
+          : 0.32 * fade((age + 0.24) / 0.5);
         line.width = pulse && id === target ? 1.2 + 1.8 * lock : 1.2;
       }
       return lock;

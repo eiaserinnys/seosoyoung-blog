@@ -212,6 +212,7 @@ export const BG_FS = `
     vec3 Ri = refract(V, N, 1.0 / 1.52);
     if (kind < 0.5) col = applyCore(col, coreAmt(vW, vC, Ri, 0.46 * vS), uPost, uCoreGain, uLight);
     else if (kind > 1.5) col = applyCore(col, coreAmt(vW, vC, Ri, 0.36 * vS), uCores[int(vInfo.y + 0.5)], uCoreGain * uLessonCore, uLight);
+    else col = applyCore(col, coreAmt(vW, vC, Ri, 0.38 * vS), uCores[int(vInfo.y + 0.5)], uCoreGain * 0.7, uLight);
     if (uLesson > 0.5) {
       float glow;
       float line = facetLine(vB, glow);

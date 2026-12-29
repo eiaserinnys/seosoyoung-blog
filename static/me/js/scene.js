@@ -2,8 +2,7 @@ import {atmosphere} from "./atmosphere.js";
 import {facetNormals,buildEnvironment,makeGem,makeFacetBall,solidBary} from "./crystal.js";
 import {show} from "./show.js";
 import {controller} from "./camera.js";
-import {LINE_VS,LINE_FS,RING_VS,RING_FS,DUST_VS,DUST_FS,SKY_VS,SKY_FS,NEB_VS,NEB_FS} from "./effects.js";
-import {CRYSTAL_VS,FG_FS,BG_FS,BOKEH_VS,BOKEH_FS,OVERLAY_VS,OVERLAY_FS} from "./shaders.js";
+import {CRYSTAL_VS,FG_FS,BG_FS,BOKEH_VS,BOKEH_FS} from "./shaders.js";
 import {LOOKS,srgbToLinear,hexRgb,backgroundFor} from "./looks.js";
 import * as THREE from "three";
 import {EffectComposer} from "three/addons/postprocessing/EffectComposer.js";
@@ -11,15 +10,14 @@ import {ShaderPass} from "three/addons/postprocessing/ShaderPass.js";
 import {UnrealBloomPass} from "three/addons/postprocessing/UnrealBloomPass.js";
 import {OutputPass} from "three/addons/postprocessing/OutputPass.js";
 import {FXAAShader} from "three/addons/shaders/FXAAShader.js";
-import {Pass,FullScreenQuad} from "three/addons/postprocessing/Pass.js";
-import {layout} from "./layout.js";
+import {layout,overviewHubs,arrangeNeighbors} from "./layout.js";
 import {palette} from "./ui.js";
 import {labelLayer} from "./labels.js";
 import {passes} from "./passes.js";
 import {motion} from "./motion.js";
 import {fibers} from "./fibers.js";
 import {optics} from "./optics.js";
-export function scene(canvas,context,g,select,tip){
+export function scene(canvas,context,g,select,tip,audio){
 const POST=0,DIGEST=1,LESSON=2;
 const NODES=g.nodes.map((n,i)=>({...n,i,k:{rule:LESSON,skill:POST,catalog:DIGEST}[n.category],c:{rule:1,skill:4,catalog:2}[n.category]})),N=NODES.length;
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -35,7 +33,7 @@ function peakK() { return Math.min(LOOKS[S.look].fx.peak, isMobile() ? MOBILE_PE
 function slimK() { return THREE.MathUtils.clamp(canvas.clientWidth / 1000, 0.45, 1); }
 const S = {
   look: 'obsidian', sel: null, dropped: null, layout: 'focus', xroad: false, dof: 'strong',
-  day: null, folded: false, plan: null, fx: true, sound: true, volume: 0.3, listPref: null, detailPref: null,
+  day: null, folded: false, plan: null, fx: true, listPref: null, detailPref: null,
 };
 const E = { ready: false, raf: 0, awakeUntil: 0, frames: 0, lost: false, time: 0, ringBg: true };
 let renderer, camera, composer, pmrem, envRT = null;
@@ -261,7 +259,7 @@ function styleFg() {
     u.uDisp.value = L.glass.disp;
     u.uEnv.value = L.glass.env;
     u.uEdgeCol.value.set(L.glass.edge).lerp(new THREE.Color(palette[S.look][n.category]),0.38);
-    u.uEdge.value = n.k === DIGEST ? 0 : L.glass.edgeGain * (sel ? 1.15 : 1);
+    u.uEdge.value = n.k === DIGEST ? 0 : (L.light && n.k === POST ? 0.13 : L.glass.edgeGain) * (sel ? 1.15 : 1);
     u.uGlint.value = L.glass.glint;
     u.uBody.value = L.glass.body;
     u.uSmooth.value = n.k === DIGEST ? 1 : 0;
@@ -269,7 +267,7 @@ function styleFg() {
     u.uSeed.value = hashUnit(i, 13) * 17;
     u.uLight.value = L.light ? 1 : 0;
     u.uLift.value = 0;
-    if (n.k === POST) { u.uCore.value.set(palette[S.look][n.category]); u.uCoreR.value = 0.38; u.uCoreGain.value = L.coreGain * (sel ? 1.25 * peakK() : 1); }
+    if (n.k === POST) { u.uCore.value.set(palette[S.look][n.category]); u.uCoreR.value = 0.38; u.uCoreGain.value = L.coreGain * (sel ? peakK() : 1); }
     else if (n.k === LESSON) { u.uCore.value.set(palette[S.look][n.category]); u.uCoreR.value = 0.24; u.uCoreGain.value = L.coreGain * (sel ? 0.95 * peakK() : 0.6); }
     else { u.uCore.value.set(palette[S.look][n.category]); u.uCoreR.value = 0.16; u.uCoreGain.value = L.coreGain * 0.35; }
   }
@@ -331,8 +329,10 @@ function applyLook(look) {
     u.uBgCol.value.copy(bgColor);
     u.uEdgeCol.value.set(L.glass.edge);
     u.uEdge.value = L.bgGlass.edgeGain;
-    u.uPost.value.set(L.post);
+    u.uPost.value.set(palette[look].skill);
     L.cores.forEach((c, k) => u.uCores.value[k].set(c));
+    u.uCores.value[1].set(palette[look].rule);
+    u.uCores.value[2].set(palette[look].catalog);
     u.uCoreGain.value = L.coreGain;
     u.uLessonCore.value = L.lessonCore ?? 0.55;
     u.uGapCol.value.set(L.rel);
@@ -394,6 +394,7 @@ function resize() {
   composer.setPixelRatio(renderer.getPixelRatio());
   composer.setSize(W, H);
   camera.aspect = W / H;
+  camera.fov = W < H ? 44 : 32;
 
   camera.updateProjectionMatrix();
 }
@@ -403,6 +404,7 @@ const LV = {
 };
 initEngine();
 E.ready=true;
+audio.connect(NODES,screen);
 const points=layout(g);
 const idx=new Map(NODES.map(n=>[n.id,n.i]));
 const gems=points.map(({x,y,z},i)=>{
@@ -414,7 +416,7 @@ const gems=points.map(({x,y,z},i)=>{
 });
 const C0=[0,0,0],R97=Math.max(...gems.map(m=>m.position.length()));
 const OV={mix:1};
-const cam={D:180,T:new THREE.Vector3(),Q:camera.quaternion,roll:0};
+const cam={D:0,T:new THREE.Vector3(),Q:camera.quaternion,roll:0};
 const {updateLive,glintOf}=motion({NODES,N,E,S,reduceMotion,LU,LV,pos,livePos,liveQ,qNode,hashUnit,approach,LESSON,DIGEST,POST,camera,FACETS,peakK});
 const {setLines,writeLines}=fibers({lineMesh,livePos,depthOf,camera,size,NODES,LESSON,S});
 const render=optics({canvas,camera,renderer,composer,LOOKS,S,E,OV,cam,LV,LU,RU,sky,fxPass,bgPass,bloomPass,lensPass,fxaaPass,causticMesh,dustPts,lineMesh,lessonInst,articleInst,bokehInst,fgActive,halo,haloBg,haloThru,HALO_SCALE,HALO_TUBE,reduceMotion,screen,roleOf,ROLE_FG,ROLE_BG,ROLE_HIDDEN,ROLE_FRONT,C0,R97,depthOf,coc,cocLive,frontA,size,N,NODES,LESSON,livePos,peakK,slimK,glintOf,smooth,lerp,clamp01,writeInstances,writeFg,writeLines});
@@ -427,37 +429,43 @@ function update(state){
  if(!canvas.clientWidth||!canvas.clientHeight)return;
  resize();
  if(!envRT||S.look!==theme){S.look=theme;applyLook(theme)}
+ const previous=S.sel;
  S.sel=idx.get(selected)??null;
+ if(previous!==S.sel)audio.select(S.sel);
  const focus=S.sel!==null;
- story=stage&&show(stage,g,idx,points);
- const edges=stage?story.links:focus?g.edges.filter(e=>e.source===selected||e.target===selected):g.edges;
+ story=stage&&show(stage,g,idx,points,audio);
+ const edges=stage?story.links:focus?g.edges.filter(e=>e.source===selected||e.target===selected):[];
  const active=new Set(focus?[selected,...edges.flatMap(e=>[e.source,e.target])]:stage?.activeNodeIds??visible);
  for(const id of story?.candidates??[])active.add(id);
  const fresh=new Set(stage?.fresh);
+ const hubs=!focus&&!stage?overviewHubs(NODES.filter(n=>active.has(n.id))):null;
  const fg=[];
  const hop=new Int8Array(N).fill(-1);
  OV.mix=focus||stage?0:1;
  gems.forEach((m,i)=>{
    const on=active.has(m.name);
+   const front=hubs?hubs.has(m.name):on;
+   m.position.fromArray(pos,3*i);
    m.userData.pickable=on;
-   size[i]=points[i].size*(i===S.sel?1.85:fresh.has(m.name)?1.5:1);
+   size[i]=points[i].size*(i===S.sel?1.85:hubs?1.42:1);
    m.scale.setScalar(size[i]);
-   roleOf[i]=on?ROLE_FG:ROLE_BG;
+   roleOf[i]=front?ROLE_FG:ROLE_BG;
    dim[i]=on?1:0.18;
    coc[i]=on?0:0.75;
-   if(on){fg.push({i});hop[i]=i===S.sel?0:1}
+   if(front){fg.push({i});hop[i]=i===S.sel?0:1}
  });
  S.plan={fg,hop,overview:!focus&&!stage,sel:S.sel};
  assignFg();
  const wanted=focus?[gems[S.sel],...fg.filter(o=>o.i!==S.sel).map(o=>gems[o.i]).sort((a,b)=>a.position.distanceTo(gems[S.sel].position)-b.position.distanceTo(gems[S.sel].position)).slice(0,6)]:Array.from(fresh,id=>gems[idx.get(id)]);
+ if(focus)S.plan.neighbors=wanted.slice(1).map(m=>idx.get(m.name));
  labels=labelLayer(document.querySelector('#labels'),tip,wanted,g.byId,focus);
  lines=edges.filter(e=>active.has(e.source)&&active.has(e.target)).map(({source,target},j)=>{
    const a=idx.get(source),b=idx.get(target);
    const color=new THREE.Color(palette[theme][NODES[a].category]).lerp(new THREE.Color(LOOKS[theme].fiber),0.55);
-   return {a,b,color,alpha:focus||stage?0.84:0.37,width:renderer.getPixelRatio()*(focus||stage?1.65:0.95),dash:0,kind:1,dir:1,phase:hashUnit(j,5),bend:0.14,back:new THREE.Vector3(0,0,1),sgn:j%2?1:-1,lift:hashUnit(j,8)-0.5};
+   return {a,b,color,alpha:0.58,width:renderer.getPixelRatio()*1.35,dash:0,kind:1,dir:1,phase:hashUnit(j,5),bend:0.14,back:new THREE.Vector3(0,0,1),sgn:j%2?1:-1,lift:hashUnit(j,8)-0.5};
  });
  setLines(lines);
- orbit.fit(focus?wanted:fg.map(({i})=>gems[i]),focus,stage);
+ orbit.fit(focus?wanted:gems.filter(m=>m.userData.pickable),focus,stage);
 }
 new ResizeObserver(()=>{if(current)update(current)}).observe(canvas);
 renderer.setAnimationLoop(now=>{
@@ -466,16 +474,18 @@ renderer.setAnimationLoop(now=>{
  const dt=Math.min(60,now-last);last=now;
  updateLive(dt);
  E.frames++;E.time=LV.t;
+ if(S.sel!==null)arrangeNeighbors(S.plan,livePos);
  const lock=story?.frame(now,fgActive,lines,livePos,liveQ,size,reduceMotion.matches,orbit.highlight);
  orbit.advance(now,dt,lock);
  camera.position.set(0,0,cam.D).applyQuaternion(cam.Q).add(cam.T);
  const w=canvas.clientWidth,h=canvas.clientHeight;
- if(story)camera.setViewOffset(w,h,w/h<1?0:-w*.175,w/h<1?h*.16:0,w,h);
+ if(story)camera.setViewOffset(w,h,w/h<1?0:-w*.19,w/h<1?h*.18:0,w,h);
  else if(camera.view?.enabled)camera.clearViewOffset();
  camera.updateMatrixWorld();
- gems.forEach((m,i)=>m.position.fromArray(livePos,3*i) && m.scale.setScalar(size[i]));
  render();
- labels(camera,gems);
+ gems.forEach((m,i)=>{m.position.fromArray(livePos,3*i);m.scale.setScalar(size[i])});
+ labels(camera,gems,story?.highlight);
+ if(!reduceMotion.matches)audio.frame(now,cam.Q,orbit.automatic,!!LV.spin,S.plan.fg);
 });
 return update;
 

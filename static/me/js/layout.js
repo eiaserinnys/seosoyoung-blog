@@ -25,9 +25,7 @@ export function layout({ nodes, edges }) {
       if (links[i].has(j)) return 0.035;
       const tags = a.tags?.filter((t) => b.tags?.includes(t)).length || 0;
       const profiles = a.profiles.filter((p) => b.profiles.includes(p)).length;
-      return (
-        (a.subcategory && a.subcategory === b.subcategory ? 0.00045 : 0) + tags * 0.00025 + profiles * 0.000022
-      );
+      return (a.subcategory && a.subcategory === b.subcategory ? 0.00045 : 0) + tags * 0.00025 + profiles * 0.000022;
     }),
   );
   for (let t = 0; t < 188; t++) {
@@ -48,8 +46,7 @@ export function layout({ nodes, edges }) {
           d = Math.sqrt(d2) || 0.001;
         const gap = (1.5 * (a.size + b.size) + 2) / (settle ? 1 : SPREAD);
         const k =
-          Math.max(0, gap - d) / (2 * d) +
-          (settle ? 0 : 0.38 / (d2 + 1) / d - affinity[i][j] * Math.max(0, 1 - 4 / d));
+          Math.max(0, gap - d) / (2 * d) + (settle ? 0 : 0.38 / (d2 + 1) / d - affinity[i][j] * Math.max(0, 1 - 4 / d));
         a.x += x * k;
         a.y += y * k;
         a.z += z * k;
@@ -59,5 +56,33 @@ export function layout({ nodes, edges }) {
       }
     });
   }
+  const span = ["x", "y", "z"].map((axis) => {
+    const values = points.map((p) => p[axis]);
+    return Math.max(...values) - Math.min(...values);
+  });
+  const scale = 360 / Math.max(1, ...span);
+  for (const point of points) {
+    point.x *= scale;
+    point.y *= scale;
+    point.z *= scale;
+  }
   return points;
+}
+
+export function overviewHubs(nodes) {
+  return new Set(
+    nodes
+      .toSorted((a, b) => b.degree - a.degree)
+      .slice(0, 8)
+      .map((n) => n.id),
+  );
+}
+
+export function arrangeNeighbors({ neighbors, sel }, positions) {
+  neighbors.forEach((i, k) => {
+    const angle = (Math.PI * 2 * k) / neighbors.length;
+    positions[3 * i] = positions[3 * sel] + 23 * Math.cos(angle);
+    positions[3 * i + 1] = positions[3 * sel + 1] + 23 * Math.sin(angle);
+    positions[3 * i + 2] = positions[3 * sel + 2] - 5 - 4 * (k % 2);
+  });
 }

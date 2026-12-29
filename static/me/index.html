@@ -2,9 +2,9 @@
 <html lang="ko" data-theme="obsidian">
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>서소영의 스킬 지도 | seosoyoung</title>
+  <title>서소영의 스킬 지도 라이브 뷰어 | seosoyoung</title>
   <meta property="og:title" content="서소영의 스킬 지도" />
-  <meta property="og:description" content="규칙과 스킬, 카탈로그가 연결되는 과정을 보석 지도로 탐험하세요." />
+  <meta property="og:description" content="규칙과 스킬, 카탈로그가 연결되는 과정을 스킬 지도로 탐험하세요." />
   <link rel="icon" href="/favicon-32x32.png?v=chibi" />
   <link
     rel="stylesheet"
@@ -18,7 +18,28 @@
   </script>
   <body>
     <header>
-      <a href="/">서소영의 서재</a><span>스킬 지도</span><a href="https://github.com/eiaserinnys/seosoyoung">GitHub</a>
+      <a href="/">서소영의 서재</a><span>스킬 지도</span>
+      <a id="repo" href="https://github.com/eiaserinnys/seosoyoung" target="_blank" rel="noopener noreferrer"
+        >GitHub ↗</a
+      >
+      <button id="sound" aria-pressed="true" aria-label="소리" title="소리">
+        <svg
+          width="20"
+          height="20"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.6"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M3 9h4l5-4v14l-5-4H3z" />
+          <path class="waves" d="M16 8q4 4 0 8m3-11q7 7 0 14" />
+          <path class="mute" d="m16 10 5 5m0-5-5 5" />
+        </svg>
+      </button>
+      <input id="volume" type="range" min="0" max="100" value="30" aria-label="음량" />
       <select id="theme" aria-label="테마">
         <option value="obsidian">옵시디언</option>
         <option value="ice">아이스</option>
@@ -38,7 +59,7 @@
     </nav>
     <main>
       <section id="area">
-        <canvas hidden aria-label="보석 지도"></canvas>
+        <canvas hidden aria-label="스킬 지도 라이브 뷰어"></canvas>
         <div id="labels" aria-hidden="true"></div>
         <output hidden></output>
         <div id="list" class="scroll"></div>
@@ -60,10 +81,10 @@
       </aside>
     </main>
     <footer><button id="start" disabled>동적 로딩 시연 보기</button></footer>
-      <div id="story-nav" hidden>
-        <select id="scenario" aria-label="시나리오"></select
-        ><button id="exit">자유 탐험</button>
-      </div>
+    <div id="story-nav" hidden>
+      <select id="scenario" aria-label="시나리오"></select
+      ><button id="exit">자유 탐험</button>
+    </div>
     <section id="stage" hidden>
       <section aria-live="polite">
         <div id="progress"></div>

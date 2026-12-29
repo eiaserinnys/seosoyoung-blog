@@ -41,7 +41,7 @@ export function controller(canvas, cam, screen, gems, g, tip, select, reduced) {
     return Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
   };
   const zoom = (k) => {
-    distance = MathUtils.clamp(distance * k, 12, 800);
+    distance = MathUtils.clamp(distance * k, 24, 1900);
     idle = performance.now() + 3000;
   };
   on("wheel", (e) => {
@@ -66,8 +66,7 @@ export function controller(canvas, cam, screen, gems, g, tip, select, reduced) {
         tip.textContent = g.nodes[hover].title;
         const half = tip.offsetWidth / 2 + 8;
         tip.style.left = MathUtils.clamp(e.offsetX, half, canvas.clientWidth - half) + "px";
-        tip.style.top =
-          (e.offsetY > tip.offsetHeight + 16 ? e.offsetY - tip.offsetHeight - 12 : e.offsetY + 12) + "px";
+        tip.style.top = (e.offsetY > tip.offsetHeight + 16 ? e.offsetY - tip.offsetHeight - 12 : e.offsetY + 12) + "px";
         idle = performance.now() + 2000;
       }
       return;
@@ -80,8 +79,7 @@ export function controller(canvas, cam, screen, gems, g, tip, select, reduced) {
     if (Math.hypot(e.clientX - down.clientX, e.clientY - down.clientY) > 5) tap = false;
     if (
       d > 140 ||
-      (samples.length >= 5 &&
-        d > Math.max(32, samples.toSorted((a, b) => a - b)[Math.floor(samples.length / 2)] * 7))
+      (samples.length >= 5 && d > Math.max(32, samples.toSorted((a, b) => a - b)[Math.floor(samples.length / 2)] * 7))
     )
       return;
     samples.push(d);
@@ -110,6 +108,9 @@ export function controller(canvas, cam, screen, gems, g, tip, select, reduced) {
     hover = -1;
   });
   return {
+    get automatic() {
+      return !pointers.size && performance.now() > idle && !reduced.matches;
+    },
     get highlight() {
       return hover < 0 ? clicked : hover;
     },
@@ -125,20 +126,19 @@ export function controller(canvas, cam, screen, gems, g, tip, select, reduced) {
       }
       const ratio = canvas.clientWidth / canvas.clientHeight;
       const radius = Math.max(9, ...items.map((m) => m.position.distanceTo(target) + m.scale.x));
-      distance = stage
-        ? ratio < 1
-          ? 105 / ratio
-          : stage.id === "chain_expand"
-            ? 154
-            : 130
-        : (radius * 3.95) / Math.min(1, ratio);
-      if (focus) distance = Math.min(distance, 112 / Math.min(1, ratio));
+      const halfAngle = Math.tan(MathUtils.degToRad(ratio < 1 ? 22 : 16));
+      const width = Math.min(1, ratio * (stage ? 0.58 : 1));
+      const extent = stage ? 32 : focus ? 34 : radius * 1.06;
+      distance = Math.hypot(extent, extent / (halfAngle * width));
+      if (stage && ratio < 1) distance = 24 + 29 / (halfAngle * ratio);
+      if (focus || stage) cam.T.copy(target);
+      if (!cam.D || focus || stage) cam.D = distance;
       q.identity();
       idle = start + 750;
     },
     advance(now, dt, lock) {
       const k = reduced.matches ? 1 : 1 - Math.exp(-dt / 145);
-      if (!pointers.size && now > idle && !reduced.matches)
+      if (this.automatic)
         q.multiply(
           turn.setFromEuler(
             new Euler(

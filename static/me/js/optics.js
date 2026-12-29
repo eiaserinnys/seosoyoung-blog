@@ -15,7 +15,22 @@ function depthPass() {
   const dc = C0[0] * fx + C0[1] * fy + C0[2] * fz - ox;
   const ov = OV.mix;
   for (let i = 0; i < N; i++) {
-    const d = livePos[i * 3] * fx + livePos[i * 3 + 1] * fy + livePos[i * 3 + 2] * fz - ox;
+    let d = livePos[i * 3] * fx + livePos[i * 3 + 1] * fy + livePos[i * 3 + 2] * fz - ox;
+    if (!P.overview && i !== S.sel && (focusMode || roleOf[i] !== ROLE_FG)) {
+      const floor = focusMode ? ds + size[S.sel]*1.5 + size[i]*1.5 : cam.D + 42;
+      const center = focusMode ? 3*S.sel : -1;
+      const x = livePos[3*i] - (focusMode ? livePos[center] : 0);
+      const y = livePos[3*i+1] - (focusMode ? livePos[center+1] : 0);
+      const z = livePos[3*i+2] - (focusMode ? livePos[center+2] : 0);
+      const reach = (focusMode ? size[S.sel]*1.6 : 40) + size[i]*1.5;
+      if(d < floor && x*x+y*y+z*z-(x*fx+y*fy+z*fz)**2 < reach*reach){
+        const shift = floor - d;
+        livePos[3*i] += fx*shift;
+        livePos[3*i+1] += fy*shift;
+        livePos[3*i+2] += fz*shift;
+        d = floor;
+      }
+    }
     depthOf[i] = d;
     const r = roleOf[i];
     if (r === ROLE_HIDDEN) continue;
@@ -92,7 +107,7 @@ function updateFlare() {
   RU.uRayTime.value = LV.t;
   RU.uRaySoft.value = OV.mix;
   const ru = bgPass.rays.uniforms;
-  const wide = 1 - WIDE_RAY_CUT * OV.mix;
+  const wide = S.plan.overview ? 1 - WIDE_RAY_CUT : 0.32;
   ru.uRayGain.value = L.fx.rayGain * wide;
   ru.uRayShadow.value = L.fx.rayShadow * wide;
   dustPts.material.uniforms.uRayBoost.value = L.fx.dustRay * wide;
@@ -102,7 +117,7 @@ function updateFlare() {
   fu.uDpr.value = dpr;
   fxPass.slim = slimK();
   fu.uSlim.value = fxPass.slim;
-  fu.uStreakGain.value = L.fx.streakGain * pk;
+  fu.uStreakGain.value = L.fx.streakGain * pk * (S.plan.overview ? 0.32 : 0.12);
   fu.uLight.value.set(sx * W * dpr, 1.16 * H * dpr, LV.lightI, 0);
   fu.uStarRot.value = 0.12 * Math.sin(LV.t * 0.21) + LV.rigYaw * 0.2;
   let n = 0;

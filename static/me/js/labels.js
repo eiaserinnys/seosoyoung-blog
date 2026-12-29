@@ -28,13 +28,20 @@ export function labelLayer(layer, tip, meshes, titles, focused) {
     layer.append(leader, el);
     return { mesh, el, leader, width: el.offsetWidth, height: el.offsetHeight };
   });
-  return (camera, gems) => {
+  const obstacles = document.querySelectorAll("#stage, #story-nav, header");
+  return (camera, gems, highlight) => {
     if (!tags.length) return;
     const w = layer.clientWidth,
       h = layer.clientHeight;
     const blocked = [],
       placed = [],
       lines = [];
+    const frame = layer.getBoundingClientRect();
+    for (const el of obstacles) {
+      const rect = el.getBoundingClientRect();
+      if (rect.width && rect.bottom > frame.top)
+        blocked.push([rect.left - frame.left, rect.top - frame.top, rect.right - frame.left, rect.bottom - frame.top]);
+    }
     const projected = new Map();
     for (const m of gems) {
       if (!m.userData.pickable) continue;
@@ -46,7 +53,7 @@ export function labelLayer(layer, tip, meshes, titles, focused) {
       const r =
         ((m.scale.x * h * camera.projectionMatrix.elements[5]) / (2 * z)) * (focused && m === meshes[0] ? 1.7 : 1.15);
       projected.set(m, { x, y, r });
-      blocked.push([x - r, y - r, x + r, y + r]);
+      if (meshes.includes(m)) blocked.push([x - r, y - r, x + r, y + r]);
     }
     if (!tip.hidden)
       blocked.push([
@@ -56,6 +63,7 @@ export function labelLayer(layer, tip, meshes, titles, focused) {
         tip.offsetTop + tip.offsetHeight,
       ]);
     for (const { mesh, el, leader, width, height } of tags) {
+      el.classList.toggle("lit", mesh.name === highlight);
       const center = projected.get(mesh);
       el.style.visibility = leader.style.visibility = "hidden";
       if (!center) continue;
@@ -66,7 +74,7 @@ export function labelLayer(layer, tip, meshes, titles, focused) {
         hero && Math.hypot(x - hero.x, y - hero.y) > core
           ? [...placed, [hero.x - core * 0.75, hero.y - core * 0.75, hero.x + core * 0.75, hero.y + core * 0.75]]
           : placed;
-      const reach = focused && mesh === meshes[0] ? Infinity : (r + width / 2 + 60) ** 2;
+
       if (x < 0 || x > w || y < 0 || y > h) continue;
       let best,
         score = Infinity;
@@ -77,7 +85,6 @@ export function labelLayer(layer, tip, meshes, titles, focused) {
           const dist = dx * dx + dy * dy;
           if (
             dist >= score ||
-            dist > reach ||
             blocked.some(([a, b, c, d]) => left < c + 4 && left + width > a - 4 && top < d + 4 && top + height > b - 4)
           )
             continue;
