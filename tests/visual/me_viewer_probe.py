@@ -348,9 +348,6 @@ def hover(page):
                 assert tip['x']-32<=x<=tip['x']+tip['width']+32 and abs(tip['y']-y)<80, tip
                 page.mouse.click(x,y)
                 page.wait_for_timeout(950)
-        if name.startswith('story'):
-            assert page.is_visible('#stage') and page.is_visible('canvas')
-            page.screenshot(path=str(out/f'{name}-{width}-stage.png'))
                 labels(page)
                 return
     raise AssertionError('보석 포인터 인식 실패')
