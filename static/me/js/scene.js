@@ -12,7 +12,7 @@ import {UnrealBloomPass} from "three/addons/postprocessing/UnrealBloomPass.js";
 import {OutputPass} from "three/addons/postprocessing/OutputPass.js";
 import {FXAAShader} from "three/addons/shaders/FXAAShader.js";
 import {layout,overviewHubs,planLines} from "./layout.js";
-import {palette} from "./ui.js";
+import {connections} from "./connections.js";
 import {labelLayer} from "./labels.js";
 import {passes} from "./passes.js";
 import {motion} from "./motion.js";
@@ -21,6 +21,13 @@ import {optics} from "./optics.js";
 export function scene(canvas,context,g,select,tip,audio){
 const POST=0,DIGEST=1,LESSON=2;
 const NODES=g.nodes.map((n,i)=>({...n,i,k:{rule:LESSON,skill:POST,catalog:DIGEST}[n.category],c:{rule:1,skill:4,catalog:2}[n.category]})),N=NODES.length;
+const idx=new Map(NODES.map(n=>[n.id,n.i]));
+const groups=NODES.map(n=>new Set([n.category]));
+for(const {source,target} of g.edges){
+ const a=idx.get(source),b=idx.get(target);
+ groups[a].add(NODES[b].category);groups[b].add(NODES[a].category);
+}
+for(const n of NODES)n.xroad=groups[n.i].size>1||n.degree>=8;
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const mobileQuery = matchMedia('(max-width: 767px)');
 const isMobile = () => mobileQuery.matches;
@@ -252,11 +259,11 @@ function styleFg() {
     const n = NODES[i];
     const u = m.material.uniforms;
     const sel = i === S.sel;
-    u.uTint.value.set(L.glass.tint).lerp(new THREE.Color(palette[n.category]),0.25);
+    u.uTint.value.set(L.glass.tint);
     u.uRefr.value = L.glass.refr * (sel ? 1.15 : 1);
     u.uDisp.value = L.glass.disp;
     u.uEnv.value = L.glass.env;
-    u.uEdgeCol.value.set(L.glass.edge).lerp(new THREE.Color(palette[n.category]),0.38);
+    u.uEdgeCol.value.set(L.glass.edge);
     u.uEdge.value = n.k === DIGEST ? 0 : L.glass.edgeGain * (sel ? 1.15 : 1);
     u.uGlint.value = L.glass.glint;
     u.uBody.value = L.glass.body;
@@ -265,9 +272,9 @@ function styleFg() {
     u.uSeed.value = hashUnit(i, 13) * 17;
     u.uLight.value = 0;
     u.uLift.value = 0;
-    if (n.k === POST) { u.uCore.value.set(palette[n.category]); u.uCoreR.value = 0.38; u.uCoreGain.value = L.coreGain * (sel ? peakK() : 1); }
-    else if (n.k === LESSON) { u.uCore.value.set(palette[n.category]); u.uCoreR.value = 0.24; u.uCoreGain.value = L.coreGain * (sel ? 0.95 * peakK() : 0.6); }
-    else { u.uCore.value.set(palette[n.category]); u.uCoreR.value = 0.16; u.uCoreGain.value = L.coreGain * 0.35; }
+    if (n.k === POST) { u.uCore.value.set(L.post); u.uCoreR.value = 0.38; u.uCoreGain.value = L.coreGain * (sel ? 1.25 * peakK() : 1); }
+    else if (n.k === LESSON) { u.uCore.value.set(S.xroad && n.xroad ? L.rel : L.cores[n.c]); u.uCoreR.value = 0.24; u.uCoreGain.value = L.coreGain * (sel ? 0.95 * peakK() : 0.6); }
+    else { u.uCore.value.set(L.cores[n.c]); u.uCoreR.value = 0.16; u.uCoreGain.value = L.coreGain * 0.35; }
   }
 }
 const SEL_KNEE = 1.1;
@@ -280,7 +287,7 @@ function writeFg() {
     m.scale.setScalar(size[i]);
     m.visible = roleOf[i] === ROLE_FG;
     m.material.uniforms.uFlash.value = story?m.userData.flash:i === S.sel && S.fx ? LV.flash * peakK() : 0;
-    m.material.uniforms.uKnee.value = S.plan.overview ? 0.82 : isMobile() ? SEL_KNEE_MOBILE : SEL_KNEE;
+    m.material.uniforms.uKnee.value = i === S.sel && peakK() < 1 ? (isMobile()?SEL_KNEE_MOBILE:SEL_KNEE) : 0;
   }
 }
 
@@ -307,10 +314,8 @@ function applyLook() {
     u.uBgCol.value.copy(bgColor);
     u.uEdgeCol.value.set(L.glass.edge);
     u.uEdge.value = L.bgGlass.edgeGain;
-    u.uPost.value.set(palette.skill);
+    u.uPost.value.set(L.post);
     L.cores.forEach((c, k) => u.uCores.value[k].set(c));
-    u.uCores.value[1].set(palette.rule);
-    u.uCores.value[2].set(palette.catalog);
     u.uCoreGain.value = L.coreGain;
     u.uLessonCore.value = L.lessonCore ?? 0.55;
     u.uGapCol.value.set(L.rel);
@@ -334,7 +339,7 @@ function applyLook() {
   haloThru.material.color.copy(halo.material.color).lerp(new THREE.Color(L.glass.tint), 0.25);
   const su = sky.material.uniforms;
   su.uC1.value.set(L.sky.c[0]); su.uC2.value.set(L.sky.c[1]); su.uC3.value.set(L.sky.c[2]);
-  su.uNeb.value.set(L.sky.neb); su.uGain.value = L.sky.gain * 0.46; su.uNebGain.value = L.sky.nebGain; su.uLight.value = L.sky.light;
+  su.uNeb.value.set(L.sky.neb); su.uGain.value = L.sky.gain; su.uNebGain.value = L.sky.nebGain; su.uLight.value = L.sky.light;
   su.uBg.value.copy(bgColor);
   const lu = lineMesh.material.uniforms;
   lu.uLight.value = 0;
@@ -349,7 +354,7 @@ function applyLook() {
   const du = dustPts.material.uniforms;
   du.uDust.value.set(fx.dust);
   du.uDustHot.value.set(fx.dustHot);
-  du.uGain.value = fx.dustGain * 0.4;
+  du.uGain.value = fx.dustGain;
   dustPts.material.blending = fx.mix ? THREE.NormalBlending : THREE.AdditiveBlending;
   dustPts.material.needsUpdate = true;
   const fu = fxPass.flare.uniforms;
@@ -359,7 +364,7 @@ function applyLook() {
   fu.uRingCol.value.set(fx.ring);
   fu.uStarN.value = fx.starN;
   fu.uMix.value = fx.mix;
-  fu.uGain.value = fx.flare * 0.36;
+  fu.uGain.value = fx.flare;
   fxPass.bright.uniforms.uTh.value = fx.th;
 }
 const DPR_CAP = () => (2);
@@ -384,7 +389,6 @@ applyLook();
 E.ready=true;
 audio.connect(NODES,screen);
 const points=layout(g);
-const idx=new Map(NODES.map(n=>[n.id,n.i]));
 const gems=points.map(({x,y,z},i)=>{
  pos.set([x,y,z],3*i);
  const m=new THREE.Object3D();
@@ -395,16 +399,17 @@ const gems=points.map(({x,y,z},i)=>{
 const C0=[0,0,0],R97=Math.max(...gems.map(m=>m.position.length()));
 const OV={mix:1};
 const cam={D:0,T:new THREE.Vector3(),Q:new THREE.Quaternion(),off:new THREE.Vector2(),roll:0};
-const {updateLive,glintOf}=motion({NODES,N,E,S,reduceMotion,LU,LV,pos,livePos,liveQ,qNode,hashUnit,approach,LESSON,DIGEST,POST,camera,FACETS,peakK});
+const {updateLive,glintOf,PH}=motion({NODES,N,E,S,reduceMotion,LU,LV,pos,livePos,liveQ,qNode,hashUnit,approach,LESSON,DIGEST,POST,camera,FACETS,peakK});
 const {setLines,writeLines}=fibers({lineMesh,livePos,depthOf,camera,size,NODES,LESSON,S});
 const render=optics({canvas,camera,renderer,composer,L,S,E,OV,cam,LV,LU,RU,sky,fxPass,bgPass,bloomPass,lensPass,fxaaPass,causticMesh,dustPts,lineMesh,lessonInst,articleInst,bokehInst,fgActive,halo,haloBg,haloThru,HALO_SCALE,reduceMotion,screen,roleOf,ROLE_FG,ROLE_BG,ROLE_HIDDEN,ROLE_FRONT,C0,R97,depthOf,coc,cocLive,frontA,size,N,NODES,LESSON,livePos,peakK,slimK,glintOf,smooth,lerp,clamp01,writeInstances,writeFg,writeLines});
 const orbit=controller(canvas,cam,screen,gems,g,tip,select,reduceMotion,camera,LV,approach,hashUnit,R97);
-const labels=labelLayer(document.querySelector("#labels"),tip,NODES,screen);
+const labels=labelLayer(document.querySelector("#labels"),tip,NODES,screen,id=>{if(current?.stage){document.querySelector("#exit").click()}select(id)});
 const basePos=pos.slice();
 let stepMorph,width,height;
 let current,last=0,story,lines;
 for(const p of points)p.radius=Math.hypot(p.x,p.y,p.z);
 function update(state){
+ const changed=current!==state;
  current=state;
  const {selected,stage,visible}=state;
  if(!canvas.clientWidth||!canvas.clientHeight)return;
@@ -429,12 +434,13 @@ function update(state){
    const on=focus?h===0||h===1:active.has(m.name);
    const front=hubs?hubs.has(m.name):on;
    m.position.fromArray(basePos,3*i);
-   m.userData.pickable=on;
+   m.userData.pickable=on||focus;
+   m.userData.front=front;
    const bs=points[i].size*(isMobile()&&front ? .86 : 1);
    to.size[i]=overview?bs*(front?1.35:1):i===S.sel?Math.max(bs*1.75,5.2):front?bs*1.15:bs;
    m.scale.setScalar(to.size[i]);
    roleOf[i]=front?ROLE_FG:ROLE_BG;
-   dim[i]=on?1:focus&&h===2?1:focus&&h===3 ? .86 : .18;
+   dim[i]=overview ? .9:on||h===2?1:h===3 ? .86:.62;
    to.coc[i]=on||overview?0:h===2 ? .08 : h===3 ? .28 : .78;
    if(front)fg.push({i});
  });
@@ -442,17 +448,11 @@ function update(state){
  assignFg();
  const neighbors=fg.map(({i})=>i).filter(i=>i!==S.sel);
  if(focus)neighbors.sort((a,b)=>gems[a].position.distanceTo(gems[S.sel].position)-gems[b].position.distanceTo(gems[S.sel].position));
- const t0=performance.now(),ms=previous!==S.sel&&!reduceMotion.matches&&cam.D?720:0;
- const view=orbit.fit(gems.filter(m=>m.userData.pickable),S.plan,stage,to,t0,ms);
+ const t0=performance.now(),ms=!reduceMotion.matches&&cam.D&&changed?720:0;
+ const view=orbit.fit(gems.filter(m=>focus?m.userData.front:m.userData.pickable),S.plan,stage,to,t0,ms);
  stepMorph=startMorph(t0,ms,pos,size,coc,OV,to);
- labels.bind(focus?[S.sel,...neighbors]:Array.from(stage?.fresh??[],id=>idx.get(id)),focus,t0+ms);
- const back=new THREE.Vector3(0,0,1).applyQuaternion(view);
- lines=edges.map(({a,b,depth})=>{
-   const color=stage?new THREE.Color(palette[NODES[a].category]).lerp(new THREE.Color(L.fiber),0.55):new THREE.Color(L.fiber);
-   const alpha=depth===1?L.fiberA:depth===2?Math.min(.62,L.farA*2.6):L.farA*.6;
-   const width=renderer.getPixelRatio()*(depth===1?1.5:depth===2?1.15:.8);
-   return {a,b,color,alpha,width,dash:0,kind:depth===3?0:1,dir:NODES[a].k===LESSON?-1:1,phase:hashUnit(a*7+b*13,81),bend:depth===3?0:depth===2 ? .1 : .12,back,sgn:hashUnit(a*3+b,82)<.5?-1:1,lift:hashUnit(a+b*5,83)-.5};
- });
+ labels.bind(focus?[S.sel,...neighbors]:Array.from(stage?.fresh??[],id=>idx.get(id)),S.plan,edges);
+ lines=connections(g.edges,edges,idx,view,renderer.getPixelRatio(),NODES,S.plan,hashUnit);
  setLines(lines);
 }
 new ResizeObserver(()=>{if(current&&(width!==canvas.clientWidth||height!==canvas.clientHeight))update(current)}).observe(canvas);
@@ -467,8 +467,8 @@ renderer.setAnimationLoop(now=>{
  orbit.advance(now,dt,lock);
  render();
  gems.forEach((m,i)=>{m.position.fromArray(livePos,3*i);m.scale.setScalar(size[i])});
- labels.place(now,story?.highlight);
- if(!reduceMotion.matches)audio.frame(now,cam.Q,orbit.automatic,!!LV.spin,S.plan.fg);
+ labels.place(story?.highlight);
+ if(!reduceMotion.matches)audio.frame(now,cam.Q,orbit.automatic,!!LV.spin,S.plan.fg,PH,LV);
 });
 return update;
 

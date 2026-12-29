@@ -1,3 +1,63 @@
+const LABEL_LINE_MAX = 15;
+const WIDE = /[\p{Script=Hangul}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Han}！-～]/u;
+const HANGUL = /\p{Script=Hangul}/u;
+const glyphW = (ch) => (WIDE.test(ch) ? 1 : 0.55);
+const textW = (s) => Array.from(s).reduce((w, ch) => w + glyphW(ch), 0);
+function labelUnits(text) {
+  const units = [];
+  for (const word of text.split(/\s+/).filter(Boolean)) {
+    const chars = Array.from(word);
+    const kanji = chars.filter((ch) => WIDE.test(ch) && !HANGUL.test(ch)).length;
+    if (kanji > chars.length / 2 && textW(word) > LABEL_LINE_MAX / 2)
+      chars.forEach((ch, k) => units.push({ s: ch, w: glyphW(ch), gap: k === 0 }));
+    else units.push({ s: word, w: textW(word), gap: true });
+  }
+  return units;
+}
+function joinUnits(units, a, b) {
+  let s = "",
+    w = 0;
+  for (let k = a; k < b; k++) {
+    if (k > a && units[k].gap) {
+      s += " ";
+      w += 0.55;
+    }
+    s += units[k].s;
+    w += units[k].w;
+  }
+  return { s, w };
+}
+function splitBalanced(units, lines) {
+  const n = units.length;
+  let best = null;
+  const consider = (cuts) => {
+    const parts = [0, ...cuts, n].slice(1).map((b, k, arr) => joinUnits(units, k ? arr[k - 1] : 0, b));
+    const ws = parts.map((p) => p.w);
+    const cost = Math.max(...ws) - Math.min(...ws);
+    if (!best || cost < best.cost - 1e-6 || (Math.abs(cost - best.cost) < 1e-6 && ws[0] > best.ws[0]))
+      best = { cost, ws, parts };
+  };
+  if (lines === 2) for (let a = 1; a < n; a++) consider([a]);
+  else for (let a = 1; a < n - 1; a++) for (let b = a + 1; b < n; b++) consider([a, b]);
+  return best.parts.map((p) => p.s);
+}
+function balanceLabelLines(text) {
+  const t = text.trim().replace(/\s+/g, " ");
+  const len = Array.from(t).length;
+  const want = len <= 11 ? 1 : len <= 24 ? 2 : 3;
+  let units = labelUnits(t);
+  let cut = false;
+  if (want === 3) {
+    while (units.length > 3 && joinUnits(units, 0, units.length).w > LABEL_LINE_MAX * 3 - 1) {
+      units = units.slice(0, -1);
+      cut = true;
+    }
+  }
+  const lines = Math.min(want === 3 && units.length < 5 ? 2 : want, units.length);
+  const out = lines <= 1 ? [joinUnits(units, 0, units.length).s] : splitBalanced(units, lines);
+  if (cut) out[out.length - 1] = `${out[out.length - 1].replace(/[\s,.:;]+$/, "")}…`;
+  return out;
+}
 const PREF_SEL = [3, 2, 0, 1],
   PREF_R = [0, 4, 5, 8, 9],
   PREF_L = [1, 6, 7, 10, 11],
@@ -72,18 +132,24 @@ function show(sl, { x, y }) {
     }
   });
 }
-export function labelLayer(layer, tip, nodes, screen) {
+export function labelLayer(layer, tip, nodes, screen, select) {
   const slots = Array.from({ length: 36 }, () => {
     const el = document.createElement("span");
     el.hidden = true;
     layer.append(el);
-    return { el, on: false, last: -1 };
+    const sl = { el, on: false, last: -1 };
+    el.addEventListener("pointerdown", (e) => {
+      if (sl.on && e.button === 0) {
+        e.preventDefault();
+        select(nodes[sl.id].id);
+      }
+    });
+    return sl;
   });
   let active = [],
     chromeCache,
     W,
-    H,
-    ready;
+    H;
   const chrome = [...document.querySelectorAll("header,nav,aside,footer,#stage,#story-nav,output")];
   function measure() {
     const frame = layer.getBoundingClientRect();
@@ -105,9 +171,16 @@ export function labelLayer(layer, tip, nodes, screen) {
   new MutationObserver(measure).observe(tip, { attributes: true });
   document.fonts.addEventListener("loadingdone", measure);
   return {
-    bind(ids, focus, end) {
-      ready = end;
-      const wanted = ids.slice(0, slots.length);
+    bind(ids, plan, links) {
+      const focus = plan.sel != null;
+      const mobile = innerWidth <= 767;
+      const wanted = focus ? ids.slice(0, mobile ? 4 : 14) : ids.slice(0, slots.length);
+      if (focus && !mobile) {
+        for (const h of [2, 3]) {
+          const far = nodes.filter((n) => plan.hop[n.i] === h).sort((a, b) => b.degree - a.degree);
+          wanted.push(...far.slice(0, h === 2 ? 6 : 4).map((n) => n.i));
+        }
+      }
       for (const sl of active)
         if (!wanted.includes(sl.id)) {
           hide(sl);
@@ -121,16 +194,26 @@ export function labelLayer(layer, tip, nodes, screen) {
           clearTimeout(sl.timer);
           sl.id = id;
           sl.last = -1;
-          sl.el.textContent = nodes[id].title;
+          sl.el.textContent = balanceLabelLines(nodes[id].title).join("\n");
+          sl.el.title = nodes[id].title;
         }
         sl.selected = focus && i === 0;
+        const hop = focus ? plan.hop[id] : 0;
+        sl.el.dataset.hop = hop;
+        sl.el.classList.toggle("far", hop >= 2);
+        const rel = hop === 1 && links.find((e) => e.b === id);
+        const mark = { rule: "◆", skill: "⬢", catalog: "●" }[nodes[id].category];
+        sl.el.dataset.mark = rel
+          ? { skill_call: "호출", catalog_use: "참조", reference: "연결", hierarchy: "하위" }[rel.type]
+          : mark;
+        sl.el.classList.toggle("relation", !!rel);
         sl.el.classList.toggle("selected", sl.selected);
         return sl;
       });
       measure();
     },
-    place(now, highlight) {
-      if (!active.length || now < ready - 120) return;
+    place(highlight) {
+      if (!active.length) return;
       const placed = [],
         discs = [];
       for (const sl of active) {
@@ -154,11 +237,21 @@ export function labelLayer(layer, tip, nodes, screen) {
               ? PREF_D
               : PREF_U;
         const anchor = sl.selected ? { ...s, r: s.r * 2.05 } : s;
-        const b = s.on && placeLabel(sl, anchor, pref, W, H, chromeCache, placed, discs);
+        const last = sl.last;
+        let b = s.on && placeLabel(sl, anchor, pref, W, H, chromeCache, placed, discs);
+        if (!b && sl.selected && s.on) {
+          b = {
+            x: Math.round(Math.max(4, Math.min(W - sl.w - 4, s.x - sl.w / 2))),
+            y: Math.round(Math.max(4, Math.min(H - sl.h - 4, s.y + anchor.r + 6))),
+            w: sl.w,
+            h: sl.h,
+          };
+        }
         if (!b) {
           hide(sl);
           continue;
         }
+        if (sl.on && last !== sl.last && Math.hypot(sl.x - b.x, sl.y - b.y) > 8) hide(sl);
         placed.push(b);
         sl.el.classList.toggle("lit", nodes[sl.id].id === highlight);
         show(sl, b);

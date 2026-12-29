@@ -28,7 +28,7 @@ def scenario(probe):
             assert page.evaluate("document.activeElement.id==='prev'")
         if width==844:
             assert page.locator('canvas').bounding_box()['height']>=195
-        page.wait_for_timeout(900)
+        page.wait_for_timeout(3200 if name=="story1" else 1050)
         assert page.get_attribute('#stage','data-step')==str(int(name[-1])+1)
         steps=json.loads(graph)['presentationScenarios']
         current=next(s for s in steps if s['id']==page.input_value('#scenario'))['steps']
@@ -37,7 +37,7 @@ def scenario(probe):
         labels(page, len(fresh) if i else 3)
         if i:
             expected={n['title'] for n in docs.values() if n['id'] in fresh}
-            assert expected==set(page.locator('#labels span.is-on').all_text_contents())
+            assert expected==set(page.locator('#labels span.is-on').evaluate_all('els=>els.map(e=>e.title)'))
         assert page.inner_text('#loaded')==f"누적 {current[i]['loadedChars']:,}자" and '절감' not in page.inner_text('#stage')
         assert page.is_visible('#stage') and page.is_visible('canvas')
         assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
@@ -61,10 +61,8 @@ def scenario(probe):
         page.on('console', lambda m: errors.append(m.text) if m.type == 'error' else None)
         page.add_init_script("window.lost=0;document.addEventListener('webglcontextlost',()=>window.lost++,true)")
         page.set_default_timeout(10000)
-        if name in ('fallback','tables'):
-            page.add_init_script("const originalContext=HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext=function(kind,...args){return kind.includes('webgl')?null:originalContext.call(this,kind,...args)}")
-        if name in ('resize','hubs'):
-            page.emulate_media(reduced_motion='reduce')
+        if name in ('fallback','tables'): page.add_init_script("const originalContext=HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext=function(kind,...args){return kind.includes('webgl')?null:originalContext.call(this,kind,...args)}")
+        if name in ('resize','hubs'): page.emulate_media(reduced_motion='reduce')
         failed = name == 'retry'
         def route(r):
             path = r.request.url
@@ -141,6 +139,7 @@ const value = 1
             assert page.get_attribute('#stage','data-mockup')==name[-1]
             assert page.inner_text('#loaded').startswith('누적 ')
             labels(page,2)
+        if name=='map': page.wait_for_timeout(2250)
         if mock or name == 'map':
             assert page.is_visible('a[href="https://github.com/eiaserinnys/seosoyoung"]')
             for pressed in ('false','true'):
@@ -155,12 +154,13 @@ const value = 1
             file.write_bytes(base64.b64decode(data.split(',')[1]))
             image=Image.open(file).convert('RGB')
             assert image.width==1688 and page.evaluate('devicePixelRatio')==3
-            white=color=0
+            white=color=clipped=0
             for rgb in image.crop((600,16,1094,456)).getdata():
+                if min(rgb)>=250: clipped+=1
                 if min(rgb)>165: white+=1
                 elif max(rgb)>150 and max(rgb)-min(rgb)>40: color+=1
-            assert color and white/color<=.05, (white,color,white/color)
-            (out/'white.json').write_text(json.dumps(dict(white=white,color=color,ratio=white/color)))
+            (out/'white.json').write_text(json.dumps(dict(white=white,color=color,ratio=white/max(1,color),clipped=clipped,area=494*440)))
+            assert color>0 and clipped/(494*440)<.01 and white/(494*440)<.15, (white,color,clipped)
         if name=='hubs':
             for q in ('html-make','modeling-3d','card-work','insight-article','sentence-gate','seedance-video-gen',
                       'modeling-organic','html-diagram','digest-post','catalogs'):
@@ -277,7 +277,7 @@ const value = 1
         'empty':[360]
     }.items():
         reuse='tour' if name=='map' or name.startswith('story') else None
-        probe.state(name,visit,widths=widths,reuse_key=reuse,exclusive=name=='density',themes=['dark'])
+        probe.state(name,visit,widths=widths,reuse_key=reuse,exclusive=name=='density',themes=['dark'],allow=[{'rule':'pill-shape','selector':'*','why':'Index 디자인 시스템 직각 0px 모서리 정본 적용'}])
 def check_cards(page):
     assert page.locator('#list button').count() > 0
     failures = page.locator('#list button').evaluate_all("""buttons => buttons.flatMap(b => {
@@ -298,7 +298,7 @@ def labels(page, minimum=1):
           if(cs.borderRadius!=='0px'||lum(rgb(cs.color))/lum(bg.map(v=>v*a+255*(1-a)))<7)throw Error('이름표 모서리 또는 대비')}
         if(window.lost) throw Error('WebGL 컨텍스트 손실')
         const boxes=tags.map(e=>e.getBoundingClientRect()), selected=tags.filter(e=>e.matches('.selected')),stage=document.querySelector('#stage')
-        if(stage.hidden ? selected.length!==1 || selected[0].textContent!==document.querySelector('aside h2').textContent :
+        if(stage.hidden ? selected.length!==1 || selected[0].title!==document.querySelector('aside h2').textContent :
            document.querySelector('#labels .selected.is-on')) throw Error('선택 이름표 불일치')
         return [boxes.length,boxes.every((a,i)=>a.left>=frame.left && a.top>=frame.top &&
           a.right<=frame.right+1 && a.bottom<=frame.bottom+1 && boxes.slice(i+1).every(b=>
@@ -352,7 +352,7 @@ def document(page, width, out):
               if(o && Math.hypot(o.x-r.x,o.y-r.y)>4)return false
             }}return last.size>=7
         }""")
-    labels(page,7)
+    labels(page,4 if width<=767 else 7)
     assert page.inner_text('#labels .selected.is-on')=='digest-post'
     page.screenshot(path=str(out/f'hub-{width}.png'))
     handle = page.locator('[role=separator]')

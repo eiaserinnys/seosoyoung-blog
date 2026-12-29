@@ -1,3 +1,4 @@
+import { controls } from "./controls.js";
 import * as THREE from "three";
 import { OBSIDIAN as L } from "./looks.js";
 import { easeOut } from "./transition.js";
@@ -6,122 +7,76 @@ export function controller(canvas, cam, screen, gems, g, tip, select, reduced, c
   const target = new Vector3(),
     q = new Quaternion(),
     turn = new Quaternion(),
-    pointers = new Map(),
-    samples = [];
+    pointers = new Map();
   let distance = 150,
     idle = 0,
     start = 0,
     stage,
-    down,
-    tap,
     hover = -1,
     clicked = -1;
-  const events = new AbortController();
-  const on = (type, fn) => canvas.addEventListener(type, fn, { signal: events.signal });
-  window.addEventListener(
-    "pagehide",
-    (e) => {
-      if (!e.persisted) events.abort();
+  let plan;
+  const vel = new THREE.Vector2(),
+    AUTO = { speed: 0, rate: MathUtils.degToRad(3), lastInput: performance.now() };
+  function interrupt() {
+    if (!camTrans) return;
+    camTrans = null;
+    q.copy(cam.Q);
+    distance = cam.D;
+    target.copy(cam.T);
+    cam.off.copy(offset);
+  }
+  function orbit(sx, sy) {
+    interrupt();
+    const r = CAMR.total,
+      cr = Math.cos(r),
+      sr = Math.sin(r);
+    const dx = sx * cr + sy * sr,
+      dy = sy * cr - sx * sr;
+    q.multiply(turn.setFromEuler(new Euler(-dy * 0.0052, -dx * 0.0052, 0, "YXZ"))).normalize();
+    cam.Q.copy(q);
+  }
+  function stepAuto(now, dt) {
+    const want =
+      !reduced.matches && !LV.hold && plan.overview && !pointers.size && !camTrans && now - AUTO.lastInput > 10000
+        ? AUTO.rate
+        : 0;
+    AUTO.speed = approach(AUTO.speed, want, (AUTO.rate * dt) / (want > AUTO.speed ? 2000 : 450));
+    if (AUTO.speed <= 1e-6) return;
+    turn.setFromAxisAngle(UP, (AUTO.speed * dt) / 1000);
+    q.premultiply(turn).normalize();
+    target.applyQuaternion(turn);
+    cam.Q.copy(q);
+    cam.T.copy(target);
+  }
+  const UP = new Vector3(0, 1, 0);
+  controls(
+    canvas,
+    screen,
+    gems,
+    g,
+    tip,
+    select,
+    pointers,
+    vel,
+    orbit,
+    () => {
+      AUTO.lastInput = performance.now();
+      DRIFT.lastNav = AUTO.lastInput;
+      idle = AUTO.lastInput + 900;
     },
-    { signal: events.signal },
+    (k) => {
+      interrupt();
+      cam.D = distance = MathUtils.clamp(distance * k, 24, 2400);
+    },
+    (i) => (hover = i),
+    (i) => {
+      if (!stage) return false;
+      clicked = i;
+      if (i >= 0) target.lerp(gems[i].position, 0.35);
+      return true;
+    },
+    () => plan,
   );
-  function hit(e) {
-    const r = canvas.getBoundingClientRect();
-    let best = Infinity,
-      index = -1;
-    screen.forEach((s, i) => {
-      if (!s.on || !gems[i].userData.pickable) return;
-      const d = Math.hypot(e.clientX - r.left - s.x, e.clientY - r.top - s.y);
-      if (d < Math.max(s.r, 9) && d < best) {
-        index = i;
-        best = d;
-      }
-    });
-    return index;
-  }
-  const gap = () => {
-    const [a, b] = pointers.values();
-    return Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
-  };
-  const zoom = (k) => {
-    if (camTrans) {
-      camTrans = null;
-      q.copy(cam.Q);
-      distance = cam.D;
-      target.copy(cam.T);
-    }
-    distance = MathUtils.clamp(distance * k, 24, 1900);
-    idle = performance.now() + 3000;
-  };
-  on("wheel", (e) => {
-    e.preventDefault();
-    zoom(Math.exp(e.deltaY * 0.001));
-  });
-  on("pointerdown", (e) => {
-    canvas.setPointerCapture(e.pointerId);
-    pointers.set(e.pointerId, e);
-    tap = pointers.size === 1;
-    down = e;
-    samples.length = 0;
-    tip.hidden = true;
-  });
-  on("pointermove", (e) => {
-    const old = pointers.get(e.pointerId);
-    if (!old) {
-      hover = hit(e);
-      tip.hidden = hover < 0;
-      canvas.style.cursor = hover < 0 ? "grab" : "pointer";
-      if (hover >= 0) {
-        tip.textContent = g.nodes[hover].title;
-        const half = tip.offsetWidth / 2 + 8;
-        tip.style.left = MathUtils.clamp(e.offsetX, half, canvas.clientWidth - half) + "px";
-        tip.style.top = (e.offsetY > tip.offsetHeight + 16 ? e.offsetY - tip.offsetHeight - 12 : e.offsetY + 12) + "px";
-        idle = performance.now() + 2000;
-      }
-      return;
-    }
-    const dx = e.clientX - old.clientX,
-      dy = e.clientY - old.clientY,
-      d = Math.hypot(dx, dy);
-    const pinch = pointers.size === 2 ? gap() : 0;
-    pointers.set(e.pointerId, e);
-    if (Math.hypot(e.clientX - down.clientX, e.clientY - down.clientY) > 5) tap = false;
-    if (
-      d > 140 ||
-      (samples.length >= 5 && d > Math.max(32, samples.toSorted((a, b) => a - b)[Math.floor(samples.length / 2)] * 7))
-    )
-      return;
-    samples.push(d);
-    if (samples.length > 9) samples.shift();
-    if (pinch) {
-      if (gap()) zoom(pinch / gap());
-      return;
-    }
-    if (camTrans) {
-      camTrans = null;
-      q.copy(cam.Q);
-      distance = cam.D;
-      target.copy(cam.T);
-    }
-    q.multiply(turn.setFromEuler(new Euler(-dy * 0.006, -dx * 0.006, 0, "YXZ")));
-  });
-  function release(e) {
-    pointers.delete(e.pointerId);
-    idle = performance.now() + 2500;
-    if (tap && e.type === "pointerup") {
-      const i = hit(e);
-      if (stage) {
-        clicked = i;
-        if (i >= 0) target.lerp(gems[i].position, 0.35);
-      } else select(gems[i]?.name);
-    }
-  }
-  on("pointerup", release);
-  on("pointercancel", release);
-  on("pointerleave", () => {
-    tip.hidden = true;
-    hover = -1;
-  });
   const N = gems.length,
     C0 = [0, 0, 0],
     GOLDEN = Math.PI * (3 - Math.sqrt(5)),
@@ -230,6 +185,18 @@ export function controller(canvas, cam, screen, gems, g, tip, select, reduced, c
     return [new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0, 1)].map((v) =>
       v.applyQuaternion(Q),
     );
+  }
+  function openRect(rect) {
+    const gap = innerWidth <= 767 ? 8 : 16;
+    return { w: Math.max(80, rect.width - 2 * gap), h: Math.max(80, rect.height - 2 * gap) };
+  }
+  function frameForDialog(open, D, r, tan) {
+    const ring = (r * 2.05 * 1.016 * canvas.clientHeight) / (2 * tan);
+    return Math.min(760, Math.max(D, (2 * ring) / Math.max(1, open.w - 28)));
+  }
+  function fitAll(items, open) {
+    const pts = items.map((m) => m.position.toArray());
+    return fitPts(target, q, open, pts, Math.ceil(pts.length * 0.985), 36, 160, 2400);
   }
   function fitPts(T, Q, open, pts, need, m, Dmin, Dmax) {
     const tanV = Math.tan(THREE.MathUtils.degToRad(fovFor() / 2));
@@ -372,7 +339,7 @@ export function controller(canvas, cam, screen, gems, g, tip, select, reduced, c
       H = canvas.clientHeight;
     _qd.copy(cam.Q).multiply(_qz.setFromEuler(_ed.set(DRIFT.pitch, DRIFT.yaw, 0, "YXZ")));
     camera.position.copy(cam.T).add(_cv.set(0, 0, cam.D * (1 + DRIFT.breath)).applyQuaternion(_qd));
-    CAMR.total = cam.roll + DRIFT.roll;
+    CAMR.total = cam.total = cam.roll + DRIFT.roll;
     camera.quaternion.copy(_qd).multiply(_qz.setFromAxisAngle(Z_AXIS, CAMR.total));
     camera.setViewOffset(W, H, offset.x - cam.off.x, offset.y - cam.off.y, W, H);
     camera.updateMatrixWorld();
@@ -381,21 +348,25 @@ export function controller(canvas, cam, screen, gems, g, tip, select, reduced, c
 
   return {
     get automatic() {
-      return !pointers.size && performance.now() > idle && !reduced.matches;
+      return AUTO.speed > 1e-6;
     },
     get highlight() {
       return hover < 0 ? clicked : hover;
     },
     fit(items, P, story, to, t0, ms) {
+      plan = P;
+      vel.set(0, 0);
+      AUTO.speed = 0;
+      AUTO.lastInput = t0;
       stage = story;
       clicked = hover = -1;
       start = t0;
       toPos = to.pos;
       toSize = to.size;
       const rect = canvas.getBoundingClientRect(),
-        open = { w: rect.width, h: rect.height },
-        ratio = open.w / open.h;
-      offset.set(rect.left + (open.w - innerWidth) / 2, rect.top + (open.h - innerHeight) / 2);
+        open = openRect(rect),
+        ratio = rect.width / rect.height;
+      offset.set(rect.left + (rect.width - innerWidth) / 2, rect.top + (rect.height - innerHeight) / 2);
       const off = offset.clone();
       target.set(0, 0, 0);
       const halfAngle = Math.tan(MathUtils.degToRad(camera.fov / 2));
@@ -416,11 +387,12 @@ export function controller(canvas, cam, screen, gems, g, tip, select, reduced, c
           mobile ? 200 : 150,
           mobile ? 460 : 380,
         );
+        distance = frameForDialog(open, distance, toSize[P.sel], halfAngle);
       } else {
         CAMR.sel = null;
         if (stage) {
           q.identity();
-          off.set(ratio < 1 ? 0 : open.w * 0.19, ratio < 1 ? -open.h * 0.18 : 0);
+          off.set(ratio < 1 ? 0 : rect.width * 0.19, ratio < 1 ? -rect.height * 0.18 : 0);
           distance =
             ratio < 1 ? 24 + 29 / (halfAngle * ratio) : Math.hypot(32, 32 / (halfAngle * Math.min(1, ratio * 0.58)));
         } else {
@@ -428,9 +400,9 @@ export function controller(canvas, cam, screen, gems, g, tip, select, reduced, c
             for (const m of items) target.add(m.position);
             target.divideScalar(items.length);
           }
-          q.copy(currentQ());
-          const radius = Math.max(9, ...items.map((m) => m.position.distanceTo(target) + m.scale.x)) * 1.06;
-          distance = Math.hypot(radius, radius / (halfAngle * Math.min(1, ratio)));
+          if (!cam.D) q.setFromEuler(new Euler(L.pitch, L.yaw, 0, "YXZ"));
+          else q.copy(currentQ());
+          distance = fitAll(items, open);
         }
       }
       const view = { T: target.clone(), Q: q.clone(), D: distance, off, roll };
@@ -439,16 +411,23 @@ export function controller(canvas, cam, screen, gems, g, tip, select, reduced, c
         polishNeighbors(P, view);
         for (let j = 0; j < toPos.length; j++) toPos[j] += toPolish[j];
       }
-      startCamera(view, ms);
+      if (!cam.D && !reduced.matches) {
+        startCamera({ ...view, Q: view.Q.clone().premultiply(turn.setFromAxisAngle(UP, 0.55)), D: distance * 1.7 }, 0);
+        startCamera(view, 2200);
+      } else startCamera(view, ms);
       idle = start + 750;
       return view.Q;
     },
     advance(now, dt, lock) {
-      if (!this.automatic) DRIFT.lastNav = now;
+      stepAuto(now, dt);
       stepDrift(now, dt);
       stepRoll(now);
       if (!stepCamera(now)) {
-        if (this.automatic && stage)
+        if (!pointers.size && !reduced.matches && Math.max(Math.abs(vel.x), Math.abs(vel.y)) > 0.02) {
+          orbit(vel.x, vel.y);
+          vel.multiplyScalar(0.9 ** (dt / 16.7));
+        }
+        if (!pointers.size && now > idle && !reduced.matches && stage)
           q.multiply(turn.setFromEuler(new Euler(0, dt * (stage.id === "chain_expand" ? 0.00013 : 0.000035), 0)));
         const k = reduced.matches ? 1 : 1 - Math.exp(-dt / 145);
         cam.Q.slerp(q, k);

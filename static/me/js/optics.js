@@ -16,19 +16,11 @@ function depthPass() {
   const ov = OV.mix;
   for (let i = 0; i < N; i++) {
     let d = livePos[i * 3] * fx + livePos[i * 3 + 1] * fy + livePos[i * 3 + 2] * fz - ox;
-    if (!P.overview && i !== S.sel && (focusMode || roleOf[i] !== ROLE_FG)) {
-      const floor = focusMode ? ds + size[S.sel]*1.5 + size[i]*1.5 : cam.D + 42;
-      const center = focusMode ? 3*S.sel : -1;
-      const x = livePos[3*i] - (focusMode ? livePos[center] : 0);
-      const y = livePos[3*i+1] - (focusMode ? livePos[center+1] : 0);
-      const z = livePos[3*i+2] - (focusMode ? livePos[center+2] : 0);
-      const reach = (focusMode ? size[S.sel]*1.6 : 40) + size[i]*1.5;
-      if(d < floor && x*x+y*y+z*z-(x*fx+y*fy+z*fz)**2 < reach*reach){
-        const shift = floor - d;
-        livePos[3*i] += fx*shift;
-        livePos[3*i+1] += fy*shift;
-        livePos[3*i+2] += fz*shift;
-        d = floor;
+    if(!P.overview && !focusMode && roleOf[i]!==ROLE_FG && d<cam.D+42){
+      const x=livePos[i*3],y=livePos[i*3+1],z=livePos[i*3+2];
+      if(x*x+y*y+z*z-(x*fx+y*fy+z*fz)**2 < (40+size[i]*1.5)**2){
+        const shift=cam.D+42-d;
+        livePos[i*3]+=fx*shift;livePos[i*3+1]+=fy*shift;livePos[i*3+2]+=fz*shift;d+=shift;
       }
     }
     depthOf[i] = d;
@@ -102,11 +94,11 @@ function updateFlare() {
   const aspect = W / H;
   RU.uAspect.value = aspect;
   RU.uRaySrc.value.set(sx, 1.22);
-  RU.uRayTilt.value = Math.atan2((0.5 - sx) * aspect, 1.22 - 0.42) - cam.roll;
+  RU.uRayTilt.value = Math.atan2((0.5 - sx) * aspect, 1.22 - 0.42) - cam.total;
   RU.uRayTime.value = LV.t;
   RU.uRaySoft.value = OV.mix;
   const ru = bgPass.rays.uniforms;
-  const wide = S.plan.overview ? 0.18 : 0.32;
+  const wide = 1 - WIDE_RAY_CUT * OV.mix;
   ru.uRayGain.value = L.fx.rayGain * wide;
   ru.uRayShadow.value = L.fx.rayShadow * wide;
   dustPts.material.uniforms.uRayBoost.value = L.fx.dustRay * wide;
@@ -116,7 +108,7 @@ function updateFlare() {
   fu.uDpr.value = dpr;
   fxPass.slim = slimK();
   fu.uSlim.value = fxPass.slim;
-  fu.uStreakGain.value = L.fx.streakGain * pk * (S.plan.overview ? 0.08 : 0.12);
+  fu.uStreakGain.value = L.fx.streakGain * pk;
   fu.uLight.value.set(sx * W * dpr, 1.16 * H * dpr, LV.lightI, 0);
   fu.uStarRot.value = 0.12 * Math.sin(LV.t * 0.21) + LV.rigYaw * 0.2;
   let n = 0;
@@ -142,7 +134,7 @@ function updateFlare() {
     for (let k = 0; k < rn; k++) if (RING_G[k] >= 0.12 && (best < 0 || RING_G[k] > RING_G[best])) best = k;
     if (best < 0) break;
     const s = screen[RING_I[best]];
-    fu.uSrc.value[n].set(s.x * dpr, (H - s.y) * dpr, 0.44 * RING_G[best], Math.min(0.48, s.r / 48));
+    fu.uSrc.value[n].set(s.x * dpr, (H - s.y) * dpr, 0.85 * RING_G[best], 0.6);
     LV.glints[n++] = RING_G[best];
     RING_G[best] = -1;
   }

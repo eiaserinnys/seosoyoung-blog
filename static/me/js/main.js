@@ -1,3 +1,4 @@
+import {decode,slice} from "./text-effects.js";
 import { kalimba } from "./sound.js";
 import { body, loadGraph, filter } from "./data.js";
 import { markdown } from "./markdown.js";
@@ -18,7 +19,7 @@ function syncSound() {
   sound.setAttribute("aria-pressed", String(audio.enabled));
   volume.value = Math.round(audio.volume * 100);
 }
-for (const event of ["pointerdown", "keydown", "click"]) {
+for (const event of ["pointerdown", "pointerup", "touchend", "keydown", "click"]) {
   document.addEventListener(
     event,
     () =>
@@ -31,7 +32,6 @@ for (const event of ["pointerdown", "keydown", "click"]) {
 }
 sound.onclick = () => {
   audio.setSound(!audio.enabled);
-  audio.previewVolume();
   syncSound();
 };
 volume.oninput = () => {
@@ -143,6 +143,8 @@ async function openNode(id) {
     n,
     n.profiles.map((id) => g.profiles.find((p) => p.id === id)?.label || id),
   );
+  slice($("h2"));
+  decode($("#meta"));
   $("#source").href = n.githubUrl;
   const ids = new Set(
     g.edges.filter((e) => e.source === id || e.target === id).map((e) => (e.source === id ? e.target : e.source)),
@@ -232,6 +234,7 @@ function show(i) {
       }),
     );
   $("#stage h1").textContent = stage.headline.replace(/^\d+\.\s*/, "");
+  slice($("#stage h1"));
   $("#stage p").textContent = [
     "필수 규칙을 먼저 읽고, 필요한 스킬을 찾을 색인을 켭니다.",
     "find-skill이 후보를 살펴보고 " + target.slug + "를 선택합니다.",

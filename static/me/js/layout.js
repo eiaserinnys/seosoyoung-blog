@@ -82,7 +82,7 @@ export function planLines(edges, idx, hop) {
   const links = [];
   const seen = new Set();
   for (let depth = 1; depth <= 3; depth++) {
-    for (const { source, target } of edges) {
+    for (const { source, target, type } of edges) {
       let a = idx.get(source),
         b = idx.get(target);
       if (hop[b] === depth - 1) [a, b] = [b, a];
@@ -91,7 +91,7 @@ export function planLines(edges, idx, hop) {
       if (seen.has(key)) continue;
       seen.add(key);
       hop[b] = depth;
-      links.push({ a, b, depth });
+      links.push({ a, b, depth, type });
     }
   }
   return links;

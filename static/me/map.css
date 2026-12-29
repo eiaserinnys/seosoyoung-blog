@@ -1,3 +1,21 @@
+#splitter {
+  position: absolute;
+  z-index: 3;
+  left: -7px;
+  width: 14px;
+  inset-block: 20px;
+  cursor: ew-resize;
+  touch-action: none;
+}
+#splitter::after {
+  content: "";
+  position: absolute;
+  inset: calc(50% - 28px) 5px;
+  background: var(--rule-strong);
+}
+#splitter:is(:hover, :focus-visible, :active)::after {
+  background: var(--accent);
+}
 #labels {
   position: absolute;
   inset: 0;
@@ -17,12 +35,12 @@
   background: rgba(12, 13, 12, 0.92);
   color: var(--ink);
   border: 1px solid var(--rule);
-  white-space: nowrap;
+  white-space: pre;
   overflow: hidden;
   text-overflow: ellipsis;
   opacity: 0;
   --ls: 0.95;
-  transition: opacity 110ms;
+  transition: opacity 110ms, scale 110ms;
   scale: var(--ls);
 }
 #labels .is-enter {
@@ -31,16 +49,15 @@
 #labels .is-on {
   opacity: 1;
   --ls: 1;
-  animation: label-in 110ms ease-out;
+  transition:opacity 140ms,scale 140ms;
+  pointer-events:auto;
+  cursor:pointer;
 }
-@keyframes label-in {
-  from {
-    scale: 0.95;
-  }
-  to {
-    scale: 1;
-  }
-}
+#labels .is-on:hover {border-color:var(--accent)}
+#labels span::before {content:attr(data-mark);margin-right:5px;color:var(--accent)}
+#labels .relation::before {background:var(--accent-soft);font:11px var(--mono);padding:1px 3px}
+#labels .far {color:var(--ink-2);font-size:12px}
+#labels [data-hop="3"] {font-size:11px}
 #labels :is(.lit, .selected) {
   border-color: var(--accent);
 }
@@ -376,8 +393,6 @@ canvas {
   width: 44px;
   padding: 0;
   color: var(--ink);
-  background: transparent;
-  border-color: var(--rule);
 }
 #sound[aria-pressed="true"] .mute,
 #sound[aria-pressed="false"] .waves {
@@ -385,7 +400,6 @@ canvas {
 }
 #volume {
   width: 80px;
-  accent-color: var(--accent);
   padding: 0;
   margin: 0;
   cursor: pointer;
@@ -393,6 +407,7 @@ canvas {
 #repo {
   white-space: nowrap;
   font-size: 14px;
+  background: rgba(12, 13, 12, 0.92);
 }
 @media (max-width: 767px) {
   header > span {

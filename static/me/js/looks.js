@@ -1,6 +1,6 @@
 import * as THREE from "three";
 export const OBSIDIAN = {
-    bg: '#0C0D0C', edge: '#020303', constrained: false, pitch: 0.06, yaw: -0.16,
+    bg: '#080B0A', edge: '#020303', constrained: false, pitch: 0.06, yaw: -0.16,
     env: { room: '#040505', ceil: 9, strip: 5.2, stripTint: '#EEF4F1', warm: 0.8, warmTint: '#F3DDB8', cool: 0.7, coolTint: '#D7ECEA', key: 7 },
     glass: { tint: '#E3F1EA', refr: 1.0, disp: 0.075, env: 1.05, edge: '#E4EEE8', edgeGain: 0.27, glint: 1.0, body: 0.04 },
     bgGlass: { tint: '#D9E8E0', env: 0.85, through: 0.36, edgeGain: 0.3 },

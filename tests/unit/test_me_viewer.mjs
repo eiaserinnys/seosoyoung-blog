@@ -75,16 +75,56 @@ test("누적 점등을 유지하며 탐색, 후보, 선택 순서로 강조한�
 test("첫 입력에서 소리를 열고 옵시디언 음색, 음량과 음소거를 반영한다", async () => {
   const { kalimba } = await import("../../static/me/js/sound.js");
   let starts = 0;
+  let built = 0,
+    tones = 0;
+  const param = {
+    cancelScheduledValues() {},
+    setValueAtTime() {},
+    linearRampToValueAtTime() {},
+    exponentialRampToValueAtTime() {},
+  };
+  const node = () => ({
+    connect(dest) {
+      return dest;
+    },
+    start() {},
+    stop() {},
+    ...Object.fromEntries(
+      "gain threshold knee ratio attack release frequency delayTime Q pan".split(" ").map((k) => [k, param]),
+    ),
+  });
   const audio = kalimba(() => ({
     state: "suspended",
-    resume() {
+    sampleRate: 8000,
+    currentTime: 0,
+    createDynamicsCompressor() {
+      built++;
+      return node();
+    },
+    createBuffer: () => ({ getChannelData: () => new Float32Array(8) }),
+    createGain: node,
+    createBiquadFilter: node,
+    createDelay: node,
+    createStereoPanner: node,
+    createConvolver: node,
+    createBufferSource: node,
+    createOscillator() {
+      tones++;
+      return node();
+    },
+    async resume() {
       starts++;
+      await Promise.resolve();
       this.state = "running";
     },
   }));
   assert.equal(starts, 0);
+  const first = audio.unlockSound();
+  audio.previewVolume();
+  await first;
   await audio.unlockSound();
-  await audio.unlockSound();
+  assert.equal(built, 1);
+  assert.ok(tones > 0);
   assert.equal(starts, 1);
   assert.equal(audio.volume, 0.3);
   assert.equal(audio.timbre.lp, 2600);

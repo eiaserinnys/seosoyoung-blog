@@ -186,9 +186,9 @@ export const FG_FS = `
     col += tir * uFlash * uGlint * (uLight > 0.5 ? 0.25 : 0.9);
     float peakL = max(col.r, max(col.g, col.b));
     if (uKnee > 0.0 && peakL > uKnee) col *= (uKnee + (peakL - uKnee) * 0.3) / peakL;
-    if (uLight < 0.5) col *= mix(vec3(1.0), uCore, 0.64);
     gl_FragColor = vec4(col + uLift, 1.0);
   }`;
+
 export const BG_FS = `
   #include <common>
   #include <cube_uv_reflection_fragment>
@@ -213,15 +213,11 @@ export const BG_FS = `
     vec3 Ri = refract(V, N, 1.0 / 1.52);
     if (kind < 0.5) col = applyCore(col, coreAmt(vW, vC, Ri, 0.46 * vS), uPost, uCoreGain, uLight);
     else if (kind > 1.5) col = applyCore(col, coreAmt(vW, vC, Ri, 0.36 * vS), uCores[int(vInfo.y + 0.5)], uCoreGain * uLessonCore, uLight);
-    else col = applyCore(col, coreAmt(vW, vC, Ri, 0.38 * vS), uCores[int(vInfo.y + 0.5)], uCoreGain * 0.7, uLight);
     if (uLesson > 0.5) {
       float glow;
       float line = facetLine(vB, glow);
       col = mix(col, uEdgeCol, clamp(line * uEdge + glow * uEdge * 0.4, 0.0, 1.0));
     }
-    vec3 pigment = kind < 0.5 ? uPost : uCores[int(vInfo.y + 0.5)];
-    vec3 transmission = 0.05 + pow(pigment, vec3(1.55));
-    col = transmission * (0.18 + col / (0.48 + col));
     col += pow(max(dot(reflect(V, N), uKey), 0.0), 160.0) * uSpark * (0.4 + 0.6 * fres);
     float gap = step(0.5, vInfo.w);
     if (uGapMode > 0.5) {

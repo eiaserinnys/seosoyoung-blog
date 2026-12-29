@@ -42,9 +42,16 @@ export function kalimba(
   };
   let screen = [],
     NODES = [];
+  let resuming;
   async function unlockSound() {
     SND.ctx ??= create();
-    if (SND.ctx.state === "suspended") await SND.ctx.resume();
+    if (!SND.master) buildAudio();
+    if (SND.ctx.state === "suspended") {
+      resuming ??= SND.ctx.resume().finally(() => {
+        resuming = null;
+      });
+      await resuming;
+    }
   }
   const palEra = () => Math.floor(performance.now() / PALETTE_ERA_MS);
   const palette = () => PALETTES[SND.pal];
@@ -194,8 +201,16 @@ export function kalimba(
     SND.voices.push({ out, srcs, end: t0 + atk + dec + 0.02 });
   }
   function phrase(notes, base = {}) {
-    if (!S.sound || SND.ctx?.state !== "running") return;
-    if (!SND.master) buildAudio();
+    if (!S.sound || !SND.ctx) return;
+    if (SND.ctx.state !== "running") {
+      resuming?.then(
+        () => {
+          if (SND.ctx.state === "running") phrase(notes, base);
+        },
+        () => {},
+      );
+      return;
+    }
     for (const note of notes) pluck(note.m, { ...base, ...note });
   }
   function panOf(i) {
@@ -349,7 +364,7 @@ export function kalimba(
     nextAuto = 0,
     nextBob = 0,
     spinning = false;
-  function frame(now, q, auto, spin, fg) {
+  function frame(now, q, auto, spin, fg, PH, LV) {
     if (!SND.ctx || !S.sound) return;
     if (spin && !spinning) soundSpin();
     spinning = spin;
@@ -376,11 +391,23 @@ export function kalimba(
         SND.orbitLast = now;
       }
     }
+    const t1 = LV.t,
+      t0 = SND.bobT ?? t1;
+    SND.bobT = t1;
+    if (LV.hold || LV.amp < 0.5) return;
     if (!nextBob) nextBob = now + rnd(2400, 5800);
-    if (now >= nextBob) {
-      const visible = fg.filter(({ i }) => screen[i].on);
-      if (visible.length && Math.random() < 0.72) soundBob(pickOf(visible).i);
-      nextBob = 0;
+    if (now < nextBob || t1 <= t0) return;
+    for (const { i } of fg) {
+      const s = screen[i];
+      if (!s.on || s.x < 0 || s.x > innerWidth || s.y < 0 || s.y > innerHeight) continue;
+      const h = PH[i],
+        tau = 2 * Math.PI,
+        w = h.fr[2] * tau * (i === S.sel ? 2 : 1);
+      const phase = (t) => Math.floor((t * w + h.pr[2] - Math.PI / 2) / tau);
+      if (phase(t0) === phase(t1)) continue;
+      nextBob = now + rnd(2400, 5800);
+      if (Math.random() < 0.72) soundBob(i);
+      return;
     }
   }
   const VOL_RAMP = 0.08;
@@ -406,8 +433,8 @@ export function kalimba(
   function setSound(on) {
     if (on && S.volume <= 0) S.volume = VOL_DEFAULT;
     S.sound = on;
-
     rampMaster();
+    if (on) phrase([{ m: deg(Math.min(TOP(), 9)), vel: 0.3 }], { wet: 1.2 });
   }
 
   return {
