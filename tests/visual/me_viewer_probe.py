@@ -17,7 +17,7 @@ def scenario(probe):
         page.on('console', lambda m: errors.append(m.text) if m.type == 'error' else None)
         page.set_default_timeout(10000)
         if name == 'fallback':
-            page.add_init_script("HTMLCanvasElement.prototype.getContext=()=>null")
+            page.add_init_script("const originalContext=HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext=function(kind,...args){return kind.includes('webgl')?null:originalContext.call(this,kind,...args)}")
         if name == 'resize':
             page.emulate_media(reduced_motion='reduce')
         failed = name == 'retry'
@@ -56,7 +56,7 @@ def scenario(probe):
             page.keyboard.press('/')
             page.fill('#query','없는검색어123' if name=='empty' else 'a')
             page.click('[value=skill]')
-            page.select_option('#profile', index=1)
+            page.select_option('#profile', label='coding')
             if name=='empty':
                 page.locator('#status').wait_for()
             elif name!='search':

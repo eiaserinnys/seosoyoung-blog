@@ -7,6 +7,7 @@
 [data-theme="ice"] {
   --bg: #f2f1ec;
   --ink: #0b7a4b;
+  --label: #055832;
   --text: #142923;
   color-scheme: light;
 }
@@ -66,7 +67,7 @@ header a:first-child {
   color: var(--text);
 }
 a {
-  color: var(--ink);
+  color: var(--label,var(--ink));
   text-decoration: none;
   display: inline-flex;
   align-items: center;
@@ -93,20 +94,21 @@ input {
 button:hover,
 a:hover,
 select:hover {
-  color: var(--ink);
-  border-color: var(--ink);
+  color: var(--label,var(--ink));
+  border-color: var(--label,var(--ink));
 }
 :focus-visible {
   outline: 2px solid var(--ink);
   outline-offset: -3px;
 }
+button, a, select { user-select: none; }
 button:disabled {
   opacity: 0.55;
   cursor: default;
 }
 #start,
 #next:not(:disabled),
-[aria-pressed="true"] {
+#chips [aria-pressed="true"] {
   background: var(--ink);
   color: var(--bg);
   font-weight: 700;
@@ -176,7 +178,7 @@ small,
 strong,
 #meta {
   display: block;
-  color: var(--ink);
+  color: var(--label,var(--ink));
 }
 aside {
   width: min(43%, 520px);
@@ -201,7 +203,7 @@ article {
 }
 article button,
 #neighbors button {
-  color: var(--ink);
+  color: var(--label,var(--ink));
   margin: 2px;
   max-width: 100%;
 }
