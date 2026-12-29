@@ -199,7 +199,7 @@ void main(){
  }
  float rays = rayField(vUv);
  vec3 shaft=mix(ink,vec3(1.),.45)*(.18*rays+.026*exp(-length((vUv-uRaySrc)*vec2(uAspect,1.))*1.6));
- gl_FragColor=vec4(base.r>.5 ? c-shaft*.55 : c+shaft,1.);
+ gl_FragColor=vec4(base.r>.5 ? c-shaft*1.5 : c+shaft,1.);
 }`;
 export const depthBlur = `
 uniform sampler2D tDiffuse;

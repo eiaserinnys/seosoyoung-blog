@@ -1,15 +1,16 @@
 import base64
+import tarfile
 import json
 from pathlib import Path
 
 HEIGHT = {1440: 900, 1280: 800, 1024: 768, 844: 390, 834: 1100, 768: 1024, 600: 900, 390: 844, 360: 800}
 
-
 def scenario(probe):
     probe.use_gpu()
     url = probe.serve("static/me")
     graph = Path("static/me/data/graph.json").read_bytes()
-
+    with tarfile.open('docs.tar.gz') as archive:
+        sources={m.name.split('/',1)[1]:archive.extractfile(m).read().decode() for m in archive if m.isfile() and m.name.endswith('.md')}
     docs = {n['rawUrl']: n for n in json.loads(graph)['nodes']}
 
     def story(page, ctx):
@@ -50,11 +51,11 @@ def scenario(probe):
         width, name = ctx['width'], ctx['name']
         page.set_viewport_size(dict(width=width, height=HEIGHT[width]))
         out = Path(ctx['out'])
-        if name in ('touch', 'density'):
+        if name in ('touch','density','landscape'):
             cdp = page.context.new_cdp_session(page)
-            if name == 'touch':
+            if name in ('touch','landscape'):
                 cdp.send('Emulation.setTouchEmulationEnabled', {'enabled': True})
-                density(cdp, 3)
+                density(cdp, 3, width)
             page.emulate_media(reduced_motion='reduce')
         if name == 'boot':
             page.add_init_script('''const get=fetch; window.fetch=(u,...args)=>String(u).endsWith('graph.json')&&!window.ready?
@@ -64,24 +65,24 @@ def scenario(probe):
         page.on('pageerror', lambda e: errors.append(str(e)))
         page.on('console', lambda m: errors.append(m.text) if m.type == 'error' else None)
         page.set_default_timeout(10000)
-        if name == 'fallback':
+        if name in ('fallback','tables'):
             page.add_init_script("const originalContext=HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext=function(kind,...args){return kind.includes('webgl')?null:originalContext.call(this,kind,...args)}")
-        if name == 'resize':
+        if name in ('resize','hubs'):
             page.emulate_media(reduced_motion='reduce')
         failed = name == 'retry'
         def route(r):
             path = r.request.url
             if 'favicon-32x32.png' in path:
                 return r.fulfill(path='static/favicon-32x32.png')
+            if name=='tables' and path.endswith('.md'):
+                return r.fulfill(body=sources[docs[path]['markdownPath']],content_type='text/plain')
             if path.startswith(url):
                 return r.continue_()
-            if path.endswith('graph.json'):
-                return r.fulfill(body=graph, content_type='application/json')
+            if path.endswith('graph.json'): return r.fulfill(body=graph, content_type='application/json')
             if r.request.resource_type == 'stylesheet':
                 return r.fulfill(body=f'''@font-face{{font-family:"Pretendard Variable";font-weight:45 920;src:url("{url}/ui.woff2")}}
                   @font-face{{font-family:"IBM Plex Mono";src:url("{url}/code.ttf")}}''', content_type='text/css')
-            if failed:
-                return r.fulfill(status=204)
+            if failed: return r.fulfill(status=204)
             title = docs[path]['title']
             return r.fulfill(body=f"""# {title}
 
@@ -112,12 +113,15 @@ const value = 1
         if name == 'boot':
             page.wait_for_function('!!window.fail')
             initial = page.locator('#area').bounding_box()
+            locked = page.locator('#start').bounding_box()
+            check_locked(page)
             page.screenshot(path=str(out/f'initial-{width}.png'))
             for _ in range(2):
                 page.evaluate('window.fail();window.fail=null')
                 if not _:
                     page.wait_for_function('!!window.fail')
             page.locator('#status button').wait_for()
+            check_locked(page)
             assert initial == page.locator('#area').bounding_box()
             page.screenshot(path=str(out/f'failed-{width}.png'))
             assert not page.is_visible('#matches') and page.is_visible('nav') and page.is_disabled('#start'), initial
@@ -125,17 +129,45 @@ const value = 1
             page.click('#status button')
         page.locator('nav').wait_for()
         page.select_option('#theme', 'ice' if ctx['theme']=='light' else 'amber' if width==834 else 'obsidian')
-        if name == 'fallback':
+        if name in ('fallback','tables'):
             page.locator('#list button').first.wait_for()
             check_cards(page)
         else:
             page.locator('canvas').wait_for()
         if name == 'boot':
+            assert locked == page.locator('#start').bounding_box()
             assert initial == page.locator('canvas').bounding_box(), initial
         if name.startswith('story'):
             story(page,ctx)
-        if name == 'density':
-            measure(page, cdp, out)
+        if name=='tables': tables(page,width,out,sources)
+        if name=='landscape':
+            page.wait_for_timeout(1200)
+            data=page.locator('canvas').evaluate('c=>new Promise(done=>requestAnimationFrame(()=>done(c.toDataURL())))')
+            from PIL import Image
+            file=out/'landscape-dpr3.png'
+            file.write_bytes(base64.b64decode(data.split(',')[1]))
+            image=Image.open(file).convert('RGB')
+            assert image.width==1688 and page.evaluate('devicePixelRatio')==3
+            white=color=0
+            for rgb in image.crop((600,16,1094,456)).getdata():
+                if min(rgb)>165: white+=1
+                elif max(rgb)>150 and max(rgb)-min(rgb)>40: color+=1
+            assert color and white/color<=.05, (white,color,white/color)
+            (out/'white.json').write_text(json.dumps(dict(white=white,color=color,ratio=white/color)))
+        if name=='hubs':
+            for q in ('html-make','modeling-3d','card-work','insight-article','sentence-gate','seedance-video-gen',
+                      'modeling-organic','html-diagram','digest-post','catalogs'):
+                page.fill('#query',q)
+                page.press('#query','Enter')
+                page.wait_for_timeout(250)
+                labels(page)
+                if q=='html-make':
+                    page.locator('#neighbors button').first.click()
+                    page.wait_for_timeout(500)
+                    labels(page)
+                    page.screenshot(path=str(out/f'neighbor-{width}.png'))
+                if q!='catalogs': page.click('#close')
+        if name == 'density': measure(page, cdp, out)
         if name == 'touch':
             cdp.send('Input.dispatchTouchEvent',dict(type='touchStart', touchPoints=[dict(x=6,y=330)]))
             cdp.send('Input.dispatchTouchEvent',dict(type='touchEnd', touchPoints=[]))
@@ -145,12 +177,9 @@ const value = 1
             page.press('#query','Enter')
             page.click('#close')
             assert page.evaluate("document.activeElement.matches('button')")
-        if name == 'document':
-            document(page, width, out)
-        if name == 'scroll':
-            scroll(page)
-        if name == 'hover':
-            hover(page)
+        if name == 'document': document(page, width, out)
+        if name == 'scroll': scroll(page)
+        if name == 'hover': hover(page)
         if name == 'auto':
             page.click('#start')
             page.click('#next')
@@ -236,13 +265,13 @@ const value = 1
         'map':list(HEIGHT), **{f'story{i}':[1440,834,844,390,360] for i in range(4)},
         'boot':[1440,390], 'document':[1440,1024,844,834,768,600,390,360],
         'touch':[390], 'density':[390], 'auto':[1440], 'hover':[1440], 'scroll':[1440,834,390],
-        'ice':[1440],'amber':[834],'focus':[390,1440],'escape':[1280],'resize':[834],
+        'landscape':[844], 'hubs':[1440,834,844,390,360], 'tables':[1440,390],
+        'ice':[1440,834,390],'amber':[834],'focus':[390,1440],'escape':[1280],'resize':[834],
         'retry':[390],'loading':[360],'search':[1280],'fallback':[390],
         'empty':[360]
     }.items():
         reuse='tour' if name=='map' or name.startswith('story') else None
         probe.state(name,visit,widths=widths,reuse_key=reuse,themes=['light' if name in ('resize','search','escape','ice','empty') else 'dark'])
-
 
 def check_cards(page):
     assert page.locator('#list button').count() > 0
@@ -258,22 +287,35 @@ def check_cards(page):
     assert page.locator("#list").evaluate("el => el.scrollWidth <= el.clientWidth + 1")
     assert not failures, failures[:1]
 
-
 def labels(page, minimum=1):
     bounds = page.evaluate("""() => {
         const frame=document.querySelector('canvas').getBoundingClientRect()
         const tags=[...document.querySelectorAll('#labels span')].filter(e=>e.checkVisibility({visibilityProperty:true}))
         const boxes=tags.map(e=>e.getBoundingClientRect())
+        const selected=tags.filter(e=>e.matches('.selected'))
+        const stage=document.querySelector('#stage')
+        if(stage.hidden ? selected.length!==1 || selected[0].textContent!==document.querySelector('aside h2').textContent :
+           document.querySelector('#labels .selected')) throw Error('선택 이름표 불일치')
+        const center=[frame.x+frame.width/2,frame.y+frame.height/2]
+        const lines=tags.map(e=>e.previousElementSibling)
+        const first=new DOMMatrix(getComputedStyle(lines[0]).transform)
+        const radius=selected.length ? Math.hypot(first.e-frame.width/2,first.f-frame.height/2)/1.7 : 0
+        lines.forEach((line,i)=>{
+          const m=new DOMMatrix(getComputedStyle(line).transform)
+          for(let j=0;j<=line.offsetWidth;j++){
+            const x=frame.x+m.e+j*m.a,y=frame.y+m.f+j*m.b
+            if(boxes.some((b,k)=>i!==k && x>b.left && x<b.right && y>b.top && y<b.bottom) ||
+               (i && Math.hypot(x-center[0],y-center[1])<radius*.75)) throw Error('이음선 교차 '+tags[i].textContent)
+          }
+        })
         return [boxes.length,boxes.every((a,i)=>a.left>=frame.left && a.top>=frame.top &&
           a.right<=frame.right+1 && a.bottom<=frame.bottom+1 && boxes.slice(i+1).every(b=>
             a.right<=b.left || b.right<=a.left || a.bottom<=b.top || b.bottom<=a.top))]
     }""")
     assert bounds[0]>=minimum and bounds[1], bounds
 
-
 def document(page, width, out):
-    if width == 844:
-        assert page.locator('canvas').bounding_box()['height'] >= 195
+    if width == 844: assert page.locator('canvas').bounding_box()['height'] >= 195
     page.fill('#query','digest-post')
     query = page.locator('#query').bounding_box()
     matches = page.locator('#matches').bounding_box()
@@ -331,7 +373,6 @@ def document(page, width, out):
     assert page.locator('#close').evaluate('b=>b.offsetWidth>=44 && b.offsetHeight===44')
     assert page.locator('aside .scroll').bounding_box()['height']>140
 
-
 def scroll(page):
     page.click('#view')
     page.locator('#list').evaluate('l=>l.scrollTop=l.scrollHeight/2')
@@ -345,7 +386,6 @@ def scroll(page):
     assert item.evaluate(visible)
     page.click('#close')
     assert item.evaluate(visible) and item.evaluate('b=>b===document.activeElement')
-
 
 def hover(page):
     page.wait_for_timeout(1000)
@@ -361,10 +401,8 @@ def hover(page):
                 return
     raise AssertionError('보석 포인터 인식 실패')
 
-
-def density(cdp, dpr):
-    cdp.send('Emulation.setDeviceMetricsOverride', dict(width=390,height=844,mobile=True,deviceScaleFactor=dpr))
-
+def density(cdp, dpr, width=390):
+    cdp.send('Emulation.setDeviceMetricsOverride', dict(width=width,height=HEIGHT[width],mobile=True,deviceScaleFactor=dpr))
 
 def measure(page, cdp, out):
     samples=[]
@@ -388,7 +426,6 @@ def measure(page, cdp, out):
         values=[s[metric] for s in samples]
         assert max(values)-min(values)<=2, samples
 
-
 def sizes(path, ratio):
     from PIL import Image
     image=Image.open(path).convert('RGB')
@@ -402,7 +439,6 @@ def sizes(path, ratio):
         elif high>180 and high-low>40:
             gems.add(pos)
     return dict(width=image.width,gem=median_size(gems,ratio,3),photon=median_size(photons,ratio,0))
-
 
 def median_size(points, ratio, minimum):
     from statistics import median
@@ -421,3 +457,41 @@ def median_size(points, ratio, minimum):
         if size>=minimum:
             sizes.append(size)
     return median(sizes)
+
+def check_locked(page):
+    assert page.evaluate('''()=>{const start=getComputedStyle(document.querySelector('#start'))
+        return start.backgroundColor===getComputedStyle(document.querySelector('#view')).backgroundColor &&
+        start.boxShadow==='none'}'''), '잠긴 시연 단추 배경 불일치'
+
+def tables(page,width,out,sources):
+    page.fill('#query','code-delegation')
+    page.locator('#list button').first.click()
+    page.locator('article table').first.wait_for()
+    result=page.evaluate(r'''async sources=>{
+        const {markdown}=await import('./js/markdown.js'), {nodes}=await (await fetch('./data/graph.json')).json()
+        const article=document.querySelector('article')
+        const original=article.innerHTML
+        let docs=0,bad=0,words=0,overflow=0
+        for(const n of nodes){
+            article.innerHTML=markdown(sources[n.markdownPath],n,nodes)
+            if(!article.querySelector('table'))continue
+            docs++
+            if(document.documentElement.scrollWidth>innerWidth || article.scrollWidth>article.clientWidth+1)overflow++
+            const start=words
+            for(const cell of article.querySelectorAll('td,th')){
+                const walker=document.createTreeWalker(cell,NodeFilter.SHOW_TEXT)
+                for(let t;t=walker.nextNode();)if(!t.parentElement.closest('code'))
+                for(const m of t.data.matchAll(/[A-Za-z]{3,14}|[가-힣]{2,8}/g)){
+                    const range=document.createRange()
+                    range.setStart(t,m.index);range.setEnd(t,m.index+m[0].length)
+                    if(new Set([...range.getClientRects()].map(r=>Math.round(r.top))).size>1)words++
+                }
+            }
+            if(words>start)bad++
+        }
+        article.innerHTML=original
+        return {docs,bad,words,overflow}
+    }''',sources)
+    (out/f'tables-{width}.json').write_text(json.dumps(result))
+    assert result['docs'] and not result['overflow'] and result['bad']<=(3 if width==390 else 0) and result['words']<=(10 if width==390 else 0), result
+    page.locator('article table').first.scroll_into_view_if_needed()

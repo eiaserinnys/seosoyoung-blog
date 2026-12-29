@@ -149,8 +149,8 @@ export function scene(canvas, context, g, select, tip) {
       transparent: true,
       depthWrite: false,
       blending: T.AdditiveBlending,
-      uniforms: uniforms({ ink, dpr: 1, emphasis: 0, ice: 0 }),
-      vertexShader: `uniform float dpr,emphasis;void main(){vec4 v=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*v;gl_PointSize=dpr*mix(clamp(620./-v.z,3.,7.),clamp(1450./-v.z,7.,16.),emphasis);}`,
+      uniforms: uniforms({ ink, dpr: 1, emphasis: 0, ice: 0, fit: 1 }),
+      vertexShader: `uniform float dpr,emphasis,fit;void main(){vec4 v=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*v;gl_PointSize=dpr*mix(clamp(620.*fit/-v.z,1.6,7.),clamp(1450.*fit/-v.z,5.,16.),emphasis);}`,
       fragmentShader: `uniform vec3 ink;uniform float ice;void main(){float d=length(gl_PointCoord-.5)*2.;gl_FragColor=vec4(ice>.5?ink*.55:mix(ink,vec3(1.),.68)*2.,exp(-5.*d*d));}`,
     }),
   );
@@ -202,7 +202,7 @@ export function scene(canvas, context, g, select, tip) {
     lens.uniforms.uEdge.value.copy(base).convertLinearToSRGB();
     bloom.strength = light ? 0.025 : 0.48;
     fx.uniforms.uMix.value = +light;
-    fx.uniforms.uGain.value = light ? 0.22 : 0.72;
+    fx.uniforms.uGain.value = light ? 0.6 : 0.72;
     ring.material.color.copy(ink).multiplyScalar(2);
 
     dust.material.color.copy(ink);
@@ -256,7 +256,7 @@ export function scene(canvas, context, g, select, tip) {
         ]
       : Array.from(fresh, (id) => map.get(id));
     if (focus) ring.scale.copy(focus.scale);
-    placeLabels = labelLayer(document.querySelector("#labels"), tip, wanted, g.byId);
+    placeLabels = labelLayer(document.querySelector("#labels"), tip, wanted, g.byId, !!focus);
     hubs = wanted.length
       ? wanted.slice(0, 3)
       : gems
@@ -326,6 +326,7 @@ export function scene(canvas, context, g, select, tip) {
     fxaa.uniforms.resolution.value.set(1 / res.x, 1 / res.y);
     bg.uniforms.uAspect.value = camera.aspect;
     bg.uniforms.uRayTilt.value = Math.atan2(-0.15 * camera.aspect, 0.8);
+    pulse.material.uniforms.fit.value = Math.min(1, h / 600);
     pulse.material.uniforms.dpr.value = blur.uniforms.dpr.value = fx.uniforms.uDpr.value = dpr;
     for (const m of gems) m.material.uniforms.uAspect.value = camera.aspect;
     if (current) update(current);

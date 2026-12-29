@@ -120,7 +120,7 @@ button:disabled {
   opacity: 1;
   cursor: default;
 }
-#start,
+#start:not(:disabled),
 #next:not(:disabled),
 #chips [aria-pressed="true"] {
   background: var(--ink);
@@ -128,7 +128,10 @@ button:disabled {
   font-weight: 700;
 }
 #start {
+  font-weight: 700;
   padding: 0 30px;
+}
+#start:not(:disabled) {
   box-shadow: 0 0 36px color-mix(in srgb, var(--ink) 18%, transparent);
 }
 main,
@@ -307,8 +310,13 @@ table {
 }
 td,
 th {
+  overflow-wrap: break-word;
   border: 1px solid var(--line);
   padding: 6px;
+}
+td code,
+th code {
+  overflow-wrap: anywhere;
 }
 footer {
   padding-bottom: 22px;
@@ -457,6 +465,7 @@ footer {
     grid-column: 1/-1;
   }
   #stage {
+    background: none;
     padding: 6px;
     align-self: center;
     max-height: 100%;
