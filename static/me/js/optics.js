@@ -146,7 +146,7 @@ function updateFlare() {
 const DOF_R = { strong: 0.03, soft: 0.016, off: 0 };
 const _ce = new THREE.Euler();
 function render() {
-  
+
   depthPass();
   syncScene();
   const W = renderer.domElement.width, H = renderer.domElement.height;
