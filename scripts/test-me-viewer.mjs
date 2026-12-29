@@ -60,3 +60,15 @@ test("steps and filters", () => {
   for (const query of [{ category: "skill" }, { profile: "b" }, { q: "B" }])
     assert.deepEqual(filter(nodes, query), [nodes[1]]);
 });
+test("검색은 제목 일치, 시작, 포함, 본문 순으로 정렬한다", () => {
+  const docs = ["other", "my-digest", "digest-post", "digest"].map((title) => ({ title, summary: "digest" }));
+  assert.deepEqual(filter(docs, { q: " DIGEST " }), docs.toReversed());
+});
+
+test("첫 제목만 중복 제거하고 문장 링크, 표와 강조를 보존한다", () => {
+  const html = markdown("# b\n\n앞 **강조** [참고](./c.md) 뒤\n\n|항목|\n|---|\n|내용|\n\n# 다음", nodes[1], nodes);
+  assert.doesNotMatch(html, /<h1>b<\/h1>/);
+  assert.match(html, /<p>앞 <strong>강조<\/strong> <a [^>]*data-node="c"[^>]*>참고<\/a> 뒤<\/p>/);
+  assert.match(html, /<table>/);
+  assert.match(html, /<h1>다음<\/h1>/);
+});

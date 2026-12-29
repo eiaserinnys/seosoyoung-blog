@@ -1,6 +1,7 @@
+import json
 from pathlib import Path
 
-HEIGHT = {1440: 900, 1280: 800, 834: 1100, 390: 844, 360: 800}
+HEIGHT = {1440: 900, 1280: 800, 1024: 768, 844: 390, 834: 1100, 768: 1024, 600: 900, 390: 844, 360: 800}
 
 
 def scenario(probe):
@@ -8,9 +9,21 @@ def scenario(probe):
     url = probe.serve("static/me")
     graph = Path("static/me/data/graph.json").read_bytes()
 
+    docs = {n['rawUrl']: n for n in json.loads(graph)['nodes']}
+
     def visit(page, ctx):
         width, name = ctx['width'], ctx['name']
         page.set_viewport_size(dict(width=width, height=HEIGHT[width]))
+        out = Path(ctx['out'])
+        if name in ('touch', 'density'):
+            cdp = page.context.new_cdp_session(page)
+            if name == 'touch':
+                cdp.send('Emulation.setTouchEmulationEnabled', {'enabled': True})
+                density(cdp, 3)
+            page.emulate_media(reduced_motion='reduce')
+        if name == 'boot':
+            page.add_init_script('''const get=fetch; window.fetch=(u,...args)=>String(u).endsWith('graph.json')&&!window.ready?
+              new Promise((resolve,reject)=>window.fail=()=>reject(Error('offline'))):get(u,...args)''')
         errors = []
         page.on('response', lambda r: errors.append(r.url) if r.status >= 400 else None)
         page.on('pageerror', lambda e: errors.append(str(e)))
@@ -30,16 +43,51 @@ def scenario(probe):
             if path.endswith('graph.json'):
                 return r.fulfill(body=graph, content_type='application/json')
             if r.request.resource_type == 'stylesheet':
-                return r.fulfill(body='', content_type='text/css')
+                return r.fulfill(body=f'''@font-face{{font-family:"Pretendard Variable";font-weight:45 920;src:url("{url}/ui.woff2")}}
+                  @font-face{{font-family:"IBM Plex Mono";src:url("{url}/code.ttf")}}''', content_type='text/css')
             if failed:
                 return r.fulfill(status=204)
-            return r.fulfill(body='# 스킬 문서\n\n- 항목\n\n```js\nconst value = 1\n```\n\n<retro-card>', content_type='text/plain')
+            title = docs[path]['title']
+            return r.fulfill(body=f"""# {title}
+
+앞 **강조** 뒤에는 [연결 문서](/docs/skills/digest-post.md)를 확인합니다.
+
+## 처리 기준
+
+- 항목에 **강조** 표시
+- 사용자 요청을 확인한 뒤 관련 문서를 엽니다.
+
+| 구분 | 내용 |
+| --- | --- |
+| 문서 | **본 문서** |
+
+```js
+const value = 1
+```
+
+<retro-card>""", content_type='text/plain')
         page.route('**/*', route)
         if name in ('loading','retry'):
             page.add_init_script("""const original = fetch;window.fetch = (url,...args) =>
               String(url).endsWith('.md') && !window.ready ?
               (location.hash === '#loading' ? new Promise(()=>{}) : Promise.reject(Error('offline'))) : original(url,...args)""")
         page.goto(url+'/#'+name)
+        page.evaluate('document.fonts.ready')
+        assert page.evaluate('''[...document.fonts].some(f=>f.family.includes("Pretendard") && f.status==="loaded")''')
+        if name == 'boot':
+            page.wait_for_function('!!window.fail')
+            initial = page.locator('#area').bounding_box()
+            page.screenshot(path=str(out/f'initial-{width}.png'))
+            for _ in range(2):
+                page.evaluate('window.fail();window.fail=null')
+                if not _:
+                    page.wait_for_function('!!window.fail')
+            page.locator('#status button').wait_for()
+            assert initial == page.locator('#area').bounding_box()
+            page.screenshot(path=str(out/f'failed-{width}.png'))
+            assert not page.is_visible('#matches') and page.is_visible('nav') and page.is_disabled('#start'), initial
+            page.evaluate('window.ready=true')
+            page.click('#status button')
         page.locator('nav').wait_for()
         page.select_option('#theme', 'ice' if ctx['theme']=='light' else 'amber' if width==834 else 'obsidian')
         if name == 'fallback':
@@ -47,6 +95,32 @@ def scenario(probe):
             check_cards(page)
         else:
             page.locator('canvas').wait_for()
+        if name == 'boot':
+            assert initial == page.locator('canvas').bounding_box(), initial
+        if name == 'density':
+            measure(page, cdp, out)
+        if name == 'touch':
+            cdp.send('Input.dispatchTouchEvent',dict(type='touchStart', touchPoints=[dict(x=6,y=330)]))
+            cdp.send('Input.dispatchTouchEvent',dict(type='touchEnd', touchPoints=[]))
+            page.wait_for_timeout(300)
+            assert page.evaluate("document.activeElement.id!=='query'")
+            page.fill('#query','digest-post')
+            page.press('#query','Enter')
+            page.click('#close')
+            assert page.evaluate("document.activeElement.matches('button')")
+        if name == 'document':
+            document(page, width, out)
+        if name == 'scroll':
+            scroll(page)
+        if name == 'hover':
+            hover(page)
+        if name == 'auto':
+            page.click('#start')
+            page.click('#next')
+            page.click('#next')
+            page.click('#play')
+            page.wait_for_function("document.querySelector('#next').disabled")
+            assert page.evaluate("document.activeElement.id==='prev'")
         if name == "story0":
             page.press('#start','Enter')
             assert page.evaluate("document.activeElement.id==='scenario'")
@@ -58,8 +132,14 @@ def scenario(probe):
             page.click('#start')
             page.select_option('#scenario', 'digest-post' if width>767 else 'seosoyoung-shorts')
             for _ in range(int(name[-1])):
-                page.click('#next')
-            assert page.inner_text('strong').endswith('% 절감')
+                page.press('#next','Enter')
+            if name == 'story3':
+                assert page.evaluate("document.activeElement.id==='prev'")
+            if width==844:
+                assert page.locator('canvas').bounding_box()['height']>=195
+            page.wait_for_timeout(900)
+            labels(page)
+            assert page.inner_text('#stage strong').endswith('% 절감')
         if name in ('focus','resize','escape','retry','loading','search','empty'):
             in_list = name in ('resize','escape','retry','loading')
             if in_list:
@@ -72,7 +152,13 @@ def scenario(probe):
             page.select_option('#profile', label='코딩 에이전트 공통')
             assert page.is_visible('#list') == in_list
             if name=='empty':
+                page.select_option('#mode',index=1)
                 page.locator('#status').wait_for()
+                page.screenshot(path=str(out/'empty-state.png'))
+                page.click('#status button')
+                assert all(not page.input_value(s) for s in ('#mode','#profile','#query'))
+                assert page.locator('#chips [aria-pressed=true]').get_attribute('value')==''
+                page.fill('#query','없는검색어123')
             else:
                 page.select_option('#profile', index=0)
                 if not in_list:
@@ -129,9 +215,11 @@ def scenario(probe):
         assert not errors, errors
 
     for name, widths in {
+        'boot':[1440,390], 'document':[1440,1024,844,834,768,600,390,360],
+        'touch':[390], 'density':[390], 'auto':[1440], 'hover':[1440], 'scroll':[1440,834,390],
         'map':list(HEIGHT),'ice':[1440],'amber':[834],'focus':[390,1440],'escape':[1280],'resize':[834],
         'retry':[390],'loading':[360],'search':[1280],'fallback':[390],
-        'empty':[360], **{f'story{i}':[1440,360] for i in range(4)}
+        'empty':[360], **{f'story{i}':[1440,834,844,390,360] for i in range(4)}
     }.items():
         probe.state(name,visit,widths=widths,themes=['light' if name in ('resize','search','escape','ice','empty') else 'dark'])
 
@@ -149,3 +237,144 @@ def check_cards(page):
     })""")
     assert page.locator("#list").evaluate("el => el.scrollWidth <= el.clientWidth + 1")
     assert not failures, failures[:1]
+
+
+def labels(page):
+    bounds = page.evaluate("""() => {
+        const frame=document.querySelector('canvas').getBoundingClientRect()
+        const tags=[...document.querySelectorAll('#labels span')].filter(e=>e.checkVisibility({visibilityProperty:true}))
+        const boxes=tags.map(e=>e.getBoundingClientRect())
+        return [boxes.length,boxes.every((a,i)=>a.left>=frame.left && a.top>=frame.top &&
+          a.right<=frame.right+1 && a.bottom<=frame.bottom+1 && boxes.slice(i+1).every(b=>
+            a.right<=b.left || b.right<=a.left || a.bottom<=b.top || b.bottom<=a.top))]
+    }""")
+    assert bounds[0] and bounds[1], bounds
+
+
+def document(page, width, out):
+    if width == 844:
+        assert page.locator('canvas').bounding_box()['height'] >= 195
+    page.fill('#query','digest-post')
+    query = page.locator('#query').bounding_box()
+    matches = page.locator('#matches').bounding_box()
+    assert abs(query['x']-matches['x'])<1 and matches['x']+matches['width']<=width, matches
+    titles = page.locator('#matches button').all_text_contents()
+    page.click('#view')
+    assert titles == page.locator('#list .node-title').all_text_contents()[:len(titles)]
+    page.click('#view')
+    page.press('#query','Enter')
+    assert page.inner_text('aside > div h2') == 'digest-post'
+    page.locator('article table').wait_for()
+    assert page.evaluate("""() => {
+      const el=document.querySelector('article p strong'), p=el.parentElement, cs=getComputedStyle(el)
+      return cs.display==='inline' && cs.fontFamily===getComputedStyle(p).fontFamily &&
+        cs.color===getComputedStyle(p).color && el.offsetTop===p.offsetTop &&
+        getComputedStyle(document.querySelector('aside h2')).userSelect==='text' &&
+        !document.querySelector('article h1') && document.querySelector('article p a[data-node]')!==null
+    }""")
+    page.wait_for_timeout(900)
+    labels(page)
+    page.screenshot(path=str(out/f'hub-{width}.png'))
+    handle = page.locator('[role=separator]')
+    assert handle.is_visible() == (width>=768)
+    if width>=768:
+        size = lambda: page.locator('aside').bounding_box()['width']
+        initial = size()
+        box = handle.bounding_box()
+        x,y = box['x']+box['width']/2, box['y']+40
+        page.mouse.move(x,y)
+        page.mouse.down()
+        page.mouse.move(x-40,y,steps=4)
+        page.mouse.up()
+        changed = size()
+        assert changed>initial, (initial,changed)
+        handle.press('ArrowRight')
+        assert size()<changed
+        handle.dblclick()
+        assert abs(size()-initial)<1
+    page.click('#close')
+    page.fill('#query','interaction-platform')
+    page.press('#query','Enter')
+    page.locator('article table').wait_for()
+    assert len(page.inner_text('aside h2'))>=50
+    assert page.locator('#close').evaluate('b=>b.offsetWidth>=44 && b.offsetHeight===44')
+    assert page.locator('aside .scroll').bounding_box()['height']>140
+
+
+def scroll(page):
+    page.click('#view')
+    page.locator('#list').evaluate('l=>l.scrollTop=l.scrollHeight/2')
+    item=page.locator('#list button').nth(page.evaluate("""()=>{
+      const list=document.querySelector('#list')
+      return [...list.children].findLastIndex(b=>b.getBoundingClientRect().bottom<=list.getBoundingClientRect().bottom)
+    }"""))
+    item.click()
+    visible="""b=>{const r=b.getBoundingClientRect(),l=b.parentNode.getBoundingClientRect();
+      return r.top>=l.top-1 && r.bottom<=l.bottom+1}"""
+    assert item.evaluate(visible)
+    page.click('#close')
+    assert item.evaluate(visible) and item.evaluate('b=>b===document.activeElement')
+
+
+def hover(page):
+    page.wait_for_timeout(1000)
+    for x in range(520,960,12):
+        for y in range(240,700,18):
+            page.mouse.move(x,y)
+            tip=page.locator('output').bounding_box()
+            if tip:
+                assert tip['x']-32<=x<=tip['x']+tip['width']+32 and abs(tip['y']-y)<80, tip
+                page.mouse.click(x,y)
+                page.wait_for_timeout(950)
+                labels(page)
+                return
+    raise AssertionError('보석 포인터 인식 실패')
+
+
+def density(cdp, dpr):
+    cdp.send('Emulation.setDeviceMetricsOverride', dict(width=390,height=844,mobile=True,deviceScaleFactor=dpr))
+
+
+def measure(page, cdp, out):
+    samples=[]
+    for ratio in (1,2,3):
+        density(cdp,ratio)
+        page.wait_for_timeout(900)
+        canvas=page.locator('canvas')
+        assert canvas.evaluate('c=>c.width') == 390*min(ratio,2)
+        frame=page.evaluate("""async()=>{
+          const next=()=>new Promise(requestAnimationFrame)
+          const start=await next()
+          for(let i=0;i<12;i++) await next()
+          return ((await next())-start)/13
+        }""")
+        canvas.screenshot(path=str(out/f'dpr-{ratio}.png'))
+        samples.append(dict(dpr=ratio,ms=frame,**sizes(out/f'dpr-{ratio}.png',ratio)))
+    (out/'frames.json').write_text(json.dumps(samples,ensure_ascii=False))
+    for metric in ('gem','photon'):
+        values=[s[metric] for s in samples]
+        assert max(values)-min(values)<=2, samples
+
+
+def sizes(path, ratio):
+    from PIL import Image
+    image=Image.open(path).convert('RGB')
+    points={(i%image.width,i//image.width) for i,(r,g,b) in enumerate(image.getdata()) if max(r,g,b)>155}
+    gems,photons=[],[]
+    while points:
+        stack=[points.pop()]
+        group=[]
+        while stack:
+            x,y=stack.pop()
+            group.append((x,y))
+            for p in ((x-1,y),(x+1,y),(x,y-1),(x,y+1)):
+                if p in points:
+                    points.remove(p)
+                    stack.append(p)
+        size=len(group)**.5/ratio
+        if any(min(image.getpixel(p))>225 for p in group):
+            photons.append(size)
+        elif size>=3:
+            gems.append(size)
+    from statistics import median
+    return dict(gem=median(gems),photon=median(photons))

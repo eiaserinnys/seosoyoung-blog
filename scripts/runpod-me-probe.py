@@ -7,6 +7,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from urllib.request import urlretrieve
 
 parser = argparse.ArgumentParser()
 parser.add_argument('--probe', type=Path, required=True)
@@ -46,6 +47,8 @@ with tempfile.TemporaryDirectory(dir=out.parent) as tmp:
     stage = root/'bundle'
     for path in [Path('static/me'),args.scenario.parent]:
         shutil.copytree(path,stage/path,ignore=shutil.ignore_patterns('__pycache__'))
+    urlretrieve('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/packages/pretendard/dist/web/variable/woff2/PretendardVariable.woff2', stage/'static/me/ui.woff2')
+    urlretrieve('https://fonts.gstatic.com/s/ibmplexmono/v23/-F63fjptAgt5VM-kVkqdyU8n5ig.ttf', stage/'static/me/code.ttf')
     shutil.copy('static/favicon-32x32.png',stage/'static')
     shutil.copytree(args.probe.parent, stage/'probe',ignore=shutil.ignore_patterns('__pycache__'))
 
