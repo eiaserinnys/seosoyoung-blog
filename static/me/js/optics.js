@@ -1,8 +1,8 @@
 import * as THREE from "three";
-export function optics({canvas,camera,renderer,composer,LOOKS,S,E,OV,cam,LV,LU,RU,sky,fxPass,bgPass,bloomPass,lensPass,fxaaPass,causticMesh,dustPts,lineMesh,lessonInst,articleInst,bokehInst,fgActive,halo,haloBg,haloThru,HALO_SCALE,HALO_TUBE,reduceMotion,screen,roleOf,ROLE_FG,ROLE_BG,ROLE_HIDDEN,ROLE_FRONT,C0,R97,depthOf,coc,cocLive,frontA,size,N,NODES,LESSON,livePos,peakK,slimK,glintOf,smooth,lerp,clamp01,writeInstances,writeFg,writeLines}){
+export function optics({canvas,camera,renderer,composer,L,S,E,OV,cam,LV,LU,RU,sky,fxPass,bgPass,bloomPass,lensPass,fxaaPass,causticMesh,dustPts,lineMesh,lessonInst,articleInst,bokehInst,fgActive,halo,haloBg,haloThru,HALO_SCALE,reduceMotion,screen,roleOf,ROLE_FG,ROLE_BG,ROLE_HIDDEN,ROLE_FRONT,C0,R97,depthOf,coc,cocLive,frontA,size,N,NODES,LESSON,livePos,peakK,slimK,glintOf,smooth,lerp,clamp01,writeInstances,writeFg,writeLines}){
 const wideView=P=>P.overview;
 const OVERVIEW_COC = 0.42;
-const X_AXIS = new THREE.Vector3(1, 0, 0), UP_Y = new THREE.Vector3(0, 1, 0), BACK_Z = new THREE.Vector3(0, 0, 1);
+const X_AXIS = new THREE.Vector3(1, 0, 0), BACK_Z = new THREE.Vector3(0, 0, 1);
 const FRONT_NEAR = 14, FRONT_BOKEH = 75;
 const _fw = new THREE.Vector3();
 function depthPass() {
@@ -87,7 +87,6 @@ const WIDE_RAY_CUT = 0.53;
 const _fr = new THREE.Vector3(), _fb = new THREE.Vector3();
 const RING_I = new Int32Array(64), RING_G = new Float32Array(64);
 function updateFlare() {
-  const L = LOOKS[S.look];
   const on = S.fx;
   fxPass.enabled = on;
   bgPass.raysOn = on;
@@ -185,7 +184,7 @@ function render() {
   const fxOn = S.fx;
   lu.uTime.value = LV.t;
   lu.uFocus.value = cam.D;
-  lu.uPulse.value = fxOn ? LOOKS[S.look].fx.pulse : 0;
+  lu.uPulse.value = fxOn ? L.fx.pulse : 0;
   lu.uGlow.value = peakK();
   lu.uRaySpark.value = fxOn ? 0.9 * (1 - WIDE_RAY_CUT * OV.mix) : 0;
   for (let k = 0; k < fgActive.length; k++) {

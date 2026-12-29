@@ -220,13 +220,8 @@ export const BG_FS = `
       col = mix(col, uEdgeCol, clamp(line * uEdge + glow * uEdge * 0.4, 0.0, 1.0));
     }
     vec3 pigment = kind < 0.5 ? uPost : uCores[int(vInfo.y + 0.5)];
-    if (uLight < 0.5) {
-      vec3 dye = pow(pigment, vec3(1.7));
-      float intensity = max(col.r, max(col.g, col.b));
-      col = (0.065 + dye) * (0.22 + intensity / (0.7 + intensity));
-    } else {
-      col = mix(col, pigment, 0.32);
-    }
+    vec3 transmission = 0.05 + pow(pigment, vec3(1.55));
+    col = transmission * (0.18 + col / (0.48 + col));
     col += pow(max(dot(reflect(V, N), uKey), 0.0), 160.0) * uSpark * (0.4 + 0.6 * fres);
     float gap = step(0.5, vInfo.w);
     if (uGapMode > 0.5) {

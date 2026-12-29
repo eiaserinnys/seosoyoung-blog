@@ -92,7 +92,7 @@ for variant in 'abc':
     for width in (1440,390,844):
         if not (out/f'mockup-{variant}-{width}.png').is_file():
             raise RuntimeError(f'시안 누락 {variant} {width}')
-args.operations.write_text(f"""# 보석 지도 조작 결과
+args.operations.write_text(f"""# 노드 지도 조작 결과
 
 커밋 {commit}
 
@@ -120,16 +120,16 @@ args.operations.write_text(f"""# 보석 지도 조작 결과
 
 검색 순서와 긴 제목, 본문과 손잡이는 document, 목록 선택 복귀는 scroll, 터치 초점은 touch, 자동 재생 마지막 초점은 auto에서 확인했다. boot에서 로딩과 실패, 재시도 뒤 지도 위치를 대조했다. story에서 단계별 이름표 경계와 가로 화면 높이를 확인했다.
 
-hubs에서 다섯 폭의 문서 열 개와 이웃 이동을 확인했다. 이음선이 다른 이름표와 선택한 보석 중심을 지나지 않고 시연에는 선택 표시가 없다. boot에서 잠긴 단추의 배경과 위치를 비교했다.
+hubs에서 다섯 폭의 문서 열 개와 이웃 이동을 확인했다. document에서 카메라 중간 위치와 연속 프레임 이름표 이동을 검사했고 시연에는 선택 표시가 없다. boot에서 잠긴 단추의 배경과 위치를 비교했다.
 
-844 가로 지도 흰 화소와 보석색 화소 측정값은 {(out/'white.json').read_text()}이다.
+844 가로 지도 흰 화소와 노드색 화소 측정값은 {(out/'white.json').read_text()}이다.
 
 표 문서 수, 끊김이 있는 문서와 낱말 수, 페이지 넘침 수는 아래와 같다.
 
 - 1440px {(out/'tables-1440.json').read_text()}
 - 390px {(out/'tables-390.json').read_text()}
 
-배율별 프레임 시간(ms), 보석과 광자 면적의 제곱근(CSS px)은 다음과 같다.
+배율별 프레임 시간(ms), 노드과 광자 면적의 제곱근(CSS px)은 다음과 같다.
 
 {(out/'frames.json').read_text()}
 

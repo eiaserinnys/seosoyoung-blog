@@ -1,6 +1,4 @@
-import base64
-import tarfile
-import json
+import base64, tarfile, json
 from pathlib import Path
 HEIGHT = {1440: 900, 1280: 800, 1024: 768, 844: 390, 834: 1100, 768: 1024, 600: 900, 390: 844, 360: 800}
 def scenario(probe):
@@ -22,6 +20,7 @@ def scenario(probe):
         if page.is_visible('#start'):
             page.click('#start')
             page.select_option('#scenario', 'digest-post' if width>767 else 'seosoyoung-shorts')
+        assert page.get_attribute('#stage','data-mockup')=='b'
         start=int(page.get_attribute('#stage','data-step'))-1
         for _ in range(start,int(name[-1])):
             page.press('#next','Enter')
@@ -38,16 +37,15 @@ def scenario(probe):
         labels(page, len(fresh) if i else 3)
         if i:
             expected={n['title'] for n in docs.values() if n['id'] in fresh}
-            assert expected==set(page.locator('#labels span').all_text_contents())
+            assert expected==set(page.locator('#labels span.is-on').all_text_contents())
         assert page.inner_text('#loaded')==f"누적 {current[i]['loadedChars']:,}자" and '절감' not in page.inner_text('#stage')
         assert page.is_visible('#stage') and page.is_visible('canvas')
         assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
     def visit(page, ctx):
         if ctx['name'].startswith('story') and page.url.startswith(url):
             return story(page,ctx)
-        width, name = ctx['width'], ctx['name']
+        width, name, out = ctx['width'], ctx['name'], Path(ctx['out'])
         page.set_viewport_size(dict(width=width, height=HEIGHT[width]))
-        out = Path(ctx['out'])
         if name in ('touch','density','landscape'):
             cdp = page.context.new_cdp_session(page)
             if name in ('touch','landscape'):
@@ -121,7 +119,8 @@ const value = 1
             page.evaluate('window.ready=true')
             page.click('#status button')
         page.locator('nav').wait_for()
-        page.select_option('#theme', 'ice' if ctx['theme']=='light' else 'amber' if name=='amber' or width==834 else 'obsidian')
+        assert page.locator('#theme').count()==0
+        assert page.evaluate("""()=>[...document.querySelectorAll('button, input, select, aside, #list')].every(el=>getComputedStyle(el).borderRadius==='0px')""")
         if name in ('fallback','tables'):
             page.locator('#list button').first.wait_for()
             check_cards(page)
@@ -273,18 +272,16 @@ const value = 1
         'boot':[1440,390], 'document':[1440,1024,844,834,768,600,390,360],
         'touch':[390], 'density':[390], 'auto':[1440], 'hover':[1440], 'scroll':[1440,834,390],
         'landscape':[844], 'hubs':[1440,834,844,390,360], 'tables':[1440,390],
-        'ice':[1440,834,390],'amber':[1440,834], **{'mockup-'+v:[1440,390,844] for v in 'abc'},'focus':[390,1440],'escape':[1280],'resize':[834],
-        'retry':[390],'loading':[360],'search':[1280],'fallback':[390],
+        **{'mockup-'+v:[1440,390,844] for v in 'abc'},'focus':[390,1440],'escape':[1280],'resize':[834],
+        'retry':[390],'loading':[360],'search':[1280],'fallback':[1440,390],
         'empty':[360]
     }.items():
         reuse='tour' if name=='map' or name.startswith('story') else None
-        probe.state(name,visit,widths=widths,reuse_key=reuse,exclusive=name=='density',
-                    themes=['light' if name in ('resize','search','escape','ice','empty') else 'dark'])
+        probe.state(name,visit,widths=widths,reuse_key=reuse,exclusive=name=='density',themes=['dark'])
 def check_cards(page):
     assert page.locator('#list button').count() > 0
     failures = page.locator('#list button').evaluate_all("""buttons => buttons.flatMap(b => {
-        const title = b.querySelector('.node-title')
-        const range = document.createRange()
+        const title = b.querySelector('.node-title'), range = document.createRange()
         range.selectNodeContents(title || b.lastChild)
         const child = (title || range).getBoundingClientRect(), btn = b.getBoundingClientRect()
         return child.bottom <= btn.bottom - 1 && child.right <= btn.right &&
@@ -295,26 +292,14 @@ def check_cards(page):
     assert not failures, failures[:1]
 def labels(page, minimum=1):
     bounds = page.evaluate("""() => {
-        const frame=document.querySelector('canvas').getBoundingClientRect()
-        const tags=[...document.querySelectorAll('#labels span')].filter(e=>e.checkVisibility({visibilityProperty:true}))
+        const frame=document.querySelector('canvas').getBoundingClientRect(), tags=[...document.querySelectorAll('#labels span.is-on')].filter(e=>e.checkVisibility({visibilityProperty:true}))
+        const rgb=s=>s.match(/[0-9.]+/g).map(Number), lum=a=>a.slice(0,3).reduce((l,v,i)=>l+[.2126,.7152,.0722][i]*(v<=10?v/3294.6:((v/255+.055)/1.055)**2.4),.05)
+        for(const el of tags){const cs=getComputedStyle(el), bg=rgb(cs.backgroundColor), a=bg[3]??1
+          if(cs.borderRadius!=='0px'||lum(rgb(cs.color))/lum(bg.map(v=>v*a+255*(1-a)))<7)throw Error('이름표 모서리 또는 대비')}
         if(window.lost) throw Error('WebGL 컨텍스트 손실')
-        const boxes=tags.map(e=>e.getBoundingClientRect())
-        const selected=tags.filter(e=>e.matches('.selected'))
-        const stage=document.querySelector('#stage')
+        const boxes=tags.map(e=>e.getBoundingClientRect()), selected=tags.filter(e=>e.matches('.selected')),stage=document.querySelector('#stage')
         if(stage.hidden ? selected.length!==1 || selected[0].textContent!==document.querySelector('aside h2').textContent :
-           document.querySelector('#labels .selected')) throw Error('선택 이름표 불일치')
-        const center=[frame.x+frame.width/2,frame.y+frame.height/2]
-        const lines=tags.map(e=>e.previousElementSibling)
-        const first=new DOMMatrix(getComputedStyle(lines[0]).transform)
-        const radius=selected.length ? Math.hypot(first.e-frame.width/2,first.f-frame.height/2)/1.7 : 0
-        lines.forEach((line,i)=>{
-          const m=new DOMMatrix(getComputedStyle(line).transform)
-          for(let j=0;j<=line.offsetWidth;j++){
-            const x=frame.x+m.e+j*m.a,y=frame.y+m.f+j*m.b
-            if(boxes.some((b,k)=>i!==k && x>b.left && x<b.right && y>b.top && y<b.bottom) ||
-               (i && Math.hypot(x-center[0],y-center[1])<radius*.75)) throw Error('이음선 교차 '+tags[i].textContent)
-          }
-        })
+           document.querySelector('#labels .selected.is-on')) throw Error('선택 이름표 불일치')
         return [boxes.length,boxes.every((a,i)=>a.left>=frame.left && a.top>=frame.top &&
           a.right<=frame.right+1 && a.bottom<=frame.bottom+1 && boxes.slice(i+1).every(b=>
             a.right<=b.left || b.right<=a.left || a.bottom<=b.top || b.bottom<=a.top))]
@@ -330,6 +315,13 @@ def document(page, width, out):
     page.click('#view')
     assert titles == page.locator('#list .node-title').all_text_contents()[:len(titles)]
     page.click('#view')
+    if width==1440:
+        page.evaluate('''async()=>{
+          const p=(await import('./vendor/three.js')).PerspectiveCamera.prototype, original=p.updateMatrixWorld
+          window.track=[];p.updateMatrixWorld=function(...a){
+            if(this.fov===32) track.push([performance.now(),...this.position.toArray()])
+            return original.apply(this,a)}
+        }''')
     page.press('#query','Enter')
     assert page.inner_text('aside > div h2') == 'digest-post'
     page.locator('article table').wait_for()
@@ -350,8 +342,18 @@ def document(page, width, out):
     }""")
     page.wait_for_timeout(900)
     assert not page.locator('article retro-card').count() and '<retro-card>' in page.inner_text('article')
+    if width==1440:
+        assert page.evaluate("""async()=>{
+          const a=track[0], b=track.at(-1), d=(p,q)=>Math.hypot(...p.slice(1).map((v,i)=>v-q[i+1]))
+          if(!track.some(p=>p[0]-a[0]>100 && p[0]-a[0]<550 && d(p,a)>1 && d(p,b)>1))return false
+          const last=new Map();for(let i=0;i<15;i++){await new Promise(requestAnimationFrame)
+            for(const el of document.querySelectorAll('#labels .is-on')){
+              const r=el.getBoundingClientRect(),o=last.get(el);last.set(el,r)
+              if(o && Math.hypot(o.x-r.x,o.y-r.y)>4)return false
+            }}return last.size>=7
+        }""")
     labels(page,7)
-    assert page.inner_text('#labels .selected')=='digest-post'
+    assert page.inner_text('#labels .selected.is-on')=='digest-post'
     page.screenshot(path=str(out/f'hub-{width}.png'))
     handle = page.locator('[role=separator]')
     assert handle.is_visible() == (width>=768)

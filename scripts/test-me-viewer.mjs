@@ -28,9 +28,7 @@ const presentationScenarios = ["digest-post", "seosoyoung-shorts"].map((id) => (
 }));
 const graph = { schemaVersion: "1.1", nodes, edges: [], presentationScenarios };
 test("snapshot and raw path", async () => {
-  const g = await loadGraph(async (url) =>
-    url === "./data/graph.json" ? Response.json(graph) : Response.error(),
-  );
+  const g = await loadGraph(async (url) => (url === "./data/graph.json" ? Response.json(graph) : Response.error()));
   assert.equal(g.byId.get("a").title, "a");
   assert.equal(await body(nodes[0], async (url) => new Response(url)), rawUrl);
 });
@@ -68,11 +66,7 @@ test("검색은 제목 일치, 시작, 포함, 본문 순으로 정렬한다", (
 });
 
 test("첫 제목만 중복 제거하고 문장 링크, 표와 강조를 보존한다", () => {
-  const html = markdown(
-    "# b\n\n앞 **강조** [참고](./c.md) 뒤\n\n|항목|\n|---|\n|내용|\n\n# 다음",
-    nodes[1],
-    nodes,
-  );
+  const html = markdown("# b\n\n앞 **강조** [참고](./c.md) 뒤\n\n|항목|\n|---|\n|내용|\n\n# 다음", nodes[1], nodes);
   assert.doesNotMatch(html, /<h1>b<\/h1>/);
   assert.match(html, /<p>앞 <strong>강조<\/strong> <a [^>]*data-node="c"[^>]*>참고<\/a> 뒤<\/p>/);
   assert.match(html, /<table>/);
@@ -92,4 +86,17 @@ test("라이브 뷰어 명칭, 저장소와 소리 조절", () => {
   assert.match(repo, /rel="noopener noreferrer"/);
   assert.match(html, /<button [^>]*id="sound"/);
   assert.match(html, /<input [^>]*id="volume"[^>]*type="range"/);
+});
+
+test("Index 단일 화면에는 테마 선택기가 없다", () => {
+  const html = readFileSync(new URL("../static/me/index.html", import.meta.url), "utf8");
+  assert.doesNotMatch(html, /id="theme"|data-theme=/);
+});
+test("Index 색상과 직각 모서리를 사용한다", () => {
+  const css = ["styles", "map"]
+    .map((name) => readFileSync(new URL("../static/me/" + name + ".css", import.meta.url), "utf8"))
+    .join("\n");
+  assert.ok(/--bg:\s*#0c0d0c/i.test(css));
+  assert.match(css, /--zero:\s*0px/);
+  for (const [, radius] of css.matchAll(/border-radius:\s*([^;]+)/g)) assert.match(radius, /^(0(px)?|var\(--zero\))$/);
 });

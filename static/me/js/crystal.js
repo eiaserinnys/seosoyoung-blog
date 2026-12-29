@@ -58,7 +58,6 @@ export function buildEnvironment(L,pmrem) {
   add(new THREE.PlaneGeometry(14, 9), L.env.warmTint, L.env.warm, [-7, -3, -19.5], [0, 0, 0]);
   add(new THREE.PlaneGeometry(12, 8), L.env.coolTint, L.env.cool, [8, -4, 19.5], [0, Math.PI, 0]);
   add(new THREE.PlaneGeometry(6, 6), '#FFFFFF', L.env.key, [12, 14, 12], [Math.PI / 2.6, 0, -Math.PI / 4]);
-  (L.env.negCards || []).forEach(([w, h, position, rotation]) => add(new THREE.PlaneGeometry(w, h), L.env.neg, 1, position, rotation));
   const rt = pmrem.fromScene(s, 0.03);
   disposables.forEach((d) => d.dispose());
   return rt;

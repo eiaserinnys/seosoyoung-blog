@@ -1,27 +1,26 @@
 :root {
   --gutter: 3vw;
-  --bg: #080b0a;
-  --ink: #4fd69c;
-  --text: #eef8f3;
+  --bg: #0c0d0c;
+  --bg-2: #141614;
+  --ink: #ecedea;
+  --ink-2: #a0a39e;
+  --ink-3: #666a64;
+  --rule: #242724;
+  --rule-strong: #ecedea;
+  --accent: #4fd69c;
+  --accent-soft: rgb(79 214 156 / 10%);
+  --focus: #4fd69c;
+  --zero: 0px;
+  --mono: "IBM Plex Mono", "Pretendard Variable", monospace;
   color-scheme: dark;
-}
-[data-theme="ice"] {
-  --bg: #f2f1ec;
-  --ink: #0b7a4b;
-  --label: #034728;
-  --text: #142923;
-  color-scheme: light;
-}
-[data-theme="amber"] {
-  --bg: #080e17;
-  --ink: #d4ae5e;
-  --text: #fff4de;
+  font-variant-numeric: tabular-nums;
 }
 * {
+  border-radius: var(--zero);
   box-sizing: border-box;
   min-width: 0;
   scrollbar-width: thin;
-  scrollbar-color: var(--ink) transparent;
+  scrollbar-color: var(--accent) transparent;
 }
 [hidden] {
   display: none !important;
@@ -29,7 +28,7 @@
 body {
   margin: 0;
   background: var(--bg);
-  color: var(--text);
+  color: var(--ink);
   font:
     16px/1.55 "Pretendard Variable",
     sans-serif;
@@ -38,8 +37,6 @@ body {
   flex-direction: column;
   word-break: keep-all;
   overflow-wrap: anywhere;
-  --line: color-mix(in srgb, var(--text) 21%, transparent);
-  --surface: color-mix(in srgb, var(--bg), var(--text) 6%);
   user-select: none;
 }
 header,
@@ -59,8 +56,10 @@ footer {
   padding: 10px var(--gutter);
   flex-wrap: wrap;
 }
-header {
-  border-bottom: 1px solid var(--line);
+header,
+nav {
+  background: rgba(12, 13, 12, 0.88);
+  border-bottom: 1px solid var(--rule);
 }
 header span {
   margin-right: auto;
@@ -68,12 +67,13 @@ header span {
 }
 header a:first-child {
   font-weight: 750;
+  min-width: 44px;
   padding-right: 8px;
-  border-right: 1px solid var(--line);
-  color: var(--text);
+  border-right: 1px solid var(--rule);
+  color: var(--ink);
 }
 a {
-  color: var(--label, var(--ink));
+  color: var(--accent);
   text-decoration: none;
   display: inline-flex;
   align-items: center;
@@ -82,12 +82,12 @@ a {
 button,
 input,
 select {
+  min-width: 44px;
   font: inherit;
   font-size: 14px;
-  background: var(--surface);
+  background: var(--bg-2);
   color: inherit;
-  border: 1px solid var(--line);
-  border-radius: 24px;
+  border: 1px solid var(--rule);
   min-height: 44px;
   padding: 0 16px;
   cursor: pointer;
@@ -100,11 +100,11 @@ input {
 button:enabled:hover,
 a:hover,
 select:hover {
-  color: var(--label, var(--ink));
-  border-color: var(--label, var(--ink));
+  color: var(--accent);
+  border-color: var(--accent);
 }
 :focus-visible {
-  outline: 2px solid var(--ink);
+  outline: 2px solid var(--focus);
   outline-offset: -3px;
 }
 button,
@@ -114,25 +114,21 @@ select {
 }
 #stage button:disabled,
 button:disabled {
-  color: color-mix(in srgb, var(--text) 65%, var(--bg));
+  color: color-mix(in srgb, var(--ink) 65%, var(--bg));
   background: var(--bg);
-  border-color: var(--line);
+  border-color: var(--rule);
   opacity: 1;
   cursor: default;
 }
 #start:not(:disabled),
-#next:not(:disabled),
-#chips [aria-pressed="true"] {
-  background: var(--ink);
+#next:not(:disabled) {
+  background: var(--accent);
   color: var(--bg);
   font-weight: 700;
 }
 #start {
   font-weight: 700;
   padding: 0 30px;
-}
-#start:not(:disabled) {
-  box-shadow: 0 0 36px color-mix(in srgb, var(--ink) 18%, transparent);
 }
 main,
 #area {
@@ -154,8 +150,7 @@ output,
   left: 50%;
   transform: translateX(-50%);
   padding: 8px 18px;
-  border-radius: 18px;
-  background: var(--surface);
+  background: var(--bg-2);
   text-align: center;
 }
 output {
@@ -178,10 +173,11 @@ output {
   display: grid;
   grid-auto-rows: max-content;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
-  gap: 10px;
+  gap: 0;
   align-content: start;
 }
 #list button {
+  border-width: 0 1px 1px 0;
   text-align: left;
   display: flex;
   flex-direction: column;
@@ -192,7 +188,6 @@ output {
   padding: 14px 16px;
   line-height: 1.45;
   overflow: hidden;
-  border-radius: 15px;
   font-size: 16px;
 }
 code {
@@ -202,9 +197,10 @@ code {
 }
 small,
 #meta {
+  font-family: var(--mono);
   font-size: 14px;
   display: block;
-  color: var(--label, var(--ink));
+  color: var(--accent);
 }
 aside {
   position: relative;
@@ -212,14 +208,13 @@ aside {
   width: min(43%, 520px);
   display: flex;
   flex-direction: column;
-  border: 1px solid var(--line);
-  background: var(--surface);
-  border-radius: 22px 0 0 22px;
+  border: 1px solid var(--rule);
+  background: var(--bg-2);
 }
 aside > div {
   justify-content: space-between;
   padding: 12px 16px;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--rule);
 }
 aside > div h2 {
   user-select: text;
@@ -232,7 +227,7 @@ article {
 }
 article button,
 #neighbors button {
-  color: var(--label, var(--ink));
+  color: var(--accent);
   margin: 2px;
   max-width: 100%;
 }
@@ -241,14 +236,12 @@ blockquote {
   margin: 12px 0;
   background: var(--bg);
   padding: 14px;
-  border-radius: 12px;
 }
 pre {
   overflow: auto;
 }
 .code-block {
   background: var(--bg);
-  border-radius: 12px;
   margin: 12px 0;
 }
 .code-head {
@@ -261,9 +254,9 @@ pre {
   padding-top: 4px;
 }
 #list button[aria-current="true"] {
-  border-color: var(--ink);
-  box-shadow: inset 5px 0 var(--ink);
-  background: color-mix(in srgb, var(--ink) 13%, var(--bg));
+  border-color: var(--accent);
+  box-shadow: inset 2px 0 var(--accent);
+  background: var(--accent-soft);
 }
 .node-title {
   max-width: 100%;
@@ -278,25 +271,25 @@ pre {
   max-height: min(350px, 45dvh);
   background: var(--bg);
   padding: 6px;
-  border: 1px solid var(--line);
-  border-radius: 18px;
+  border: 1px solid var(--rule);
 }
 #matches button {
   width: 100%;
   text-align: left;
   background: none;
-  border-radius: 12px;
   border: none;
 }
-#matches button:hover {
-  background: var(--surface);
+#list button:hover,
+#matches button:hover,
+#neighbors button:hover {
+  background: var(--accent-soft);
 }
 #chips button[aria-pressed="false"],
 #status {
-  color: var(--text);
+  color: var(--ink);
 }
 input::placeholder {
-  color: color-mix(in srgb, var(--text) 78%, var(--bg));
+  color: var(--ink-2);
   opacity: 1;
 }
 #profile {
@@ -311,7 +304,7 @@ table {
 td,
 th {
   overflow-wrap: break-word;
-  border: 1px solid var(--line);
+  border: 1px solid var(--rule);
   padding: 6px;
 }
 td code,
@@ -326,8 +319,7 @@ footer {
   display: block;
   height: 8px;
   margin: 12px;
-  border-radius: 8px;
-  background: linear-gradient(90deg, var(--line), var(--ink), var(--line));
+  background: linear-gradient(90deg, var(--rule), var(--accent), var(--rule));
   background-size: 200%;
   animation: load 1.6s infinite;
 }
@@ -337,8 +329,12 @@ footer {
   }
 }
 @media (min-height: 501px) and (max-width: 960px) {
-  #chips {flex-basis:100%}
-  #matches {top:calc(100% + 58px)}
+  #chips {
+    flex-basis: 100%;
+  }
+  #matches {
+    top: calc(100% + 58px);
+  }
 }
 @media (max-width: 767px) {
   :root {
@@ -346,9 +342,6 @@ footer {
   }
   #splitter {
     display: none;
-  }
-  #theme {
-    width: 97px;
   }
   header a:first-child {
     padding-right: 5px;
@@ -389,7 +382,6 @@ footer {
     width: 100% !important;
     max-width: none;
     height: 58%;
-    border-radius: 20px 20px 0 0;
   }
   body:has(aside:not([hidden])) :is(nav, footer) {
     display: none;

@@ -72,7 +72,7 @@ test("누적 점등을 유지하며 탐색, 후보, 선택 순서로 강조한�
     assert.equal(graph.nodes.find((n) => n.id === s.search[0]).slug, "find-skill");
   }
 });
-test("첫 입력에서 소리를 열고 룩, 음량과 음소거를 반영한다", async () => {
+test("첫 입력에서 소리를 열고 옵시디언 음색, 음량과 음소거를 반영한다", async () => {
   const { kalimba } = await import("../../static/me/js/sound.js");
   let starts = 0;
   const audio = kalimba(() => ({
@@ -87,14 +87,44 @@ test("첫 입력에서 소리를 열고 룩, 음량과 음소거를 반영한다
   await audio.unlockSound();
   assert.equal(starts, 1);
   assert.equal(audio.volume, 0.3);
-  assert.deepEqual(
-    ["obsidian", "ice", "amber"].map((k) => audio.timbre(k).lp),
-    [2600, 7200, 3400],
-  );
+  assert.equal(audio.timbre.lp, 2600);
+  assert.equal(audio.timbre.wet, 0.55);
   audio.setVolume(0.6);
   audio.setSound(false);
   assert.equal(audio.gain, 0);
   audio.setSound(true);
   assert.equal(audio.volume, 0.6);
   assert.ok(audio.gain > 0);
+});
+test("선택과 해제는 720ms 동안 위치와 크기와 초점을 함께 보간한다", async () => {
+  const { startMorph } = await import("../../static/me/js/transition.js");
+  const pos = new Float32Array([0, 0, 0]),
+    size = new Float32Array([1]),
+    coc = new Float32Array([1]),
+    overview = { mix: 1 };
+  for (const focus of [true, false]) {
+    const step = startMorph(100, 720, pos, size, coc, overview, {
+      pos: [focus ? 8 : 0, 0, 0],
+      size: [focus ? 9 : 1],
+      coc: [focus ? 0 : 1],
+      mix: focus ? 0 : 1,
+    });
+    step(100);
+    assert.equal(pos[0], focus ? 0 : 8);
+    step(460);
+    assert.deepEqual([pos[0], size[0], coc[0], overview.mix], focus ? [7, 8, 0.125, 0.125] : [1, 2, 0.875, 0.875]);
+    step(820);
+    assert.equal(pos[0], focus ? 8 : 0);
+  }
+});
+test("이름표는 경계에서 호흡해도 직전 앵커를 유지한다", async () => {
+  const { placeLabel } = await import("../../static/me/js/labels.js");
+  const slot = { w: 96, h: 24, last: 1, on: true };
+  let prev;
+  for (let i = 0; i < 90; i++) {
+    const box = placeLabel(slot, { x: 190 + Math.sin(i * 0.4), y: 120, r: 10 }, [0, 1], 390, 300, [], [], []);
+    assert.equal(slot.last, 1);
+    if (prev) assert.ok(Math.abs(box.x - prev.x) <= 1);
+    prev = box;
+  }
 });

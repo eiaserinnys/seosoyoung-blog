@@ -60,9 +60,7 @@ for (const [id, title] of Object.entries({ "": "전체", ...categories })) {
     render();
   });
   b.value = id;
-  if (id)
-    for (const [theme, colors] of Object.entries(palette))
-      b.style.setProperty("--" + theme, "#" + colors[id].toString(16).padStart(6, "0"));
+  if (id) b.style.setProperty("--gem", "#" + palette[id].toString(16).padStart(6, "0"));
   $("#chips").append(b);
 }
 function describe(n, extra = []) {
@@ -120,7 +118,7 @@ function render() {
       }),
     );
     list.querySelector("[aria-current]")?.scrollIntoView({ block: "nearest" });
-  } else draw({ selected, stage, visible: nodes.map((n) => n.id), theme: $("#theme").value });
+  } else draw({ selected, stage, visible: nodes.map((n) => n.id) });
 }
 async function openNode(id) {
   if (!id && !selected) return;
@@ -217,7 +215,7 @@ function show(i) {
   if (!i && document.activeElement === prev) next.focus();
   prev.disabled = !i;
   const variant = new URLSearchParams(location.search).get("mockup");
-  const mockup = ["b", "c"].includes(variant) ? variant : "a";
+  const mockup = ["a", "c"].includes(variant) ? variant : "b";
   $("#stage").dataset.mockup = mockup;
   $("#stage").dataset.step = i + 1;
   const number = (n) => String(n).padStart(2, "0");
@@ -294,11 +292,6 @@ view.onclick = () => {
   selected = null;
   listing = !listing;
   render();
-};
-$("#theme").onchange = (e) => {
-  audio.look(e.target.value);
-  document.documentElement.dataset.theme = e.target.value;
-  if (!$("nav").inert) render();
 };
 query.oninput = (e) => {
   if (!e.isComposing) {

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko" data-theme="obsidian">
+<html lang="ko">
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>서소영의 스킬 지도 라이브 뷰어 | seosoyoung</title>
@@ -40,11 +40,6 @@
         </svg>
       </button>
       <input id="volume" type="range" min="0" max="100" value="30" aria-label="음량" />
-      <select id="theme" aria-label="테마">
-        <option value="obsidian">옵시디언</option>
-        <option value="ice">아이스</option>
-        <option value="amber">앰버</option>
-      </select>
       <button id="view" disabled>목록</button>
     </header>
     <nav inert>
@@ -82,8 +77,7 @@
     </main>
     <footer><button id="start" disabled>동적 로딩 시연 보기</button></footer>
     <div id="story-nav" hidden>
-      <select id="scenario" aria-label="시나리오"></select
-      ><button id="exit">자유 탐험</button>
+      <select id="scenario" aria-label="시나리오"></select>
     </div>
     <section id="stage" hidden>
       <section aria-live="polite">
@@ -93,7 +87,7 @@
         <div id="active"></div>
         <small id="loaded"></small>
       </section>
-      <div><button id="prev">이전</button><button id="play">자동 재생</button><button id="next">다음</button></div>
+      <div><button id="prev">이전</button><button id="play">자동 재생</button><button id="next">다음</button><button id="exit">종료</button></div>
     </section>
     <script type="module" src="./js/main.js"></script>
   </body>

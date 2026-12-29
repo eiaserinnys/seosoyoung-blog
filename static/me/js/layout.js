@@ -78,11 +78,21 @@ export function overviewHubs(nodes) {
   );
 }
 
-export function arrangeNeighbors({ neighbors, sel }, positions) {
-  neighbors.forEach((i, k) => {
-    const angle = (Math.PI * 2 * k) / neighbors.length;
-    positions[3 * i] = positions[3 * sel] + 23 * Math.cos(angle);
-    positions[3 * i + 1] = positions[3 * sel + 1] + 23 * Math.sin(angle);
-    positions[3 * i + 2] = positions[3 * sel + 2] - 5 - 4 * (k % 2);
-  });
+export function planLines(edges, idx, hop) {
+  const links = [];
+  const seen = new Set();
+  for (let depth = 1; depth <= 3; depth++) {
+    for (const { source, target } of edges) {
+      let a = idx.get(source),
+        b = idx.get(target);
+      if (hop[b] === depth - 1) [a, b] = [b, a];
+      if (hop[a] !== depth - 1 || (hop[b] !== -1 && hop[b] !== depth) || (depth === 3 && hop[b] === 3)) continue;
+      const key = a + ":" + b;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      hop[b] = depth;
+      links.push({ a, b, depth });
+    }
+  }
+  return links;
 }

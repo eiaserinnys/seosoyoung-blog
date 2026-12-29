@@ -11,8 +11,4 @@ export function retry(el, action) {
 }
 export const categories = { rule: "규칙", skill: "스킬", catalog: "카탈로그" };
 export const modes = { always: "필수", scoped: "프로필별", on_demand: "요청 시", catalog: "카탈로그" };
-export const palette = {
-  obsidian: { rule: 0x4fd69c, skill: 0x86ddff, catalog: 0xe6bb68 },
-  ice: { rule: 0x0b7a4b, skill: 0x126ba0, catalog: 0xab6c18 },
-  amber: { rule: 0xff984c, skill: 0xe6ca83, catalog: 0x66cec5 },
-};
+export const palette = { rule: 0x4fd69c, skill: 0x86ddff, catalog: 0xe6bb68 };

@@ -18,22 +18,17 @@ const hz = (m) => 440 * 2 ** ((m - 69) / 12);
 const rnd = (a, b) => a + (b - a) * Math.random();
 const rndInt = (a, b) => Math.floor(rnd(a, b + 1));
 const pickOf = (arr) => arr[Math.floor(Math.random() * arr.length)];
-const TIMBRE = {
-  obsidian: { lp: 2600, body: 0.3, bodyF: 520, cry: 0.05, decay: 1.15, wet: 0.55, echo: 0.18, extra: null },
-  ice: { lp: 7200, body: 0.1, bodyF: 1500, cry: 0.14, decay: 0.85, wet: 0.36, echo: 0.1, extra: [4, 0.035, 0.18] },
-  amber: { lp: 3400, body: 0.8, bodyF: 380, cry: 0.035, decay: 1, wet: 0.3, echo: 0.08, extra: null },
-};
+const TIMBRE = { lp: 2600, body: 0.3, bodyF: 520, cry: 0.05, decay: 1.15, wet: 0.55, echo: 0.18 };
 const VOICE_MAX = 13;
 const MASTER_MAX = 0.7;
 const VOL_DEFAULT = 0.3;
 const VOL_CURVE = 1.1;
 
 const clamp01 = (v) => Math.max(0, Math.min(1, v));
-const timbre = (look) => TIMBRE[look];
 export function kalimba(
   create = () => new (window.AudioContext || window.webkitAudioContext)({ latencyHint: "interactive" }),
 ) {
-  const S = { sound: true, volume: VOL_DEFAULT, look: "obsidian", sel: null };
+  const S = { sound: true, volume: VOL_DEFAULT, sel: null };
   const SND = {
     ctx: null,
     voices: [],
@@ -137,7 +132,7 @@ export function kalimba(
     } = {},
   ) {
     const c = SND.ctx,
-      T = timbre(S.look);
+      T = TIMBRE;
     const t0 = c.currentTime + 0.01 + at;
     const f = hz(m) * 2 ** (cents / 1200);
     const atk = rnd(0.002, 0.004);
@@ -174,7 +169,6 @@ export function kalimba(
     partial(1, vel, dec);
     partial(ratio, vel * rnd(0.18, 0.26), rnd(0.045, 0.09));
     partial(2, vel * T.cry, dec * 0.35);
-    if (T.extra) partial(T.extra[0], vel * T.extra[1], dec * T.extra[2]);
     const n = c.createBufferSource();
     n.buffer = SND.noise;
     const bp = c.createBiquadFilter();
@@ -418,7 +412,7 @@ export function kalimba(
 
   return {
     unlockSound,
-    timbre,
+    timbre: TIMBRE,
     setVolume,
     setSound,
     previewVolume,
@@ -435,9 +429,6 @@ export function kalimba(
     connect(nodes, positions) {
       NODES = nodes;
       screen = positions;
-    },
-    look(name) {
-      S.look = name;
     },
     select(i) {
       if (i != null) soundSelect(i);
