@@ -1,3 +1,4 @@
+import base64
 import json
 from pathlib import Path
 
@@ -138,7 +139,14 @@ const value = 1
             if width==844:
                 assert page.locator('canvas').bounding_box()['height']>=195
             page.wait_for_timeout(900)
-            labels(page)
+            steps=json.loads(graph)['presentationScenarios']
+            current=next(s for s in steps if s['id']==page.input_value('#scenario'))['steps']
+            i=int(name[-1])
+            fresh=set(current[i]['activeNodeIds'])-set(current[i-1]['activeNodeIds']) if i else set()
+            labels(page, len(fresh) if i else 3)
+            if i:
+                expected={n['title'] for n in docs.values() if n['id'] in fresh}
+                assert expected==set(page.locator('#labels span').all_text_contents())
             assert page.inner_text('#stage strong').endswith('% 절감')
         if name in ('focus','resize','escape','retry','loading','search','empty'):
             in_list = name in ('resize','escape','retry','loading')
@@ -211,6 +219,9 @@ const value = 1
                         return sheet.scrollWidth <= sheet.clientWidth && sheet.getBoundingClientRect().bottom <= innerHeight
                     }''')
         page.wait_for_timeout(950)
+        if name.startswith('story'):
+            assert page.is_visible('#stage') and page.is_visible('canvas')
+            page.screenshot(path=str(out/f'{name}-{width}-stage.png'))
         assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
         assert not errors, errors
 
@@ -239,7 +250,7 @@ def check_cards(page):
     assert not failures, failures[:1]
 
 
-def labels(page):
+def labels(page, minimum=1):
     bounds = page.evaluate("""() => {
         const frame=document.querySelector('canvas').getBoundingClientRect()
         const tags=[...document.querySelectorAll('#labels span')].filter(e=>e.checkVisibility({visibilityProperty:true}))
@@ -248,7 +259,7 @@ def labels(page):
           a.right<=frame.right+1 && a.bottom<=frame.bottom+1 && boxes.slice(i+1).every(b=>
             a.right<=b.left || b.right<=a.left || a.bottom<=b.top || b.bottom<=a.top))]
     }""")
-    assert bounds[0] and bounds[1], bounds
+    assert bounds[0]>=minimum and bounds[1], bounds
 
 
 def document(page, width, out):
@@ -267,13 +278,22 @@ def document(page, width, out):
     page.locator('article table').wait_for()
     assert page.evaluate("""() => {
       const el=document.querySelector('article p strong'), p=el.parentElement, cs=getComputedStyle(el)
-      return cs.display==='inline' && cs.fontFamily===getComputedStyle(p).fontFamily &&
-        cs.color===getComputedStyle(p).color && el.offsetTop===p.offsetTop &&
+      const range = document.createRange()
+      range.selectNodeContents(p.firstChild)
+      const before=range.getBoundingClientRect()
+      range.setStart(el.nextSibling,0)
+      range.setEnd(el.nextSibling,2)
+      const after=range.getBoundingClientRect()
+      const bold=el.getBoundingClientRect()
+      return bold.top<before.bottom && bold.bottom>before.top && bold.top<after.bottom && bold.bottom>after.top &&
+        cs.display==='inline' && cs.fontFamily===getComputedStyle(p).fontFamily &&
+        cs.color===getComputedStyle(p).color &&
         getComputedStyle(document.querySelector('aside h2')).userSelect==='text' &&
         !document.querySelector('article h1') && document.querySelector('article p a[data-node]')!==null
     }""")
     page.wait_for_timeout(900)
-    labels(page)
+    labels(page,7)
+    assert page.inner_text('#labels .selected')=='digest-post'
     page.screenshot(path=str(out/f'hub-{width}.png'))
     handle = page.locator('[role=separator]')
     assert handle.is_visible() == (width>=768)
@@ -290,6 +310,8 @@ def document(page, width, out):
         assert changed>initial, (initial,changed)
         handle.press('ArrowRight')
         assert size()<changed
+        handle.press('ArrowLeft')
+        assert size()==changed
         handle.dblclick()
         assert abs(size()-initial)<1
     page.click('#close')
@@ -326,6 +348,9 @@ def hover(page):
                 assert tip['x']-32<=x<=tip['x']+tip['width']+32 and abs(tip['y']-y)<80, tip
                 page.mouse.click(x,y)
                 page.wait_for_timeout(950)
+        if name.startswith('story'):
+            assert page.is_visible('#stage') and page.is_visible('canvas')
+            page.screenshot(path=str(out/f'{name}-{width}-stage.png'))
                 labels(page)
                 return
     raise AssertionError('보석 포인터 인식 실패')
@@ -348,8 +373,10 @@ def measure(page, cdp, out):
           for(let i=0;i<12;i++) await next()
           return ((await next())-start)/13
         }""")
-        canvas.screenshot(path=str(out/f'dpr-{ratio}.png'))
-        samples.append(dict(dpr=ratio,ms=frame,**sizes(out/f'dpr-{ratio}.png',ratio)))
+        data = canvas.evaluate('c=>new Promise(done=>requestAnimationFrame(()=>done(c.toDataURL())))')
+        file=out/f'dpr-{ratio}.png'
+        file.write_bytes(base64.b64decode(data.split(',')[1]))
+        samples.append(dict(dpr=ratio,ms=frame,**sizes(file,min(ratio,2))))
     (out/'frames.json').write_text(json.dumps(samples,ensure_ascii=False))
     for metric in ('gem','photon'):
         values=[s[metric] for s in samples]
@@ -359,22 +386,32 @@ def measure(page, cdp, out):
 def sizes(path, ratio):
     from PIL import Image
     image=Image.open(path).convert('RGB')
-    points={(i%image.width,i//image.width) for i,(r,g,b) in enumerate(image.getdata()) if max(r,g,b)>155}
-    gems,photons=[],[]
+    assert image.width == ratio*390
+    gems,photons=set(),set()
+    for i,(r,g,b) in enumerate(image.getdata()):
+        pos=(i%image.width,i//image.width)
+        high,low=max(r,g,b),min(r,g,b)
+        if low>165:
+            photons.add(pos)
+        elif high>180 and high-low>40:
+            gems.add(pos)
+    return dict(width=image.width,gem=median_size(gems,ratio,3),photon=median_size(photons,ratio,0))
+
+
+def median_size(points, ratio, minimum):
+    from statistics import median
+    sizes=[]
     while points:
         stack=[points.pop()]
-        group=[]
+        area=0
         while stack:
             x,y=stack.pop()
-            group.append((x,y))
+            area+=1
             for p in ((x-1,y),(x+1,y),(x,y-1),(x,y+1)):
                 if p in points:
                     points.remove(p)
                     stack.append(p)
-        size=len(group)**.5/ratio
-        if any(min(image.getpixel(p))>225 for p in group):
-            photons.append(size)
-        elif size>=3:
-            gems.append(size)
-    from statistics import median
-    return dict(gem=median(gems),photon=median(photons))
+        size=area**.5/ratio
+        if size>=minimum:
+            sizes.append(size)
+    return median(sizes)

@@ -346,6 +346,10 @@ footer {
     background-position: 200%;
   }
 }
+@media (min-height: 501px) and (max-width: 960px) {
+  #chips {flex-basis:100%}
+  #matches {top:calc(100% + 58px)}
+}
 @media (max-width: 767px) {
   :root {
     --gutter: 9px;
@@ -354,7 +358,7 @@ footer {
     display: none;
   }
   #theme {
-    width: 87px;
+    width: 97px;
   }
   header a:first-child {
     padding-right: 5px;

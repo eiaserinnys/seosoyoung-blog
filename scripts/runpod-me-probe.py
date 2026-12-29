@@ -55,7 +55,7 @@ with tempfile.TemporaryDirectory(dir=out.parent) as tmp:
     def call(command,*params,check=True):
         return subprocess.run([sys.executable,ctl,command,'--meta',meta,*params],check=check)
 
-    call('acquire','--pool','default','--label','me-viewer','--run-dir',root,
+    call('acquire','--no-gpu-fallback','--pool','default','--label','me-viewer','--run-dir',root,
          *[v for key,val in options.items() for v in ('--'+key,str(val))])
     try:
         remote = json.loads(meta.read_text())['job_workdir']
@@ -71,7 +71,7 @@ report = json.loads(results.read_text().replace(remote+'/shots',str(out)))
 report.update(commit=commit,dirty=False)
 results.write_text(json.dumps(report,ensure_ascii=False,indent=2))
 gpu = report['gpu']
-if gpu['active']!='hardware' or not gpu['webgl2'] or 'nvidia' not in str(gpu).lower():
+if gpu['active']!='hardware' or not gpu['webgl2'] or options['gpu'].lower() not in gpu['renderer'].lower():
     raise RuntimeError(gpu)
 run.check_returncode()
 if not report['ok']:
