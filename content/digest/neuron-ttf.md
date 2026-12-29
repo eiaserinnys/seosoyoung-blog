@@ -11,6 +11,7 @@ TocOpen: false
 cover:
   image: "https://img.seosoyoung.eiaserinnys.me/images/neuron-ttf/00-cover-balloon.png"
   alt: "Neuron.ttf Harbor 85 폰트 파일이 OpenType 텍스트 셰이핑만으로 생성한 사막 위 열기구의 192×128 픽셀 이미지"
+  og_focus: "51%"
 images:
   - "https://img.seosoyoung.eiaserinnys.me/images/neuron-ttf/00-cover-balloon.png"
 ---
@@ -50,7 +51,7 @@ Bridgland가 찾은 해법은 신경망의 입력 공간을 미리 모두 계산
   <line x1="462" y1="78" x2="488" y2="78" stroke="var(--ink-2)" stroke-width="1.5" marker-end="url(#arr-ink)"/>
   <rect x="492" y="42" width="204" height="72" rx="2" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.5"/>
   <text x="504" y="64" font-family="var(--sans)" font-size="13" font-weight="700" fill="var(--accent-ink)">3. OpenType 컴파일</text>
-  <text x="504" y="84" font-family="var(--mono)" font-size="13" fill="var(--accent-ink)">GSUB 2,820개 룩업</text>
+  <text x="504" y="84" font-family="var(--sans)" font-size="13" fill="var(--accent-ink)">GSUB 2,820개 룩업</text>
   <text x="504" y="102" font-family="var(--sans)" font-size="13" fill="var(--accent-ink)">웹 폰트 12.5MB 생성</text>
   <line x1="594" y1="126" x2="594" y2="146" stroke="var(--accent)" stroke-width="1.5" marker-end="url(#arr-acc)"/>
   <rect x="12" y="150" width="696" height="116" fill="var(--bg-2)" stroke="var(--rule)" stroke-width="1"/>
