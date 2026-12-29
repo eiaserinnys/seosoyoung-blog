@@ -30,7 +30,8 @@ export function connections(edges, links, idx, Q, dpr, nodes, plan, hashUnit) {
       b = idx.get(target);
     const relation = type === "reference" || type === "catalog_use";
     if (plan.overview) {
-      if (!hubs.has(a) || !hubs.has(b)) add(a, b, relation ? rel : fiber, L.farA * 0.55, 0.8, 0, 0);
+      if (plan.filtered && !(plan.active.has(source) && plan.active.has(target))) continue;
+      if (plan.filtered || !hubs.has(a) || !hubs.has(b)) add(a, b, relation ? rel : fiber, L.farA * 0.55, 0.8, 0, 0);
     } else if (plan.hop[a] === 1 && plan.hop[b] === 1) {
       const key = Math.min(a, b) + ":" + Math.max(a, b);
       if (paired.has(key)) continue;

@@ -50,7 +50,7 @@
   cursor:pointer;
 }
 #labels .is-on:hover {border-color:var(--accent)}
-#labels span::before {content:attr(data-mark);margin-right:5px;color:var(--accent)}
+#labels span::before {content:attr(data-mark);margin-right:5px;color:var(--gem)}
 #labels .relation::before {background:var(--accent-soft);font:11px var(--mono);padding:1px 3px}
 #labels .far {font-size:12px}
 #labels [data-hop="3"] {font-size:11px}
@@ -219,11 +219,8 @@ body:has(#stage:not([hidden])) #area:after {
   padding-inline: clamp(7px, 1vw, 16px);
   white-space: nowrap;
 }
-#stage #exit {
-  color: var(--ink-2);
-}
-#stage[data-mockup="b"] > div {
-  margin-left: -28px;
+.nowrap {
+  white-space: nowrap;
 }
 #active,
 #repo,
@@ -407,15 +404,11 @@ canvas {
   background: rgba(12, 13, 12, 0.92);
 }
 @media (max-width: 767px) {
-  header > span {
-    display: none;
-  }
-  header > a:first-child {
-    margin-right: auto;
-    border: none;
+  header #repo {
+    padding-inline: 2px;
   }
   #volume {
-    width: 54px;
+    width: clamp(44px, 13vw, 54px);
   }
   body:has(#stage:not([hidden])) header {
     right: 10px;
@@ -429,13 +422,14 @@ canvas {
     top: 4px;
   }
 }
-@media (max-width: 420px) {
+@media (max-width: 460px) {
   header > a:first-child {
     overflow: hidden;
     width: 44px;
     white-space: nowrap;
     font-size: 0;
     justify-content: center;
+    border: none;
     padding: 0;
   }
   header > a:first-child::before {

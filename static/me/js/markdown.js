@@ -28,6 +28,12 @@ export function markdown(source, node, nodes) {
     }
     return label;
   };
+  renderer.tablecell = function (token) {
+    const cell = marked.Renderer.prototype.tablecell.call(this, token);
+    return cell.replace(/<code>([^<]*)<\/code>/g, (_, text) =>
+      "<code>" + text.replace(/[-_/.](?=.)/g, "$&<wbr>") + "</code>",
+    );
+  };
   renderer.code = ({ text }) =>
     '<div class="code-block"><div class="code-head"><button type="button" class="copy">복사</button></div><pre><code>' +
     escape(text) +

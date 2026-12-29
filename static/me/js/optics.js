@@ -37,7 +37,7 @@ function depthPass() {
       if (P.hop[i] >= 5 || P.hop[i] < 0) fc += 0.08 * clamp01((behind - 60) / 140);
       fc += (1 - fc) * 0.22 * smooth(40, 260, Math.abs(behind));
     }
-    cocLive[i] = lerp(fc, ovc, ov);
+    cocLive[i] = P.filtered ? coc[i] : lerp(fc, ovc, ov);
   }
 }
 function syncScene() {
@@ -146,8 +146,9 @@ function updateFlare() {
   du.uCenter.value.copy(cam.T).addScaledVector(Bk, cam.D * 0.35);
   du.uBox.value = THREE.MathUtils.clamp(cam.D * 1.6, 380, 1100);
   du.uDpr.value = dpr;
-  du.uAper.value = 40 * dpr;
-  du.uMaxPx.value = 72 * dpr;
+  const hScale = innerWidth > innerHeight ? Math.min(1, canvas.clientHeight / 600) : 1;
+  du.uAper.value = 40 * dpr * hScale;
+  du.uMaxPx.value = 72 * dpr * hScale;
 }
 const DOF_R = { strong: 0.03, soft: 0.016, off: 0 };
 const _ce = new THREE.Euler();

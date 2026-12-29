@@ -60,7 +60,7 @@ for (const [id, title] of Object.entries({ "": "전체", ...categories })) {
     render();
   });
   b.value = id;
-  if (id) b.style.setProperty("--gem", "#" + palette[id].toString(16).padStart(6, "0"));
+  if (id) b.style.setProperty("--gem", palette[id]);
   $("#chips").append(b);
 }
 function describe(n, extra = []) {
@@ -183,6 +183,12 @@ function pause() {
   timer = null;
   $("#play").textContent = "자동 재생";
 }
+function identifier(text) {
+  const span = document.createElement("span");
+  span.className = "nowrap";
+  span.textContent = text;
+  return span;
+}
 function show(i) {
   index = i;
   const s = g.presentationScenarios[scenario.selectedIndex];
@@ -235,12 +241,13 @@ function show(i) {
     );
   $("#stage h1").textContent = stage.headline.replace(/^\d+\.\s*/, "");
   slice($("#stage h1"));
-  $("#stage p").textContent = [
+  const caption = [
     "필수 규칙을 먼저 읽고, 필요한 스킬을 찾을 색인을 켭니다.",
-    "find-skill이 후보를 살펴보고 " + target.slug + "를 선택합니다.",
+    [identifier("find-skill이"), " 후보를 살펴보고 ", identifier(target.slug + "를"), " 선택합니다."],
     "선택한 스킬에서 지금 필요한 작업 지침을 불러옵니다.",
     "연결된 스킬과 카탈로그가 켜지면 작업 준비가 끝납니다.",
   ][i];
+  $("#stage p").replaceChildren(...(i === 1 ? caption : [caption]));
   const chips = [...new Set([...stage.fresh, ...stage.activeNodeIds])].slice(0, 3);
   $("#active").replaceChildren(
     ...chips.map((id) => {

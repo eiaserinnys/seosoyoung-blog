@@ -10,29 +10,230 @@ import tempfile
 import time
 from urllib.request import urlretrieve
 
-parser = argparse.ArgumentParser()
-parser.add_argument('--probe', type=Path, required=True)
-parser.add_argument('run', choices=['run'])
-parser.add_argument('scenario', type=Path)
-parser.add_argument('--out', type=Path, required=True)
-parser.add_argument('--operations', type=Path, required=True)
-parser.add_argument('--check-request', action='store_true')
-args = parser.parse_args()
-out = args.out.resolve()
-out.mkdir(parents=True, exist_ok=True)
-config = Path(os.environ.get('ME_PROBE_CONFIG', out.parents[1]/'work/probe-config.json'))
-options = {
-    "gpu": "NVIDIA GeForce RTX 4090", "hourly-usd": "0.89", "minutes": "20",
-    "disk-gb": "30", "image": "runpod/pytorch:3.1.0-cu1300-torch2150-ubuntu2404"
-}
-if config.is_file():
-    options.update(json.loads(config.read_text()))
-ctl = args.probe.parents[1]/'ondemand-server/scripts/runpod_ctl.py'
-commit = subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip()
-if subprocess.check_output(['git','status','--porcelain']):
-    raise RuntimeError('커밋 뒤 실행하세요')
+import base64
 
-bootstrap = """
+def measure(page, cdp, out, density):
+    samples=[]
+    for ratio in (1,2,3):
+        density(cdp,ratio)
+        page.wait_for_timeout(900)
+        canvas=page.locator('canvas')
+        assert canvas.evaluate('c=>c.width') == 390*min(ratio,2)
+        frame=page.evaluate("""async()=>{
+          const next=()=>new Promise(requestAnimationFrame), start=await next()
+          for(let i=0;i<12;i++) await next()
+          return ((await next())-start)/13
+        }""")
+        data = canvas.evaluate('c=>new Promise(done=>requestAnimationFrame(()=>done(c.toDataURL())))')
+        file=out/f'dpr-{ratio}.png'
+        file.write_bytes(base64.b64decode(data.split(',')[1]))
+        samples.append(dict(dpr=ratio,ms=frame,**sizes(file,min(ratio,2))))
+    (out/'frames.json').write_text(json.dumps(samples,ensure_ascii=False))
+    for metric in ('gem','photon'):
+        values=[s[metric] for s in samples]
+        assert max(values)-min(values)<=2, samples
+def sizes(path, ratio):
+    from PIL import Image
+    image=Image.open(path).convert('RGB')
+    assert image.width == ratio*390
+    gems,photons=set(),set()
+    for i,(r,g,b) in enumerate(image.getdata()):
+        pos=(i%image.width,i//image.width)
+        high,low=max(r,g,b),min(r,g,b)
+        if low>165: photons.add(pos)
+        if high>180: gems.add(pos)
+    return dict(width=image.width,gem=median_size(gems,ratio,3),photon=median_size(photons,ratio,0))
+def median_size(points, ratio, minimum):
+    from statistics import median
+    sizes=[]
+    while points:
+        stack,area=[points.pop()],0
+        while stack:
+            x,y=stack.pop()
+            area+=1
+            for p in ((x-1,y),(x+1,y),(x,y-1),(x,y+1)):
+                if p in points:
+                    points.remove(p)
+                    stack.append(p)
+        size=area**.5/ratio
+        if size>=minimum: sizes.append(size)
+    return median(sizes)
+def tables(page,width,out,sources):
+    page.fill('#query','code-delegation')
+    page.locator('#list button').first.click()
+    page.locator('article table').first.wait_for()
+    result=page.evaluate(r'''async sources=>{
+        const {markdown}=await import('./js/markdown.js'), {nodes}=await (await fetch('./data/graph.json')).json()
+        const article=document.querySelector('article'), original=article.innerHTML, samples=[]
+        let docs=0,overflow=0
+        await document.fonts.load('16px "Pretendard Variable"')
+        await document.fonts.load('14px "IBM Plex Mono"')
+        await document.fonts.ready
+        for(const n of nodes){
+            article.innerHTML=markdown(sources[n.markdownPath],n,nodes)
+            if(!article.querySelector('table'))continue
+            docs++
+            if(document.documentElement.scrollWidth>innerWidth || article.scrollWidth>article.clientWidth+1)overflow++
+            const broken=[]
+            for(const cell of article.querySelectorAll('td,th')){
+                const walker=document.createTreeWalker(cell,NodeFilter.SHOW_TEXT)
+                for(let t;t=walker.nextNode();)
+                for(const m of t.data.matchAll(t.parentElement.closest('code') ? /[A-Za-z0-9]{2,}/g : /[A-Za-z]{3,14}|[가-힣]{2,8}/g)){
+                    const range=document.createRange()
+                    range.setStart(t,m.index);range.setEnd(t,m.index+m[0].length)
+                    if(new Set([...range.getClientRects()].map(r=>Math.round(r.top))).size>1)broken.push(m[0])
+                }
+            }
+            if(broken.length)samples.push({id:n.id,words:broken})
+        }
+        article.innerHTML=original
+        return {docs,bad:samples.length,words:samples.reduce((sum,s)=>sum+s.words.length,0),overflow,samples}
+    }''',sources)
+    (out/f'tables-{width}.json').write_text(json.dumps(result,ensure_ascii=False))
+    assert result['docs'] and not result['overflow'] and result['bad']<=(3 if width==390 else 0) and result['words']<=(10 if width==390 else 0), result
+    assert result['words']==0, result
+    page.locator('article table').first.scroll_into_view_if_needed()
+
+def real_document(page):
+    page.context.grant_permissions(['clipboard-read','clipboard-write'])
+    page.click('#sound')
+    page.fill('#query','html-diagram')
+    page.press('#query','Enter')
+    copy=page.locator('article .copy').first
+    copy.wait_for()
+    page.wait_for_timeout(950)
+    assert page.inner_text('aside h2')=='html-diagram'
+    for selector in ['strong','li','pre code','a[data-node]']:
+        assert page.locator('article '+selector).first.is_visible(), selector
+    copy.evaluate("el=>el.scrollIntoView({block:'center'})")
+    copy.click()
+    page.wait_for_function("document.querySelector('article .copy').innerText==='복사됨'")
+    assert page.evaluate("navigator.clipboard.readText()")==page.locator('article pre code').first.text_content()
+    assert page.get_attribute('#sound','aria-pressed')=='false'
+
+def filters(page,width,out):
+    page.wait_for_timeout(2300)
+    initial=page.evaluate('readScene().cam.D')
+    stats={}
+    for name in ('rule','skill','catalog','five','zero','clear'):
+        if name=='five': page.click('#chips [value=""]')
+        if name in ('five','zero','clear'):
+            page.fill('#query',dict(five='camera',zero='없는검색어123',clear='')[name])
+        else:
+            page.click('#chips [value="'+name+'"]')
+        page.wait_for_timeout(950)
+        state=page.evaluate("""async name=>{
+          const {nodes,cam,roleOf,dim,cocLive,lines,points,size,gems,plan}=readScene()
+          const {filter}=await import('./js/data.js')
+          const active=new Set(filter(nodes,{q:document.querySelector('#query').value,
+            category:document.querySelector('#chips [aria-pressed=true]').value}).map(n=>n.i))
+          const off=nodes.filter(n=>!active.has(n.i)), fg=nodes.filter(n=>roleOf[n.i]===1)
+          const broken=off.filter(({i})=>roleOf[i]!==0 || dim[i]>.14 || cocLive[i]<.67 ||
+            size[i]>points[i].size*.56 || gems[i].userData.pickable)
+          if(name!=='clear' && [...active].some(i=>dim[i]!==1||cocLive[i]!==0||!gems[i].userData.pickable))
+            throw Error('검색 결과 흐림')
+          return {active:active.size,fg:fg.length,lines:lines.length,d:cam.D,broken:broken.length,
+            stray:lines.filter(l=>!active.has(l.a)||!active.has(l.b)).length,filtered:plan.filtered}
+        }""",name)
+        stats[name]=state
+        assert state['broken']==state['stray']==0 and state['filtered']==(name!='clear'),state
+        assert state['fg']==(state['active'] if state['active']<=20 else 8),state
+        if name=='five': assert state['active']==5 and state['d']>=420,state
+        if name=='zero': assert state['active']==state['lines']==state['fg']==0,state
+        if name in ('clear','zero'): assert abs(state['d']-initial)<=10,state
+        if name!='clear':
+            page.screenshot(path=str(out/f'filter-{name}-{width}-dark.png'))
+    (out/f'filters-{width}.json').write_text(json.dumps(stats))
+
+def exposure(page,width,out):
+    from io import BytesIO
+    from PIL import Image
+    x,y,r=page.evaluate("""()=>{
+      const {screen,nodes,stage}=readScene(),s=screen[nodes.find(n=>n.title==='rules'&&n.id===stage.fresh[0]).i]
+      const c=document.querySelector('canvas').getBoundingClientRect()
+      return [s.x+c.x,s.y+c.y,s.r]
+    }""")
+    image=Image.open(BytesIO(page.screenshot())).convert('RGB')
+    pixels=[min(image.getpixel((i,j))) for i in range(round(x-r),round(x+r)) for j in range(round(y-r),round(y+r))
+            if (i-x)**2+(j-y)**2<=r*r]
+    ratio=sum(v>=230 for v in pixels)/len(pixels)
+    (out/f'rules-{width}.json').write_text(json.dumps(dict(x=x,y=y,r=r,ratio=ratio)))
+    assert ratio<.16, ratio
+
+def search_labels(page,locked):
+    state=page.evaluate("""locked=>{
+      const {stage,nodes}=readScene(), [finder,target]=stage.search
+      const titles=[...document.querySelectorAll('#labels .is-on')].map(e=>e.title)
+      const title=id=>nodes.find(n=>n.id===id).title
+      const scan=stage.candidates.findLast((id,i)=>performance.now()-stage.start>=900+i*140)
+      return {titles,expected:[title(finder),title(locked?target:scan)]}
+    }""",locked)
+    assert sorted(state['titles'])==sorted(state['expected']),state
+
+def sequence(page,width,out):
+    page.click('#start')
+    page.select_option('#scenario','seosoyoung-shorts')
+    page.wait_for_timeout(950)
+    page.evaluate("""()=>{
+      window.captureFrame=true
+      document.querySelector('#next').click()
+      const {stage,nodes,liveQ,size}=readScene()
+      const ids=[...stage.search,...stage.candidates].map(id=>nodes.findIndex(n=>n.id===id))
+      let last,ms=0
+      window.advanceTo=async end=>{
+        let growth=0,speed=0
+        do {
+          await new Promise(requestAnimationFrame)
+          const dt=Math.min(16,end-ms)
+          ms+=dt
+          drawFrame(stage.start+ms)
+          const next=ids.map(i=>({s:size[i],q:liveQ[i].clone()}))
+          if(last)next.forEach(({s,q},j)=>{
+            growth=Math.max(growth,Math.abs(Math.log(s/last[j].s))*1000/dt)
+            speed=Math.max(speed,q.angleTo(last[j].q)*1000/dt)
+          })
+          last=next
+        }while(ms<end)
+        return {ms,growth,speed}
+      }
+    }""")
+    samples=[]
+    for ms in (0,300,600,880,920,1040,1180,1320,1460,1600,2080,2120,2400,2800):
+        sample=page.evaluate('ms=>advanceTo(ms)',ms)
+        samples.append(sample)
+        page.screenshot(path=str(out/f'story1-seq-{width}-{ms}.png'))
+        assert sample['growth']<15 and sample['speed']<14,sample
+    (out/f'sequence-{width}.json').write_text(json.dumps(samples))
+    page.emulate_media(reduced_motion='reduce')
+    page.evaluate("()=>{document.querySelector('#prev').click();document.querySelector('#next').click();window.captureFrame=false}")
+    page.wait_for_timeout(250)
+    search_labels(page,True)
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--probe', type=Path, required=True)
+    parser.add_argument('run', choices=['run'])
+    parser.add_argument('scenario', type=Path)
+    parser.add_argument('--out', type=Path, required=True)
+    parser.add_argument('--operations', type=Path, required=True)
+    parser.add_argument('--check-request', action='store_true')
+    args = parser.parse_args()
+    out = args.out.resolve()
+    out.mkdir(parents=True, exist_ok=True)
+    config = Path(os.environ.get('ME_PROBE_CONFIG', out.parents[1]/'work/probe-config.json'))
+    options = {
+        "gpu": "NVIDIA GeForce RTX 4090", "hourly-usd": "0.89", "minutes": "20",
+        "disk-gb": "30", "image": "runpod/pytorch:3.1.0-cu1300-torch2150-ubuntu2404"
+    }
+    if config.is_file():
+        options.update(json.loads(config.read_text()))
+    ctl = args.probe.parents[1]/'ondemand-server/scripts/runpod_ctl.py'
+    commit = subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip()
+    if subprocess.check_output(['git','status','--porcelain']):
+        raise RuntimeError('커밋 뒤 실행하세요')
+
+    bootstrap = """
 set -eu
 if ! command -v xvfb-run >/dev/null || ! fc-list :lang=ko | grep -q .; then
  apt-get update -qq
@@ -42,57 +243,59 @@ python3 -c 'import playwright, PIL' || python3 -m pip install --break-system-pac
 python3 -m playwright install chromium --only-shell
 python3 probe/screen_probe.py run tests/visual/me_viewer_probe.py --out "$PWD/shots" --gpu hw --jobs 1
 """
-with tempfile.TemporaryDirectory(dir=out.parent) as tmp:
-    root = Path(tmp).resolve()
-    meta = root/'pod.json'
-    stage = root/'bundle'
-    for path in [Path('static/me'),args.scenario.parent]:
-        shutil.copytree(path,stage/path,ignore=shutil.ignore_patterns('__pycache__'))
-    urlretrieve('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/packages/pretendard/dist/web/variable/woff2/PretendardVariable.woff2', stage/'static/me/ui.woff2')
-    urlretrieve('https://fonts.gstatic.com/s/ibmplexmono/v23/-F63fjptAgt5VM-kVkqdyU8n5ig.ttf', stage/'static/me/code.ttf')
-    urlretrieve('https://codeload.github.com/eiaserinnys/seosoyoung/tar.gz/refs/heads/main', stage/'docs.tar.gz')
-    shutil.copy('static/favicon-32x32.png',stage/'static')
-    shutil.copytree(args.probe.parent, stage/'probe',ignore=shutil.ignore_patterns('__pycache__'))
+    with tempfile.TemporaryDirectory(dir=out.parent) as tmp:
+        root = Path(tmp).resolve()
+        meta = root/'pod.json'
+        stage = root/'bundle'
+        for path in [Path('static/me'),args.scenario.parent]:
+            shutil.copytree(path,stage/path,ignore=shutil.ignore_patterns('__pycache__'))
+        urlretrieve('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/packages/pretendard/dist/web/variable/woff2/PretendardVariable.woff2', stage/'static/me/ui.woff2')
+        urlretrieve('https://fonts.gstatic.com/s/ibmplexmono/v23/-F63fjptAgt5VM-kVkqdyU8n5ig.ttf', stage/'static/me/code.ttf')
+        urlretrieve('https://codeload.github.com/eiaserinnys/seosoyoung/tar.gz/refs/heads/main', stage/'docs.tar.gz')
+        (stage/'scripts').mkdir()
+        shutil.copy('scripts/runpod-me-probe.py',stage/'scripts')
+        shutil.copy('static/favicon-32x32.png',stage/'static')
+        shutil.copytree(args.probe.parent, stage/'probe',ignore=shutil.ignore_patterns('__pycache__'))
 
-    def call(command,*params,check=True):
-        return subprocess.run([sys.executable,ctl,command,'--meta',meta,*params],check=check)
+        def call(command,*params,check=True):
+            return subprocess.run([sys.executable,ctl,command,'--meta',meta,*params],check=check)
 
-    deadline = time.monotonic() + 600
-    allocation = root/'runpod_job_report.json'
-    while True:
-        allocation.unlink(missing_ok=True)
-        request = call('acquire','--no-gpu-fallback','--pool','default','--label','me-viewer','--run-dir',root,
-                       *[v for key,val in options.items() for v in ('--'+key,str(val))],check=False)
-        if request.returncode == 0:
-            break
-        reason = json.loads(allocation.read_text()).get('failure_kind') if allocation.exists() else None
-        if reason not in ('gpu_unavailable','pool_limit') or time.monotonic() + 30 >= deadline:
-            request.check_returncode()
-        time.sleep(30)
-    try:
-        remote = json.loads(meta.read_text())['job_workdir']
-        call('upload','--remote',remote,'--local',stage)
-        run = call('exec','--cmd',bootstrap,check=False)
-        call('sync','--remote',remote+'/shots','--local',out)
-    finally:
-        if call('release','--clean-workdir',check=False).returncode:
-            call('release','--terminate')
+        deadline = time.monotonic() + 600
+        allocation = root/'runpod_job_report.json'
+        while True:
+            allocation.unlink(missing_ok=True)
+            request = call('acquire','--no-gpu-fallback','--pool','default','--label','me-viewer','--run-dir',root,
+                           *[v for key,val in options.items() for v in ('--'+key,str(val))],check=False)
+            if request.returncode == 0:
+                break
+            reason = json.loads(allocation.read_text()).get('failure_kind') if allocation.exists() else None
+            if reason not in ('gpu_unavailable','pool_limit') or time.monotonic() + 30 >= deadline:
+                request.check_returncode()
+            time.sleep(30)
+        try:
+            remote = json.loads(meta.read_text())['job_workdir']
+            call('upload','--remote',remote,'--local',stage)
+            run = call('exec','--cmd',bootstrap,check=False)
+            call('sync','--remote',remote+'/shots','--local',out)
+        finally:
+            if call('release','--clean-workdir',check=False).returncode:
+                call('release','--terminate')
 
-results = out/'results.json'
-report = json.loads(results.read_text().replace(remote+'/shots',str(out)))
-report.update(commit=commit,dirty=False)
-results.write_text(json.dumps(report,ensure_ascii=False,indent=2))
-gpu = report['gpu']
-if gpu['active']!='hardware' or not gpu['webgl2'] or options['gpu'].lower() not in gpu['renderer'].lower():
-    raise RuntimeError(gpu)
-run.check_returncode()
-if not report['ok']:
-    raise RuntimeError('프로브 실패')
-for variant in 'abc':
-    for width in (1440,390,844):
-        if not (out/f'mockup-{variant}-{width}.png').is_file():
-            raise RuntimeError(f'시안 누락 {variant} {width}')
-args.operations.write_text(f"""# 노드 지도 조작 결과
+    results = out/'results.json'
+    report = json.loads(results.read_text().replace(remote+'/shots',str(out)))
+    report.update(commit=commit,dirty=False)
+    results.write_text(json.dumps(report,ensure_ascii=False,indent=2))
+    gpu = report['gpu']
+    if gpu['active']!='hardware' or not gpu['webgl2'] or options['gpu'].lower() not in gpu['renderer'].lower():
+        raise RuntimeError(gpu)
+    run.check_returncode()
+    if not report['ok']:
+        raise RuntimeError('프로브 실패')
+    for variant in 'abc':
+        for width in (1440,390,844):
+            if not (out/f'mockup-{variant}-{width}.png').is_file():
+                raise RuntimeError(f'시안 누락 {variant} {width}')
+    args.operations.write_text(f"""# 노드 지도 조작 결과
 
 커밋 {commit}
 
@@ -151,6 +354,6 @@ hubs에서 다섯 폭의 문서 열 개와 이웃 이동을 확인했다. docume
 {results}
 ```
 """)
-if args.check_request:
-    subprocess.run([sys.executable,args.probe,'check-request','--repo','.',
-                    '--operations',args.operations,'--results',results],check=True)
+    if args.check_request:
+        subprocess.run([sys.executable,args.probe,'check-request','--repo','.',
+                        '--operations',args.operations,'--results',results],check=True)

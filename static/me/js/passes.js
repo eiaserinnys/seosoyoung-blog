@@ -184,3 +184,15 @@ class LensPass extends Pass {
   }
 }
 return {BgPass,FgPass,FxPass,LensPass}}
+
+export function disposeLayers(geometries, layers) {
+ const resources=new Set(geometries);
+ for(const layer of layers){
+  layer.traverse(mesh=>{
+   if(mesh.geometry)resources.add(mesh.geometry);
+   if(mesh.material)resources.add(mesh.material);
+   if(mesh.isInstancedMesh)mesh.dispose();
+  });
+ }
+ resources.forEach(resource=>resource.dispose());
+}

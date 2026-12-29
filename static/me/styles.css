@@ -61,6 +61,10 @@ nav {
   background: rgba(12, 13, 12, 0.88);
   border-bottom: 1px solid var(--rule);
 }
+header {
+  flex-wrap: nowrap;
+  white-space: nowrap;
+}
 header span {
   margin-right: auto;
   font-weight: 700;
@@ -114,9 +118,9 @@ select {
 }
 #stage button:disabled,
 button:disabled {
-  color: color-mix(in srgb, var(--ink) 65%, var(--bg));
+  color: #838880;
   background: var(--bg);
-  border-color: var(--rule);
+  border-color: var(--bg-2);
   opacity: 1;
   cursor: default;
 }
@@ -310,7 +314,8 @@ th {
 }
 td code,
 th code {
-  overflow-wrap: anywhere;
+  overflow-wrap: normal;
+  word-break: keep-all;
 }
 footer {
   padding-bottom: 22px;

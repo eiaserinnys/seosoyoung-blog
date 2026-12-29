@@ -88,6 +88,17 @@ export function placeLabel(sl, s, pref, W, H, chrome, placed, discs) {
     [s.x - r - 12 - w, s.y - h * 1.5],
     [s.x - r - 12 - w, s.y + h * 0.5],
   ];
+  function clear(b, gap, kept) {
+    if (b.x < 4 || b.y < 4 || b.x + w > right || b.y + h > H - 4) return false;
+    if (chrome.some((o) => overlaps(b, o, kept ? 0 : 3)) || placed.some((o) => overlaps(b, o, gap))) return false;
+    return discs.every(({ x, y, r }) =>
+      Math.hypot(Math.max(b.x - x, 0, x - b.x - w), Math.max(b.y - y, 0, y - b.y - h)) >= r + 2,
+    );
+  }
+  if (sl.last === -2 && sl.on) {
+    const b = { x: sl.x, y: sl.y, w, h };
+    if (clear(b, 3, true)) return b;
+  }
   const keys = new Set([sl.last, ...pref, ...order]);
   for (let pass = 0; pass < 2; pass++) {
     for (const k of keys) {
@@ -100,14 +111,23 @@ export function placeLabel(sl, s, pref, W, H, chrome, placed, discs) {
         y = Math.min(Math.max(4, y), Math.floor(H - h - 4));
       }
       const b = { x, y, w, h };
-      if (x < 4 || y < 4 || x + w > right || y + h > H - 4) continue;
-      if (chrome.some((o) => overlaps(b, o, kept ? 0 : 3))) continue;
       const gap = W <= 420 || (pass && W <= 500) ? 3 : kept ? 13 : 15;
-      if (placed.some((o) => overlaps(b, o, gap))) continue;
-      if (discs.some((o) => o.id !== sl.id && (o.selected || (!pass && !kept && W > 420)) && overlaps(b, o, 0)))
-        continue;
+      if (!clear(b, gap, kept)) continue;
       sl.last = k;
       return b;
+    }
+  }
+  if (!sl.primary) return;
+  const left = Math.round(s.x - w / 2), top = Math.round(s.y - h / 2);
+  const range = Math.max(W, H);
+  for (let d = 8; d <= range; d += 8) {
+    for (let v = -d; v <= d; v += 8) {
+      for (const [dx, dy] of [[v, d], [v, -d], [d, v], [-d, v]]) {
+        const b = { x: left + dx, y: top + dy, w, h };
+        if (!clear(b, 3, false)) continue;
+        sl.last = -2;
+        return b;
+      }
     }
   }
 }
@@ -130,7 +150,7 @@ function show(sl, { x, y }) {
     if (sl.on) sl.el.classList.add("is-on");
   });
 }
-export function labelLayer(layer, nodes, screen, select) {
+export function labelLayer(layer, nodes, screen, select, palette) {
   const slots = Array.from({ length: 36 }, () => {
     const el = document.createElement("span");
     el.hidden = true;
@@ -144,7 +164,7 @@ export function labelLayer(layer, nodes, screen, select) {
     });
     return sl;
   });
-  let active = [],
+  let active = [], protectedIds = [],
     chromeCache,
     W,
     H;
@@ -170,6 +190,7 @@ export function labelLayer(layer, nodes, screen, select) {
   return {
     bind(ids, plan, links) {
       const focus = plan.sel != null;
+      protectedIds = plan.fg.map(({ i }) => i);
       const mobile = innerWidth <= 767;
       const wanted = focus ? ids.slice(0, mobile ? 4 : 14) : ids.slice(0, slots.length);
       if (focus && !mobile) {
@@ -193,11 +214,13 @@ export function labelLayer(layer, nodes, screen, select) {
           sl.el.textContent = balanceLabelLines(nodes[id].title).join("\n");
           sl.el.title = nodes[id].title;
         }
+        sl.primary = !focus || i < 7;
         sl.selected = focus && i === 0;
         const hop = focus ? plan.hop[id] : 0;
         sl.el.dataset.hop = hop;
         sl.el.classList.toggle("far", hop >= 2);
         const rel = hop === 1 && links.find((e) => e.b === id);
+        sl.el.style.setProperty("--gem", palette[nodes[id].category]);
         const mark = { rule: "◆", skill: "⬢", catalog: "●" }[nodes[id].category];
         sl.el.dataset.mark = rel
           ? { skill_call: "호출", catalog_use: "참조", reference: "연결", hierarchy: "하위" }[rel.type]
@@ -212,11 +235,11 @@ export function labelLayer(layer, nodes, screen, select) {
       if (!active.length) return;
       const placed = [],
         discs = [];
-      for (const sl of active) {
-        const s = screen[sl.id];
+      for (const id of protectedIds) {
+        const s = screen[id];
         if (!s.on) continue;
-        const r = s.r * (sl.selected ? 2.05 : 1);
-        discs.push({ id: sl.id, selected: sl.selected, x: s.x - r, y: s.y - r, w: 2 * r, h: 2 * r });
+        const selected = active[0].selected && active[0].id === id;
+        discs.push({ x: s.x, y: s.y, r: s.r * (selected ? 2.05 : 1) });
       }
       const center = screen[active[0].id];
       for (const sl of active) {
@@ -234,15 +257,7 @@ export function labelLayer(layer, nodes, screen, select) {
               : PREF_U;
         const anchor = sl.selected ? { ...s, r: s.r * 2.05 } : s;
         const last = sl.last;
-        let b = s.on && placeLabel(sl, anchor, pref, W, H, chromeCache, placed, discs);
-        if (!b && sl.selected && s.on) {
-          b = {
-            x: Math.round(Math.max(4, Math.min(labelRight(W) - sl.w, s.x - sl.w / 2))),
-            y: Math.round(Math.max(4, Math.min(H - sl.h - 4, s.y + anchor.r + 6))),
-            w: sl.w,
-            h: sl.h,
-          };
-        }
+        const b = s.on && placeLabel(sl, anchor, pref, W, H, chromeCache, placed, discs);
         if (!b) {
           hide(sl);
           continue;

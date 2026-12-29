@@ -187,7 +187,7 @@ export function controller(canvas, cam, screen, gems, g, tip, select, reduced, c
     );
   }
   function openRect(rect) {
-    const gap = innerWidth <= 767 ? 8 : 16;
+    const gap = innerWidth <= 767 ? 8 : Math.min(16, rect.height * 0.025);
     return { w: Math.max(80, rect.width - 2 * gap), h: Math.max(80, rect.height - 2 * gap) };
   }
   function frameForDialog(open, D, r, tan) {
@@ -196,7 +196,9 @@ export function controller(canvas, cam, screen, gems, g, tip, select, reduced, c
   }
   function fitAll(items, open) {
     const pts = items.map((m) => m.position.toArray());
-    return fitPts(target, q, open, pts, Math.ceil(pts.length * 0.985), 36, 160, 2400);
+    const margin = Math.min(36, canvas.clientHeight * 0.10);
+    const minDistance = plan.filtered && plan.active.size ? 420 : 160;
+    return fitPts(target, q, open, pts, Math.ceil(pts.length * 0.985), margin, minDistance, 2400);
   }
   function fitPts(T, Q, open, pts, need, m, Dmin, Dmax) {
     const tanV = Math.tan(THREE.MathUtils.degToRad(fovFor() / 2));
@@ -432,7 +434,7 @@ export function controller(canvas, cam, screen, gems, g, tip, select, reduced, c
         const k = reduced.matches ? 1 : 1 - Math.exp(-dt / 145);
         cam.Q.slerp(q, k);
         cam.T.lerp(target, k);
-        cam.D += (distance * (lock ? 0.88 : 1) - cam.D) * k;
+        cam.D += (distance * (1 - 0.12 * (lock ?? 0)) - cam.D) * k;
       }
       applyCamera();
     },

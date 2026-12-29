@@ -1,3 +1,4 @@
+import { OBSIDIAN } from "./looks.js";
 export const $ = (selector) => document.querySelector(selector);
 export function button(label, action) {
   const b = document.createElement("button");
@@ -11,4 +12,4 @@ export function retry(el, action) {
 }
 export const categories = { rule: "규칙", skill: "스킬", catalog: "카탈로그" };
 export const modes = { always: "필수", scoped: "프로필별", on_demand: "요청 시", catalog: "카탈로그" };
-export const palette = { rule: 0x4fd69c, skill: 0x86ddff, catalog: 0xe6bb68 };
+export const palette = { rule: OBSIDIAN.cores[1], skill: OBSIDIAN.post, catalog: OBSIDIAN.cores[2] };

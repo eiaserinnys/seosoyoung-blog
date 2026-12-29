@@ -1,6 +1,8 @@
 import base64, tarfile, json
 from pathlib import Path
 HEIGHT = {1440: 900, 1280: 800, 1024: 768, 844: 390, 834: 1100, 768: 1024, 600: 900, 390: 844, 360: 800}
+from runpy import run_path
+metrics = run_path('scripts/runpod-me-probe.py')
 def scenario(probe):
     probe.use_gpu()
     url = probe.serve("static/me")
@@ -34,6 +36,12 @@ def scenario(probe):
         i=int(name[-1])
         fresh=set(current[i]['activeNodeIds'])-set(current[i-1]['activeNodeIds']) if i else set()
         labels(page, len(fresh) if i else 3)
+        if name=='story1': metrics['search_labels'](page,True)
+        assert page.evaluate("""()=>{
+          const title=document.querySelector('#stage h1').getBoundingClientRect()
+          const row=[...document.querySelectorAll('#stage button')].map(el=>el.getBoundingClientRect())
+          return Math.abs(row[0].left-title.left)<=1 && row.every(b=>b.width>=44 && b.height>=44 && b.top===row[0].top)
+        }""")
         if i:
             expected={n['title'] for n in docs.values() if n['id'] in fresh}
             assert expected==set(page.locator('#labels span.is-on').evaluate_all('els=>els.map(e=>e.title)'))
@@ -63,7 +71,7 @@ def scenario(probe):
           __THREE_DEVTOOLS__.addEventListener('observe',({detail:r})=>{
             if(!r.isWebGLRenderer)return
             const set=r.setAnimationLoop.bind(r)
-            r.setAnimationLoop=fn=>set(fn && (t=>{if(!window.captureFrame)fn(t)}))
+            r.setAnimationLoop=fn=>{window.drawFrame=fn;set(fn && (t=>{if(!window.captureFrame)fn(t)}))}
           })""")
         page.set_default_timeout(10000)
         if name in ('fallback','tables'): page.add_init_script("const originalContext=HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext=function(kind,...args){return kind.includes('webgl')?null:originalContext.call(this,kind,...args)}")
@@ -71,7 +79,12 @@ def scenario(probe):
         def route(r):
             path = r.request.url
             if 'favicon-32x32.png' in path: return r.fulfill(path='static/favicon-32x32.png')
-            if name=='tables' and path.endswith('.md'): return r.fulfill(body=sources[docs[path]['markdownPath']],content_type='text/plain')
+            if path.endswith('/js/scene.js'):
+                scene=Path('static/me/js/scene.js').read_text().replace('return update;', '''
+                window.readScene=()=>({nodes:NODES,stage:current?.stage,screen,cam,plan:S.plan,lines,size,liveQ,roleOf,dim,cocLive,points,gems})
+                return update;''')
+                return r.fulfill(body=scene,content_type='text/javascript')
+            if name in ('tables','realdoc') and path.endswith('.md'): return r.fulfill(body=sources[docs[path]['markdownPath']],content_type='text/plain')
             if path.startswith(url): return r.continue_()
             if path.endswith('graph.json'): return r.fulfill(body=graph, content_type='application/json')
             if r.request.resource_type == 'stylesheet':
@@ -117,26 +130,43 @@ def scenario(probe):
         if name == 'boot':
             assert locked == page.locator('#start').bounding_box()
             assert initial == page.locator('canvas').bounding_box(), initial
+        if name=='map':
+            assert page.is_visible('header > span') and page.inner_text('header > span')=='스킬 지도'
+            assert page.evaluate("""()=>{
+              const items=[...document.querySelector('header').children].map(el=>el.getBoundingClientRect())
+              return items.every((b,i)=>b.width>=44 && b.right<=innerWidth && (i===1 || b.height>=44) &&
+                Math.abs(b.y+b.height/2-items[0].y-items[0].height/2)<=1 && (!i||b.left>=items[i-1].right))}""")
+        if name=='filters': metrics['filters'](page,width,out)
+        if name=='realdoc': metrics['real_document'](page)
+        if name=='sequence': metrics['sequence'](page,width,out)
         if name.startswith('story'): story(page,ctx)
         if mock:
             page.click('#start')
             page.select_option('#scenario','seosoyoung-shorts')
             page.click('#next')
             page.wait_for_timeout(1750)
+            metrics['search_labels'](page,False)
+            labels(page,2)
             page.screenshot(path=str(out/f'{name}-{width}.png'))
             page.wait_for_timeout(1400)
             assert page.get_attribute('#stage','data-mockup')==name[-1]
             assert page.inner_text('#loaded').startswith('누적 ')
             labels(page,2)
+            metrics['search_labels'](page,True)
         if name=='map': page.wait_for_timeout(2250)
         if mock or name == 'map':
             assert page.is_visible('a[href="https://github.com/eiaserinnys/seosoyoung"]')
             for pressed in ('false','true'):
                 page.click('#sound')
                 assert page.get_attribute('#sound','aria-pressed')==pressed
-        if name=='tables': tables(page,width,out,sources)
+        if name=='tables': metrics['tables'](page,width,out,sources)
         if name=='landscape':
             page.wait_for_timeout(1200)
+            ratio=page.evaluate('''()=>{
+              const ys=readScene().screen.filter(s=>s.on).map(s=>s.y)
+              return (Math.max(...ys)-Math.min(...ys))/document.querySelector('canvas').clientHeight}''')
+            (out/'projection.json').write_text(json.dumps(dict(ratio=ratio)))
+            assert .70<=ratio<=.92, ratio
             data=page.locator('canvas').evaluate('c=>new Promise(done=>requestAnimationFrame(()=>done(c.toDataURL())))')
             from PIL import Image
             file=out/'landscape-dpr3.png'
@@ -163,7 +193,7 @@ def scenario(probe):
                     labels(page)
                     page.screenshot(path=str(out/f'neighbor-{width}.png'))
                 if q!='catalogs': page.click('#close')
-        if name == 'density': measure(page, cdp, out)
+        if name == 'density': metrics['measure'](page, cdp, out, density)
         if name == 'touch':
             cdp.send('Input.dispatchTouchEvent',dict(type='touchStart', touchPoints=[dict(x=6,y=330)]))
             cdp.send('Input.dispatchTouchEvent',dict(type='touchEnd', touchPoints=[]))
@@ -258,6 +288,7 @@ def scenario(probe):
                 window.captureFrame = true
                 resolve()
             }))''')
+        if name=='story0': metrics['exposure'](page,width,out)
         assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
         assert not errors and page.evaluate("window.lost===0"), errors
     for name, widths in {
@@ -267,7 +298,8 @@ def scenario(probe):
         'hubs':[1440,834,844,390,360], 'tables':[1440,390],
         **{'mockup-'+v:[1440,390,844] for v in 'abc'},'focus':[390,1440],'escape':[1280],'resize':[834],
         'retry':[390],'loading':[360],'search':[1280],'fallback':[1440,390],
-        'empty':[360], 'touch':[390], 'landscape':[844]
+        'empty':[360], 'touch':[390], 'landscape':[844],
+        'sequence':[1440,390], 'filters':[1440,844,390], 'realdoc':[1440,390]
     }.items():
         probe.state(name,visit,widths=widths,reuse_key=None,exclusive=name=='density',themes=['dark'],
                     allow=[{'rule':'pill-shape','selector':'*','why':'Index 디자인 시스템 직각 0px 모서리 정본 적용'}])
@@ -293,6 +325,14 @@ def labels(page, minimum=1):
         const boxes=tags.map(e=>e.getBoundingClientRect()), selected=tags.filter(e=>e.matches('.selected')),stage=document.querySelector('#stage')
         if(stage.hidden ? selected.length!==1 || selected[0].title!==document.querySelector('aside h2').textContent :
            document.querySelector('#labels .selected.is-on')) throw Error('선택 이름표 불일치')
+        const {plan,screen}=readScene()
+        for(const [i,s] of screen.entries()){
+          if(!s.on || !(plan.sel==null ? plan.fg.some(n=>n.i===i) : [0,1].includes(plan.hop[i])))continue
+          const x=s.x+frame.left,y=s.y+frame.top
+          for(const [j,b] of boxes.entries())
+            if(Math.hypot(Math.max(b.left-x,0,x-b.right),Math.max(b.top-y,0,y-b.bottom))<s.r)
+              throw Error(tags[j].title+' 이름표가 '+readScene().nodes[i].title+' 가림')
+        }
         return [boxes.length,boxes.every((a,i)=>a.left>=frame.left && a.top>=frame.top &&
           a.right<=frame.right+1 && a.bottom<=frame.bottom+1 && boxes.slice(i+1).every(b=>
             a.right<=b.left || b.right<=a.left || a.bottom<=b.top || b.bottom<=a.top))]
@@ -398,87 +438,7 @@ def hover(page):
     raise AssertionError('노드 포인터 인식 실패')
 def density(cdp, dpr, width=390):
     cdp.send('Emulation.setDeviceMetricsOverride', dict(width=width,height=HEIGHT[width],mobile=True,deviceScaleFactor=dpr))
-def measure(page, cdp, out):
-    samples=[]
-    for ratio in (1,2,3):
-        density(cdp,ratio)
-        page.wait_for_timeout(900)
-        canvas=page.locator('canvas')
-        assert canvas.evaluate('c=>c.width') == 390*min(ratio,2)
-        frame=page.evaluate("""async()=>{
-          const next=()=>new Promise(requestAnimationFrame), start=await next()
-          for(let i=0;i<12;i++) await next()
-          return ((await next())-start)/13
-        }""")
-        data = canvas.evaluate('c=>new Promise(done=>requestAnimationFrame(()=>done(c.toDataURL())))')
-        file=out/f'dpr-{ratio}.png'
-        file.write_bytes(base64.b64decode(data.split(',')[1]))
-        samples.append(dict(dpr=ratio,ms=frame,**sizes(file,min(ratio,2))))
-    (out/'frames.json').write_text(json.dumps(samples,ensure_ascii=False))
-    for metric in ('gem','photon'):
-        values=[s[metric] for s in samples]
-        assert max(values)-min(values)<=2, samples
-def sizes(path, ratio):
-    from PIL import Image
-    image=Image.open(path).convert('RGB')
-    assert image.width == ratio*390
-    gems,photons=set(),set()
-    for i,(r,g,b) in enumerate(image.getdata()):
-        pos=(i%image.width,i//image.width)
-        high,low=max(r,g,b),min(r,g,b)
-        if low>165: photons.add(pos)
-        if high>180: gems.add(pos)
-    return dict(width=image.width,gem=median_size(gems,ratio,3),photon=median_size(photons,ratio,0))
-def median_size(points, ratio, minimum):
-    from statistics import median
-    sizes=[]
-    while points:
-        stack,area=[points.pop()],0
-        while stack:
-            x,y=stack.pop()
-            area+=1
-            for p in ((x-1,y),(x+1,y),(x,y-1),(x,y+1)):
-                if p in points:
-                    points.remove(p)
-                    stack.append(p)
-        size=area**.5/ratio
-        if size>=minimum: sizes.append(size)
-    return median(sizes)
 def check_locked(page):
     assert page.evaluate('''()=>{const start=getComputedStyle(document.querySelector('#start'))
         return start.backgroundColor===getComputedStyle(document.querySelector('#view')).backgroundColor &&
         start.boxShadow==='none'}'''), '잠긴 시연 단추 배경 불일치'
-def tables(page,width,out,sources):
-    page.fill('#query','code-delegation')
-    page.locator('#list button').first.click()
-    page.locator('article table').first.wait_for()
-    result=page.evaluate(r'''async sources=>{
-        const {markdown}=await import('./js/markdown.js'), {nodes}=await (await fetch('./data/graph.json')).json()
-        const article=document.querySelector('article'), original=article.innerHTML, samples=[]
-        let docs=0,overflow=0
-        await document.fonts.load('16px "Pretendard Variable"')
-        await document.fonts.load('14px "IBM Plex Mono"')
-        await document.fonts.ready
-        for(const n of nodes){
-            article.innerHTML=markdown(sources[n.markdownPath],n,nodes)
-            if(!article.querySelector('table'))continue
-            docs++
-            if(document.documentElement.scrollWidth>innerWidth || article.scrollWidth>article.clientWidth+1)overflow++
-            const broken=[]
-            for(const cell of article.querySelectorAll('td,th')){
-                const walker=document.createTreeWalker(cell,NodeFilter.SHOW_TEXT)
-                for(let t;t=walker.nextNode();)if(!t.parentElement.closest('code'))
-                for(const m of t.data.matchAll(/[A-Za-z]{3,14}|[가-힣]{2,8}/g)){
-                    const range=document.createRange()
-                    range.setStart(t,m.index);range.setEnd(t,m.index+m[0].length)
-                    if(new Set([...range.getClientRects()].map(r=>Math.round(r.top))).size>1)broken.push(m[0])
-                }
-            }
-            if(broken.length)samples.push({id:n.id,words:broken})
-        }
-        article.innerHTML=original
-        return {docs,bad:samples.length,words:samples.reduce((sum,s)=>sum+s.words.length,0),overflow,samples}
-    }''',sources)
-    (out/f'tables-{width}.json').write_text(json.dumps(result,ensure_ascii=False))
-    assert result['docs'] and not result['overflow'] and result['bad']<=(3 if width==390 else 0) and result['words']<=(10 if width==390 else 0), result
-    page.locator('article table').first.scroll_into_view_if_needed()
