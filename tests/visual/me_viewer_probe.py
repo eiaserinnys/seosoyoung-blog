@@ -12,7 +12,41 @@ def scenario(probe):
 
     docs = {n['rawUrl']: n for n in json.loads(graph)['nodes']}
 
+    def story(page, ctx):
+        name,width=ctx['name'],ctx['width']
+        if name == "story0":
+            page.press('#start','Enter')
+            assert page.evaluate("document.activeElement.id==='scenario'")
+            page.press('#next','Enter')
+            assert page.inner_text('h1').startswith('2.')
+            page.keyboard.press('Escape')
+            assert page.evaluate("document.activeElement.id==='start'")
+        if page.is_visible('#start'):
+            page.click('#start')
+            page.select_option('#scenario', 'digest-post' if width>767 else 'seosoyoung-shorts')
+        start=int(page.inner_text('#stage h1').split('.')[0])-1
+        for _ in range(start,int(name[-1])):
+            page.press('#next','Enter')
+        if name == 'story3':
+            assert page.evaluate("document.activeElement.id==='prev'")
+        if width==844:
+            assert page.locator('canvas').bounding_box()['height']>=195
+        page.wait_for_timeout(900)
+        assert page.inner_text('#stage h1').startswith(str(int(name[-1])+1)+'.')
+        steps=json.loads(graph)['presentationScenarios']
+        current=next(s for s in steps if s['id']==page.input_value('#scenario'))['steps']
+        i=int(name[-1])
+        fresh=set(current[i]['activeNodeIds'])-set(current[i-1]['activeNodeIds']) if i else set()
+        labels(page, len(fresh) if i else 3)
+        if i:
+            expected={n['title'] for n in docs.values() if n['id'] in fresh}
+            assert expected==set(page.locator('#labels span').all_text_contents())
+        assert page.inner_text('#stage strong').endswith('% 절감')
+        assert page.is_visible('#stage') and page.is_visible('canvas')
+        assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
     def visit(page, ctx):
+        if ctx['name'].startswith('story') and page.url.startswith(url):
+            return story(page,ctx)
         width, name = ctx['width'], ctx['name']
         page.set_viewport_size(dict(width=width, height=HEIGHT[width]))
         out = Path(ctx['out'])
@@ -98,6 +132,8 @@ const value = 1
             page.locator('canvas').wait_for()
         if name == 'boot':
             assert initial == page.locator('canvas').bounding_box(), initial
+        if name.startswith('story'):
+            story(page,ctx)
         if name == 'density':
             measure(page, cdp, out)
         if name == 'touch':
@@ -122,32 +158,6 @@ const value = 1
             page.click('#play')
             page.wait_for_function("document.querySelector('#next').disabled")
             assert page.evaluate("document.activeElement.id==='prev'")
-        if name == "story0":
-            page.press('#start','Enter')
-            assert page.evaluate("document.activeElement.id==='scenario'")
-            page.press('#next','Enter')
-            assert page.inner_text('h1').startswith('2.')
-            page.keyboard.press('Escape')
-            assert page.evaluate("document.activeElement.id==='start'")
-        if name.startswith("story"):
-            page.click('#start')
-            page.select_option('#scenario', 'digest-post' if width>767 else 'seosoyoung-shorts')
-            for _ in range(int(name[-1])):
-                page.press('#next','Enter')
-            if name == 'story3':
-                assert page.evaluate("document.activeElement.id==='prev'")
-            if width==844:
-                assert page.locator('canvas').bounding_box()['height']>=195
-            page.wait_for_timeout(900)
-            steps=json.loads(graph)['presentationScenarios']
-            current=next(s for s in steps if s['id']==page.input_value('#scenario'))['steps']
-            i=int(name[-1])
-            fresh=set(current[i]['activeNodeIds'])-set(current[i-1]['activeNodeIds']) if i else set()
-            labels(page, len(fresh) if i else 3)
-            if i:
-                expected={n['title'] for n in docs.values() if n['id'] in fresh}
-                assert expected==set(page.locator('#labels span').all_text_contents())
-            assert page.inner_text('#stage strong').endswith('% 절감')
         if name in ('focus','resize','escape','retry','loading','search','empty'):
             in_list = name in ('resize','escape','retry','loading')
             if in_list:
@@ -219,20 +229,19 @@ const value = 1
                         return sheet.scrollWidth <= sheet.clientWidth && sheet.getBoundingClientRect().bottom <= innerHeight
                     }''')
         page.wait_for_timeout(950)
-        if name.startswith('story'):
-            assert page.is_visible('#stage') and page.is_visible('canvas')
-            page.screenshot(path=str(out/f'{name}-{width}-stage.png'))
         assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
         assert not errors, errors
 
     for name, widths in {
+        'map':list(HEIGHT), **{f'story{i}':[1440,834,844,390,360] for i in range(4)},
         'boot':[1440,390], 'document':[1440,1024,844,834,768,600,390,360],
         'touch':[390], 'density':[390], 'auto':[1440], 'hover':[1440], 'scroll':[1440,834,390],
-        'map':list(HEIGHT),'ice':[1440],'amber':[834],'focus':[390,1440],'escape':[1280],'resize':[834],
+        'ice':[1440],'amber':[834],'focus':[390,1440],'escape':[1280],'resize':[834],
         'retry':[390],'loading':[360],'search':[1280],'fallback':[390],
-        'empty':[360], **{f'story{i}':[1440,834,844,390,360] for i in range(4)}
+        'empty':[360]
     }.items():
-        probe.state(name,visit,widths=widths,themes=['light' if name in ('resize','search','escape','ice','empty') else 'dark'])
+        reuse='tour' if name=='map' or name.startswith('story') else None
+        probe.state(name,visit,widths=widths,reuse_key=reuse,themes=['light' if name in ('resize','search','escape','ice','empty') else 'dark'])
 
 
 def check_cards(page):
