@@ -48,11 +48,9 @@ def scenario(probe):
         mock=name.startswith('mockup-')
         path=('/?mockup='+name[-1] if mock else '/')+'#'+name
         reused=page.url.startswith(url)
-        if reused: page.evaluate('window.captureFrame=false')
-        if reused and name.startswith('story'):
-            story(page,ctx)
-            return page.evaluate('void(window.captureFrame=true)')
+        if reused and name.startswith('story'): return story(page,ctx)
         if reused:
+            page.evaluate('window.captureFrame=false')
             page.mouse.move(0,0)
             page.emulate_media(reduced_motion='reduce')
             page.evaluate("""path=>{
@@ -273,7 +271,7 @@ def scenario(probe):
                         return sheet.scrollWidth <= sheet.clientWidth && sheet.getBoundingClientRect().bottom <= innerHeight
                     }''')
         page.wait_for_timeout(950)
-        page.evaluate('window.captureFrame=true')
+        if page.is_visible('aside'): page.evaluate('window.captureFrame=true')
         assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
         assert not errors and page.evaluate("window.lost===0"), errors
     for name, widths in {
@@ -286,7 +284,8 @@ def scenario(probe):
         'empty':[360], 'touch':[390], 'landscape':[844]
     }.items():
         reuse=None if name in ('boot','retry','loading','fallback','empty','density','tables') else 'viewer'
-        probe.state(name,visit,widths=widths,reuse_key=reuse,exclusive=name=='density',themes=['dark'],allow=[{'rule':'pill-shape','selector':'*','why':'Index 디자인 시스템 직각 0px 모서리 정본 적용'}])
+        probe.state(name,visit,widths=widths,reuse_key=reuse,exclusive=reuse is None,themes=['dark'],
+                    allow=[{'rule':'pill-shape','selector':'*','why':'Index 디자인 시스템 직각 0px 모서리 정본 적용'}])
 def check_cards(page):
     assert page.locator('#list button').count() > 0
     failures = page.locator('#list button').evaluate_all("""buttons => buttons.flatMap(b => {
