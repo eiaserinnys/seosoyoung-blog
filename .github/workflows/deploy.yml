@@ -55,6 +55,8 @@ jobs:
           key: hugo-cache-${{ github.run_id }}
           restore-keys: hugo-cache-
 
+      - run: node scripts/sync-me-graph.mjs --allow-fallback
+
       - name: Build with Hugo
         env:
           HUGO_CACHEDIR: ${{ runner.temp }}/hugo_cache

@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ko" data-theme="obsidian">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>서소영의 스킬 지도 | seosoyoung</title>
+  <meta property="og:title" content="서소영의 스킬 지도" />
+  <meta property="og:description" content="규칙과 스킬, 카탈로그가 연결되는 과정을 보석 지도로 탐험하세요." />
+  <link rel="icon" href="/favicon-32x32.png?v=chibi" />
+  <link
+    rel="stylesheet"
+    href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"
+  />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&display=swap" />
+  <link rel="stylesheet" href="./map.css" />
+  <link rel="stylesheet" href="./styles.css" />
+  <script type="importmap">
+    { "imports": { "three": "./vendor/three.js", "three/addons/": "./vendor/" } }
+  </script>
+  <body>
+    <header>
+      <a href="/">서소영의 서재</a><span>스킬 지도</span><a href="https://github.com/eiaserinnys/seosoyoung">GitHub</a>
+      <select id="theme" aria-label="테마">
+        <option value="obsidian">옵시디언</option>
+        <option value="ice">아이스</option>
+        <option value="amber">앰버</option>
+      </select>
+      <button id="view" disabled>목록</button>
+    </header>
+    <nav inert>
+      <div class="search"><input id="query" type="search" placeholder="스킬 검색  /" aria-label="검색" /></div>
+      <select id="profile" aria-label="프로필">
+        <option value="">프로필</option>
+      </select>
+      <select id="mode" aria-label="로드 방식">
+        <option value="">로드 방식</option>
+      </select>
+      <div id="chips"></div>
+    </nav>
+    <main>
+      <section id="area">
+        <canvas hidden aria-label="보석 지도"></canvas>
+        <div id="labels" aria-hidden="true"></div>
+        <output hidden></output>
+        <div id="list" class="scroll"></div>
+        <div id="status" role="status" class="loading">지도를 불러오는 중</div>
+      </section>
+      <aside hidden>
+        <div>
+          <h2></h2>
+          <button id="close">닫기</button>
+        </div>
+        <span id="splitter" role="separator" aria-label="상세 너비" aria-orientation="vertical" tabindex="0"></span>
+        <section class="scroll">
+          <p id="meta"></p>
+          <a id="source" target="_blank" rel="noopener">GitHub 원문 ↗</a>
+          <article></article>
+          <h3>연결된 문서</h3>
+          <div id="neighbors"></div>
+        </section>
+      </aside>
+    </main>
+    <footer><button id="start" disabled>동적 로딩 시연 보기</button></footer>
+    <section id="stage" hidden>
+      <div>
+        <select id="scenario" aria-label="시나리오"></select
+        ><button id="exit">자유 탐험</button>
+      </div>
+      <section aria-live="polite">
+        <h1></h1>
+        <p></p>
+        <div class="stats"><span id="loaded"></span><strong></strong></div>
+        <div class="track"><div id="amount"></div></div>
+      </section>
+      <div><button id="prev">이전</button><button id="play">자동 재생</button><button id="next">다음</button></div>
+    </section>
+    <script type="module" src="./js/main.js"></script>
+  </body>
+</html>
