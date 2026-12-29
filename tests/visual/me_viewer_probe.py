@@ -440,7 +440,7 @@ def sizes(path, ratio):
         high,low=max(r,g,b),min(r,g,b)
         if low>165:
             photons.add(pos)
-        elif high>180 and high-low>40:
+        if high>180:
             gems.add(pos)
     return dict(width=image.width,gem=median_size(gems,ratio,3),photon=median_size(photons,ratio,0))
 def median_size(points, ratio, minimum):

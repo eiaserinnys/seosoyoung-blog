@@ -56,7 +56,7 @@
 #labels .is-on:hover {border-color:var(--accent)}
 #labels span::before {content:attr(data-mark);margin-right:5px;color:var(--accent)}
 #labels .relation::before {background:var(--accent-soft);font:11px var(--mono);padding:1px 3px}
-#labels .far {color:var(--ink-2);font-size:12px}
+#labels .far {font-size:12px}
 #labels [data-hop="3"] {font-size:11px}
 #labels :is(.lit, .selected) {
   border-color: var(--accent);
