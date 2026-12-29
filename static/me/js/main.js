@@ -18,6 +18,10 @@ let g,
   timer,
   opener,
   listing = true;
+const matches = document.createElement("div");
+matches.id = "matches";
+matches.className = "scroll";
+$("#area").append(matches);
 function render() {
   const nodes = filter(g.nodes, {
     category,
@@ -39,10 +43,21 @@ function render() {
   view.hidden = !!stage;
   aside.hidden = !selected;
   for (const b of $("#chips").children) b.setAttribute("aria-pressed", b.value === category);
+  matches.hidden = showList || !!stage || !!selected || !query.value.trim() || !nodes.length;
+  matches.replaceChildren();
+  if (!matches.hidden)
+    for (const n of nodes.slice(0, 6)) {
+      matches.append(button(n.title, () => openNode(n.id)));
+    }
   if (showList)
     list.replaceChildren(
       ...nodes.map((n) => {
-        const b = button(n.title, () => openNode(n.id));
+        const b = button("", () => openNode(n.id));
+        const title = document.createElement("span");
+        title.className = "node-title";
+        title.textContent = n.title;
+        b.append(title);
+        if (n.id === selected) b.setAttribute("aria-current", "true");
         b.dataset.node = n.id;
         const tag = document.createElement("small");
         tag.textContent = categories[n.category] + " / " + modes[n.loadMode];
@@ -53,7 +68,7 @@ function render() {
   else draw({ selected, stage, visible: nodes.map((n) => n.id), theme: $("#theme").value });
 }
 async function openNode(id) {
-  if (!selected) opener = document.activeElement;
+  if (!selected) opener = matches.contains(document.activeElement) ? query : document.activeElement;
   selected = id;
   render();
   if (!id) {
@@ -67,7 +82,11 @@ async function openNode(id) {
   $("#close").focus();
   $("aside .scroll").scrollTop = 0;
   $("h2").textContent = n.title;
-  $("#meta").textContent = [categories[n.category], modes[n.loadMode], ...n.profiles].join(" / ");
+  $("#meta").textContent = [
+    categories[n.category],
+    modes[n.loadMode],
+    ...n.profiles.map((id) => g.profiles.find((p) => p.id === id)?.label || id),
+  ].join(" / ");
   $("#source").href = n.githubUrl;
   const ids = new Set(
     g.edges.filter((e) => e.source === id || e.target === id).map((e) => (e.source === id ? e.target : e.source)),
@@ -91,10 +110,10 @@ $("article").onclick = async (e) => {
   if (b?.dataset.node) openNode(b.dataset.node);
   if (b?.classList.contains("copy")) {
     try {
-      await navigator.clipboard.writeText(b.nextElementSibling.textContent);
+      await navigator.clipboard.writeText(b.closest(".code-block").querySelector("code").textContent);
       b.textContent = "복사됨";
     } catch {
-      b.textContent = "복사 실패 · 재시도";
+      b.textContent = "복사 실패, 다시 시도";
     }
   }
 };
@@ -151,7 +170,6 @@ $("#theme").onchange = (e) => {
 };
 query.oninput = (e) => {
   if (!e.isComposing) {
-    listing = true;
     selected = null;
     render();
   }
@@ -163,10 +181,16 @@ $("#profile").onchange = $("#mode").onchange = () => {
 };
 document.onkeydown = (e) => {
   if (e.isComposing || !g) return;
+  if (e.key === "Enter" && e.target === query && !matches.hidden) matches.firstElementChild.click();
   if (e.key === "Escape") {
     if (stage) exit();
     else if (selected) openNode();
-    else if (!listing) render();
+    else if (query.value) {
+      e.preventDefault();
+      query.value = "";
+      render();
+      query.focus();
+    } else if (!listing) render();
   }
   if (e.key === "/" && e.target !== query && !stage) {
     e.preventDefault();
@@ -204,7 +228,7 @@ async function init() {
     b.value = id;
     $("#chips").append(b);
   }
-  for (const p of new Set(g.nodes.flatMap((n) => n.profiles))) $("#profile").add(new Option(p, p));
+  for (const p of g.profiles) $("#profile").add(new Option(p.label, p.id));
   for (const [key, title] of Object.entries(modes)) $("#mode").add(new Option(title, key));
   for (const s of g.presentationScenarios) scenario.add(new Option(s.title, s.id));
   const gl = canvas.getContext("webgl2", { failIfMajorPerformanceCaveat: true });

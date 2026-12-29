@@ -67,7 +67,7 @@ header a:first-child {
   color: var(--text);
 }
 a {
-  color: var(--label,var(--ink));
+  color: var(--label, var(--ink));
   text-decoration: none;
   display: inline-flex;
   align-items: center;
@@ -91,19 +91,27 @@ input {
   cursor: text;
   user-select: text;
 }
-button:hover,
+button:enabled:hover,
 a:hover,
 select:hover {
-  color: var(--label,var(--ink));
-  border-color: var(--label,var(--ink));
+  color: var(--label, var(--ink));
+  border-color: var(--label, var(--ink));
 }
 :focus-visible {
   outline: 2px solid var(--ink);
   outline-offset: -3px;
 }
-button, a, select { user-select: none; }
+button,
+a,
+select {
+  user-select: none;
+}
+#stage button:disabled,
 button:disabled {
-  opacity: 0.55;
+  color: color-mix(in srgb, var(--text) 65%, var(--bg));
+  background: var(--bg);
+  border-color: var(--line);
+  opacity: 1;
   cursor: default;
 }
 #start,
@@ -156,13 +164,22 @@ output {
 }
 #list {
   display: grid;
+  grid-auto-rows: max-content;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
   gap: 10px;
   align-content: start;
 }
 #list button {
   text-align: left;
-  padding: 14px 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  height: auto;
+  min-height: 68px;
+  padding: 14px 16px;
+  line-height: 1.45;
+  overflow: hidden;
   border-radius: 15px;
   font-size: 16px;
 }
@@ -178,7 +195,7 @@ small,
 strong,
 #meta {
   display: block;
-  color: var(--label,var(--ink));
+  color: var(--label, var(--ink));
 }
 aside {
   width: min(43%, 520px);
@@ -203,7 +220,7 @@ article {
 }
 article button,
 #neighbors button {
-  color: var(--label,var(--ink));
+  color: var(--label, var(--ink));
   margin: 2px;
   max-width: 100%;
 }
@@ -217,10 +234,62 @@ blockquote {
 pre {
   overflow: auto;
 }
-.copy {
-  display: block;
-  margin-bottom: 10px;
+.code-block {
+  background: var(--bg);
+  border-radius: 12px;
+  margin: 12px 0;
 }
+.code-head {
+  display: flex;
+  justify-content: flex-end;
+  padding: 4px 6px 0;
+}
+.code-block pre {
+  margin: 0;
+  padding-top: 4px;
+}
+#list button[aria-current="true"] {
+  border-color: var(--ink);
+  box-shadow: inset 5px 0 var(--ink);
+  background: color-mix(in srgb, var(--ink) 13%, var(--bg));
+}
+.node-title {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+#matches {
+  position: absolute;
+  top: 0;
+  left: 3%;
+  width: min(94%, 320px);
+  max-height: 45%;
+  background: var(--bg);
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+}
+#matches button {
+  width: 100%;
+  text-align: left;
+  background: none;
+  border-radius: 12px;
+  border: none;
+}
+#matches button:hover {
+  background: var(--surface);
+}
+#chips button[aria-pressed="false"],
+#status {
+  color: var(--text);
+}
+input::placeholder {
+  color: color-mix(in srgb, var(--text) 78%, var(--bg));
+  opacity: 1;
+}
+#profile {
+  max-width: 180px;
+}
+
 table {
   display: block;
   overflow: auto;

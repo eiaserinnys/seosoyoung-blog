@@ -44,25 +44,61 @@ def scenario(probe):
         page.select_option('#theme', 'ice' if ctx['theme']=='light' else 'amber' if width==834 else 'obsidian')
         if name == 'fallback':
             page.locator('#list button').first.wait_for()
+            check_cards(page)
         else:
             page.locator('canvas').wait_for()
-        if name.startswith('story'):
+        if name == "story0":
+            page.press('#start','Enter')
+            assert page.evaluate("document.activeElement.id==='scenario'")
+            page.press('#next','Enter')
+            assert page.inner_text('h1').startswith('2.')
+            page.keyboard.press('Escape')
+            assert page.evaluate("document.activeElement.id==='start'")
+        if name.startswith("story"):
             page.click('#start')
             page.select_option('#scenario', 'digest-post' if width>767 else 'seosoyoung-shorts')
             for _ in range(int(name[-1])):
                 page.click('#next')
             assert page.inner_text('strong').endswith('% 절감')
         if name in ('focus','resize','escape','retry','loading','search','empty'):
+            in_list = name in ('resize','escape','retry','loading')
+            if in_list:
+                page.click('#view')
+                check_cards(page)
             page.keyboard.press('/')
+            assert page.evaluate("document.activeElement.id==='query'")
             page.fill('#query','없는검색어123' if name=='empty' else 'a')
             page.click('[value=skill]')
-            page.select_option('#profile', label='coding')
+            page.select_option('#profile', label='코딩 에이전트 공통')
+            assert page.is_visible('#list') == in_list
             if name=='empty':
                 page.locator('#status').wait_for()
-            elif name!='search':
+            else:
                 page.select_option('#profile', index=0)
-                page.locator('#list button').first.click()
+                if not in_list:
+                    page.locator('#matches button').first.wait_for()
+                    assert page.is_visible('canvas')
+            if name=='search':
+                page.press('#query','Escape')
+                assert page.is_hidden('#matches') and page.is_visible('canvas')
+                page.fill('#query','a')
+            if name=='focus':
+                page.press('#query','Enter')
                 assert page.evaluate("document.activeElement.id==='close'")
+                page.press('#close','Enter')
+                assert page.evaluate("document.activeElement.id==='query'")
+                page.locator('#matches button').first.click()
+                page.keyboard.press('Escape')
+                assert page.evaluate("document.activeElement.id==='query'")
+                page.locator('#matches button').first.click()
+                assert page.is_visible('canvas') and page.is_visible('aside')
+                assert page.evaluate("document.activeElement.id==='close'")
+                page.locator('article pre').wait_for()
+            if in_list:
+                item=page.locator('#list button').first
+                item.click()
+                assert page.evaluate("document.activeElement.id==='close'")
+                assert page.inner_text('[aria-current=true] .node-title') == page.inner_text('h2')
                 if name=='retry':
                     page.locator('article button').wait_for()
                     failed=False
@@ -81,14 +117,35 @@ def scenario(probe):
                     page.keyboard.press('Escape')
                     assert page.evaluate("document.activeElement.matches('#list button')")
                 elif name=='resize':
+                    check_cards(page)
                     page.set_viewport_size(dict(width=360,height=800))
+                    check_cards(page)
+                    assert page.evaluate('''() => {
+                        const sheet=document.querySelector('aside')
+                        return sheet.scrollWidth <= sheet.clientWidth && sheet.getBoundingClientRect().bottom <= innerHeight
+                    }''')
         page.wait_for_timeout(950)
         assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
         assert not errors, errors
 
     for name, widths in {
-        'map':list(HEIGHT),'focus':[390,1440],'escape':[1280],'resize':[834],
+        'map':list(HEIGHT),'ice':[1440],'amber':[834],'focus':[390,1440],'escape':[1280],'resize':[834],
         'retry':[390],'loading':[360],'search':[1280],'fallback':[390],
         'empty':[360], **{f'story{i}':[1440,360] for i in range(4)}
     }.items():
-        probe.state(name,visit,widths=widths,themes=['light' if name in ('resize','search','escape') else 'dark'])
+        probe.state(name,visit,widths=widths,themes=['light' if name in ('resize','search','escape','ice','empty') else 'dark'])
+
+
+def check_cards(page):
+    assert page.locator('#list button').count() > 0
+    failures = page.locator('#list button').evaluate_all("""buttons => buttons.flatMap(b => {
+        const title = b.querySelector('.node-title')
+        const range = document.createRange()
+        range.selectNodeContents(title || b.lastChild)
+        const child = (title || range).getBoundingClientRect(), btn = b.getBoundingClientRect()
+        return child.bottom <= btn.bottom - 1 && child.right <= btn.right &&
+          b.scrollHeight <= b.clientHeight + 1 && title ? [] :
+          [b.innerText + ' bottom=' + child.bottom + ' button=' + btn.bottom + ' scroll=' + b.scrollHeight + '/' + b.clientHeight]
+    })""")
+    assert page.locator("#list").evaluate("el => el.scrollWidth <= el.clientWidth + 1")
+    assert not failures, failures[:1]

@@ -21,7 +21,10 @@ export function markdown(source, node, nodes) {
     }
     return label;
   };
-  renderer.code = ({ text }) => '<pre><button class="copy">복사</button><code>' + escape(text) + "</code></pre>";
+  renderer.code = ({ text }) =>
+    '<div class="code-block"><div class="code-head"><button type="button" class="copy">복사</button></div><pre><code>' +
+    escape(text) +
+    "</code></pre></div>";
   class SafeTokenizer extends marked.Tokenizer {
     html() {
       return undefined;

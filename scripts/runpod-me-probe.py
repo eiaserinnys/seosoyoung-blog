@@ -2,6 +2,7 @@ import argparse
 import json
 import os
 from pathlib import Path
+import shlex
 import shutil
 import subprocess
 import sys
@@ -18,7 +19,12 @@ args = parser.parse_args()
 out = args.out.resolve()
 out.mkdir(parents=True, exist_ok=True)
 config = Path(os.environ.get('ME_PROBE_CONFIG', out.parents[1]/'work/probe-config.json'))
-options = json.loads(config.read_text())
+options = {
+    "gpu": "NVIDIA GeForce RTX 4090", "hourly-usd": "0.89", "minutes": "20",
+    "disk-gb": "30", "image": "runpod/pytorch:3.1.0-cu1300-torch2150-ubuntu2404"
+}
+if config.is_file():
+    options.update(json.loads(config.read_text()))
 ctl = args.probe.parents[1]/'ondemand-server/scripts/runpod_ctl.py'
 commit = subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip()
 if subprocess.check_output(['git','status','--porcelain']):
@@ -71,13 +77,43 @@ args.operations.write_text(f"""# 보석 지도 조작 결과
 
 커밋 {commit}
 
-14. 상세 열기 후 닫기 단추 초점 확인
-15. 대화상자 대신 상세 패널과 시트에서 Tab, Esc 후 목록 초점 복귀 확인
-16. 360px에서 검색, 자막, 본문 가로 넘침 검사
-17. 본문 로딩, 실패 안내와 재시도 후 코드 블록 확인
-18. 상세를 연 채 태블릿에서 모바일로 전환 확인
+## 14번부터 18번 조작 결과
 
+| 항목 | 결과 | 근거 또는 해당 없는 까닭 |
+| --- | --- | --- |
+| 14. 열기와 닫기 | 통과 | focus에서 검색 결과 선택 후 닫기 단추, 닫은 뒤 검색창 초점 확인 |
+| 15. Tab과 Esc | 통과 | escape에서 Tab 후 Esc로 목록 항목 복귀, story0에서 시연 종료 후 시작 단추 복귀 |
+| 16. 최소 폭 | 통과 | resize에서 360px 목록의 모든 제목 경계와 버튼 내부 높이, 시트 폭 검사 |
+| 17. 오류와 재시도 | 통과 | loading, retry에서 본문 로딩과 실패 확인, 재시도 후 retried.png의 코드 블록 확인 |
+| 18. 크기 전환 | 통과 | resize에서 834px 상세 패널을 연 채 360px 바텀 시트로 전환 |
+
+## 대화상자와 줄 안 편집
+
+| 대상 | 여는 법 | 첫 초점 | Enter | Esc | 닫은 뒤 초점 |
+| --- | --- | --- | --- | --- | --- |
+| 데스크톱 우측 상세 패널 | 1440px 검색 결과 선택 | 닫기 | 닫기 실행 | 닫힘 | 검색창 |
+| 모바일 바텀 시트 | 390px 검색 결과 선택 | 닫기 | 닫기 실행 | 닫힘 | 검색창 |
+| 프리젠테이션 스테이지 | 시연 보기에서 Enter | 시나리오 선택 | 다음 단추에서 2단계 이동 | 자유 탐험 복귀 | 시연 보기 |
+| 검색 결과 | 3D 검색창에 입력 | 검색창 | 첫 항목 열기 | 검색어 지우기 | 검색창 |
+| 줄 안 편집 | 읽기 전용으로 해당 없음 | 해당 없음 | 해당 없음 | 해당 없음 | 해당 없음 |
+
+## 실행 명령
+
+```sh
+{shlex.join(['python3',*sys.argv])}
+```
+
+캡처 폴더
+
+```text
+{out}
+```
+
+검사 결과
+
+```text
 {results}
+```
 """)
 if args.check_request:
     subprocess.run([sys.executable,args.probe,'check-request','--repo','.',

@@ -15,7 +15,15 @@ const LENS_FS = `
 const GLSL_UTIL = `
   uniform mat3 uEnvRot; uniform vec3 uKey; uniform vec3 uRimA; uniform vec3 uRimB; uniform vec3 uRimColA; uniform vec3 uRimColB;
   vec3 hash3(vec3 p) { p = fract(p * vec3(0.1031, 0.1030, 0.0973)); p += dot(p, p.yxz + 33.33); return fract((p.xxy + p.yxx) * p.zyx); }
-  vec3 envAt(vec3 d, float r) { return vec3(0.05+3.0*pow(max(0.,dot(d,uKey)),8.)+1.7*pow(abs(d.y),12.))+uTint*pow(abs(d.x),5.); }
+  vec3 envAt(vec3 d, float roughness) {
+    vec3 v=uEnvRot*d;
+    float ceiling=smoothstep(.72,.81,v.y);
+    float strip=smoothstep(.81,.9,abs(v.x))*(1.-smoothstep(.04,.09+roughness,abs(v.z-.15)));
+    float key=pow(max(dot(v,uKey),0.),48.);
+    float bounce=pow(max(dot(v,normalize(vec3(-.5,-.36,-1.))),0.),12.);
+    return vec3(.025)+vec3(.86,.97,1.)*(ceiling*1.15+key*3.4)
+      +mix(uTint,vec3(1.),.3)*strip*3.8+uTint*bounce*1.8;
+  }
   float facetLine(vec3 b, out float glow) {
     float e = min(min(b.x, b.y), b.z);
     float w = fwidth(e);
@@ -92,7 +100,8 @@ const FG_FS = `
     vec3 refl = envAt(reflect(V, N), 0.03) * uEnv;
     float rim = 1.0 - ct;
     vec3 tint = mix(vec3(1.0), uTint, 0.25 + 0.75 * rim);
-    vec3 body = refr * tint + tir * uGlint * (0.07 + 0.36 * fh.x * fh.x) * (uLight > 0.5 ? 0.5 : 1.0) + uTint * uBody * rim;
+    float caustic=pow(max(0.,dot(reflect(Ri,Nb),uRimA)),22.);
+    vec3 body = refr*tint+uTint*caustic*.62+tir*mix(uTint,vec3(1.),.35)*uGlint * (0.07 + 0.36 * fh.x * fh.x) * (uLight > 0.5 ? 0.5 : 1.0) + uTint * uBody * rim;
     if (uCoreR > 0.0) body = applyCore(body, coreAmt(vW, vC, Ri, uCoreR * vS), uCore, uCoreGain, uLight);
     vec3 col = mix(body, refl, fres);
     if (uSmooth < 0.5) {
@@ -106,9 +115,9 @@ const FG_FS = `
     float lk = uLight > 0.5 ? 0.5 : 2.0;
     col += pow(max(dot(Rv, uKey), 0.0), 220.0) * uGlint * lk * (1.0 + 2.5 * uFlash);
     col += (pow(max(dot(Rv, uRimA), 0.0), 90.0) * uRimColA + pow(max(dot(Rv, uRimB), 0.0), 90.0) * uRimColB) * uGlint * lk * 0.45;
-    col += tir * uFlash * uGlint * (uLight > 0.5 ? 0.25 : 0.9);
+    col += tir * uTint * uFlash * uGlint * (uLight > 0.5 ? 0.25 : 0.9);
     float peakL = max(col.r, max(col.g, col.b));
-    if (uKnee > 0.0 && peakL > uKnee) col *= (uKnee + (peakL - uKnee) * 0.3) / peakL;
+    if (uKnee > 0.0 && peakL > uKnee) col *= (uKnee + (peakL - uKnee) * 0.09) / peakL;
     gl_FragColor = vec4(col + uLift, 1.0);
   }`;
 
@@ -139,18 +148,20 @@ export const quad = "varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(positi
 export const sky = `
 varying vec2 vUv;
 uniform vec3 base,ink;
+uniform vec2 uRes;
 uniform float time;
 float hash(vec2 p){return fract(sin(dot(p,vec2(41.1,73.2)))*43758.5453);}
 void main(){
- vec2 p=vUv-.5;
- float galaxy=exp(-6.*abs(p.y-.4*p.x+.06*sin(p.x*9.)));
- vec3 c=base+ink*galaxy*.035;
- for(int i=0;i<4;i++){
- vec2 uv=p*(22.+float(i)*53.)+time*.022;
- float k=hash(floor(uv));
- float coc=.03+.32*pow(k,12.);
- float d=length(fract(uv)-.5);
- c+=ink*step(.974,k)*(1.-smoothstep(.0,coc,d))*(.016/(coc*coc+.01));
+ vec2 p=(vUv-.5)*uRes/min(uRes.x,uRes.y);
+ vec2 cloud=p-vec2(.24,.12);
+ vec3 c=base+ink*(.052*exp(-6.*dot(cloud,cloud))+.022*exp(-10.*abs(p.y-p.x*.38+.08*sin(6.*p.x))));
+ for(int i=0;i<3;i++){
+   vec2 uv=p*(14.+float(i)*46.)+time*.016;
+   float k=hash(floor(uv));
+   float radius=i==0?.21:.065;
+   vec2 offset=fract(uv)-.5+(vec2(hash(floor(uv)+3.),k)-.5)*.48;
+   float r=length(offset)/radius;
+   c+=mix(ink,vec3(1.),.22)*step(.958,k)*(1.-smoothstep(0.,1.,r))*(i==0?.045:.46);
  }
  gl_FragColor=vec4(c,1.);
 }`;
