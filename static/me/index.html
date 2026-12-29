@@ -11,13 +11,14 @@
     href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"
   />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&display=swap" />
+  <link rel="stylesheet" href="./map.css" />
   <link rel="stylesheet" href="./styles.css" />
   <script type="importmap">
     { "imports": { "three": "./vendor/three.js", "three/addons/": "./vendor/" } }
   </script>
   <body>
     <header>
-      <a href="/">서소영의 서재</a><a href="https://github.com/eiaserinnys/seosoyoung">GitHub</a>
+      <a href="/">서소영의 서재</a><span>스킬 지도</span><a href="https://github.com/eiaserinnys/seosoyoung">GitHub</a>
       <select id="theme" aria-label="테마">
         <option value="obsidian">옵시디언</option>
         <option value="ice">아이스</option>
@@ -25,8 +26,8 @@
       </select>
       <button id="view" disabled>목록</button>
     </header>
-    <nav hidden>
-      <input id="query" type="search" placeholder="스킬 검색  /" aria-label="검색" />
+    <nav inert>
+      <div class="search"><input id="query" type="search" placeholder="스킬 검색  /" aria-label="검색" /></div>
       <select id="profile" aria-label="프로필">
         <option value="">프로필</option>
       </select>
@@ -37,7 +38,9 @@
     </nav>
     <main>
       <section id="area">
-        <canvas hidden aria-label="보석 지도"></canvas><output hidden></output>
+        <canvas hidden aria-label="보석 지도"></canvas>
+        <div id="labels" aria-hidden="true"></div>
+        <output hidden></output>
         <div id="list" class="scroll"></div>
         <div id="status" role="status" class="loading">지도를 불러오는 중</div>
       </section>
@@ -46,6 +49,7 @@
           <h2></h2>
           <button id="close">닫기</button>
         </div>
+        <span id="splitter" role="separator" aria-label="상세 너비" aria-orientation="vertical" tabindex="0"></span>
         <section class="scroll">
           <p id="meta"></p>
           <a id="source" target="_blank" rel="noopener">GitHub 원문 ↗</a>
@@ -55,7 +59,7 @@
         </section>
       </aside>
     </main>
-    <footer hidden><button id="start">동적 로딩 시연 보기</button></footer>
+    <footer><button id="start" disabled>동적 로딩 시연 보기</button></footer>
     <section id="stage" hidden>
       <div>
         <select id="scenario" aria-label="시나리오"></select
@@ -64,7 +68,8 @@
       <section aria-live="polite">
         <h1></h1>
         <p></p>
-        <strong></strong>
+        <div class="stats"><span id="loaded"></span><strong></strong></div>
+        <div class="track"><div id="amount"></div></div>
       </section>
       <div><button id="prev">이전</button><button id="play">자동 재생</button><button id="next">다음</button></div>
     </section>

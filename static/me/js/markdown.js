@@ -3,6 +3,12 @@ const escape = (s) =>
   s.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
 export function markdown(source, node, nodes) {
   const renderer = new marked.Renderer();
+  let firstHeading = true;
+  renderer.heading = function (token) {
+    const duplicate = firstHeading && token.depth === 1 && token.text.trim() === node.title;
+    firstHeading = false;
+    return duplicate ? "" : marked.Renderer.prototype.heading.call(this, token);
+  };
   renderer.html = ({ text }) => escape(text);
   renderer.image = ({ text }) => escape(text);
   renderer.link = function ({ href, tokens }) {
@@ -11,7 +17,8 @@ export function markdown(source, node, nodes) {
       const url = new URL(href, new URL(node.markdownPath, "https://docs.invalid/"));
       if (url.origin === "https://docs.invalid") {
         const target = nodes.find((n) => n.markdownPath === decodeURIComponent(url.pathname.slice(1)));
-        if (target) return '<button data-node="' + escape(target.id) + '">' + label + "</button>";
+        if (target)
+          return '<a href="' + escape(target.githubUrl) + '" data-node="' + escape(target.id) + '">' + label + "</a>";
       }
       const external = new URL(href, node.githubUrl);
       if (["http:", "https:"].includes(external.protocol))

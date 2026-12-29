@@ -27,9 +27,7 @@ const presentationScenarios = ["digest-post", "seosoyoung-shorts"].map((id) => (
 }));
 const graph = { schemaVersion: "1.1", nodes, edges: [], presentationScenarios };
 test("snapshot and raw path", async () => {
-  const g = await loadGraph(async (url) =>
-    url === "./data/graph.json" ? Response.json(graph) : Response.error(),
-  );
+  const g = await loadGraph(async (url) => (url === "./data/graph.json" ? Response.json(graph) : Response.error()));
   assert.equal(g.byId.get("a").title, "a");
   assert.equal(await body(nodes[0], async (url) => new Response(url)), rawUrl);
 });

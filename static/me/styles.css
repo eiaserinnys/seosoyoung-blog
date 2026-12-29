@@ -1,4 +1,5 @@
 :root {
+  --gutter: 3vw;
   --bg: #080b0a;
   --ink: #4fd69c;
   --text: #eef8f3;
@@ -7,7 +8,7 @@
 [data-theme="ice"] {
   --bg: #f2f1ec;
   --ink: #0b7a4b;
-  --label: #055832;
+  --label: #034728;
   --text: #142923;
   color-scheme: light;
 }
@@ -55,15 +56,20 @@ footer {
 header,
 nav,
 footer {
-  padding: 10px 3vw;
+  padding: 10px var(--gutter);
   flex-wrap: wrap;
 }
 header {
   border-bottom: 1px solid var(--line);
 }
+header span {
+  margin-right: auto;
+  font-weight: 700;
+}
 header a:first-child {
   font-weight: 750;
-  margin-right: auto;
+  padding-right: 8px;
+  border-right: 1px solid var(--line);
   color: var(--text);
 }
 a {
@@ -150,7 +156,9 @@ output,
   text-align: center;
 }
 output {
-  bottom: 10px;
+  max-width: calc(100% - 16px);
+  width: max-content;
+  z-index: 2;
   pointer-events: none;
 }
 #status {
@@ -163,6 +171,7 @@ output {
   padding: 16px;
 }
 #list {
+  padding-inline: var(--gutter);
   display: grid;
   grid-auto-rows: max-content;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
@@ -183,21 +192,20 @@ output {
   border-radius: 15px;
   font-size: 16px;
 }
-small,
-strong,
-#meta,
 code {
   font:
     14px/1.6 "IBM Plex Mono",
     monospace;
 }
 small,
-strong,
 #meta {
+  font-size: 14px;
   display: block;
   color: var(--label, var(--ink));
 }
 aside {
+  position: relative;
+  max-width: 60%;
   width: min(43%, 520px);
   display: flex;
   flex-direction: column;
@@ -210,7 +218,8 @@ aside > div {
   padding: 12px 16px;
   border-bottom: 1px solid var(--line);
 }
-h2 {
+aside > div h2 {
+  user-select: text;
   margin: 0;
   font-size: 20px;
 }
@@ -259,10 +268,11 @@ pre {
 }
 #matches {
   position: absolute;
-  top: 0;
-  left: 3%;
-  width: min(94%, 320px);
-  max-height: 45%;
+  display: grid;
+  top: calc(100% + 6px);
+  left: 0;
+  width: max(100%, min(320px, 100vw - 18px));
+  max-height: min(350px, 45dvh);
   background: var(--bg);
   padding: 6px;
   border: 1px solid var(--line);
@@ -287,7 +297,7 @@ input::placeholder {
   opacity: 1;
 }
 #profile {
-  max-width: 180px;
+  width: 174px;
 }
 
 table {
@@ -321,9 +331,6 @@ footer {
   text-wrap: balance;
   margin: auto;
 }
-strong {
-  margin: 12px 0;
-}
 .loading:after {
   content: "";
   display: block;
@@ -340,6 +347,26 @@ strong {
   }
 }
 @media (max-width: 767px) {
+  :root {
+    --gutter: 9px;
+  }
+  #splitter {
+    display: none;
+  }
+  #theme {
+    width: 87px;
+  }
+  header a:first-child {
+    padding-right: 5px;
+  }
+  .search,
+  #profile,
+  #mode {
+    width: 100%;
+  }
+  #chips button {
+    padding-inline: 6px;
+  }
   header,
   nav {
     padding: 6px 9px;
@@ -365,7 +392,8 @@ strong {
     flex-direction: column;
   }
   aside {
-    width: 100%;
+    width: 100% !important;
+    max-width: none;
     height: 58%;
     border-radius: 20px 20px 0 0;
   }
@@ -376,7 +404,74 @@ strong {
     letter-spacing: -0.035em;
   }
 }
+@media (max-height: 500px) {
+  header,
+  nav,
+  footer {
+    flex-wrap: nowrap;
+    display: flex;
+    gap: 5px;
+    padding: 4px 9px;
+  }
+  :root {
+    --gutter: 9px;
+  }
+  nav button,
+  nav input,
+  nav select {
+    padding-inline: 8px;
+  }
+  #chips {
+    flex: none;
+    gap: 4px;
+  }
+  .search {
+    width: 22%;
+  }
+  #profile,
+  #mode {
+    width: 15%;
+  }
+  #matches {
+    width: min(300px, 70vw);
+  }
+  body:has(aside:not([hidden])) :is(nav, footer) {
+    display: none;
+  }
+  main {
+    flex-direction: row;
+  }
+  aside {
+    height: 100%;
+  }
+  body:has(#stage:not([hidden])) {
+    display: grid;
+    grid-template-columns: 55% 45%;
+    grid-template-rows: auto 1fr;
+  }
+  header {
+    grid-column: 1/-1;
+  }
+  #stage {
+    padding: 6px;
+    align-self: center;
+    max-height: 100%;
+  }
+  #stage h1 {
+    font-size: 21px;
+    margin: 4px 0;
+  }
+  #stage p {
+    font-size: 16px;
+  }
+  .track {
+    margin-bottom: 8px;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
+  #amount {
+    transition: none;
+  }
   * {
     animation: none !important;
   }

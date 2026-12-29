@@ -1,3 +1,4 @@
+import { palette } from "./ui.js";
 import * as T from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
@@ -6,7 +7,8 @@ import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js"
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 import { FXAAShader } from "three/addons/shaders/FXAAShader.js";
 import { layout } from "./layout.js";
-import { LENS_FS, CRYSTAL_VS, FG_FS, makeGem, withBary, quad, sky, rays } from "./shaders.js";
+import { LENS_FS, CRYSTAL_VS, FG_FS, makeGem, withBary, quad, sky, flare, depthBlur } from "./shaders.js";
+import { labelLayer } from "./labels.js";
 const uniforms = (o) => Object.fromEntries(Object.entries(o).map(([k, value]) => [k, { value }]));
 export function scene(canvas, context, g, select, tip) {
   const renderer = new T.WebGLRenderer({ canvas, context });
@@ -32,7 +34,37 @@ export function scene(canvas, context, g, select, tip) {
         uniforms: uniforms({ tDiffuse: null, ...params }),
       }),
     );
-  const bg = shader(sky, { base, ink, uRes: res, time: 0 });
+  const bg = shader(sky, {
+    base,
+    ink,
+    uRes: res,
+    time: 0,
+    uRaySrc: new T.Vector2(0.65, 1.22),
+    uRayTilt: 0,
+    uRayTime: 0,
+    uAspect: 1,
+    uRaySoft: 0.38,
+  });
+  const blur = shader(depthBlur, { uRes: res, dpr: 1 });
+  const sources = Array.from({ length: 6 }, () => new T.Vector4());
+  const lightPosition = new T.Vector4();
+  const fx = shader(flare, {
+    uRes: res,
+    uDpr: 1,
+    uSrc: sources,
+    uSrcN: 0,
+    uLight: lightPosition,
+    uGhostSel: new T.Vector4(0, 0, 0, 0),
+    uStarCol: new T.Color(0xfff8ec),
+    uStreakCol: ink,
+    uRingCol: ink,
+    uGhost: [ink, new T.Color(0xffdfa9), ink, new T.Color(0xb0ddff)],
+    uStarN: 4,
+    uStarRot: 0.3,
+    uMix: 0,
+    uGain: 1,
+    uSlim: 0.55,
+  });
   const composer = new EffectComposer(renderer);
   const fg = {
     enabled: true,
@@ -50,17 +82,12 @@ export function scene(canvas, context, g, select, tip) {
   };
   const bloom = new UnrealBloomPass(new T.Vector2(512, 512), 0.38, 0.5, 0.95);
   const fxaa = new ShaderPass(FXAAShader);
-  const lens = shader(LENS_FS, { uRes: res, uGrain: 0.024, uVig: 0.46, uEdge: base, uSeed: 0 });
-  for (const pass of [bg, fg, bloom, shader(rays, {}), new OutputPass(), fxaa, lens]) composer.addPass(pass);
+  const lens = shader(LENS_FS, { uRes: res, uGrain: 0.024, uVig: 0.46, uEdge: new T.Color(), uSeed: 0 });
+  for (const pass of [bg, fg, blur, bloom, fx, new OutputPass(), fxaa, lens]) composer.addPass(pass);
   const shapes = {
     rule: makeGem(),
     skill: withBary(new T.IcosahedronGeometry(1, 1)),
     catalog: withBary(new T.SphereGeometry(1, 48, 32)),
-  };
-  const palette = {
-    obsidian: { rule: 0x4fd69c, skill: 0x86ddff, catalog: 0xe6bb68 },
-    ice: { rule: 0x0b7a4b, skill: 0x126ba0, catalog: 0xab6c18 },
-    amber: { rule: 0xff984c, skill: 0xe6ca83, catalog: 0x66cec5 },
   };
   const rotation = new T.Matrix4(),
     env = new T.Matrix3();
@@ -93,7 +120,10 @@ export function scene(canvas, context, g, select, tip) {
           uSmooth: +(n.category === "catalog"),
           uSeed: i,
           uLight: 0,
-          uLift: 0,
+          base,
+          focusDepth: 78,
+          aperture: 1,
+          uDim: 0,
           uRimDark: 0.85,
           uFlash: 0,
           uKnee: 1.18,
@@ -119,9 +149,9 @@ export function scene(canvas, context, g, select, tip) {
       transparent: true,
       depthWrite: false,
       blending: T.AdditiveBlending,
-      uniforms: uniforms({ ink }),
-      vertexShader: `void main(){vec4 v=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*v;gl_PointSize=clamp(1450./-v.z,6.,20.);}`,
-      fragmentShader: `uniform vec3 ink;void main(){float d=length(gl_PointCoord-.5)*2.;gl_FragColor=vec4(mix(ink,vec3(1.),.5)*2.,exp(-7.*d*d));}`,
+      uniforms: uniforms({ ink, dpr: 1, emphasis: 0, ice: 0 }),
+      vertexShader: `uniform float dpr,emphasis;void main(){vec4 v=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*v;gl_PointSize=dpr*mix(clamp(620./-v.z,3.,7.),clamp(1450./-v.z,7.,16.),emphasis);}`,
+      fragmentShader: `uniform vec3 ink;uniform float ice;void main(){float d=length(gl_PointCoord-.5)*2.;gl_FragColor=vec4(ice>.5?ink*.55:mix(ink,vec3(1.),.68)*2.,exp(-5.*d*d));}`,
     }),
   );
   const paths = g.edges.map(({ source, target }) => {
@@ -159,6 +189,8 @@ export function scene(canvas, context, g, select, tip) {
     idle = 0,
     down,
     hover,
+    placeLabels,
+    hubs = [],
     lit = [],
     current;
   function update(state) {
@@ -167,13 +199,28 @@ export function scene(canvas, context, g, select, tip) {
     const light = theme === "ice";
     ink.set(theme === "amber" ? 0xd4ae5e : light ? 0x0b7a4b : 0x4fd69c);
     base.set(light ? 0xf2f1ec : theme === "amber" ? 0x080e17 : 0x080b0a);
-    bloom.strength = light ? 0.06 : 0.38;
+    lens.uniforms.uEdge.value.copy(base).convertLinearToSRGB();
+    bloom.strength = light ? 0.025 : 0.48;
+    fx.uniforms.uMix.value = +light;
+    fx.uniforms.uGain.value = light ? 0.22 : 0.72;
     ring.material.color.copy(ink).multiplyScalar(2);
 
     dust.material.color.copy(ink);
-    const active = new Set(stage?.activeNodeIds || visible);
     const focus = map.get(selected);
-    const filtered = !!stage || active.size < g.nodes.length;
+    const neighbors = new Set();
+    if (focus)
+      for (const { a, b } of paths) {
+        if (a === focus) neighbors.add(b);
+        if (b === focus) neighbors.add(a);
+      }
+    const fresh = new Set(stage?.fresh);
+    const active = new Set(
+      focus ? [selected, ...Array.from(neighbors, (m) => m.name)] : stage?.activeNodeIds || visible,
+    );
+    const filtered = !focus && !stage && active.size < g.nodes.length;
+    pulse.material.uniforms.emphasis.value = +(!!focus || !!stage);
+    pulse.material.uniforms.ice.value = +light;
+    pulse.material.blending = light ? T.NormalBlending : T.AdditiveBlending;
     tip.hidden = true;
     ring.visible = !!focus;
     if (focus) {
@@ -182,20 +229,40 @@ export function scene(canvas, context, g, select, tip) {
     const box = new T.Box3();
     gems.forEach((m, i) => {
       const on = active.has(m.name);
-      m.userData.pickable = on || m === focus;
-      if (on) box.expandByPoint(m.position);
+      m.userData.pickable = on;
+      if (on || !active.size) box.expandByPoint(m.position);
       const u = m.material.uniforms;
       u.uTint.value.set(palette[theme][g.nodes[i].category]);
       u.uCore.value.copy(u.uTint.value);
       u.uEdgeCol.value.copy(u.uTint.value).lerp(new T.Color(0xffffff), light ? 0 : 0.18);
       u.uLight.value = +light;
-      u.uFlash.value = m === focus ? 0.18 : filtered && on ? 0.11 : 0;
-      m.scale.setScalar(points[i].size * (m === focus ? 1.3 : on ? (filtered ? 1.2 : 1) : 0.16));
+      u.uDim.value = on ? 0 : 0.9;
+      u.aperture.value = on && (focus || stage) ? 0 : 5;
+      u.uFlash.value = m === focus || fresh.has(m.name) ? 0.18 : filtered && on ? 0.11 : 0;
+      m.scale.setScalar(
+        points[i].size *
+          (m === focus ? 2.1 : fresh.has(m.name) ? 1.85 : on ? (filtered ? 1.2 : 1) : focus ? 0.3 : 0.16),
+      );
       u.uGlint.value = on || m === focus ? 0.86 : 0.02;
       u.uCoreGain.value = on || m === focus ? 0.54 : 0.01;
       u.uEdge.value = on || m === focus ? 0.31 : 0;
     });
+    const wanted = focus
+      ? [
+          focus,
+          ...[...neighbors]
+            .sort((a, b) => a.position.distanceTo(focus.position) - b.position.distanceTo(focus.position))
+            .slice(0, 6),
+        ]
+      : Array.from(fresh, (id) => map.get(id));
     if (focus) ring.scale.copy(focus.scale);
+    placeLabels = labelLayer(document.querySelector("#labels"), tip, wanted, g.byId);
+    hubs = wanted.length
+      ? wanted.slice(0, 3)
+      : gems
+          .filter((m) => m.userData.pickable)
+          .sort((a, b) => b.scale.x - a.scale.x)
+          .slice(0, 4);
     lit = paths.filter(({ a, b, line }) => {
       const on = stage
         ? stage.activeEdges.some((e) => e.source === a.name && e.target === b.name)
@@ -214,7 +281,7 @@ export function scene(canvas, context, g, select, tip) {
     pulse.frustumCulled = false;
     const target = focus?.position || box.getCenter(new T.Vector3());
     const axis = focus
-      ? focus.position.clone().normalize()
+      ? new T.Vector3(0, 0, 1)
       : new T.Vector3(
           stage ? { boot: 0.18, search: -0.42, dynamic_load: 0.32, chain_expand: -0.16 }[stage.id] : 0,
           stage ? 0.12 : 0,
@@ -224,15 +291,13 @@ export function scene(canvas, context, g, select, tip) {
     const up = new T.Vector3().crossVectors(axis, right);
     let fit = 12;
     for (const m of gems) {
-      if (!active.has(m.name)) continue;
+      if (focus ? !wanted.includes(m) : active.size && !active.has(m.name)) continue;
       const v = m.position.clone().sub(target);
       const pad = m.scale.x * 1.65 + 1;
       const half = Math.max((Math.abs(v.dot(right)) + pad) / camera.aspect, Math.abs(v.dot(up)) + pad);
       fit = Math.max(fit, v.dot(axis) + pad + half / Math.tan((camera.fov * Math.PI) / 360));
     }
-    const distance = focus
-      ? Math.max(10, (focus.scale.x * 6) / Math.min(1, camera.aspect))
-      : fit * (stage ? 1.14 : 1.045);
+    const distance = fit * (stage ? 1.14 : 1.045);
     const from = camera.position.clone().sub(controls.target);
     flight = {
       start: performance.now(),
@@ -245,19 +310,27 @@ export function scene(canvas, context, g, select, tip) {
     };
     idle = performance.now() + 4500;
   }
-  new ResizeObserver(() => {
+  const ratio = () => Math.min(window.devicePixelRatio || 1, 2);
+  function resize() {
     const w = canvas.clientWidth,
       h = canvas.clientHeight;
     if (!w || !h) return;
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
+    const dpr = ratio();
+    renderer.setPixelRatio(dpr);
     renderer.setSize(w, h, false);
+    composer.setPixelRatio(dpr);
     composer.setSize(w, h);
-    res.set(w, h);
-    fxaa.uniforms.resolution.value.set(1 / w, 1 / h);
+    renderer.getDrawingBufferSize(res);
+    fxaa.uniforms.resolution.value.set(1 / res.x, 1 / res.y);
+    bg.uniforms.uAspect.value = camera.aspect;
+    bg.uniforms.uRayTilt.value = Math.atan2(-0.15 * camera.aspect, 0.8);
+    pulse.material.uniforms.dpr.value = blur.uniforms.dpr.value = fx.uniforms.uDpr.value = dpr;
     for (const m of gems) m.material.uniforms.uAspect.value = camera.aspect;
     if (current) update(current);
-  }).observe(canvas);
+  }
+  new ResizeObserver(resize).observe(canvas);
   controls.addEventListener("start", () => {
     flight = null;
     idle = Infinity;
@@ -277,6 +350,11 @@ export function scene(canvas, context, g, select, tip) {
     tip.hidden = !hover;
     if (hover) {
       tip.textContent = g.byId.get(hover.name).title;
+      const rect = canvas.getBoundingClientRect();
+      const half = tip.offsetWidth / 2 + 8,
+        y = e.clientY - rect.top;
+      tip.style.left = T.MathUtils.clamp(e.clientX - rect.left, half, rect.width - half) + "px";
+      tip.style.top = (y > tip.offsetHeight + 20 ? y - tip.offsetHeight - 12 : y + 12) + "px";
       idle = performance.now() + 2500;
     }
     canvas.style.cursor = hover ? "pointer" : "grab";
@@ -291,6 +369,7 @@ export function scene(canvas, context, g, select, tip) {
   };
   renderer.setAnimationLoop((now) => {
     if (!current || !canvas.clientWidth || context.isContextLost()) return;
+    if (renderer.getPixelRatio() !== ratio()) resize();
     const time = reduced.matches ? 0 : now * 0.001;
     if (flight) {
       const f = flight,
@@ -309,7 +388,15 @@ export function scene(canvas, context, g, select, tip) {
     env.setFromMatrix4(rotation.makeRotationY(time * 0.16));
     ring.quaternion.copy(camera.quaternion);
     dust.rotation.y = time * 0.009;
-    bg.uniforms.time.value = time;
+    bg.uniforms.time.value = bg.uniforms.uRayTime.value = time;
+    const depth = camera.position.distanceTo(controls.target);
+    for (const m of gems) m.material.uniforms.focusDepth.value = depth;
+    fx.uniforms.uSrcN.value = hubs.length;
+    hubs.forEach((m, i) => {
+      const pos = m.position.clone().project(camera);
+      sources[i].set(((pos.x + 1) * res.x) / 2, ((pos.y + 1) * res.y) / 2, pos.z > 1 ? 0 : 0.58 / (i + 1), 0.44);
+    });
+    lightPosition.set(res.x * 0.65, res.y * 0.94, hubs.length ? 0.17 : 0, 0);
     const p = pulse.geometry.attributes.position;
     lit.forEach(({ curve }, i) => {
       const v = curve.getPoint((time * 0.32 + i * 0.373) % 1);
@@ -317,6 +404,7 @@ export function scene(canvas, context, g, select, tip) {
     });
     if (p) p.needsUpdate = true;
     composer.render();
+    placeLabels(camera, gems);
   });
   return update;
 }

@@ -42,11 +42,17 @@ export async function body(node, get = fetch) {
   return (await read(node.rawUrl, get)).text();
 }
 export function filter(nodes, { category, profile, mode, q = "" }) {
-  return nodes.filter(
+  const key = q.trim().toLowerCase();
+  const rank = ({ title }) => {
+    const name = title.toLowerCase();
+    return name === key || name === key + ".md" ? 0 : name.startsWith(key) ? 1 : name.includes(key) ? 2 : 3;
+  };
+  const found = nodes.filter(
     (n) =>
       (!category || category === n.category) &&
       (!mode || mode === n.loadMode) &&
       (!profile || n.profiles.includes(profile)) &&
-      [n.title, n.slug, n.summary, ...(n.tags || [])].join(" ").toLowerCase().includes(q.trim().toLowerCase()),
+      [n.title, n.slug, n.summary, ...(n.tags || [])].join(" ").toLowerCase().includes(key),
   );
+  return key ? found.sort((a, b) => rank(a) - rank(b)) : found;
 }
