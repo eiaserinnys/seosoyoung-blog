@@ -455,7 +455,18 @@ function update(state){
  lines=connections(g.edges,edges,idx,view,renderer.getPixelRatio(),NODES,S.plan,hashUnit);
  setLines(lines);
 }
-new ResizeObserver(()=>{if(current&&(width!==canvas.clientWidth||height!==canvas.clientHeight))update(current)}).observe(canvas);
+const observer=new ResizeObserver(()=>{if(current&&(width!==canvas.clientWidth||height!==canvas.clientHeight))update(current)});
+observer.observe(canvas);
+window.addEventListener('pagehide',event=>{
+ if(event.persisted)return;
+ observer.disconnect();
+ renderer.setAnimationLoop(null);
+ composer.dispose();
+ pmrem.dispose();
+ envRT?.dispose();
+ renderer.dispose();
+ context.getExtension('WEBGL_lose_context')?.loseContext();
+});
 renderer.setAnimationLoop(now=>{
  if(!current||!S.plan||!canvas.clientWidth||context.isContextLost())return;
  if(renderer.getPixelRatio()!==Math.min(devicePixelRatio,DPR_CAP()))update(current);

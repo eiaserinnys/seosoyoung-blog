@@ -303,7 +303,8 @@ table {
 }
 td,
 th {
-  overflow-wrap: break-word;
+  word-break: keep-all;
+  overflow-wrap: normal;
   border: 1px solid var(--rule);
   padding: 6px;
 }

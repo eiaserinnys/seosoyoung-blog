@@ -40,7 +40,7 @@ if ! command -v xvfb-run >/dev/null || ! fc-list :lang=ko | grep -q .; then
 fi
 python3 -c 'import playwright, PIL' || python3 -m pip install --break-system-packages playwright pillow
 python3 -m playwright install chromium --only-shell
-python3 probe/screen_probe.py run tests/visual/me_viewer_probe.py --out "$PWD/shots" --gpu hw --jobs 1
+python3 probe/screen_probe.py run tests/visual/me_viewer_probe.py --out "$PWD/shots" --gpu hw --jobs 2
 """
 with tempfile.TemporaryDirectory(dir=out.parent) as tmp:
     root = Path(tmp).resolve()

@@ -114,10 +114,8 @@ export function placeLabel(sl, s, pref, W, H, chrome, placed, discs) {
 function hide(sl) {
   if (!sl.on) return;
   sl.on = false;
-  sl.el.classList.remove("is-enter", "is-on");
-  sl.timer = setTimeout(() => {
-    if (!sl.on) sl.el.hidden = true;
-  }, 110);
+  sl.el.classList.remove("is-on");
+  sl.el.hidden = true;
 }
 function show(sl, { x, y }) {
   if (x !== sl.x || y !== sl.y) {
@@ -127,14 +125,9 @@ function show(sl, { x, y }) {
   }
   if (sl.on) return;
   sl.on = true;
-  clearTimeout(sl.timer);
   sl.el.hidden = false;
-  sl.el.classList.add("is-enter");
   requestAnimationFrame(() => {
-    if (sl.on) {
-      sl.el.classList.remove("is-enter");
-      sl.el.classList.add("is-on");
-    }
+    if (sl.on) sl.el.classList.add("is-on");
   });
 }
 export function labelLayer(layer, nodes, screen, select) {
@@ -195,7 +188,6 @@ export function labelLayer(layer, nodes, screen, select) {
         let sl = slots.find((s) => s.id === id);
         if (!sl) {
           sl = slots.find((s) => s.id == null && s.el.hidden) || slots.find((s) => s.id == null);
-          clearTimeout(sl.timer);
           sl.id = id;
           sl.last = -1;
           sl.el.textContent = balanceLabelLines(nodes[id].title).join("\n");

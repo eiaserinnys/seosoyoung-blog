@@ -22,8 +22,7 @@ def scenario(probe):
             page.select_option('#scenario', 'digest-post' if width>767 else 'seosoyoung-shorts')
         assert page.get_attribute('#stage','data-mockup')=='b'
         start=int(page.get_attribute('#stage','data-step'))-1
-        for _ in range(start,int(name[-1])):
-            page.press('#next','Enter')
+        for _ in range(start,int(name[-1])): page.press('#next','Enter')
         if name == 'story3':
             assert page.evaluate("document.activeElement.id==='prev'")
         if width==844:
@@ -41,37 +40,50 @@ def scenario(probe):
         assert page.inner_text('#loaded')==f"누적 {current[i]['loadedChars']:,}자" and '절감' not in page.inner_text('#stage')
         assert page.is_visible('#stage') and page.is_visible('canvas')
         assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+    errors = []
     def visit(page, ctx):
-        if ctx['name'].startswith('story') and page.url.startswith(url):
-            return story(page,ctx)
         width, name, out = ctx['width'], ctx['name'], Path(ctx['out'])
         page.set_viewport_size(dict(width=width, height=HEIGHT[width]))
+        errors.clear()
+        mock=name.startswith('mockup-')
+        path=('/?mockup='+name[-1] if mock else '/')+'#'+name
+        reused=page.url.startswith(url)
+        if reused and name.startswith('story'): return story(page,ctx)
+        if reused:
+            page.mouse.move(0,0)
+            page.emulate_media(reduced_motion='reduce')
+            page.evaluate("""path=>{
+              history.replaceState(null,'',path)
+              const el=id=>document.getElementById(id)
+              if(!el('stage').hidden) el('exit').click()
+              if(!el('list').hidden) el('view').click()
+              for(const id of ['query','profile','mode']) el(id).value=''
+              el('scenario').selectedIndex=0
+              el('chips').firstElementChild.click()
+              document.activeElement.blur()
+            }""",path)
+        page.emulate_media(reduced_motion='reduce' if name in ('resize','hubs','touch','landscape','density') else 'no-preference')
         if name in ('touch','density','landscape'):
             cdp = page.context.new_cdp_session(page)
             if name in ('touch','landscape'):
                 cdp.send('Emulation.setTouchEmulationEnabled', {'enabled': True})
                 density(cdp, 3, width)
-            page.emulate_media(reduced_motion='reduce')
         if name == 'boot':
             page.add_init_script('''const get=fetch; window.fetch=(u,...args)=>String(u).endsWith('graph.json')&&!window.ready?
               new Promise((resolve,reject)=>window.fail=()=>reject(Error('offline'))):get(u,...args)''')
-        errors = []
-        page.on('response', lambda r: errors.append(r.url) if r.status >= 400 else None)
-        page.on('pageerror', lambda e: errors.append(str(e)))
-        page.on('console', lambda m: errors.append(m.text) if m.type == 'error' else None)
-        page.add_init_script("window.lost=0;document.addEventListener('webglcontextlost',()=>window.lost++,true)")
-        page.set_default_timeout(10000)
+        if not reused:
+            page.on('response', lambda r: errors.append(r.url) if r.status >= 400 else None)
+            page.on('pageerror', lambda e: errors.append(str(e)))
+            page.on('console', lambda m: errors.append(m.text) if m.type == 'error' else None)
+            page.add_init_script("window.lost=0;document.addEventListener('webglcontextlost',()=>window.lost++,true)")
+            page.set_default_timeout(10000)
         if name in ('fallback','tables'): page.add_init_script("const originalContext=HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext=function(kind,...args){return kind.includes('webgl')?null:originalContext.call(this,kind,...args)}")
-        if name in ('resize','hubs'): page.emulate_media(reduced_motion='reduce')
         failed = name == 'retry'
         def route(r):
             path = r.request.url
-            if 'favicon-32x32.png' in path:
-                return r.fulfill(path='static/favicon-32x32.png')
-            if name=='tables' and path.endswith('.md'):
-                return r.fulfill(body=sources[docs[path]['markdownPath']],content_type='text/plain')
-            if path.startswith(url):
-                return r.continue_()
+            if 'favicon-32x32.png' in path: return r.fulfill(path='static/favicon-32x32.png')
+            if name=='tables' and path.endswith('.md'): return r.fulfill(body=sources[docs[path]['markdownPath']],content_type='text/plain')
+            if path.startswith(url): return r.continue_()
             if path.endswith('graph.json'): return r.fulfill(body=graph, content_type='application/json')
             if r.request.resource_type == 'stylesheet':
                 return r.fulfill(body=f'''@font-face{{font-family:"Pretendard Variable";font-weight:45 920;src:url("{url}/ui.woff2")}}
@@ -90,19 +102,17 @@ def scenario(probe):
 const value = 1
 ```
 <retro-card>""", content_type='text/plain')
-        page.route('**/*', route)
+        if not reused: page.route('**/*', route)
         if name in ('loading','retry'):
             page.add_init_script("""const original = fetch;window.fetch = (url,...args) =>
               String(url).endsWith('.md') && !window.ready ?
               (location.hash === '#loading' ? new Promise(()=>{}) : Promise.reject(Error('offline'))) : original(url,...args)""")
-        mock=name.startswith('mockup-')
-        page.goto(url+('/?mockup='+name[-1] if mock else '/')+'#'+name)
+        if not reused: page.goto(url+path)
         page.evaluate('document.fonts.ready')
         assert page.evaluate('''[...document.fonts].some(f=>f.family.includes("Pretendard") && f.status==="loaded")''')
         if name == 'boot':
             page.wait_for_function('!!window.fail')
-            initial = page.locator('#area').bounding_box()
-            locked = page.locator('#start').bounding_box()
+            initial,locked = (page.locator(sel).bounding_box() for sel in ('#area','#start'))
             check_locked(page)
             page.screenshot(path=str(out/f'initial-{width}.png'))
             for _ in range(2):
@@ -127,8 +137,7 @@ const value = 1
         if name == 'boot':
             assert locked == page.locator('#start').bounding_box()
             assert initial == page.locator('canvas').bounding_box(), initial
-        if name.startswith('story'):
-            story(page,ctx)
+        if name.startswith('story'): story(page,ctx)
         if mock:
             page.click('#start')
             page.select_option('#scenario','seosoyoung-shorts')
@@ -189,8 +198,7 @@ const value = 1
         if name == 'hover': hover(page)
         if name == 'auto':
             page.click('#start')
-            page.click('#next')
-            page.click('#next')
+            for _ in range(2): page.click('#next')
             page.click('#play')
             page.wait_for_function("document.querySelector('#next').disabled")
             assert page.evaluate("document.activeElement.id==='prev'")
@@ -270,13 +278,13 @@ const value = 1
     for name, widths in {
         'map':list(HEIGHT), **{f'story{i}':[1440,834,844,390,360] for i in range(4)},
         'boot':[1440,390], 'document':[1440,1024,844,834,768,600,390,360],
-        'touch':[390], 'density':[390], 'auto':[1440], 'hover':[1440], 'scroll':[1440,834,390],
-        'landscape':[844], 'hubs':[1440,834,844,390,360], 'tables':[1440,390],
+        'density':[390], 'auto':[1440], 'hover':[1440], 'scroll':[1440,834,390],
+        'hubs':[1440,834,844,390,360], 'tables':[1440,390],
         **{'mockup-'+v:[1440,390,844] for v in 'abc'},'focus':[390,1440],'escape':[1280],'resize':[834],
         'retry':[390],'loading':[360],'search':[1280],'fallback':[1440,390],
-        'empty':[360]
+        'empty':[360], 'touch':[390], 'landscape':[844]
     }.items():
-        reuse='tour' if name=='map' or name.startswith('story') else None
+        reuse=None if name in ('boot','retry','loading','fallback','empty','density','tables') else 'viewer'
         probe.state(name,visit,widths=widths,reuse_key=reuse,exclusive=name=='density',themes=['dark'],allow=[{'rule':'pill-shape','selector':'*','why':'Index 디자인 시스템 직각 0px 모서리 정본 적용'}])
 def check_cards(page):
     assert page.locator('#list button').count() > 0
@@ -308,8 +316,7 @@ def labels(page, minimum=1):
 def document(page, width, out):
     if width == 844: assert page.locator('canvas').bounding_box()['height'] >= 195
     page.fill('#query','digest-post')
-    query = page.locator('#query').bounding_box()
-    matches = page.locator('#matches').bounding_box()
+    query,matches = (page.locator(sel).bounding_box() for sel in ('#query','#matches'))
     assert abs(query['x']-matches['x'])<1 and matches['x']+matches['width']<=width, matches
     titles = page.locator('#matches button').all_text_contents()
     page.click('#view')
@@ -318,7 +325,7 @@ def document(page, width, out):
     if width==1440:
         page.evaluate('''async()=>{
           const p=(await import('./vendor/three.js')).PerspectiveCamera.prototype, original=p.updateMatrixWorld
-          window.track=[];p.updateMatrixWorld=function(...a){
+          window.track=[];window.stopTrack=()=>{p.updateMatrixWorld=original};p.updateMatrixWorld=function(...a){
             if(this.fov===32) track.push([performance.now(),...this.position.toArray()])
             return original.apply(this,a)}
         }''')
@@ -329,11 +336,9 @@ def document(page, width, out):
       const el=document.querySelector('article p strong'), p=el.parentElement, cs=getComputedStyle(el)
       const range = document.createRange()
       range.selectNodeContents(p.firstChild)
-      const before=range.getBoundingClientRect()
-      range.setStart(el.nextSibling,0)
-      range.setEnd(el.nextSibling,2)
+      const before=range.getBoundingClientRect(), bold=el.getBoundingClientRect()
+      range.setStart(el.nextSibling,0);range.setEnd(el.nextSibling,2)
       const after=range.getBoundingClientRect()
-      const bold=el.getBoundingClientRect()
       return bold.top<before.bottom && bold.bottom>before.top && bold.top<after.bottom && bold.bottom>after.top &&
         cs.display==='inline' && cs.fontFamily===getComputedStyle(p).fontFamily &&
         cs.color===getComputedStyle(p).color &&
@@ -344,7 +349,7 @@ def document(page, width, out):
     assert not page.locator('article retro-card').count() and '<retro-card>' in page.inner_text('article')
     if width==1440:
         assert page.evaluate("""async()=>{
-          const a=track[0], b=track.at(-1), d=(p,q)=>Math.hypot(...p.slice(1).map((v,i)=>v-q[i+1]))
+          stopTrack();const a=track[0], b=track.at(-1), d=(p,q)=>Math.hypot(...p.slice(1).map((v,i)=>v-q[i+1]))
           if(!track.some(p=>p[0]-a[0]>100 && p[0]-a[0]<550 && d(p,a)>1 && d(p,b)>1))return false
           const last=new Map();for(let i=0;i<15;i++){await new Promise(requestAnimationFrame)
             for(const el of document.querySelectorAll('#labels .is-on')){
@@ -359,8 +364,7 @@ def document(page, width, out):
     assert handle.is_visible() == (width>=768)
     if width>=768:
         size = lambda: page.locator('aside').bounding_box()['width']
-        initial = size()
-        box = handle.bounding_box()
+        initial,box = size(),handle.bounding_box()
         x,y = box['x']+box['width']/2, box['y']+40
         page.mouse.move(x,y)
         page.mouse.down()
@@ -417,8 +421,7 @@ def measure(page, cdp, out):
         canvas=page.locator('canvas')
         assert canvas.evaluate('c=>c.width') == 390*min(ratio,2)
         frame=page.evaluate("""async()=>{
-          const next=()=>new Promise(requestAnimationFrame)
-          const start=await next()
+          const next=()=>new Promise(requestAnimationFrame), start=await next()
           for(let i=0;i<12;i++) await next()
           return ((await next())-start)/13
         }""")
@@ -438,17 +441,14 @@ def sizes(path, ratio):
     for i,(r,g,b) in enumerate(image.getdata()):
         pos=(i%image.width,i//image.width)
         high,low=max(r,g,b),min(r,g,b)
-        if low>165:
-            photons.add(pos)
-        if high>180:
-            gems.add(pos)
+        if low>165: photons.add(pos)
+        if high>180: gems.add(pos)
     return dict(width=image.width,gem=median_size(gems,ratio,3),photon=median_size(photons,ratio,0))
 def median_size(points, ratio, minimum):
     from statistics import median
     sizes=[]
     while points:
-        stack=[points.pop()]
-        area=0
+        stack,area=[points.pop()],0
         while stack:
             x,y=stack.pop()
             area+=1
@@ -457,8 +457,7 @@ def median_size(points, ratio, minimum):
                     points.remove(p)
                     stack.append(p)
         size=area**.5/ratio
-        if size>=minimum:
-            sizes.append(size)
+        if size>=minimum: sizes.append(size)
     return median(sizes)
 def check_locked(page):
     assert page.evaluate('''()=>{const start=getComputedStyle(document.querySelector('#start'))
