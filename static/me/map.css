@@ -47,31 +47,6 @@
   background: color-mix(in srgb, var(--text) 55%, transparent);
   transform-origin: left;
 }
-#stage strong {
-  color: var(--label, var(--ink));
-  font-size: clamp(21px, 2vw, 28px);
-}
-.stats {
-  display: flex;
-  gap: 16px;
-  justify-content: center;
-  align-items: center;
-  margin-top: 8px;
-  font-variant-numeric: tabular-nums;
-}
-.track {
-  width: min(86%, 420px);
-  height: 5px;
-  margin: 4px auto 14px;
-  background: var(--line);
-  border-radius: 5px;
-}
-#amount {
-  background: var(--ink);
-  height: 100%;
-  border-radius: inherit;
-  transition: width 0.45s ease;
-}
 #close {
   flex: none;
   white-space: nowrap;
@@ -150,4 +125,225 @@ select {
   color: var(--text);
   border-color: var(--ink);
   box-shadow: inset 0 0 0 1px var(--ink);
+}
+body:has(#stage:not([hidden])) header {
+  position: absolute;
+  top: 16px;
+  right: 4vw;
+  z-index: 4;
+  background: none;
+  border: none;
+  padding: 0;
+  height: auto;
+}
+body:has(#stage:not([hidden])) header :not(#theme) {
+  display: none;
+}
+body:has(#stage:not([hidden])) main {
+  position: absolute;
+  inset: 0;
+}
+body:has(#stage:not([hidden])) #area:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    var(--bg),
+    color-mix(in srgb, var(--bg) 92%, transparent) 22%,
+    transparent 51%
+  );
+}
+#story-nav {
+  display: flex;
+  z-index: 5;
+  position: fixed;
+  left: 5vw;
+  top: 16px;
+}
+#story-nav :is(select, button),
+#stage :is(select, button),
+body:has(#stage:not([hidden])) #theme {
+  border-color: transparent;
+  background: transparent;
+  color: var(--text);
+}
+#stage button:hover,
+#stage #next {
+  color: var(--ink);
+}
+#stage #next:after {
+  content: "  →";
+}
+#stage > div:last-child {
+  border-top: 1px solid var(--line);
+  padding-top: 8px;
+}
+#stage section {
+  animation: appear 0.55s ease-out;
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+#stage {
+  position: absolute;
+  top: 50%;
+  translate: 0 -50%;
+  width: min(39vw, 520px);
+  margin-inline: clamp(16px, 4vw, 68px) 0;
+  padding: 16px;
+  overflow: visible;
+  max-height: calc(100dvh - 132px);
+}
+#stage > div {
+  justify-content: flex-start;
+}
+#stage h1 {
+  font-size: clamp(36px, 3vw, 44px);
+  line-height: 1.2;
+  letter-spacing: -0.045em;
+  margin: 12px 0;
+}
+#stage p {
+  font-size: 17px;
+  margin: 0;
+  line-height: 1.65;
+  max-width: 23em;
+}
+#progress {
+  font: 500 14px monospace;
+  letter-spacing: 0.09em;
+  color: var(--ink);
+  margin-top: 32px;
+}
+#loaded {
+  display: inline-block;
+  font-size: 14px;
+  opacity: 0.86;
+  margin: 22px 0;
+  font-variant-numeric: tabular-nums;
+}
+#stage[data-mockup="b"] {
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  background: color-mix(in srgb, var(--surface) 72%, transparent);
+  padding: 28px 20px 28px 72px;
+}
+[data-mockup="b"] #progress {
+  position: absolute;
+  inset: 10% auto 10% 18px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  margin: 0;
+  background: linear-gradient(var(--line), var(--line)) center/1px 100% no-repeat;
+}
+#progress span {
+  background: var(--surface);
+  padding: 8px;
+  border-radius: 50%;
+}
+#progress [aria-current] {
+  color: var(--bg);
+  background: var(--ink);
+}
+[data-mockup="b"] #loaded,
+#active span {
+  border-radius: 24px;
+  border: 1px solid var(--line);
+  padding: 4px 10px;
+}
+[data-mockup="c"] #progress {
+  font: bold 92px/1 sans-serif;
+  opacity: 0.48;
+  letter-spacing: -0.07em;
+}
+[data-mockup="c"] h1 {
+  font-weight: 900;
+}
+#active {
+  display: none;
+}
+[data-mockup="c"] #active {
+  display: flex;
+  gap: 4px;
+  margin-top: 14px;
+  font-size: 14px;
+}
+#active span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+canvas {
+  touch-action: none;
+}
+@media (max-width: 960px) {
+  #stage {
+    margin: 0;
+    padding: 12px;
+  }
+  #stage[data-mockup="b"] {
+    padding: 12px 10px 12px 54px;
+  }
+  [data-mockup="b"] #progress {
+    left: 10px;
+  }
+}
+@media (max-width: 767px) and (orientation: portrait) {
+  body:has(#stage:not([hidden])) #area:after {
+    background: linear-gradient(0deg, var(--bg) 20%, transparent 54%);
+  }
+  #story-nav {
+    left: 8px;
+    gap: 0;
+  }
+  #story-nav #scenario {
+    max-width: 39vw;
+  }
+  #stage {
+    top: auto;
+    bottom: 0;
+    translate: none;
+    width: calc(100% - 20px);
+    max-height: 45dvh;
+    margin: 0 10px 10px;
+  }
+}
+@media (max-height: 500px), (max-width: 767px) {
+  #stage h1 {
+    font-size: 24px;
+    margin: 6px 0;
+  }
+  #stage p {
+    font-size: 16px;
+    line-height: 1.38;
+  }
+  #progress,
+  #loaded,
+  #active {
+    margin: 7px 0;
+  }
+  [data-mockup="c"] #progress {
+    font-size: 38px;
+  }
+  #stage :is(button, select) {
+    padding-inline: 9px;
+  }
+}
+
+@media (max-height: 500px) {
+  #stage {
+    top: 57%;
+    width: 43vw;
+    max-height: 82dvh;
+  }
+  #story-nav,
+  body:has(#stage:not([hidden])) header {
+    top: 4px;
+  }
 }

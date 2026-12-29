@@ -321,24 +321,6 @@ th code {
 footer {
   padding-bottom: 22px;
 }
-#stage {
-  text-align: center;
-  padding: 12px 14px 20px;
-  background: linear-gradient(transparent, var(--surface));
-  overflow: auto;
-  max-height: 65dvh;
-}
-#stage h1 {
-  font-size: clamp(21px, 3vw, 42px);
-  letter-spacing: -0.04em;
-  margin: 10px 0;
-}
-#stage p {
-  font-size: clamp(16px, 1.6vw, 23px);
-  max-width: 40em;
-  text-wrap: balance;
-  margin: auto;
-}
 .loading:after {
   content: "";
   display: block;
@@ -456,35 +438,8 @@ footer {
   aside {
     height: 100%;
   }
-  body:has(#stage:not([hidden])) {
-    display: grid;
-    grid-template-columns: 55% 45%;
-    grid-template-rows: auto 1fr;
-  }
-  header {
-    grid-column: 1/-1;
-  }
-  #stage {
-    background: none;
-    padding: 6px;
-    align-self: center;
-    max-height: 100%;
-  }
-  #stage h1 {
-    font-size: 21px;
-    margin: 4px 0;
-  }
-  #stage p {
-    font-size: 16px;
-  }
-  .track {
-    margin-bottom: 8px;
-  }
 }
 @media (prefers-reduced-motion: reduce) {
-  #amount {
-    transition: none;
-  }
   * {
     animation: none !important;
   }

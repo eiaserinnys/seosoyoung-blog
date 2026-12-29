@@ -2,9 +2,7 @@ import base64
 import tarfile
 import json
 from pathlib import Path
-
 HEIGHT = {1440: 900, 1280: 800, 1024: 768, 844: 390, 834: 1100, 768: 1024, 600: 900, 390: 844, 360: 800}
-
 def scenario(probe):
     probe.use_gpu()
     url = probe.serve("static/me")
@@ -12,20 +10,19 @@ def scenario(probe):
     with tarfile.open('docs.tar.gz') as archive:
         sources={m.name.split('/',1)[1]:archive.extractfile(m).read().decode() for m in archive if m.isfile() and m.name.endswith('.md')}
     docs = {n['rawUrl']: n for n in json.loads(graph)['nodes']}
-
     def story(page, ctx):
         name,width=ctx['name'],ctx['width']
         if name == "story0":
             page.press('#start','Enter')
             assert page.evaluate("document.activeElement.id==='scenario'")
             page.press('#next','Enter')
-            assert page.inner_text('h1').startswith('2.')
+            assert page.get_attribute('#stage','data-step')=='2'
             page.keyboard.press('Escape')
             assert page.evaluate("document.activeElement.id==='start'")
         if page.is_visible('#start'):
             page.click('#start')
             page.select_option('#scenario', 'digest-post' if width>767 else 'seosoyoung-shorts')
-        start=int(page.inner_text('#stage h1').split('.')[0])-1
+        start=int(page.get_attribute('#stage','data-step'))-1
         for _ in range(start,int(name[-1])):
             page.press('#next','Enter')
         if name == 'story3':
@@ -33,7 +30,7 @@ def scenario(probe):
         if width==844:
             assert page.locator('canvas').bounding_box()['height']>=195
         page.wait_for_timeout(900)
-        assert page.inner_text('#stage h1').startswith(str(int(name[-1])+1)+'.')
+        assert page.get_attribute('#stage','data-step')==str(int(name[-1])+1)
         steps=json.loads(graph)['presentationScenarios']
         current=next(s for s in steps if s['id']==page.input_value('#scenario'))['steps']
         i=int(name[-1])
@@ -42,7 +39,7 @@ def scenario(probe):
         if i:
             expected={n['title'] for n in docs.values() if n['id'] in fresh}
             assert expected==set(page.locator('#labels span').all_text_contents())
-        assert page.inner_text('#stage strong').endswith('% 절감')
+        assert page.inner_text('#loaded')==f"누적 {current[i]['loadedChars']:,}자" and '절감' not in page.inner_text('#stage')
         assert page.is_visible('#stage') and page.is_visible('canvas')
         assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
     def visit(page, ctx):
@@ -85,29 +82,24 @@ def scenario(probe):
             if failed: return r.fulfill(status=204)
             title = docs[path]['title']
             return r.fulfill(body=f"""# {title}
-
 앞 **강조** 뒤에는 [연결 문서](/docs/skills/digest-post.md)를 확인합니다.
-
 ## 처리 기준
-
 - 항목에 **강조** 표시
 - 사용자 요청을 확인한 뒤 관련 문서를 엽니다.
-
 | 구분 | 내용 |
 | --- | --- |
 | 문서 | **본 문서** |
-
 ```js
 const value = 1
 ```
-
 <retro-card>""", content_type='text/plain')
         page.route('**/*', route)
         if name in ('loading','retry'):
             page.add_init_script("""const original = fetch;window.fetch = (url,...args) =>
               String(url).endsWith('.md') && !window.ready ?
               (location.hash === '#loading' ? new Promise(()=>{}) : Promise.reject(Error('offline'))) : original(url,...args)""")
-        page.goto(url+'/#'+name)
+        mock=name.startswith('mockup-')
+        page.goto(url+('/?mockup='+name[-1] if mock else '/')+'#'+name)
         page.evaluate('document.fonts.ready')
         assert page.evaluate('''[...document.fonts].some(f=>f.family.includes("Pretendard") && f.status==="loaded")''')
         if name == 'boot':
@@ -128,7 +120,7 @@ const value = 1
             page.evaluate('window.ready=true')
             page.click('#status button')
         page.locator('nav').wait_for()
-        page.select_option('#theme', 'ice' if ctx['theme']=='light' else 'amber' if width==834 else 'obsidian')
+        page.select_option('#theme', 'ice' if ctx['theme']=='light' else 'amber' if name=='amber' or width==834 else 'obsidian')
         if name in ('fallback','tables'):
             page.locator('#list button').first.wait_for()
             check_cards(page)
@@ -139,6 +131,15 @@ const value = 1
             assert initial == page.locator('canvas').bounding_box(), initial
         if name.startswith('story'):
             story(page,ctx)
+        if mock:
+            page.click('#start')
+            page.select_option('#scenario','seosoyoung-shorts')
+            page.click('#next')
+            page.wait_for_timeout(1750)
+            page.screenshot(path=str(out/f'{name}-{width}.png'))
+            page.wait_for_timeout(1400)
+            assert page.get_attribute('#stage','data-mockup')==name[-1]
+            assert page.inner_text('#loaded').startswith('누적 ')
         if name=='tables': tables(page,width,out,sources)
         if name=='landscape':
             page.wait_for_timeout(1200)
@@ -260,13 +261,12 @@ const value = 1
         page.wait_for_timeout(950)
         assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
         assert not errors, errors
-
     for name, widths in {
         'map':list(HEIGHT), **{f'story{i}':[1440,834,844,390,360] for i in range(4)},
         'boot':[1440,390], 'document':[1440,1024,844,834,768,600,390,360],
         'touch':[390], 'density':[390], 'auto':[1440], 'hover':[1440], 'scroll':[1440,834,390],
         'landscape':[844], 'hubs':[1440,834,844,390,360], 'tables':[1440,390],
-        'ice':[1440,834,390],'amber':[834],'focus':[390,1440],'escape':[1280],'resize':[834],
+        'ice':[1440,834,390],'amber':[1440,834], **{'mockup-'+v:[1440,390,844] for v in 'abc'},'focus':[390,1440],'escape':[1280],'resize':[834],
         'retry':[390],'loading':[360],'search':[1280],'fallback':[390],
         'empty':[360]
     }.items():

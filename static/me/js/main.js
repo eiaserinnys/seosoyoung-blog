@@ -64,7 +64,7 @@ function render() {
   $("#start").disabled = !draw;
   $("#labels").hidden = showList;
   $("output").hidden = true;
-  $("#stage").hidden = !stage;
+  $("#story-nav").hidden = $("#stage").hidden = !stage;
   view.hidden = !!stage;
   aside.hidden = !selected;
   for (const b of $("#chips").children) b.setAttribute("aria-pressed", b.value === category);
@@ -157,7 +157,23 @@ function pause() {
 function show(i) {
   index = i;
   const s = g.presentationScenarios[scenario.selectedIndex];
+  const previous = stage?.loadedChars ?? 0;
   stage = step(s, i);
+  stage.start = performance.now();
+  stage.search = s.steps[1].activeNodeIds.filter((id) => !s.steps[0].activeNodeIds.includes(id));
+  const target = g.byId.get(stage.search[1]);
+  const related = new Set(
+    g.edges.flatMap((e) => (e.source === target.id ? [e.target] : e.target === target.id ? [e.source] : [])),
+  );
+  const score = (n) =>
+    Number(related.has(n.id)) * 10 +
+    n.tags.filter((t) => target.tags.includes(t)).length +
+    Number(n.subcategory === target.subcategory);
+  stage.candidates = g.nodes
+    .filter((n) => n.category === "skill" && !stage.activeNodeIds.includes(n.id))
+    .sort((a, b) => score(b) - score(a))
+    .slice(0, 5)
+    .map((n) => n.id);
   const before = new Set(s.steps[i - 1]?.activeNodeIds);
   stage.fresh = i
     ? stage.activeNodeIds.filter((id) => !before.has(id))
@@ -172,11 +188,52 @@ function show(i) {
   next.disabled = last;
   if (!i && document.activeElement === prev) next.focus();
   prev.disabled = !i;
-  $("#stage h1").textContent = stage.headline;
-  $("#stage p").textContent = stage.caption;
-  $("#loaded").textContent = stage.loadedChars.toLocaleString() + "자 로드";
-  $("#stage strong").textContent = stage.saved + "% 절감";
-  $("#amount").style.width = (100 * stage.loadedChars) / stage.totalPublicChars + "%";
+  const variant = new URLSearchParams(location.search).get("mockup");
+  const mockup = ["b", "c"].includes(variant) ? variant : "a";
+  $("#stage").dataset.mockup = mockup;
+  $("#stage").dataset.step = i + 1;
+  const number = (n) => String(n).padStart(2, "0");
+  const progress = $("#progress");
+  progress.textContent = number(i + 1) + (mockup === "c" ? "" : " / " + number(s.steps.length));
+  if (mockup === "b")
+    progress.replaceChildren(
+      ...s.steps.map((item, j) => {
+        const marker = document.createElement("span");
+        marker.textContent = number(j + 1);
+        if (i === j) marker.setAttribute("aria-current", "step");
+        return marker;
+      }),
+    );
+  $("#stage h1").textContent = stage.headline.replace(/^\d+\.\s*/, "");
+  $("#stage p").textContent = [
+    "필수 규칙을 먼저 읽고, 필요한 스킬을 찾을 색인을 켭니다.",
+    "find-skill이 후보를 살펴보고 " + target.slug + "를 선택합니다.",
+    "선택한 스킬에서 지금 필요한 작업 지침을 불러옵니다.",
+    "연결된 스킬과 카탈로그가 켜지면 작업 준비가 끝납니다.",
+  ][i];
+  const chips = [...new Set([...stage.fresh, ...stage.activeNodeIds])].slice(0, 3);
+  $("#active").replaceChildren(
+    ...chips.map((id) => {
+      const chip = document.createElement("span");
+      chip.textContent = g.byId.get(id).title;
+      return chip;
+    }),
+  );
+  const current = stage;
+  function count(now) {
+    if (stage !== current) return;
+    const k = matchMedia("(prefers-reduced-motion: reduce)").matches
+      ? 1
+      : Math.min(1, Math.max(0, (now - stage.start) / 650));
+    $("#loaded").textContent =
+      k === 1
+        ? stage.loaded
+        : "누적 " +
+          Math.round(previous + (stage.loadedChars - previous) * (1 - (1 - k) ** 3)).toLocaleString("ko-KR") +
+          "자";
+    if (k < 1) requestAnimationFrame(count);
+  }
+  requestAnimationFrame(count);
   render();
 }
 $("#start").onclick = () => {

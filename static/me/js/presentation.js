@@ -1,4 +1,12 @@
 export function step(s, i) {
-  const current = s.steps[i];
-  return { ...current, saved: ((1 - current.loadedChars / current.totalPublicChars) * 100).toFixed(1) };
+  const { id, headline, caption, activeNodeIds, activeEdges, loadedChars } = s.steps[i];
+  return {
+    id,
+    headline,
+    caption,
+    activeNodeIds,
+    activeEdges,
+    loadedChars,
+    loaded: "누적 " + loadedChars.toLocaleString("ko-KR") + "자",
+  };
 }

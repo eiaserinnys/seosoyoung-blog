@@ -1,411 +1,482 @@
-import { palette } from "./ui.js";
-import * as T from "three";
-import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
-import { ShaderPass } from "three/addons/postprocessing/ShaderPass.js";
-import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
-import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
-import { FXAAShader } from "three/addons/shaders/FXAAShader.js";
-import { layout } from "./layout.js";
-import { LENS_FS, CRYSTAL_VS, FG_FS, makeGem, withBary, quad, sky, flare, depthBlur } from "./shaders.js";
-import { labelLayer } from "./labels.js";
-const uniforms = (o) => Object.fromEntries(Object.entries(o).map(([k, value]) => [k, { value }]));
-export function scene(canvas, context, g, select, tip) {
-  const renderer = new T.WebGLRenderer({ canvas, context });
-  const camera = new T.PerspectiveCamera(47, 1, 0.1, 600);
-  camera.position.z = 78;
-  const controls = new OrbitControls(camera, canvas);
-  controls.enablePan = false;
-  controls.minDistance = 3;
-  controls.maxDistance = 500;
-  controls.autoRotateSpeed = 0.36;
-  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-  const world = new T.Scene(),
-    res = new T.Vector2(),
-    ink = new T.Color(),
-    base = new T.Color();
-  const shader = (fragmentShader, params) =>
-    new ShaderPass(
-      new T.ShaderMaterial({
-        vertexShader: quad,
-        fragmentShader,
-        depthTest: false,
-        depthWrite: false,
-        uniforms: uniforms({ tDiffuse: null, ...params }),
-      }),
-    );
-  const bg = shader(sky, {
-    base,
-    ink,
-    uRes: res,
-    time: 0,
-    uRaySrc: new T.Vector2(0.65, 1.22),
-    uRayTilt: 0,
-    uRayTime: 0,
-    uAspect: 1,
-    uRaySoft: 0.38,
-  });
-  const blur = shader(depthBlur, { uRes: res, dpr: 1 });
-  const sources = Array.from({ length: 6 }, () => new T.Vector4());
-  const lightPosition = new T.Vector4();
-  const fx = shader(flare, {
-    uRes: res,
-    uDpr: 1,
-    uSrc: sources,
-    uSrcN: 0,
-    uLight: lightPosition,
-    uGhostSel: new T.Vector4(0, 0, 0, 0),
-    uStarCol: new T.Color(0xfff8ec),
-    uStreakCol: ink,
-    uRingCol: ink,
-    uGhost: [ink, new T.Color(0xffdfa9), ink, new T.Color(0xb0ddff)],
-    uStarN: 4,
-    uStarRot: 0.3,
-    uMix: 0,
-    uGain: 1,
-    uSlim: 0.55,
-  });
-  const composer = new EffectComposer(renderer);
-  const fg = {
-    enabled: true,
-    needsSwap: true,
-    setSize() {},
-    render(r, write, read) {
-      r.setRenderTarget(write);
-      r.autoClear = false;
-      r.clearDepth();
-      for (const m of gems) m.material.uniforms.tBg.value = read.texture;
-      bg.render(r, write, read);
-      r.render(world, camera);
-      r.autoClear = true;
+import {atmosphere} from "./atmosphere.js";
+import {facetNormals,buildEnvironment,makeGem,makeFacetBall,solidBary} from "./crystal.js";
+import {show} from "./show.js";
+import {controller} from "./camera.js";
+import {LINE_VS,LINE_FS,RING_VS,RING_FS,DUST_VS,DUST_FS,SKY_VS,SKY_FS,NEB_VS,NEB_FS} from "./effects.js";
+import {CRYSTAL_VS,FG_FS,BG_FS,BOKEH_VS,BOKEH_FS,OVERLAY_VS,OVERLAY_FS} from "./shaders.js";
+import {LOOKS,srgbToLinear,hexRgb,backgroundFor} from "./looks.js";
+import * as THREE from "three";
+import {EffectComposer} from "three/addons/postprocessing/EffectComposer.js";
+import {ShaderPass} from "three/addons/postprocessing/ShaderPass.js";
+import {UnrealBloomPass} from "three/addons/postprocessing/UnrealBloomPass.js";
+import {OutputPass} from "three/addons/postprocessing/OutputPass.js";
+import {FXAAShader} from "three/addons/shaders/FXAAShader.js";
+import {Pass,FullScreenQuad} from "three/addons/postprocessing/Pass.js";
+import {layout} from "./layout.js";
+import {palette} from "./ui.js";
+import {labelLayer} from "./labels.js";
+import {passes} from "./passes.js";
+import {motion} from "./motion.js";
+import {fibers} from "./fibers.js";
+import {optics} from "./optics.js";
+export function scene(canvas,context,g,select,tip){
+const POST=0,DIGEST=1,LESSON=2;
+const NODES=g.nodes.map((n,i)=>({...n,i,k:{rule:LESSON,skill:POST,catalog:DIGEST}[n.category],c:{rule:1,skill:4,catalog:2}[n.category]})),N=NODES.length;
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const mobileQuery = matchMedia('(max-width: 767px)');
+const isMobile = () => mobileQuery.matches;
+const lerp = (a, b, t) => a + (b - a) * t;
+const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+const clamp01 = (x) => Math.min(1, Math.max(0, x));
+const approach = (v, to, step) => (v < to ? Math.min(to, v + step) : Math.max(to, v - step));
+function hashUnit(i, salt) { const s = Math.sin(i * 127.1 + salt * 311.7) * 43758.5453; return s - Math.floor(s); }
+const MOBILE_PEAK = 0.72;
+function peakK() { return Math.min(LOOKS[S.look].fx.peak, isMobile() ? MOBILE_PEAK : 1); }
+function slimK() { return THREE.MathUtils.clamp(canvas.clientWidth / 1000, 0.45, 1); }
+const S = {
+  look: 'obsidian', sel: null, dropped: null, layout: 'focus', xroad: false, dof: 'strong',
+  day: null, folded: false, plan: null, fx: true, sound: true, volume: 0.3, listPref: null, detailPref: null,
+};
+const E = { ready: false, raf: 0, awakeUntil: 0, frames: 0, lost: false, time: 0, ringBg: true };
+let renderer, camera, composer, pmrem, envRT = null;
+let bgScene, fgScene, frontScene, overlayScene, ringScene, skyScene, sky;
+let lessonInst, articleInst, bokehInst, lineMesh, causticMesh, halo, haloBg, haloThru, dustScene, dustPts;
+const HALO_SCALE = 2.05, HALO_TUBE = 0.016;
+let bgPass, fgPass, bloomPass, outputPass, fxaaPass, lensPass, fxPass;
+const FXAA_SUBPIX = 'float _SubpixelBlending = 1.0;';
+if (!FXAAShader.fragmentShader.includes(FXAA_SUBPIX)) throw new Error('FXAA 셰이더에서 _SubpixelBlending 줄을 찾지 못했다');
+const FXAA_KEEP_POINTS = { ...FXAAShader, fragmentShader: FXAAShader.fragmentShader.replace(FXAA_SUBPIX, 'float _SubpixelBlending = 0.0;') };
+let bgColor = new THREE.Color();
+const brassRings = [];
+const geo = {};
+const pos = new Float32Array(N * 3);
+const coc = new Float32Array(N);
+const size = new Float32Array(N);
+const dim = new Float32Array(N).fill(1);
+const roleOf = new Uint8Array(N);
+const ROLE_BG = 0, ROLE_FG = 1, ROLE_FRONT = 2, ROLE_HIDDEN = 3;
+const instSlot = new Int32Array(N);
+const UP0 = new THREE.Vector3(0, 1, 0);
+function randomUp(i) {
+  const v = new THREE.Vector3();
+  for (let k = 0; k < 8; k++) {
+    const y = hashUnit(i, 3 + k * 11) * 2 - 1, a = hashUnit(i, 4 + k * 11) * Math.PI * 2, r = Math.sqrt(1 - y * y);
+    v.set(r * Math.cos(a), y, r * Math.sin(a));
+    if (Math.abs(y) < 0.94) break;
+  }
+  return v;
+}
+const qNode = NODES.map((n) => new THREE.Quaternion().setFromUnitVectors(UP0, randomUp(n.i)).multiply(new THREE.Quaternion().setFromAxisAngle(UP0, hashUnit(n.i, 5) * Math.PI * 2)));
+const screen = NODES.map(() => ({ x: 0, y: 0, r: 0, z: 0, on: false }));
+const livePos = new Float32Array(N * 3);
+const liveQ = NODES.map(() => new THREE.Quaternion());
+const cocLive = new Float32Array(N);
+const depthOf = new Float32Array(N);
+const frontA = new Float32Array(N);
+function initEngine() {
+  renderer = new THREE.WebGLRenderer({ canvas, context, antialias: false, powerPreference: 'high-performance', alpha: false });
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, DPR_CAP()));
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.autoClear = true;
+  pmrem = new THREE.PMREMGenerator(renderer);
+  camera = new THREE.PerspectiveCamera(32, 1, 2, 2000);
+  bgScene = new THREE.Scene();
+  fgScene = new THREE.Scene();
+  frontScene = new THREE.Scene();
+  overlayScene = new THREE.Scene();
+  ringScene = new THREE.Scene();
+  skyScene = new THREE.Scene();
+  geo.gem = makeGem();
+  geo.post = makeFacetBall(1);
+  geo.digest = solidBary(new THREE.SphereGeometry(1, 48, 32));
+  geo.article = solidBary(new THREE.IcosahedronGeometry(1, 2));
+  geo.halo = new THREE.TorusGeometry(1, HALO_TUBE, 8, 180);
+  geo.brass = new THREE.TorusGeometry(1.42, 0.028, 8, 140);
+  buildInstances();
+  ({dustScene,dustPts,causticMesh,lineMesh,halo,haloBg,haloThru,sky}=atmosphere({renderer,geo,fgScene,ringScene,overlayScene,skyScene,RU,HALO_TUBE,HALO_SCALE,hashUnit,isMobile}));
+  const {BgPass,FgPass,FxPass,LensPass}=passes({camera,bgScene,fgScene,frontScene,dustScene,dustPts,skyScene,sky,ringScene,haloBg,overlayScene,bgColor,RU});
+  bgPass = new BgPass();
+  fgPass = new FgPass(); fgPass.bgPass=bgPass;
+  bloomPass = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.3, 0.42, 0.85);
+  fxPass = new FxPass();
+  outputPass = new OutputPass();
+  fxaaPass = new ShaderPass(FXAA_KEEP_POINTS);
+  lensPass = new LensPass();
+  const target = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 });
+  composer = new EffectComposer(renderer, target);
+  [bgPass, fgPass, bloomPass, fxPass, outputPass, fxaaPass, lensPass].forEach((p) => composer.addPass(p));
+  FACETS[LESSON] = facetNormals(geo.gem);
+  FACETS[POST] = facetNormals(geo.post);
+}
+const LU = {
+  uEnvRot: { value: new THREE.Matrix3() }, uKey: { value: new THREE.Vector3(0.35, 0.85, 0.45).normalize() },
+  uRimA: { value: new THREE.Vector3(-0.8, 0.3, -0.5).normalize() }, uRimB: { value: new THREE.Vector3(0.78, -0.15, -0.6).normalize() },
+  uRimColA: { value: new THREE.Color() }, uRimColB: { value: new THREE.Color() },
+};
+const RU = { uRaySrc: { value: new THREE.Vector2(0.6, 1.2) }, uRayTilt: { value: 0 }, uRayTime: { value: 0 }, uAspect: { value: 1 }, uRaySoft: { value: 0 } };
+const FACETS = {};
+function envUniform() { return { value: envRT ? envRT.texture : null }; }
+function bindEnv(m) {
+  m.envMap = envRT.texture;
+  m.uniforms.envMap.value = envRT.texture;
+  m.needsUpdate = true;
+}
+function bgMaterial(lesson) {
+  return new THREE.ShaderMaterial({
+    uniforms: {
+      envMap: envUniform(), uTint: { value: new THREE.Color() }, uEnv: { value: 1 }, uThrough: { value: 0.55 }, uBgCol: { value: new THREE.Color() },
+      uEdgeCol: { value: new THREE.Color() }, uEdge: { value: 0.3 }, uPost: { value: new THREE.Color() }, uCores: { value: Array.from({ length: 6 }, () => new THREE.Color()) },
+      uCoreGain: { value: 2 }, uGapMode: { value: 0 }, uGapCol: { value: new THREE.Color() }, uLight: { value: 0 }, uDisp: { value: 0.07 }, uLesson: { value: lesson ? 1 : 0 }, uLessonCore: { value: 0.55 },
+      uSpark: { value: 0.8 }, ...LU,
     },
-  };
-  const bloom = new UnrealBloomPass(new T.Vector2(512, 512), 0.38, 0.5, 0.95);
-  const fxaa = new ShaderPass(FXAAShader);
-  const lens = shader(LENS_FS, { uRes: res, uGrain: 0.024, uVig: 0.46, uEdge: new T.Color(), uSeed: 0 });
-  for (const pass of [bg, fg, blur, bloom, fx, new OutputPass(), fxaa, lens]) composer.addPass(pass);
-  const shapes = {
-    rule: makeGem(),
-    skill: withBary(new T.IcosahedronGeometry(1, 1)),
-    catalog: withBary(new T.SphereGeometry(1, 48, 32)),
-  };
-  const rotation = new T.Matrix4(),
-    env = new T.Matrix3();
-  const points = layout(g);
-  const vec = (...a) => new T.Vector3(...a).normalize();
-  const gems = points.map(({ x, y, z, size }, i) => {
-    const n = g.nodes[i];
-    const m = new T.Mesh(
-      shapes[n.category],
-      new T.ShaderMaterial({
-        vertexShader: CRYSTAL_VS,
-        fragmentShader: FG_FS,
-        uniforms: uniforms({
-          tBg: null,
-          uRes: res,
-          uTanV: Math.tan((camera.fov * Math.PI) / 360),
-          uAspect: 1,
-          uTint: new T.Color(),
-          uEnvRot: env,
-          uCore: new T.Color(),
-          uCoreR: 0.38,
-          uCoreGain: 0.9,
-          uRefr: 1,
-          uDisp: 0.095,
-          uEnv: 1,
-          uEdgeCol: new T.Color(),
-          uEdge: 0.32,
-          uGlint: 1,
-          uBody: 0.62,
-          uSmooth: +(n.category === "catalog"),
-          uSeed: i,
-          uLight: 0,
-          base,
-          focusDepth: 78,
-          aperture: 1,
-          uDim: 0,
-          uRimDark: 0.85,
-          uFlash: 0,
-          uKnee: 1.18,
-          uKey: vec(0.3, 0.6, 1),
-          uRimA: vec(-1, 1, 0.1),
-          uRimB: vec(0.4, -1, 0.4),
-          uRimColA: ink,
-          uRimColB: new T.Color("white"),
-        }),
-      }),
-    );
-    m.position.set(x, y, z);
-    m.scale.setScalar(size);
-    m.rotation.set(i, i * 1.7, 0);
-    m.name = n.id;
-    world.add(m);
-    return m;
+    vertexShader: CRYSTAL_VS, fragmentShader: BG_FS,
   });
-  const map = new Map(gems.map((m) => [m.name, m]));
-  const pulse = new T.Points(
-    new T.BufferGeometry(),
-    new T.ShaderMaterial({
-      transparent: true,
-      depthWrite: false,
-      blending: T.AdditiveBlending,
-      uniforms: uniforms({ ink, dpr: 1, emphasis: 0, ice: 0, fit: 1 }),
-      vertexShader: `uniform float dpr,emphasis,fit;void main(){vec4 v=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*v;gl_PointSize=dpr*mix(clamp(620.*fit/-v.z,1.6,7.),clamp(1450.*fit/-v.z,5.,16.),emphasis);}`,
-      fragmentShader: `uniform vec3 ink;uniform float ice;void main(){float d=length(gl_PointCoord-.5)*2.;gl_FragColor=vec4(ice>.5?ink*.55:mix(ink,vec3(1.),.68)*2.,exp(-5.*d*d));}`,
-    }),
-  );
-  const paths = g.edges.map(({ source, target }) => {
-    const a = map.get(source),
-      b = map.get(target);
-    const curve = new T.QuadraticBezierCurve3(
-      a.position,
-      a.position
-        .clone()
-        .lerp(b.position, 0.5)
-        .add(new T.Vector3(0, 2, 1)),
-      b.position,
-    );
-    const line = new T.Line(
-      new T.BufferGeometry().setFromPoints(curve.getPoints(22)),
-      new T.LineBasicMaterial({ transparent: true, depthWrite: false }),
-    );
-    const halo = new T.Mesh(
-      new T.TubeGeometry(curve, 20, 0.14, 5, false),
-      new T.MeshBasicMaterial({ transparent: true, depthWrite: false }),
-    );
-    line.add(halo);
-    world.add(line);
-    return { a, b, curve, line };
-  });
-  const dust = new T.Points(
-    new T.BufferGeometry().setFromPoints(
-      Array.from({ length: 2300 }, () => new T.Vector3().random().subScalar(0.5).multiplyScalar(93)),
-    ),
-    new T.PointsMaterial({ transparent: true, opacity: 0.38, size: 0.065 }),
-  );
-  const ring = new T.Mesh(new T.RingGeometry(1.65, 1.69, 96), new T.MeshBasicMaterial());
-  world.add(ring, pulse, dust);
-  let flight,
-    idle = 0,
-    down,
-    hover,
-    placeLabels,
-    hubs = [],
-    lit = [],
-    current;
-  function update(state) {
-    current = state;
-    const { theme, selected, stage, visible } = state;
-    const light = theme === "ice";
-    ink.set(theme === "amber" ? 0xd4ae5e : light ? 0x0b7a4b : 0x4fd69c);
-    base.set(light ? 0xf2f1ec : theme === "amber" ? 0x080e17 : 0x080b0a);
-    lens.uniforms.uEdge.value.copy(base).convertLinearToSRGB();
-    bloom.strength = light ? 0.025 : 0.48;
-    fx.uniforms.uMix.value = +light;
-    fx.uniforms.uGain.value = light ? 0.6 : 0.72;
-    ring.material.color.copy(ink).multiplyScalar(2);
-
-    dust.material.color.copy(ink);
-    const focus = map.get(selected);
-    const neighbors = new Set();
-    if (focus)
-      for (const { a, b } of paths) {
-        if (a === focus) neighbors.add(b);
-        if (b === focus) neighbors.add(a);
+}
+function buildInstances() {
+  const lessons = NODES.filter((n) => n.k === LESSON);
+  const arts = NODES.filter((n) => n.k !== LESSON);
+  const make = (geometry, list, lesson) => {
+    const mesh = new THREE.InstancedMesh(geometry, bgMaterial(lesson), list.length);
+    mesh.frustumCulled = false;
+    const info = new Float32Array(list.length * 4);
+    list.forEach((n, k) => {
+      instSlot[n.i] = k;
+      info.set([n.k, n.c, hashUnit(n.i, 7), n.xroad ? 1 : 0], k * 4);
+    });
+    mesh.geometry = geometry.clone();
+    mesh.geometry.setAttribute('aInfo', new THREE.InstancedBufferAttribute(info, 4));
+    mesh.geometry.setAttribute('aCoc', new THREE.InstancedBufferAttribute(new Float32Array(list.length), 1).setUsage(THREE.DynamicDrawUsage));
+    mesh.geometry.setAttribute('aDim', new THREE.InstancedBufferAttribute(new Float32Array(list.length).fill(1), 1).setUsage(THREE.DynamicDrawUsage));
+    mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    mesh.userData.list = list.map((n) => n.i);
+    bgScene.add(mesh);
+    return mesh;
+  };
+  lessonInst = make(geo.gem, lessons, true);
+  articleInst = make(geo.article, arts, false);
+  const front = new THREE.InstancedMesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
+    uniforms: { uCol: { value: new THREE.Color() }, uAlpha: { value: 0.2 }, uCap: { value: 1 } },
+    vertexShader: BOKEH_VS, fragmentShader: BOKEH_FS, transparent: true, depthTest: false, depthWrite: false,
+    blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor,
+  }), FRONT_MAX);
+  front.frustumCulled = false;
+  front.geometry.setAttribute('aA', new THREE.InstancedBufferAttribute(new Float32Array(FRONT_MAX), 1).setUsage(THREE.DynamicDrawUsage));
+  front.count = 0;
+  bokehInst = front;
+  frontScene.add(front);
+}
+const _m4 = new THREE.Matrix4();
+const _v3 = new THREE.Vector3();
+const _s3 = new THREE.Vector3();
+const ZERO_M4 = new THREE.Matrix4().makeScale(0, 0, 0);
+const FRONT_MAX = 256;
+function writeInstances() {
+  for (const mesh of [lessonInst, articleInst]) {
+    const list = mesh.userData.list;
+    const cocAttr = mesh.geometry.getAttribute('aCoc');
+    const dimAttr = mesh.geometry.getAttribute('aDim');
+    for (let k = 0; k < list.length; k++) {
+      const i = list[k];
+      if (roleOf[i] !== ROLE_BG) {
+        mesh.setMatrixAt(k, ZERO_M4);
+      } else {
+        _v3.set(livePos[i * 3], livePos[i * 3 + 1], livePos[i * 3 + 2]);
+        _s3.setScalar(size[i]);
+        _m4.compose(_v3, liveQ[i], _s3);
+        mesh.setMatrixAt(k, _m4);
       }
-    const fresh = new Set(stage?.fresh);
-    const active = new Set(
-      focus ? [selected, ...Array.from(neighbors, (m) => m.name)] : stage?.activeNodeIds || visible,
-    );
-    const filtered = !focus && !stage && active.size < g.nodes.length;
-    pulse.material.uniforms.emphasis.value = +(!!focus || !!stage);
-    pulse.material.uniforms.ice.value = +light;
-    pulse.material.blending = light ? T.NormalBlending : T.AdditiveBlending;
-    tip.hidden = true;
-    ring.visible = !!focus;
-    if (focus) {
-      ring.position.copy(focus.position);
+      cocAttr.array[k] = cocLive[i];
+      dimAttr.array[k] = dim[i];
     }
-    const box = new T.Box3();
-    gems.forEach((m, i) => {
-      const on = active.has(m.name);
-      m.userData.pickable = on;
-      if (on || !active.size) box.expandByPoint(m.position);
-      const u = m.material.uniforms;
-      u.uTint.value.set(palette[theme][g.nodes[i].category]);
-      u.uCore.value.copy(u.uTint.value);
-      u.uEdgeCol.value.copy(u.uTint.value).lerp(new T.Color(0xffffff), light ? 0 : 0.18);
-      u.uLight.value = +light;
-      u.uDim.value = on ? 0 : 0.9;
-      u.aperture.value = on && (focus || stage) ? 0 : 5;
-      u.uFlash.value = m === focus || fresh.has(m.name) ? 0.18 : filtered && on ? 0.11 : 0;
-      m.scale.setScalar(
-        points[i].size *
-          (m === focus ? 2.1 : fresh.has(m.name) ? 1.85 : on ? (filtered ? 1.2 : 1) : focus ? 0.3 : 0.16),
-      );
-      u.uGlint.value = on || m === focus ? 0.86 : 0.02;
-      u.uCoreGain.value = on || m === focus ? 0.54 : 0.01;
-      u.uEdge.value = on || m === focus ? 0.31 : 0;
-    });
-    const wanted = focus
-      ? [
-          focus,
-          ...[...neighbors]
-            .sort((a, b) => a.position.distanceTo(focus.position) - b.position.distanceTo(focus.position))
-            .slice(0, 6),
-        ]
-      : Array.from(fresh, (id) => map.get(id));
-    if (focus) ring.scale.copy(focus.scale);
-    placeLabels = labelLayer(document.querySelector("#labels"), tip, wanted, g.byId, !!focus);
-    hubs = wanted.length
-      ? wanted.slice(0, 3)
-      : gems
-          .filter((m) => m.userData.pickable)
-          .sort((a, b) => b.scale.x - a.scale.x)
-          .slice(0, 4);
-    lit = paths.filter(({ a, b, line }) => {
-      const on = stage
-        ? stage.activeEdges.some((e) => e.source === a.name && e.target === b.name)
-        : !focus || a === focus || b === focus;
-      line.visible = a.userData.pickable && b.userData.pickable && on;
-      line.material.color.copy(a.material.uniforms.uTint.value).lerp(b.material.uniforms.uTint.value, 0.5);
-      const glow = line.children[0].material;
-      glow.color.copy(line.material.color);
-      glow.opacity = stage || focus ? 0.23 : 0.065;
-      line.material.opacity = stage || focus ? 0.82 : 0.32;
-      return line.visible;
-    });
-    pulse.geometry.dispose();
-    pulse.geometry = new T.BufferGeometry().setFromPoints(lit.map(() => new T.Vector3()));
-    pulse.visible = !!lit.length;
-    pulse.frustumCulled = false;
-    const target = focus?.position || box.getCenter(new T.Vector3());
-    const axis = focus
-      ? new T.Vector3(0, 0, 1)
-      : new T.Vector3(
-          stage ? { boot: 0.18, search: -0.42, dynamic_load: 0.32, chain_expand: -0.16 }[stage.id] : 0,
-          stage ? 0.12 : 0,
-          1,
-        ).normalize();
-    const right = new T.Vector3().crossVectors(camera.up, axis).normalize();
-    const up = new T.Vector3().crossVectors(axis, right);
-    let fit = 12;
-    for (const m of gems) {
-      if (focus ? !wanted.includes(m) : active.size && !active.has(m.name)) continue;
-      const v = m.position.clone().sub(target);
-      const pad = m.scale.x * 1.65 + 1;
-      const half = Math.max((Math.abs(v.dot(right)) + pad) / camera.aspect, Math.abs(v.dot(up)) + pad);
-      fit = Math.max(fit, v.dot(axis) + pad + half / Math.tan((camera.fov * Math.PI) / 360));
-    }
-    const distance = fit * (stage ? 1.14 : 1.045);
-    const from = camera.position.clone().sub(controls.target);
-    flight = {
-      start: performance.now(),
-      origin: controls.target.clone(),
-      target,
-      axis: from.clone().normalize(),
-      rotation: new T.Quaternion().setFromUnitVectors(from.normalize(), axis),
-      distance,
-      initial: camera.position.distanceTo(controls.target),
-    };
-    idle = performance.now() + 4500;
+    mesh.instanceMatrix.needsUpdate = true;
+    cocAttr.needsUpdate = true;
+    dimAttr.needsUpdate = true;
   }
-  const ratio = () => Math.min(window.devicePixelRatio || 1, 2);
-  function resize() {
-    const w = canvas.clientWidth,
-      h = canvas.clientHeight;
-    if (!w || !h) return;
-    camera.aspect = w / h;
-    camera.updateProjectionMatrix();
-    const dpr = ratio();
-    renderer.setPixelRatio(dpr);
-    renderer.setSize(w, h, false);
-    composer.setPixelRatio(dpr);
-    composer.setSize(w, h);
-    renderer.getDrawingBufferSize(res);
-    fxaa.uniforms.resolution.value.set(1 / res.x, 1 / res.y);
-    bg.uniforms.uAspect.value = camera.aspect;
-    bg.uniforms.uRayTilt.value = Math.atan2(-0.15 * camera.aspect, 0.8);
-    pulse.material.uniforms.fit.value = Math.min(1, h / 600);
-    pulse.material.uniforms.dpr.value = blur.uniforms.dpr.value = fx.uniforms.uDpr.value = dpr;
-    for (const m of gems) m.material.uniforms.uAspect.value = camera.aspect;
-    if (current) update(current);
+  let c = 0;
+  const aA = bokehInst.geometry.getAttribute('aA');
+  for (let i = 0; i < N && c < FRONT_MAX; i++) {
+    if (roleOf[i] !== ROLE_FRONT) continue;
+    _v3.set(livePos[i * 3], livePos[i * 3 + 1], livePos[i * 3 + 2]);
+    _s3.setScalar(size[i] * 1.7);
+    _m4.compose(_v3, qNode[0], _s3);
+    bokehInst.setMatrixAt(c, _m4);
+    aA.array[c] = (0.55 + 0.45 * hashUnit(i, 11)) * dim[i] * frontA[i];
+    c++;
   }
-  new ResizeObserver(resize).observe(canvas);
-  controls.addEventListener("start", () => {
-    flight = null;
-    idle = Infinity;
+  bokehInst.count = c;
+  bokehInst.instanceMatrix.needsUpdate = true;
+  aA.needsUpdate = true;
+}
+function fgMaterial() {
+  return new THREE.ShaderMaterial({
+    uniforms: {
+      envMap: envUniform(), tBg: { value: null }, uRes: { value: new THREE.Vector2(1, 1) }, uTanV: { value: 0.3 }, uAspect: { value: 1 },
+      uTint: { value: new THREE.Color() }, uCore: { value: new THREE.Color() }, uCoreR: { value: 0 }, uCoreGain: { value: 2 },
+      uRefr: { value: 1 }, uDisp: { value: 0.07 }, uEnv: { value: 1 }, uEdgeCol: { value: new THREE.Color() }, uEdge: { value: 0.4 },
+      uGlint: { value: 1 }, uBody: { value: 0.1 }, uSmooth: { value: 0 }, uSeed: { value: 0 }, uLight: { value: 0 }, uLift: { value: 0 }, uRimDark: { value: 0 },
+      uFlash: { value: 0 }, uKnee: { value: 0 }, ...LU,
+    },
+    vertexShader: CRYSTAL_VS, fragmentShader: FG_FS,
   });
-  controls.addEventListener("end", () => (idle = performance.now() + 3500));
-  const ray = new T.Raycaster();
-  function hit(e) {
-    const r = canvas.getBoundingClientRect();
-    ray.setFromCamera(
-      new T.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, 1 - ((e.clientY - r.top) / r.height) * 2),
-      camera,
-    );
-    return ray.intersectObjects(gems, false).find((h) => h.object.userData.pickable)?.object;
+}
+const fgPool = { [LESSON]: [], [POST]: [], [DIGEST]: [] };
+const fgActive = [];
+function fgMesh(kind, k) {
+  const pool = fgPool[kind];
+  if (!pool[k]) {
+    const g = kind === LESSON ? geo.gem : kind === POST ? geo.post : geo.digest;
+    const m = new THREE.Mesh(g, fgMaterial());
+    m.frustumCulled = false;
+    if (envRT) bindEnv(m.material);
+    fgScene.add(m);
+    pool[k] = m;
   }
-  canvas.onpointermove = (e) => {
-    hover = e.buttons ? null : hit(e);
-    tip.hidden = !hover;
-    if (hover) {
-      tip.textContent = g.byId.get(hover.name).title;
-      const rect = canvas.getBoundingClientRect();
-      const half = tip.offsetWidth / 2 + 8,
-        y = e.clientY - rect.top;
-      tip.style.left = T.MathUtils.clamp(e.clientX - rect.left, half, rect.width - half) + "px";
-      tip.style.top = (y > tip.offsetHeight + 20 ? y - tip.offsetHeight - 12 : y + 12) + "px";
-      idle = performance.now() + 2500;
+  return pool[k];
+}
+function assignFg() {
+  const used = { [LESSON]: 0, [POST]: 0, [DIGEST]: 0 };
+  fgActive.length = 0;
+  for (const it of S.plan.fg) {
+    if (roleOf[it.i] !== ROLE_FG) continue;
+    const kind = NODES[it.i].k;
+    const m = fgMesh(kind, used[kind]++);
+    m.visible = true;
+    m.userData.i = it.i;
+    fgActive.push(m);
+  }
+  for (const kind of [LESSON, POST, DIGEST]) fgPool[kind].slice(used[kind]).forEach((m) => { m.visible = false; m.userData.i = -1; });
+  styleFg();
+}
+function styleFg() {
+  const L = LOOKS[S.look];
+  for (const m of fgActive) {
+    const i = m.userData.i;
+    const n = NODES[i];
+    const u = m.material.uniforms;
+    const sel = i === S.sel;
+    u.uTint.value.set(L.glass.tint);
+    u.uRefr.value = L.glass.refr * (sel ? 1.15 : 1);
+    u.uDisp.value = L.glass.disp;
+    u.uEnv.value = L.glass.env;
+    u.uEdgeCol.value.set(L.glass.edge).lerp(new THREE.Color(palette[S.look][n.category]),0.38);
+    u.uEdge.value = n.k === DIGEST ? 0 : L.glass.edgeGain * (sel ? 1.15 : 1);
+    u.uGlint.value = L.glass.glint;
+    u.uBody.value = L.glass.body;
+    u.uSmooth.value = n.k === DIGEST ? 1 : 0;
+    u.uRimDark.value = n.k === DIGEST ? L.glass.rimDark ?? 0 : 0;
+    u.uSeed.value = hashUnit(i, 13) * 17;
+    u.uLight.value = L.light ? 1 : 0;
+    u.uLift.value = 0;
+    if (n.k === POST) { u.uCore.value.set(palette[S.look][n.category]); u.uCoreR.value = 0.38; u.uCoreGain.value = L.coreGain * (sel ? 1.25 * peakK() : 1); }
+    else if (n.k === LESSON) { u.uCore.value.set(palette[S.look][n.category]); u.uCoreR.value = 0.24; u.uCoreGain.value = L.coreGain * (sel ? 0.95 * peakK() : 0.6); }
+    else { u.uCore.value.set(palette[S.look][n.category]); u.uCoreR.value = 0.16; u.uCoreGain.value = L.coreGain * 0.35; }
+  }
+}
+const SEL_KNEE = 1.1;
+const SEL_KNEE_MOBILE = 0.9;
+function writeFg() {
+  for (const m of fgActive) {
+    const i = m.userData.i;
+    m.position.set(livePos[i * 3], livePos[i * 3 + 1], livePos[i * 3 + 2]);
+    m.quaternion.copy(liveQ[i]);
+    m.scale.setScalar(size[i]);
+    m.visible = roleOf[i] === ROLE_FG;
+    m.material.uniforms.uFlash.value = story?m.userData.flash:i === S.sel && S.fx ? LV.flash * peakK() : 0;
+    m.material.uniforms.uKnee.value = i === S.sel && peakK() < 1 ? (isMobile() ? SEL_KNEE_MOBILE : SEL_KNEE) : 0;
+  }
+  brassRings.forEach((r) => { r.visible = false; });
+  if (S.look === 'amber') {
+    let k = 0;
+    for (const m of fgActive) {
+      const i = m.userData.i;
+      if (NODES[i].k === LESSON && i !== S.sel) continue;
+      if (!brassRings[k]) {
+        const ring = new THREE.Mesh(geo.brass, new THREE.MeshStandardMaterial({ color: LOOKS.amber.brass, metalness: 1, roughness: 0.24, envMapIntensity: 1.6 }));
+        fgScene.add(ring);
+        brassRings[k] = ring;
+      }
+      const r = brassRings[k++];
+      r.visible = m.visible;
+      r.position.copy(m.position);
+      r.scale.setScalar(size[i] * (i === S.sel ? 1.0 : 0.92));
+      r.rotation.set(1.2 + hashUnit(i, 21) * 0.5, hashUnit(i, 22) * 0.8, hashUnit(i, 23) * 0.6);
     }
-    canvas.style.cursor = hover ? "pointer" : "grab";
-  };
-  canvas.onpointerleave = () => {
-    tip.hidden = true;
-    hover = null;
-  };
-  canvas.onpointerdown = (e) => (down = [e.clientX, e.clientY]);
-  canvas.onclick = (e) => {
-    if (down && !current.stage && Math.hypot(e.clientX - down[0], e.clientY - down[1]) < 5) select(hit(e)?.name);
-  };
-  renderer.setAnimationLoop((now) => {
-    if (!current || !canvas.clientWidth || context.isContextLost()) return;
-    if (renderer.getPixelRatio() !== ratio()) resize();
-    const time = reduced.matches ? 0 : now * 0.001;
-    if (flight) {
-      const f = flight,
-        t = reduced.matches ? 1 : Math.min(1, (now - f.start) / 720),
-        k = t * t * (3 - 2 * t);
-      controls.target.lerpVectors(f.origin, f.target, k);
-      camera.position
-        .copy(f.axis)
-        .applyQuaternion(new T.Quaternion().slerp(f.rotation, k))
-        .multiplyScalar(T.MathUtils.lerp(f.initial, f.distance, k))
-        .add(controls.target);
-      if (t === 1) flight = null;
-    }
-    controls.autoRotate = !reduced.matches && !flight && now > idle && !current.selected && !current.stage;
-    controls.update();
-    env.setFromMatrix4(rotation.makeRotationY(time * 0.16));
-    ring.quaternion.copy(camera.quaternion);
-    dust.rotation.y = time * 0.009;
-    bg.uniforms.time.value = bg.uniforms.uRayTime.value = time;
-    const depth = camera.position.distanceTo(controls.target);
-    for (const m of gems) m.material.uniforms.focusDepth.value = depth;
-    fx.uniforms.uSrcN.value = hubs.length;
-    hubs.forEach((m, i) => {
-      const pos = m.position.clone().project(camera);
-      sources[i].set(((pos.x + 1) * res.x) / 2, ((pos.y + 1) * res.y) / 2, pos.z > 1 ? 0 : 0.58 / (i + 1), 0.44);
-    });
-    lightPosition.set(res.x * 0.65, res.y * 0.94, hubs.length ? 0.17 : 0, 0);
-    const p = pulse.geometry.attributes.position;
-    lit.forEach(({ curve }, i) => {
-      const v = curve.getPoint((time * 0.32 + i * 0.373) % 1);
-      p.setXYZ(i, v.x, v.y, v.z);
-    });
-    if (p) p.needsUpdate = true;
-    composer.render();
-    placeLabels(camera, gems);
-  });
-  return update;
+  }
+}
+
+function applyLook(look) {
+  const L = LOOKS[look];
+  if (envRT) envRT.dispose();
+  envRT = buildEnvironment(L,pmrem);
+  fgScene.environment = envRT.texture;
+  renderer.toneMapping = L.light ? THREE.NoToneMapping : THREE.ACESFilmicToneMapping;
+  bgColor.copy(L.light ? new THREE.Color(L.bg) : backgroundFor(L.bg, renderer.toneMappingExposure));
+  const bgLum = bgColor.r * 0.2126 + bgColor.g * 0.7152 + bgColor.b * 0.0722;
+  bloomPass.threshold = Math.max(0.8, bgLum * 1.6);
+  bloomPass.strength = L.bloom;
+  bloomPass.radius = 0.42;
+  const edge = hexRgb(L.edge).map(srgbToLinear);
+  lensPass.mat.uniforms.uEdge.value.set(edge[0], edge[1], edge[2]);
+  lensPass.mat.uniforms.uVig.value = L.vig;
+  lensPass.mat.uniforms.uGrain.value = reduceMotion.matches ? L.grain * 0.6 : L.grain;
+  bgPass.gather.uniforms.uSoft.value = L.soft;
+  for (const mesh of [lessonInst, articleInst]) {
+    const u = mesh.material.uniforms;
+    bindEnv(mesh.material);
+    u.uTint.value.set(L.bgGlass.tint);
+    u.uEnv.value = L.bgGlass.env;
+    u.uThrough.value = L.bgGlass.through;
+    u.uBgCol.value.copy(bgColor);
+    u.uEdgeCol.value.set(L.glass.edge);
+    u.uEdge.value = L.bgGlass.edgeGain;
+    u.uPost.value.set(L.post);
+    L.cores.forEach((c, k) => u.uCores.value[k].set(c));
+    u.uCoreGain.value = L.coreGain;
+    u.uLessonCore.value = L.lessonCore ?? 0.55;
+    u.uGapCol.value.set(L.rel);
+    u.uLight.value = L.light ? 1 : 0;
+    u.uDisp.value = L.glass.disp;
+    u.uSpark.value = L.fx.spark;
+  }
+  for (const kind of [LESSON, POST, DIGEST]) fgPool[kind].forEach((m) => bindEnv(m.material));
+  const bm = bokehInst.material;
+  bm.uniforms.uCol.value.set(L.bokeh.color);
+  bm.uniforms.uAlpha.value = L.bokeh.alpha;
+  bm.blendDst = L.light ? THREE.OneMinusSrcAlphaFactor : THREE.OneFactor;
+  bm.needsUpdate = true;
+  const cu = causticMesh.material.uniforms;
+  cu.uCol.value.set(L.caustic.color);
+  cu.uShadow.value.set(L.caustic.shadow || L.bg);
+  cu.uGain.value = L.caustic.gain;
+  cu.uShade.value = L.caustic.mode === 'shade' ? 1 : 0;
+  halo.material.color.set(L.halo);
+  halo.material.color.multiplyScalar(L.light ? 1 : 1.5);
+  haloBg.material.uniforms.uCol.value.copy(halo.material.color);
+  haloThru.material.color.copy(halo.material.color).lerp(new THREE.Color(L.glass.tint), 0.25);
+  const su = sky.material.uniforms;
+  su.uC1.value.set(L.sky.c[0]); su.uC2.value.set(L.sky.c[1]); su.uC3.value.set(L.sky.c[2]);
+  su.uNeb.value.set(L.sky.neb); su.uGain.value = L.sky.gain; su.uNebGain.value = L.sky.nebGain; su.uLight.value = L.sky.light;
+  su.uBg.value.copy(bgColor);
+  const lu = lineMesh.material.uniforms;
+  lu.uLight.value = L.light ? 1 : 0;
+  lu.uDual.value.set(L.fx.dual);
+  lu.uRayCol.value.set(L.fx.ray);
+  const fx = L.fx;
+  LU.uRimColA.value.set(fx.rimA);
+  LU.uRimColB.value.set(fx.rimB);
+  const ru = bgPass.rays.uniforms;
+  ru.uRayCol.value.set(fx.ray);
+  ru.uRayCol2.value.set(fx.ray2);
+  const du = dustPts.material.uniforms;
+  du.uDust.value.set(fx.dust);
+  du.uDustHot.value.set(fx.dustHot);
+  du.uGain.value = fx.dustGain;
+  dustPts.material.blending = fx.mix ? THREE.NormalBlending : THREE.AdditiveBlending;
+  dustPts.material.needsUpdate = true;
+  const fu = fxPass.flare.uniforms;
+  fu.uStreakCol.value.set(fx.streak);
+  fu.uStarCol.value.set(fx.star);
+  fx.ghost.forEach((c, k) => fu.uGhost.value[k].set(c));
+  fu.uRingCol.value.set(fx.ring);
+  fu.uStarN.value = fx.starN;
+  fu.uMix.value = fx.mix;
+  fu.uGain.value = fx.flare;
+  fxPass.bright.uniforms.uTh.value = fx.th;
+}
+const DPR_CAP = () => (2);
+function resize() {
+  const W = canvas.clientWidth, H = canvas.clientHeight;
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, DPR_CAP()));
+  renderer.setSize(W, H, false);
+  bgPass.dpr = renderer.getPixelRatio();
+  composer.setPixelRatio(renderer.getPixelRatio());
+  composer.setSize(W, H);
+  camera.aspect = W / H;
+
+  camera.updateProjectionMatrix();
+}
+const LV = {
+  t: 0, hold: false, amp: 1, spin: null, spinBase: 0, spinAngle: 0, nextSpin: 4.5, spinSel: -2, flash: 0, spins: 0,
+  rig: new THREE.Quaternion(), rigYaw: 0, glints: new Float32Array(6), glintN: 0, lightI: 0,
+};
+initEngine();
+E.ready=true;
+const points=layout(g);
+const idx=new Map(NODES.map(n=>[n.id,n.i]));
+const gems=points.map(({x,y,z},i)=>{
+ pos.set([x,y,z],3*i);
+ const m=new THREE.Object3D();
+ m.name=NODES[i].id;
+ m.position.set(x,y,z);
+ return m;
+});
+const C0=[0,0,0],R97=Math.max(...gems.map(m=>m.position.length()));
+const OV={mix:1};
+const cam={D:180,T:new THREE.Vector3(),Q:camera.quaternion,roll:0};
+const {updateLive,glintOf}=motion({NODES,N,E,S,reduceMotion,LU,LV,pos,livePos,liveQ,qNode,hashUnit,approach,LESSON,DIGEST,POST,camera,FACETS,peakK});
+const {setLines,writeLines}=fibers({lineMesh,livePos,depthOf,camera,size,NODES,LESSON,S});
+const render=optics({canvas,camera,renderer,composer,LOOKS,S,E,OV,cam,LV,LU,RU,sky,fxPass,bgPass,bloomPass,lensPass,causticMesh,dustPts,lineMesh,lessonInst,articleInst,bokehInst,fgActive,halo,haloBg,haloThru,HALO_SCALE,HALO_TUBE,reduceMotion,screen,roleOf,ROLE_FG,ROLE_BG,ROLE_HIDDEN,ROLE_FRONT,C0,R97,depthOf,coc,cocLive,frontA,size,N,NODES,LESSON,livePos,peakK,slimK,glintOf,smooth,lerp,clamp01,writeInstances,writeFg,writeLines});
+const orbit=controller(canvas,cam,screen,gems,g,tip,select,reduceMotion);
+let current,labels,last=0,story,lines;
+for(const p of points)p.radius=Math.hypot(p.x,p.y,p.z);
+function update(state){
+ current=state;
+ const {selected,stage,visible,theme}=state;
+ if(!canvas.clientWidth||!canvas.clientHeight)return;
+ resize();
+ if(!envRT||S.look!==theme){S.look=theme;applyLook(theme)}
+ S.sel=idx.get(selected)??null;
+ const focus=S.sel!==null;
+ story=stage&&show(stage,g,idx,points);
+ const edges=stage?story.links:focus?g.edges.filter(e=>e.source===selected||e.target===selected):g.edges;
+ const active=new Set(focus?[selected,...edges.flatMap(e=>[e.source,e.target])]:stage?.activeNodeIds??visible);
+ for(const id of story?.candidates??[])active.add(id);
+ const fresh=new Set(stage?.fresh);
+ const fg=[];
+ const hop=new Int8Array(N).fill(-1);
+ OV.mix=focus||stage?0:1;
+ gems.forEach((m,i)=>{
+   const on=active.has(m.name);
+   m.userData.pickable=on;
+   size[i]=points[i].size*(i===S.sel?1.85:fresh.has(m.name)?1.5:1);
+   m.scale.setScalar(size[i]);
+   roleOf[i]=on?ROLE_FG:ROLE_BG;
+   dim[i]=on?1:0.18;
+   coc[i]=on?0:0.75;
+   if(on){fg.push({i});hop[i]=i===S.sel?0:1}
+ });
+ S.plan={fg,hop,overview:!focus&&!stage,sel:S.sel};
+ assignFg();
+ const wanted=focus?[gems[S.sel],...fg.filter(o=>o.i!==S.sel).map(o=>gems[o.i]).sort((a,b)=>a.position.distanceTo(gems[S.sel].position)-b.position.distanceTo(gems[S.sel].position)).slice(0,6)]:Array.from(fresh,id=>gems[idx.get(id)]);
+ labels=labelLayer(document.querySelector('#labels'),tip,wanted,g.byId,focus);
+ lines=edges.filter(e=>active.has(e.source)&&active.has(e.target)).map(({source,target},j)=>{
+   const a=idx.get(source),b=idx.get(target);
+   const color=new THREE.Color(palette[theme][NODES[a].category]).lerp(new THREE.Color(LOOKS[theme].fiber),0.55);
+   return {a,b,color,alpha:focus||stage?0.84:0.37,width:renderer.getPixelRatio()*(focus||stage?1.65:0.95),dash:0,kind:1,dir:1,phase:hashUnit(j,5),bend:0.14,back:new THREE.Vector3(0,0,1),sgn:j%2?1:-1,lift:hashUnit(j,8)-0.5};
+ });
+ setLines(lines);
+ orbit.fit(focus?wanted:fg.map(({i})=>gems[i]),focus,stage);
+}
+new ResizeObserver(()=>{if(current)update(current)}).observe(canvas);
+renderer.setAnimationLoop(now=>{
+ if(!current||!S.plan||!canvas.clientWidth||context.isContextLost())return;
+ if(renderer.getPixelRatio()!==Math.min(devicePixelRatio,DPR_CAP()))update(current);
+ const dt=Math.min(60,now-last);last=now;
+ updateLive(dt);
+ E.frames++;E.time=LV.t;
+ const lock=story?.frame(now,fgActive,lines,livePos,liveQ,size,reduceMotion.matches,orbit.highlight);
+ orbit.advance(now,dt,lock);
+ camera.position.set(0,0,cam.D).applyQuaternion(cam.Q).add(cam.T);
+ const w=canvas.clientWidth,h=canvas.clientHeight;
+ if(story)camera.setViewOffset(w,h,w/h<1?0:-w*.175,w/h<1?h*.16:0,w,h);
+ else if(camera.view?.enabled)camera.clearViewOffset();
+ camera.updateMatrixWorld();
+ gems.forEach((m,i)=>m.position.fromArray(livePos,3*i) && m.scale.setScalar(size[i]));
+ render();
+ labels(camera,gems);
+});
+return update;
+
 }

@@ -60,16 +60,17 @@
       </aside>
     </main>
     <footer><button id="start" disabled>동적 로딩 시연 보기</button></footer>
-    <section id="stage" hidden>
-      <div>
+      <div id="story-nav" hidden>
         <select id="scenario" aria-label="시나리오"></select
         ><button id="exit">자유 탐험</button>
       </div>
+    <section id="stage" hidden>
       <section aria-live="polite">
+        <div id="progress"></div>
         <h1></h1>
         <p></p>
-        <div class="stats"><span id="loaded"></span><strong></strong></div>
-        <div class="track"><div id="amount"></div></div>
+        <div id="active"></div>
+        <small id="loaded"></small>
       </section>
       <div><button id="prev">이전</button><button id="play">자동 재생</button><button id="next">다음</button></div>
     </section>

@@ -88,6 +88,10 @@ if gpu['active']!='hardware' or not gpu['webgl2'] or options['gpu'].lower() not 
 run.check_returncode()
 if not report['ok']:
     raise RuntimeError('프로브 실패')
+for variant in 'abc':
+    for width in (1440,390,844):
+        if not (out/f'mockup-{variant}-{width}.png').is_file():
+            raise RuntimeError(f'시안 누락 {variant} {width}')
 args.operations.write_text(f"""# 보석 지도 조작 결과
 
 커밋 {commit}
