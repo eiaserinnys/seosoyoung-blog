@@ -470,29 +470,31 @@ def tables(page,width,out,sources):
     page.locator('article table').first.wait_for()
     result=page.evaluate(r'''async sources=>{
         const {markdown}=await import('./js/markdown.js'), {nodes}=await (await fetch('./data/graph.json')).json()
-        const article=document.querySelector('article')
-        const original=article.innerHTML
-        let docs=0,bad=0,words=0,overflow=0
+        const article=document.querySelector('article'), original=article.innerHTML, samples=[]
+        let docs=0,overflow=0
+        await document.fonts.load('16px "Pretendard Variable"')
+        await document.fonts.load('14px "IBM Plex Mono"')
+        await document.fonts.ready
         for(const n of nodes){
             article.innerHTML=markdown(sources[n.markdownPath],n,nodes)
             if(!article.querySelector('table'))continue
             docs++
             if(document.documentElement.scrollWidth>innerWidth || article.scrollWidth>article.clientWidth+1)overflow++
-            const start=words
+            const broken=[]
             for(const cell of article.querySelectorAll('td,th')){
                 const walker=document.createTreeWalker(cell,NodeFilter.SHOW_TEXT)
                 for(let t;t=walker.nextNode();)if(!t.parentElement.closest('code'))
                 for(const m of t.data.matchAll(/[A-Za-z]{3,14}|[가-힣]{2,8}/g)){
                     const range=document.createRange()
                     range.setStart(t,m.index);range.setEnd(t,m.index+m[0].length)
-                    if(new Set([...range.getClientRects()].map(r=>Math.round(r.top))).size>1)words++
+                    if(new Set([...range.getClientRects()].map(r=>Math.round(r.top))).size>1)broken.push(m[0])
                 }
             }
-            if(words>start)bad++
+            if(broken.length)samples.push({id:n.id,words:broken})
         }
         article.innerHTML=original
-        return {docs,bad,words,overflow}
+        return {docs,bad:samples.length,words:samples.reduce((sum,s)=>sum+s.words.length,0),overflow,samples}
     }''',sources)
-    (out/f'tables-{width}.json').write_text(json.dumps(result))
+    (out/f'tables-{width}.json').write_text(json.dumps(result,ensure_ascii=False))
     assert result['docs'] and not result['overflow'] and result['bad']<=(3 if width==390 else 0) and result['words']<=(10 if width==390 else 0), result
     page.locator('article table').first.scroll_into_view_if_needed()
