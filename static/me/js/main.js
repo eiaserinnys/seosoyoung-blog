@@ -181,7 +181,10 @@ $("#profile").onchange = $("#mode").onchange = () => {
 };
 document.onkeydown = (e) => {
   if (e.isComposing || !g) return;
-  if (e.key === "Enter" && e.target === query && !matches.hidden) matches.firstElementChild.click();
+  if (e.key === "Enter" && e.target === query && !matches.hidden) {
+    e.preventDefault();
+    matches.firstElementChild.click();
+  }
   if (e.key === "Escape") {
     if (stage) exit();
     else if (selected) openNode();
