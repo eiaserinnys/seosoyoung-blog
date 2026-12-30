@@ -24,15 +24,15 @@ export function makeGem(sides = 8, top = 1.2, bot = 1.5) {
   g.computeVertexNormals();
   return withBary(g);
 }
-export function styleIdentity(u, look, selected) {
+export function styleIdentity(u, look, selected, compact) {
   u.uCore.value.set(look.cores[5]);
   u.uTint.value.set("#F2E8CF");
   u.uCoreR.value = 0.34;
   u.uCoreGain.value = look.coreGain * (selected ? 1 : 0.8);
-  u.uEdgeCol.value.set("#E8D8B0");
-  u.uEdge.value = 0.36;
+  u.uEdgeCol.value.set(compact ? "#F2CE90" : "#E8D8B0");
+  u.uEdge.value = compact ? 0.38 : 0.36;
   u.uGlint.value = 0.9;
-  u.uEnv.value = 0.92;
+  u.uEnv.value = compact ? 0.85 : 0.92;
   u.uBody.value = 0.1;
 }
 export function makeIdentityCrystal() {

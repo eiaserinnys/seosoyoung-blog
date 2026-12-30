@@ -279,7 +279,7 @@ function styleFg() {
     else if (n.k === LESSON) { u.uCore.value.set(S.xroad && n.xroad ? L.rel : L.cores[n.c]); u.uCoreR.value = 0.24; u.uCoreGain.value = L.coreGain * (sel ? 0.95 * peakK() : 0.6); }
     else { u.uCore.value.set(L.cores[n.c]); u.uCoreR.value = 0.16; u.uCoreGain.value = L.coreGain * 0.35; }
     if (n.c === 5) {
-      styleIdentity(u, L, sel);
+      styleIdentity(u, L, sel, S.plan.overview && !S.plan.filtered && (isMobile() || height<350));
     } else if (S.plan.filtered) {
       u.uCoreGain.value = L.coreGain * (n.k === DIGEST ? 1.05 : n.k === LESSON ? 0.95 : 1.15);
       if (n.k === DIGEST) { u.uCoreR.value = 0.32; u.uLift.value = 0.03; }
