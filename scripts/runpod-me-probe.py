@@ -214,7 +214,34 @@ def sequence(page,width,out):
     search_labels(page,True)
 
 
+def run_browser_batches(argv):
+    import screen_probe
+
+    run_browser = screen_probe.run_in_process
+
+    def run_sequential_browsers(probe, combinations, out, gpu_mode, sync_playwright, results):
+        batch_size = 16
+        renderer = None
+        for offset in range(0, len(combinations), batch_size):
+            batch = combinations[offset:offset + batch_size]
+            print(f'Chromium {offset+1}~{offset+len(batch)} / {len(combinations)}', flush=True)
+            run_browser(probe, batch, out, gpu_mode, sync_playwright, results)
+            gpu = results['gpu']
+            if gpu['active'] != 'hardware' or not gpu['webgl2'] or (renderer and renderer != gpu['renderer']):
+                raise RuntimeError(gpu)
+            renderer = gpu['renderer']
+            if len(results['combinations']) != offset + len(batch):
+                raise RuntimeError('브라우저별 검사 결과 누락')
+
+    screen_probe.run_in_process = run_sequential_browsers
+    try:
+        return screen_probe.main(argv)
+    finally:
+        screen_probe.run_in_process = run_browser
+
 if __name__ == '__main__':
+    if sys.argv[1:2] == ['--browser-batches']:
+        sys.exit(run_browser_batches(sys.argv[2:]))
     parser = argparse.ArgumentParser()
     parser.add_argument('--probe', type=Path, required=True)
     parser.add_argument('run', choices=['run'])
@@ -245,7 +272,7 @@ if ! command -v xvfb-run >/dev/null || ! fc-list :lang=ko | grep -q .; then
 fi
 python3 -c 'import playwright, PIL' || python3 -m pip install --break-system-packages playwright pillow
 python3 -m playwright install chromium --only-shell
-python3 probe/screen_probe.py run tests/visual/me_viewer_probe.py --out "$PWD/shots" --gpu hw --jobs 1
+PYTHONPATH=probe python3 scripts/runpod-me-probe.py --browser-batches run tests/visual/me_viewer_probe.py --out "$PWD/shots" --gpu hw --jobs 1
 """
     with tempfile.TemporaryDirectory(dir=out.parent) as tmp:
         root = Path(tmp).resolve()
