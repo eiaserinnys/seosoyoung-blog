@@ -42,12 +42,12 @@ def sizes(path, ratio):
         if low>165: photons.add(pos)
         if high>180: gems.add(pos)
     return dict(width=image.width,gem=median_size(gems,ratio,3),photon=median_size(photons,ratio,0))
-def component_areas(points):
+def component_areas(points, weights=None):
     while points:
         stack,area=[points.pop()],0
         while stack:
             x,y=stack.pop()
-            area+=1
+            area+=weights[x,y] if weights is not None else 1
             for p in ((x-1,y),(x+1,y),(x,y-1),(x,y+1)):
                 if p in points:
                     points.remove(p)
@@ -61,27 +61,40 @@ def median_size(points, ratio, minimum):
 
 SEQUENCE_MS=(0,300,600,880,920,1040,1180,1320,1460,1600,2080,2120,2400,2800)
 
-def block_pixels(image,color,minimum):
-    w=image.width
-    points={(i%w,i//w) for i,p in enumerate(image.getdata()) if p==color}
-    return sum(area for area in component_areas(points) if area>=minimum)
+def flat_map_pixels(image,top):
+    w,h=image.size
+    left,bottom=(int(w*.54),h) if w>h else (0,(h+1)//2)
+    colors,weights={},{}
+    for y in range(top,bottom,16):
+        for x in range(left,w,16):
+            tile=image.crop((x,y,min(x+16,w),min(y+16,bottom)))
+            solid=tile.getcolors(1)
+            if solid:
+                area,color=solid[0]
+                cell=(x//16,y//16)
+                colors.setdefault(color,set()).add(cell)
+                weights[cell]=area
+    return sum(area for cells in colors.values() for area in component_areas(cells,weights) if area>=8000)
 
 def check_story_tiles(out,combinations):
     from PIL import Image
     counts,paths={},[]
     for item in combinations:
         name,width=item['name'],item['width']
-        if name.startswith('story') or name=='sequence':
+        if name.startswith(('story','mockup-')) or name=='sequence':
             paths.append(out/f"{name}-{width}-{item['theme']}.png")
+        if name.startswith('mockup-'):
+            paths.append(out/f'{name}-{width}.png')
         if name=='sequence':
             paths.extend(out/f'story1-seq-{width}-{ms}.png' for ms in SEQUENCE_MS)
     for path in paths:
         image=Image.open(path).convert('RGB')
         width,height=image.size
         top=48 if width<=767 or height<=500 else 60
-        blocks=block_pixels(image.crop((0,top,width,255)),(20,22,20),500)
-        if width>height:
-            blocks+=block_pixels(image.crop((round(width*.55),top,width,height)),(12,13,12),16000)
+        blocks=flat_map_pixels(image,top)
+        pixels=image.load()
+        points={(x,y) for y in range(top,255) for x in range(width) if pixels[x,y]==(20,22,20)}
+        blocks=max(blocks,sum(area for area in component_areas(points) if area>=500))
         rows=sum(all(image.getpixel((x,y))==(20,22,20) for x in range(width)) for y in range(4))
         counts[path.name]=blocks+rows*width
     (out/'story-tiles.json').write_text(json.dumps(counts,indent=2))
@@ -123,23 +136,6 @@ def tables(page,width,out,sources):
     assert result['docs'] and not result['overflow'] and result['bad']<=(3 if width==390 else 0) and result['words']<=(10 if width==390 else 0), result
     assert result['words']==0, result
     page.locator('article table').first.scroll_into_view_if_needed()
-
-def real_document(page):
-    page.context.grant_permissions(['clipboard-read','clipboard-write'])
-    page.click('#sound')
-    page.fill('#query','work-plan-execute')
-    page.press('#query','Enter')
-    copy=page.locator('article .copy').first
-    copy.wait_for()
-    page.wait_for_timeout(950)
-    assert page.inner_text('aside h2')=='work-plan-execute'
-    for selector in ['strong','li','pre code','a[data-node]']:
-        assert page.locator('article '+selector).first.is_visible(), selector
-    copy.evaluate("el=>el.scrollIntoView({block:'center'})")
-    copy.click()
-    page.wait_for_function("document.querySelector('article .copy').innerText==='복사됨'")
-    assert page.evaluate("navigator.clipboard.readText()")==page.locator('article pre code').first.text_content()
-    assert page.get_attribute('#sound','aria-pressed')=='false'
 
 def filter_pixels(page,path,five):
     from PIL import Image

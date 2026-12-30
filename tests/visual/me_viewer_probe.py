@@ -137,7 +137,7 @@ def scenario(probe):
               return items.every((b,i)=>b.width>=44 && b.right<=innerWidth && (i===1 || b.height>=44) &&
                 Math.abs(b.y+b.height/2-items[0].y-items[0].height/2)<=1 && (!i||b.left>=items[i-1].right))}""")
         if name=='filters': metrics['filters'](page,width,out)
-        if name=='realdoc': metrics['real_document'](page)
+        if name=='realdoc': real_document(page)
         if name=='sequence': metrics['sequence'](page,width,out)
         if name.startswith('story'): story(page,ctx)
         if mock:
@@ -370,6 +370,23 @@ def labels(page, minimum=1):
             a.right<=b.left || b.right<=a.left || a.bottom<=b.top || b.bottom<=a.top))]
     }""")
     assert bounds[0]>=minimum and bounds[1], bounds
+def real_document(page):
+    page.context.grant_permissions(['clipboard-read','clipboard-write'])
+    page.click('#sound')
+    page.fill('#query','work-plan-execute')
+    page.press('#query','Enter')
+    copy=page.locator('article .copy').first
+    copy.wait_for()
+    page.wait_for_timeout(950)
+    assert page.inner_text('aside h2')=='work-plan-execute'
+    for selector in ['strong','li','pre code','a[data-node]']:
+        assert page.locator('article '+selector).first.is_visible(), selector
+    copy.evaluate("el=>el.scrollIntoView({block:'center'})")
+    copy.click()
+    page.wait_for_function("document.querySelector('article .copy').innerText==='복사됨'")
+    assert page.evaluate("navigator.clipboard.readText()")==page.locator('article pre code').first.text_content()
+    assert page.get_attribute('#sound','aria-pressed')=='false'
+
 def document(page, width, out):
     if width == 844: assert page.locator('canvas').bounding_box()['height'] >= 195
     page.fill('#query','digest-post')

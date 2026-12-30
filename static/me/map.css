@@ -163,11 +163,11 @@ body:has(#stage:not([hidden])) main {
 }
 body:has(#stage:not([hidden])) #area:after {
   content: "";
-  will-change: transform;
   position: absolute;
-  inset: 0;
+  inset: 0 auto 0 0;
+  width: 54%;
   pointer-events: none;
-  background: linear-gradient(90deg, var(--bg), color-mix(in srgb, var(--bg) 96%, transparent) 31%, transparent 54%);
+  background: linear-gradient(90deg, var(--bg), color-mix(in srgb, var(--bg) 96%, transparent) 57.4%, transparent 100%);
 }
 #story-nav {
   display: flex;
@@ -335,7 +335,10 @@ canvas {
 }
 @media (orientation: portrait) {
   body:has(#stage:not([hidden])) #area:after {
-    background: linear-gradient(0deg, var(--bg) 32%, transparent 55%);
+    inset: auto 0 0 0;
+    width: auto;
+    height: 55%;
+    background: linear-gradient(0deg, var(--bg) 58.18%, transparent 100%);
   }
   #story-nav {
     left: 8px;
