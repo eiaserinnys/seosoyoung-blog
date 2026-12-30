@@ -24,6 +24,8 @@
   pointer-events: none;
   z-index: 1;
 }
+/* GPU 타일이 비어 있지 않도록 이름표가 뜰 때만 바탕을 칠한다. */
+#labels:has(.is-on) { background: rgb(12 13 12 / 1%); }
 #label-lines { position:absolute; inset:0; width:100%; height:100%; }
 #label-lines line { stroke:var(--accent); stroke-width:1; stroke-opacity:0.85; marker-start:url(#label-anchor); }
 #label-anchor { fill:var(--accent); }
