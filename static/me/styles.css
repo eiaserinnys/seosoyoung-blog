@@ -442,3 +442,25 @@ footer {
     animation: none !important;
   }
 }
+@media (min-width: 768px) {
+  nav { padding-inline: 12px; flex-wrap: nowrap; }
+  nav select { padding-inline: 6px; }
+  nav #mode { flex-shrink: 0; width: 104px; }
+  #chips { flex: none; gap: 4px; }
+  #chips button { flex: none; padding-inline: 6px; }
+  nav .search { flex: 1 1 180px; max-width: 230px; min-width: 112px; }
+  #matches { top: 100%; }
+}
+@media (min-width: 1240px) {
+  body:has(nav:not([hidden])) header { padding: 6px 16px; }
+  nav {
+    position: absolute;
+    inset: 0 316px auto 202px;
+    padding: 6px 0;
+    border: none;
+  }
+}
+@media (max-width: 420px) {
+  #chips, #chips button { gap: 2px; }
+  #chips button { font-size: 12px; padding-inline: 2px; }
+}

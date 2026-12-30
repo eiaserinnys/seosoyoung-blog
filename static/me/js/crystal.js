@@ -24,6 +24,27 @@ export function makeGem(sides = 8, top = 1.2, bot = 1.5) {
   g.computeVertexNormals();
   return withBary(g);
 }
+export function styleIdentity(u, look, selected, overview) {
+  u.uTint.value.set(look.cores[5]);
+  u.uCoreR.value = overview ? 0.56 : 0.34;
+  u.uCoreGain.value = look.coreGain * (selected ? 1.3 : 1.05);
+  if (!overview) return;
+  u.uEdgeCol.value.set("#FF990D");
+  u.uEdge.value = 0.98;
+  u.uGlint.value = 0.08;
+  u.uEnv.value = 0.18;
+  u.uBody.value = 0.45;
+}
+export function makeIdentityCrystal() {
+  const crystal = makeGem(12, 1.95, 1.95);
+  const p = crystal.attributes.position;
+  for (let i = 0; i < p.count; i++) {
+    const angle = Math.atan2(p.getZ(i), p.getX(i));
+    if (Math.cos(6 * angle) < 0) p.setXYZ(i, p.getX(i) * 0.55, 0, p.getZ(i) * 0.55);
+  }
+  crystal.computeVertexNormals();
+  return crystal;
+}
 export function makeFacetBall(detail) {
   const g = new THREE.IcosahedronGeometry(1, detail);
   g.computeVertexNormals();

@@ -100,3 +100,56 @@ test("Index 색상과 직각 모서리를 사용한다", () => {
   assert.match(css, /--zero:\s*0px/);
   for (const [, radius] of css.matchAll(/border-radius:\s*([^;]+)/g)) assert.match(radius, /^(0(px)?|var\(--zero\))$/);
 });
+
+test("정체성 다섯 문서도 규칙 필터에 남는다", async () => {
+  const { isIdentityNode } = await import("../static/me/js/data.js");
+  const { nodes } = JSON.parse(readFileSync(new URL("../static/me/data/graph.json", import.meta.url)));
+  const rules = filter(nodes, { category: "rule" });
+  assert.equal(rules.length, 55);
+  const identities = filter(nodes, { category: "identity" });
+  assert.equal(identities.length, 5);
+  assert.deepEqual(identities, rules.filter(isIdentityNode));
+  assert.deepEqual(identities.map(n => n.markdownPath.split("rules/").at(-1)).sort(),
+    ["seosoyoung/general.md", "seosoyoung/index.md", "seosoyoung/response-general.md", "writer/general.md", "writer/index.md"]);
+});
+
+test("공유 카드 PNG와 Open Graph, Twitter 메타데이터", () => {
+  const root = new URL("../static/me/", import.meta.url);
+  const png = readFileSync(new URL("og.png", root));
+  assert.equal(png.subarray(0, 8).toString("hex"), "89504e470d0a1a0a");
+  assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [1200, 630]);
+  const html = readFileSync(new URL("index.html", root), "utf8");
+  assert.doesNotMatch(html, /보석/);
+  const url = html.match(/<link rel="canonical" href="(https:[^"]+\/me\/)"/)?.[1];
+  assert.ok(url);
+  const meta = Object.fromEntries([...html.matchAll(/<meta (?:property|name)="([^"]+)" content="([^"]+)"/g)]
+    .map(([, key, value]) => [key, value]));
+  for (const key of ["description", "og:site_name", "og:title", "og:image:alt", "twitter:site"]) assert.ok(meta[key], key);
+  for (const [key, value] of Object.entries({
+    "theme-color": "#0c0d0c", "og:url": url, "og:type": "website", "og:locale": "ko_KR",
+    "og:description": meta.description, "og:image": url + "og.png", "og:image:type": "image/png",
+    "og:image:width": "1200", "og:image:height": "630", "twitter:card": "summary_large_image",
+    "twitter:title": meta["og:title"], "twitter:description": meta.description,
+    "twitter:image": meta["og:image"], "twitter:image:alt": meta["og:image:alt"],
+  })) assert.equal(meta[key], value, key);
+});
+
+test("로드 방식 선택지마다 실제 문서가 있다", async () => {
+  const { modes } = await import("../static/me/js/data.js");
+  const { nodes } = JSON.parse(readFileSync(new URL("../static/me/data/graph.json", import.meta.url)));
+  assert.deepEqual(new Set(Object.keys(modes)), new Set(nodes.map(n => n.loadMode)));
+  for (const mode of Object.keys(modes)) assert.ok(filter(nodes, {mode}).length > 0, mode);
+});
+
+test("공유 카드 렌더링 문안과 메타 설명에 중간 점이 없다", () => {
+  const card = readFileSync(new URL("../static/me/og.png", import.meta.url));
+  const offset = card.indexOf("iTXtDescription");
+  assert.ok(offset > 4);
+  const text = card.toString("utf8", offset + 20, offset + 4 + card.readUInt32BE(offset - 4));
+  assert.ok(text?.includes("AGENT SEOSOYOUNG / SKILL GRAPH"));
+  assert.match(text, /전체 288개 문서 중 3\.2%만 먼저 읽고\s+필요한 스킬을 찾아 여는 3D 라이브 뷰어/);
+  assert.doesNotMatch(text, /[·]|보석/);
+  const html = readFileSync(new URL("../static/me/index.html", import.meta.url), "utf8");
+  assert.doesNotMatch(html, /<meta [^>]*·/);
+  assert.match(html, /필요한 스킬만 동적으로 불러오는 과정/);
+});

@@ -1,3 +1,4 @@
+import { marks, kindOf } from "./data.js";
 const LABEL_LINE_MAX = 15;
 const WIDE = /[\p{Script=Hangul}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Han}！-～]/u;
 const HANGUL = /\p{Script=Hangul}/u;
@@ -291,7 +292,7 @@ export function labelLayer(layer, nodes, screen, select, palette) {
           sl = slots.find((s) => s.id == null && s.el.hidden) || slots.find((s) => s.id == null);
           sl.id = id;
           sl.last = -1;
-          sl.el.textContent = balanceLabelLines(nodes[id].title).join("\n");
+          sl.el.textContent = balanceLabelLines((kindOf(nodes[id]) === "identity" ? "정체성 " : "") + nodes[id].title).join("\n");
           sl.el.title = nodes[id].title;
           sl.el.dataset.nodeId = sl.line.dataset.node = nodes[id].id;
         }
@@ -302,8 +303,8 @@ export function labelLayer(layer, nodes, screen, select, palette) {
         sl.el.dataset.hop = hop;
         sl.el.classList.toggle("far", hop >= 2);
         const rel = hop === 1 && links.find((e) => e.b === id);
-        sl.el.style.setProperty("--gem", palette[nodes[id].category]);
-        const mark = { rule: "◆", skill: "⬢", catalog: "●" }[nodes[id].category];
+        sl.el.style.setProperty("--gem", palette[kindOf(nodes[id])]);
+        const mark = marks[kindOf(nodes[id])];
         sl.el.dataset.mark = rel
           ? { skill_call: "호출", catalog_use: "참조", reference: "연결", hierarchy: "하위" }[rel.type]
           : mark;

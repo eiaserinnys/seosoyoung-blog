@@ -1,7 +1,28 @@
 import argparse, base64, json, os, shlex, shutil, subprocess, sys, tempfile, time
 from pathlib import Path
 from urllib.request import urlretrieve
-
+from PIL import Image
+from io import BytesIO
+def toolbar(page):
+    assert page.evaluate("""()=>{const boxes=[...document.querySelectorAll("header>*,#query,nav select,#chips button")].map(e=>e.getBoundingClientRect())
+      const rows=new Set(boxes.map(b=>Math.round(b.y+b.height/2)))
+      if(innerWidth>=768&&innerHeight>500&&[...document.querySelectorAll('#chips button')].some(e=>getComputedStyle(e).paddingLeft!=='6px'||e.scrollWidth>e.clientWidth))return false
+      return (innerWidth>=1240?rows.size===1&&document.querySelector("main").offsetTop<=72:rows.size===(innerWidth>=768||innerHeight<=500?2:3)) && document.documentElement.scrollWidth<=innerWidth &&
+        boxes.every((b,i)=>b.left>=0&&b.right<=innerWidth&&boxes.slice(i+1).every(a=>a.right<=b.left||b.right<=a.left||a.bottom<=b.top||b.bottom<=a.top))}""")
+def identity(page,width,out):
+    page.wait_for_timeout(2300)
+    centers=page.evaluate("""()=>{
+      const {nodes,fgActive,screen}=readScene(),box=document.querySelector('canvas').getBoundingClientRect()
+      return fgActive.filter(m=>nodes[m.userData.i].c===5 && m.material.uniforms.uCore.value.getHex()===0xf2b84b)
+        .map(m=>{const s=screen[m.userData.i];return [s.x+box.left,s.y+box.top,Math.max(2,Math.ceil(s.r))]})}""")
+    assert len(centers)==5, centers
+    image=Image.open(BytesIO(page.screenshot())).convert("RGB")
+    ratios=[]
+    for x,y,r in centers:
+        pixels=[image.getpixel((i,j)) for i in range(round(x-r),round(x+r)) for j in range(round(y-r),round(y+r)) if (i-x)**2+(j-y)**2<=r*r]
+        ratios.append(sum(a>145 and a>b>c and a-c>a*.35 and b>80 for a,b,c in pixels)/len(pixels))
+    (out/f'gold-{width}.json').write_text(json.dumps(dict(centers=centers,ratios=ratios)))
+    assert min(ratios)>=.12,ratios
 def measure(page, cdp, out, density):
     samples=[]
     for ratio in (1,2,3):
@@ -23,7 +44,6 @@ def measure(page, cdp, out, density):
         values=[s[metric] for s in samples]
         assert max(values)-min(values)<=2, samples
 def sizes(path, ratio):
-    from PIL import Image
     image=Image.open(path).convert('RGB')
     assert image.width == ratio*390
     gems,photons=set(),set()
@@ -44,21 +64,17 @@ def component_areas(points, weights=None):
                     points.remove(p)
                     stack.append(p)
         yield area
-
 def median_size(points, ratio, minimum):
     from statistics import median
     sizes=(area**.5/ratio for area in component_areas(points))
     return median(size for size in sizes if size>=minimum)
-
 SEQUENCE_MS=(0,300,600,880,920,1040,1180,1320,1460,1600,2080,2120,2400,2800)
-
 def capture_boxes(page,out,name,width):
     boxes=page.evaluate("""()=>['canvas','#volume','#splitter','#repo','#sound','#scenario',
-      ...document.querySelectorAll('#labels span.is-on')].map(s=>{
+      ...document.querySelectorAll('#labels span.is-on'),...document.querySelectorAll('body:has(aside:not([hidden])) #stage:not([hidden])')].map(s=>{
         const {left,top,right,bottom}=(typeof s==='string'?document.querySelector(s):s).getBoundingClientRect()
         return [left,top,right,bottom].map(Math.round)})""")
     (out/f'boxes-{name}-{width}.json').write_text(json.dumps(boxes))
-
 def flat_map_pixels(image,box,controls):
     left,top,right,bottom=box
     colors,weights={},{}
@@ -72,17 +88,20 @@ def flat_map_pixels(image,box,controls):
                 colors.setdefault(color,set()).add(cell)
                 weights[cell]=area
     return sum(area for cells in colors.values() for area in component_areas(cells,weights) if area>=2048)
-
 def flat_control(image,box):
     region=image.crop(box)
     n=max(region.getcolors(region.width*region.height))[0]
     return n if n>region.width*region.height*.3 else 0
-
 def flat_regions(image,boxes,story):
     canvas,volume,splitter,*controls=boxes
     w,h=image.size
     defects={}
-    if story:
+    if story=="drawer":
+        if volume[2]: defects['volume']=flat_control(image,volume)
+        if splitter[2]:
+            x,y,_,b=splitter
+            defects['splitter']=flat_control(image,(x,y,x+4,b))
+    elif story:
         top=volume[3]
         pixels=image.load()
         points={(x,y) for y in range(top,255) for x in range(w) if pixels[x,y]==(20,22,20)}
@@ -94,16 +113,15 @@ def flat_regions(image,boxes,story):
         # 손잡이와 본문 배경을 제외하고 캔버스 위에 놓인 투명 부분만 확인한다.
         x,y,_,b=splitter
         defects['splitter']=flat_control(image,(x,y,x+4,b))
-    defects['canvas']=flat_map_pixels(image,canvas,controls[:3] if story else controls[3:])
+    defects['canvas']=flat_map_pixels(image,canvas,controls if story=='drawer' else controls[:3] if story else controls[3:])
     return {k:n for k,n in defects.items() if n}
-
 def check_story_tiles(out,combinations):
-    from PIL import Image
     counts={}
     for item in combinations:
         name,width=item['name'],item['width']
         story=name.startswith(('story','mockup-')) or name=='sequence'
-        if not story and name not in ('document','hubs','map','focus'): continue
+        if name=='story-drawer': story='drawer'
+        if not story and name not in ('document','hubs','map','focus','identity-map'): continue
         paths=[f"{name}-{width}-{item['theme']}.png"]
         if name.startswith('mockup-'): paths.append(f'{name}-{width}.png')
         if name in ('document','hubs'):
@@ -118,7 +136,6 @@ def check_story_tiles(out,combinations):
     (out/'story-tiles.json').write_text(json.dumps(counts,indent=2))
     failures={name:px for name,px in counts.items() if px}
     assert not failures, failures
-
 def tables(page,width,out,sources):
     page.fill('#query','code-delegation')
     page.locator('#list button').first.click()
@@ -154,9 +171,7 @@ def tables(page,width,out,sources):
     assert result['docs'] and not result['overflow'] and result['bad']<=(3 if width==390 else 0) and result['words']<=(10 if width==390 else 0), result
     assert result['words']==0, result
     page.locator('article table').first.scroll_into_view_if_needed()
-
 def filter_pixels(page,path,five):
-    from PIL import Image
     from statistics import mean,median
     samples=page.evaluate("""()=>{
       const {screen,gems,roleOf}=readScene()
@@ -189,7 +204,6 @@ def filter_pixels(page,path,five):
     bright=sum(peak>=115 and contrast>=45 and (not five or r>=6) for r,peak,contrast in active)
     return dict(count=len(active),bright=bright,minRadius=min(a[0] for a in active),
                 meanPeak=mean(a[1] for a in active),meanContrast=mean(a[2] for a in active),offPeak=mean(off))
-
 def overview_style(page):
     return page.evaluate("""()=>{
       const {sky,dustPts,lessonInst,articleInst,size,fgActive}=readScene()
@@ -197,7 +211,6 @@ def overview_style(page):
       return [[...size],...[lessonInst,articleInst].map(m=>[...m.geometry.attributes.aInfo.array]),
         ...[sky,dustPts,lessonInst,articleInst,...fgActive].map(m=>keys.map(k=>m.material.uniforms[k]?.value))]
     }""")
-
 def filters(page,width,out):
     page.wait_for_timeout(2300)
     page.wait_for_function("!readScene().moving")
@@ -222,12 +235,15 @@ def filters(page,width,out):
             size[i]>points[i].size*.56 || gems[i].userData.pickable)
           if(name!=='clear' && [...active].some(i=>dim[i]!==1||cocLive[i]!==0||!gems[i].userData.pickable))
             throw Error('검색 결과 흐림')
-          return {active:active.size,fg:fg.length,lines:lines.length,d:cam.D,broken:broken.length,
+          const {overviewHubs}=await import('./js/layout.js'), hubs=overviewHubs(nodes.filter(n=>active.has(n.i)))
+          const expected=nodes.filter(n=>active.has(n.i)&&(active.size<=20||hubs.has(n.id)||n.c===5))
+          if(expected.some(n=>!fg.includes(n)))throw Error('전경 누락')
+          return {expected:expected.length,active:active.size,fg:fg.length,lines:lines.length,d:cam.D,broken:broken.length,
             stray:lines.filter(l=>!active.has(l.a)||!active.has(l.b)).length,filtered:plan.filtered}
         }""",name)
         stats[name]=state
         assert state['broken']==state['stray']==0 and state['filtered']==(name!='clear'),state
-        assert state['fg']==(state['active'] if state['active']<=20 else 8),state
+        assert state['fg']==(state['active'] if state['active']<=20 else state['expected']),state
         if name=='five': assert state['active']==5 and state['d']>=420,state
         if name=='zero': assert state['active']==state['lines']==state['fg']==0,state
         if name in ('clear','zero'): assert abs(state['d']-initial)<=10,state
@@ -244,10 +260,7 @@ def filters(page,width,out):
         p=stats[name]['pixels']
         assert p['bright']>=p['count']*(1 if name=='five' else .9), (name,p)
         assert p['meanPeak']>=p['offPeak']+35, (name,p)
-
 def exposure(page,width,out):
-    from io import BytesIO
-    from PIL import Image
     x,y,r=page.evaluate("""()=>{
       const {screen,nodes,stage}=readScene(),s=screen[nodes.find(n=>n.title==='rules'&&n.id===stage.fresh[0]).i]
       const c=document.querySelector('canvas').getBoundingClientRect()
@@ -259,7 +272,6 @@ def exposure(page,width,out):
     ratio=sum(v>=230 for v in pixels)/len(pixels)
     (out/f'rules-{width}.json').write_text(json.dumps(dict(x=x,y=y,r=r,ratio=ratio)))
     assert ratio<.16, ratio
-
 def search_labels(page,locked):
     state=page.evaluate("""locked=>{
       const {stage,nodes}=readScene(), [finder,target]=stage.search
@@ -271,13 +283,11 @@ def search_labels(page,locked):
       return {titles,expected:[title(finder),title(locked?target:scan)]}
     }""",locked)
     assert sorted(state['titles'])==sorted(state['expected']),state
-
 def stage_bounds(page):
     return page.evaluate("""()=>['#stage h1','#progress','#next','#active','#stage'].flatMap(selector=>{
       const {top,bottom}=document.querySelector(selector).getBoundingClientRect()
       return [top,bottom]
     })""")
-
 def lock_layout(page,name,width,out):
     records=[]
     for w in {1440:[1440,834],390:[390,360],844:[844]}[width]:
@@ -293,7 +303,6 @@ def lock_layout(page,name,width,out):
             assert max(abs(a-b) for a,b in zip(before,after))<=1,records[-1]
     (out/f'lock-{name}-{width}.json').write_text(json.dumps(records))
     if w!=width: page.set_viewport_size(dict(width=width,height=900 if width==1440 else 844))
-
 def sequence(page,width,out):
     page.click('#start')
     page.select_option('#scenario','seosoyoung-shorts')
@@ -336,7 +345,6 @@ def sequence(page,width,out):
     page.evaluate("()=>{document.querySelector('#prev').click();document.querySelector('#next').click();window.captureFrame=false}")
     page.wait_for_timeout(250)
     search_labels(page,True)
-
 def run_browser_batches(argv):
     import screen_probe
     launch_browser = screen_probe.launch_browser
@@ -365,14 +373,12 @@ def run_browser_batches(argv):
             renderer = gpu['renderer']
             if len(results['combinations']) != offset + len(batch):
                 raise RuntimeError('브라우저별 검사 결과 누락')
-
     screen_probe.run_in_process = run_sequential_browsers
     try:
         return screen_probe.main(argv)
     finally:
         screen_probe.launch_browser = launch_browser
         screen_probe.run_in_process = run_browser
-
 if __name__ == '__main__':
     if sys.argv[1:2] == ['--browser-batches']: sys.exit(run_browser_batches(sys.argv[2:]))
     parser = argparse.ArgumentParser()
@@ -457,9 +463,7 @@ PYTHONPATH=probe xvfb-run -a -s "-screen 0 1920x1280x24" python3 scripts/runpod-
         for width in (1440,390,844):
             if not (out/f'mockup-{variant}-{width}.png').is_file(): raise RuntimeError(f'시안 누락 {variant} {width}')
     args.operations.write_text(f"""# 노드 지도 조작 결과
-
 커밋 {commit}
-
 ## 14번부터 18번 조작 결과
 | 항목 | 결과 | 근거 또는 해당 없는 까닭 |
 | --- | --- | --- |
@@ -468,27 +472,23 @@ PYTHONPATH=probe xvfb-run -a -s "-screen 0 1920x1280x24" python3 scripts/runpod-
 | 16. 최소 폭 | 통과 | resize에서 360px 목록의 모든 제목 경계와 버튼 내부 높이, 시트 폭 검사 |
 | 17. 오류와 재시도 | 통과 | loading, retry에서 본문 로딩과 실패 확인, 재시도 후 retried.png의 코드 블록 확인 |
 | 18. 크기 전환 | 통과 | resize에서 834px 상세 패널을 연 채 360px 바텀 시트로 전환 |
-
 ## 대화상자와 줄 안 편집
 | 대상 | 여는 법 | 첫 초점 | Enter | Esc | 닫은 뒤 초점 |
 | --- | --- | --- | --- | --- | --- |
 | 데스크톱 우측 상세 패널 | 1440px 검색 결과 선택 | 닫기 | 닫기 실행 | 닫힘 | 검색창 |
 | 모바일 바텀 시트 | 390px 터치 검색 결과 선택 | 닫기 | 닫기 실행 | 닫힘 | 목록 전환 단추 |
 | 프리젠테이션 스테이지 | 시연 보기에서 Enter | 시나리오 선택 | 다음 단추에서 2단계 이동 | 자유 탐험 복귀 | 시연 보기 |
+| 시연 서랍 | 단계 칩, 이름표, 3D 노드 | 닫기 | 단계 이동 시 조작부 유지 | 서랍 닫기 후 다시 누르면 종료 | 열었던 칩 |
 | 검색 결과 | 3D 검색창에 입력 | 검색창 | 첫 항목 열기 | 검색어 지우기 | 검색창 |
 | 줄 안 편집 | 읽기 전용으로 해당 없음 | 해당 없음 | 해당 없음 | 해당 없음 | 해당 없음 |
-
 ## 추가 조작
 검색 순서와 긴 제목, 본문과 손잡이는 document, 목록 선택 복귀는 scroll, 터치 초점은 touch, 자동 재생 마지막 초점은 auto에서 확인했다. boot에서 로딩과 실패, 재시도 뒤 지도 위치를 대조했다. story에서 단계별 이름표 경계와 가로 화면 높이를 확인했다.
-hubs에서 다섯 폭의 문서 열 개와 이웃 이동을 확인했다. document에서 카메라 중간 위치와 연속 프레임 이름표 이동을 검사했고 시연에는 선택 표시가 없다. boot에서 잠긴 단추의 배경과 위치를 비교했다.
+hubs에서 다섯 폭의 문서 열 개와 이웃 이동을 확인했다. document에서 카메라 중간 위치와 연속 프레임 이름표 이동을 검사했고 story-drawer에서 본문 전환과 Esc 두 번을 확인했다. boot에서 잠긴 단추의 배경과 위치를 비교했다.
 844 가로 지도 흰 화소와 노드색 화소 측정값은 {(out/'white.json').read_text()}이다.
-
 표 문서 수, 끊김이 있는 문서와 낱말 수, 페이지 넘침 수는 아래와 같다.
 - 1440px {(out/'tables-1440.json').read_text()}
 - 390px {(out/'tables-390.json').read_text()}
-
 배율별 프레임 시간(ms), 노드와 광자 면적의 제곱근(CSS px)은 {(out/'frames.json').read_text()}이다.
-
 ## 실행 명령
 - 명령 `{shlex.join(['python3',*sys.argv])}`
 - 캡처 폴더 `{out}`

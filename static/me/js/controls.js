@@ -1,3 +1,5 @@
+import { marks, kindOf } from "./data.js";
+import { categories, palette } from "./ui.js";
 import { MathUtils } from "three";
 export function controls(
   canvas,
@@ -78,7 +80,10 @@ export function controls(
         const n = g.nodes[hover],
           p = getPlan(),
           h = p.hop[hover];
-        const badge = { rule: "◆ 규칙", skill: "⬢ 스킬", catalog: "● 카탈로그" }[n.category];
+        const kind = kindOf(n);
+        tip.dataset.mark = marks[kind];
+        tip.style.setProperty("--gem", palette[kind]);
+        const badge = categories[kind];
         tip.textContent = badge + "  " + n.title + (p.sel == null ? "" : h < 0 ? "  4홉+" : "  " + h + "홉");
         const half = tip.offsetWidth / 2 + 8;
         tip.style.left = MathUtils.clamp(e.offsetX, half, canvas.clientWidth - half) + "px";

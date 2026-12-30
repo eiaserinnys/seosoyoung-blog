@@ -10,7 +10,7 @@ function depthPass() {
   const cp = camera.position;
   _fw.set(0, 0, -1).applyQuaternion(camera.quaternion);
   const fx = _fw.x, fy = _fw.y, fz = _fw.z, ox = cp.x * fx + cp.y * fy + cp.z * fz;
-  const focusMode = !wideView(P) && S.sel != null;
+  const focusMode = P.sel != null;
   const ds = S.sel != null ? livePos[S.sel * 3] * fx + livePos[S.sel * 3 + 1] * fy + livePos[S.sel * 3 + 2] * fz - ox : 0;
   const dc = C0[0] * fx + C0[1] * fy + C0[2] * fz - ox;
   const ov = OV.mix;

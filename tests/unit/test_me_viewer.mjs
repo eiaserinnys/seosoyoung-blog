@@ -168,3 +168,23 @@ test("이름표는 경계에서 호흡해도 직전 앵커를 유지한다", asy
     prev = box;
   }
 });
+
+test("시연 선택과 Escape 두 번", async () => {
+  const { navigate } = await import("../../static/me/js/presentation.js");
+  const stage = step(graph.presentationScenarios[0], 1);
+  const selected = stage.search[0];
+  const opened = navigate({stage}, selected);
+  assert.deepEqual(opened, {stage, selected});
+  const closed = navigate(opened);
+  assert.deepEqual(closed, {stage, selected: null});
+  assert.deepEqual(navigate(closed), {stage: null, selected: null});
+});
+test("원본 셰이더 30개 포함 세 파일 일치", async () => {
+  const { createHash } = await import("node:crypto");
+  assert.deepEqual(["shaders","effects","atmosphere"].map(name =>
+    createHash("sha256").update(readFileSync(new URL("js/"+name+".js",root))).digest("hex")), [
+    "8c57a9071e7f4edb16a6ff2422004deca7f527588a71c0f0f458f4f1ba9afb14",
+    "90c6e2ccca93f5b4574f1d87dcbea3440fd3894cb470ccfab36276a7da7431e3",
+    "a2917b225602e4036d7584c1f69586a1605b1ecc4e15d05d55eb5e196a9a6c5a",
+  ]);
+});
