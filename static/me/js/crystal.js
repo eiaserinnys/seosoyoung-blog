@@ -24,19 +24,19 @@ export function makeGem(sides = 8, top = 1.2, bot = 1.5) {
   g.computeVertexNormals();
   return withBary(g);
 }
-export function styleIdentity(u, look, selected, overview) {
-  u.uTint.value.set(look.cores[5]);
-  u.uCoreR.value = overview ? 0.56 : 0.34;
-  u.uCoreGain.value = look.coreGain * (selected ? 1.3 : 1.05);
-  if (!overview) return;
-  u.uEdgeCol.value.set("#FF990D");
-  u.uEdge.value = 0.98;
-  u.uGlint.value = 0.08;
-  u.uEnv.value = 0.18;
-  u.uBody.value = 0.45;
+export function styleIdentity(u, look, selected, compact) {
+  u.uCore.value.set(look.cores[5]);
+  u.uTint.value.set("#F2E8CF");
+  u.uCoreR.value = 0.34;
+  u.uCoreGain.value = look.coreGain * (selected ? 1 : 0.8);
+  u.uEdgeCol.value.set(compact ? "#F2CE90" : "#E8D8B0");
+  u.uEdge.value = compact ? 0.38 : 0.36;
+  u.uGlint.value = 0.9;
+  u.uEnv.value = compact ? 0.85 : 0.92;
+  u.uBody.value = 0.1;
 }
 export function makeIdentityCrystal() {
-  const crystal = makeGem(12, 1.95, 1.95);
+  const crystal = makeGem(12, 1.75, 1.75).scale(0.9, 1, 0.9);
   const p = crystal.attributes.position;
   for (let i = 0; i < p.count; i++) {
     const angle = Math.atan2(p.getZ(i), p.getX(i));

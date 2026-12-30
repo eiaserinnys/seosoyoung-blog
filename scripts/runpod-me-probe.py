@@ -11,18 +11,18 @@ def toolbar(page):
         boxes.every((b,i)=>b.left>=0&&b.right<=innerWidth&&boxes.slice(i+1).every(a=>a.right<=b.left||b.right<=a.left||a.bottom<=b.top||b.bottom<=a.top))}""")
 def identity(page,width,out):
     page.wait_for_timeout(2300)
-    centers=page.evaluate("""()=>{
-      const {nodes,fgActive,screen}=readScene(),box=document.querySelector('canvas').getBoundingClientRect()
-      return fgActive.filter(m=>nodes[m.userData.i].c===5 && m.material.uniforms.uCore.value.getHex()===0xf2b84b)
-        .map(m=>{const s=screen[m.userData.i];return [s.x+box.left,s.y+box.top,Math.max(2,Math.ceil(s.r))]})}""")
-    assert len(centers)==5, centers
-    image=Image.open(BytesIO(page.screenshot())).convert("RGB")
-    ratios=[]
-    for x,y,r in centers:
+    centers=page.evaluate("""()=>{const {nodes,fgActive,screen,points}=readScene(),box=document.querySelector('canvas').getBoundingClientRect()
+      const base=1.35*(innerWidth<768?.86:1)*(box.height<350?3.8:2.45)
+      return fgActive.filter(m=>nodes[m.userData.i].c===5 && m.visible).map(m=>{
+        m.geometry.computeBoundingSphere();const i=m.userData.i,s=screen[i],scale=m.scale.x*m.geometry.boundingSphere.radius
+        return [s.x+box.left,s.y+box.top,s.r*m.geometry.boundingSphere.radius/1.25,scale/(points[i].size*base*1.95)]})}""")
+    image,ratios=Image.open(BytesIO(page.screenshot())).convert("RGB"),[]
+    for x,y,r,scale in centers:
         pixels=[image.getpixel((i,j)) for i in range(round(x-r),round(x+r)) for j in range(round(y-r),round(y+r)) if (i-x)**2+(j-y)**2<=r*r]
-        ratios.append(sum(a>145 and a>b>c and a-c>a*.35 and b>80 for a,b,c in pixels)/len(pixels))
+        warm=sum(a>100 and b>c and b<=a+3 and 4<=a-c<a*.35 for a,b,c in pixels)
+        ratios.append([warm/len(pixels),sum(a>180 and a>b>c and a-c>a*.45 for a,b,c in pixels)/len(pixels)])
     (out/f'gold-{width}.json').write_text(json.dumps(dict(centers=centers,ratios=ratios)))
-    assert min(ratios)>=.12,ratios
+    assert len(centers)==5 and all(r>0 and .45<=scale<=.58 for x,y,r,scale in centers) and all(w>0 and o<.1 for w,o in ratios), (centers,ratios)
 def measure(page, cdp, out, density):
     samples=[]
     for ratio in (1,2,3):

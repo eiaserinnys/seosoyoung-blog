@@ -188,3 +188,57 @@ test("원본 셰이더 30개 포함 세 파일 일치", async () => {
     "a2917b225602e4036d7584c1f69586a1605b1ecc4e15d05d55eb5e196a9a6c5a",
   ]);
 });
+
+async function resolveThree() {
+  const { registerHooks } = await import("node:module");
+  return registerHooks({ resolve(id, context, next) {
+    return next(id === "three" ? new URL("vendor/three.js", root).href : id, context);
+  } });
+}
+test("정체성 별은 여섯 꼭짓점과 옅은 유리 광택을 유지한다", async () => {
+  const hooks = await resolveThree();
+  try {
+    const { makeIdentityCrystal, styleIdentity } = await import("../../static/me/js/crystal.js");
+    const { OBSIDIAN } = await import("../../static/me/js/looks.js");
+    const { Color } = await import("../../static/me/vendor/three.js");
+    const geometry = makeIdentityCrystal();
+    geometry.computeBoundingSphere();
+    const radius = geometry.boundingSphere.radius;
+    assert.ok(radius < 1.95 && radius > 1, "정체성 반경 " + radius);
+    const p = geometry.attributes.position;
+    const tips = new Set();
+    for (let i = 0; i < p.count; i++) {
+      if (Math.hypot(p.getX(i), p.getZ(i)) > .7) tips.add([p.getX(i), p.getZ(i)].map(v => Math.round(v * 1000)).join());
+    }
+    assert.equal(tips.size, 6);
+    const u = Object.fromEntries(["uTint", "uCore", "uEdgeCol", "uCoreR", "uCoreGain", "uEdge", "uBody", "uEnv", "uGlint"]
+      .map(key => [key, { value: new Color() }]));
+    styleIdentity(u, OBSIDIAN, false, true);
+    assert.ok(u.uEnv.value >= .85 && u.uGlint.value >= .8 && u.uEdge.value <= .38 && u.uBody.value <= .12);
+    const { r, g, b } = new Color(OBSIDIAN.cores[5]);
+    assert.ok(r > g && g > b && b > .27);
+  } finally {
+    hooks.deregister();
+  }
+});
+
+test("시연 첫 서랍에서 선택한 별의 이름표 대상과 중앙 보석이 일치하고 기존 허브와 떨어진다", async () => {
+  const hooks = await resolveThree();
+  try {
+    const { show } = await import("../../static/me/js/show.js");
+    const fresh = ["hub", "star", "other"];
+    const nodes = fresh.map(id => ({ id, category: "rule", subcategory: id === "star" ? "seosoyoung" : "common" }));
+    const stage = { id: "boot", start: 0, activeNodeIds: fresh, fresh, search: [], activeEdges: [] };
+    const index = new Map(fresh.map((id, i) => [id, i]));
+    const meshes = nodes.map((_, i) => ({ userData: { i }, material: { uniforms: { uCoreGain: {}, uCoreR: {} } } }));
+    const story = show(stage, { nodes }, index, nodes.map(() => ({ size: 2, radius: 1 })), { select() {} }, "star");
+    const pos = [], size = [];
+    story.frame(4000, meshes, [], pos, [], size, true);
+    assert.equal(story.highlight, "star");
+    assert.deepEqual(pos.slice(3, 6), [0, 0, 22]);
+    const gap = Math.hypot(pos[0] - pos[3], pos[1] - pos[4]);
+    assert.ok(gap > size[0] + size[1], "선택한 별과 허브의 화면 평면 거리 " + gap);
+  } finally {
+    hooks.deregister();
+  }
+});

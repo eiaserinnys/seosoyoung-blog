@@ -279,7 +279,7 @@ function styleFg() {
     else if (n.k === LESSON) { u.uCore.value.set(S.xroad && n.xroad ? L.rel : L.cores[n.c]); u.uCoreR.value = 0.24; u.uCoreGain.value = L.coreGain * (sel ? 0.95 * peakK() : 0.6); }
     else { u.uCore.value.set(L.cores[n.c]); u.uCoreR.value = 0.16; u.uCoreGain.value = L.coreGain * 0.35; }
     if (n.c === 5) {
-      styleIdentity(u, L, sel, S.plan.overview && !S.plan.filtered);
+      styleIdentity(u, L, sel, S.plan.overview && !S.plan.filtered && (isMobile() || height<350));
     } else if (S.plan.filtered) {
       u.uCoreGain.value = L.coreGain * (n.k === DIGEST ? 1.05 : n.k === LESSON ? 0.95 : 1.15);
       if (n.k === DIGEST) { u.uCoreR.value = 0.32; u.uLift.value = 0.03; }
@@ -448,7 +448,7 @@ function update(state){
    const bs=points[i].size*(isMobile()&&front ? .86 : 1);
    if(filtered) to.size[i]=!on?bs*.55:active.size<=20?Math.max(bs*1.85,5.2):bs*(front?1.45:1.3);
    else to.size[i]=overview?bs*(front?1.35:1):i===S.sel?Math.max(bs*1.75,5.2):front?bs*1.15:bs;
-   if(on&&NODES[i].c===5)to.size[i]*=overview&&!filtered ? (height<350 ? 3.8 : 2.45) : 1.28;
+   if(on&&NODES[i].c===5)to.size[i]*=overview&&!filtered ? (height<350 ? 2.14 : 1.38) : 1.05;
    m.scale.setScalar(to.size[i]);
    roleOf[i]=front?ROLE_FG:ROLE_BG;
    dim[i]=filtered?(on?1:.11):overview ? .9:on||h===2?1:h===3 ? .86:.62;
