@@ -23,7 +23,9 @@
   pointer-events: none;
   z-index: 1;
 }
-#label-lines { position:absolute; inset:0; width:100%; height:100%; stroke:var(--accent); stroke-width:1; stroke-opacity:0.85; }
+#label-lines { position:absolute; inset:0; width:100%; height:100%; will-change:transform; }
+#label-lines line { stroke:var(--accent); stroke-width:1; stroke-opacity:0.85; marker-start:url(#label-anchor); }
+#label-anchor { fill:var(--accent); }
 @property --ls { syntax: "<number>"; inherits: false; initial-value: 1; }
 #labels span {
   position: absolute;
@@ -161,6 +163,7 @@ body:has(#stage:not([hidden])) main {
 }
 body:has(#stage:not([hidden])) #area:after {
   content: "";
+  will-change: transform;
   position: absolute;
   inset: 0;
   pointer-events: none;

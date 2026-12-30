@@ -55,7 +55,15 @@
     <main>
       <section id="area">
         <canvas tabindex="0" hidden aria-label="스킬 지도 라이브 뷰어"></canvas>
-        <div id="labels" aria-hidden="true"><svg id="label-lines" aria-hidden="true"></svg></div>
+        <div id="labels" aria-hidden="true">
+          <svg id="label-lines" aria-hidden="true">
+            <defs>
+              <marker id="label-anchor" markerWidth="3" markerHeight="3" refX="1.5" refY="1.5">
+                <rect width="3" height="3" />
+              </marker>
+            </defs>
+          </svg>
+        </div>
         <output hidden></output>
         <div id="list" class="scroll"></div>
         <div id="status" role="status" class="loading">지도를 불러오는 중</div>

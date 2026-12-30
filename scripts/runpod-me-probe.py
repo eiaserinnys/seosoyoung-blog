@@ -1,4 +1,5 @@
 import argparse
+import base64
 import json
 import os
 from pathlib import Path
@@ -9,8 +10,6 @@ import sys
 import tempfile
 import time
 from urllib.request import urlretrieve
-
-import base64
 
 def measure(page, cdp, out, density):
     samples=[]
@@ -62,11 +61,15 @@ def median_size(points, ratio, minimum):
 
 SEQUENCE_MS=(0,300,600,880,920,1040,1180,1320,1460,1600,2080,2120,2400,2800)
 
-def check_story_tiles(out,expected):
+def block_pixels(image,color,minimum):
+    w=image.width
+    points={(i%w,i//w) for i,p in enumerate(image.getdata()) if p==color}
+    return sum(area for area in component_areas(points) if area>=minimum)
+
+def check_story_tiles(out,combinations):
     from PIL import Image
-    counts={}
-    paths=[]
-    for item in expected:
+    counts,paths={},[]
+    for item in combinations:
         name,width=item['name'],item['width']
         if name.startswith('story') or name=='sequence':
             paths.append(out/f"{name}-{width}-{item['theme']}.png")
@@ -76,9 +79,9 @@ def check_story_tiles(out,expected):
         image=Image.open(path).convert('RGB')
         width,height=image.size
         top=48 if width<=767 or height<=500 else 60
-        band=image.crop((0,top,width,255))
-        points={(i%width,i//width) for i,p in enumerate(band.getdata()) if p==(20,22,20)}
-        blocks=sum(area for area in component_areas(points) if area>=500)
+        blocks=block_pixels(image.crop((0,top,width,255)),(20,22,20),500)
+        if width>height:
+            blocks+=block_pixels(image.crop((round(width*.55),top,width,height)),(12,13,12),16000)
         rows=sum(all(image.getpixel((x,y))==(20,22,20) for x in range(width)) for y in range(4))
         counts[path.name]=blocks+rows*width
     (out/'story-tiles.json').write_text(json.dumps(counts,indent=2))
@@ -319,7 +322,6 @@ def sequence(page,width,out):
     page.wait_for_timeout(250)
     search_labels(page,True)
 
-
 def run_browser_batches(argv):
     import screen_probe
 
@@ -428,7 +430,7 @@ PYTHONPATH=probe python3 scripts/runpod-me-probe.py --browser-batches run tests/
     run.check_returncode()
     if not report['ok']:
         raise RuntimeError('프로브 실패')
-    check_story_tiles(out,report['expected'])
+    check_story_tiles(out,report['combinations'])
     for variant in 'abc':
         for width in (1440,390,844):
             if not (out/f'mockup-{variant}-{width}.png').is_file():
