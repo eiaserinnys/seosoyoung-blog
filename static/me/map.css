@@ -380,7 +380,6 @@ canvas {
     padding-inline: 9px;
   }
 }
-
 @media (max-height: 500px) {
   #stage {
     top: 57%;
@@ -392,7 +391,6 @@ canvas {
     top: 4px;
   }
 }
-
 #sound {
   display: grid;
   place-items: center;
