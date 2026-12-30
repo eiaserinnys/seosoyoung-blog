@@ -238,7 +238,7 @@ export function cleanSummary({title, summary, markdownPath}) {
   const description = heading?.match(/^[\w-]+\s+\((.+)\)$/)?.[1];
   let text = description || (heading && /[가-힣]/.test(heading) ? heading : body);
   if (markdownPath?.startsWith("docs/rules/") && markdownPath.endsWith("/index.md") && body) {
-    const role = lines.find(s=>s.includes("업무를 처리하는 에이전트")) || body;
+    const role = lines.find(s=>s.includes("업무를 처리하는 에이전트") || s.includes("글쓰기 전문 분화 인스턴스")) || text;
     text = role.split(/(?<=\.) /)[0].replace("글쓰기 전문 분화 인스턴스다.", "글쓰기 전문 에이전트다.");
   }
   if (body.startsWith("당신은 ") && lines[1]) text = lines[1];
@@ -247,7 +247,9 @@ export function cleanSummary({title, summary, markdownPath}) {
   }
   const cleaned = text.replace(/\[([^\]]+)\]\([^)]+\)/g,"$1").replace(/\s*\([^()]{8,}\)/g, "")
     .replace(/\s+/g, " ").trim();
-  return /https?:\/\//i.test(cleaned) || cleaned === title ? "" : cleaned;
+  const first = cleaned.split(/(?<=다\.) /, 1)[0];
+  const caption = first.length >= 20 ? first : cleaned;
+  return /https?:\/\//i.test(caption) || caption === title ? "" : caption;
 }
 
 export function summaryCandidates(nodes) {
@@ -318,12 +320,17 @@ export function labelLayer(layer, nodes, screen, select, palette, setHover) {
     });
     return sl;
   });
-  let active = [], protectedIds = [], overview,
-    chromeCache,
-    W,
-    H;
+  let active = [], protectedIds = [], overview, chromeCache, W, H;
   const chrome = [...document.querySelectorAll("header,nav,aside,footer,#stage,#story-nav")];
+  const dimensions = new Map();
+  function measureSlot(sl) {
+    sl.el.hidden = false;
+    sl.w = sl.el.offsetWidth + 1;
+    sl.h = sl.el.offsetHeight;
+    sl.el.hidden = !sl.on;
+  }
   function measure() {
+    dimensions.clear();
     const frame = layer.getBoundingClientRect();
     W = frame.width;
     H = frame.height;
@@ -331,37 +338,41 @@ export function labelLayer(layer, nodes, screen, select, palette, setHover) {
       .map((el) => el.getBoundingClientRect())
       .filter((b) => b.width && b.bottom > frame.top && b.top < frame.bottom)
       .map((b) => ({ x: b.left - frame.left, y: b.top - frame.top, w: b.width, h: b.height }));
-    for (const sl of active) {
-      sl.el.hidden = false;
-      sl.w = sl.el.offsetWidth + 1;
-      sl.h = Math.ceil(sl.el.offsetHeight);
-      sl.el.hidden = !sl.on;
-    }
+    for (const sl of active) measureSlot(sl);
   }
   const candidates = summaryCandidates(nodes);
   const matches = document.querySelector("#matches");
+  function fillOverview(sl,n) {
+    sl.id = n.i;
+    sl.el.title = sl.el.textContent = n.title;
+    sl.el.dataset.nodeId = sl.line.dataset.node = n.id;
+    sl.el.dataset.mark = marks[kindOf(n)];
+    sl.el.style.setProperty("--gem",palette[kindOf(n)]);
+    const summary = document.createElement("small");
+    summary.textContent = n.caption;
+    sl.el.append(summary);
+  }
   function placeOverview() {
     const visible = candidates.filter(n=>overview.has(n.id));
     const discs = nodes.filter(n=>overview.has(n.id)).map(n=>screen[n.i]).filter(s=>s.on);
-    const boxes = chromeCache.slice(), used = new Set(), titles = new Set();
-    const {w,h} = slots[0];
-    function add(n, sl, compact = false) {
+    const boxes = chromeCache.slice(), used = [], titles = new Set();
+    function add(n, previous, compact = false) {
       if (titles.has(n.title) || !matches.hidden) return false;
-      const b = beside(screen[n.i],w,h,W,H,discs,boxes,sl?.position,compact);
-      if (!b) return false;
-      if (!sl) {
-        sl = slots.find(slot=>!used.has(slot) && !slot.on);
-        sl.id = n.i;
-        sl.el.title = sl.el.textContent = n.title;
-        sl.el.dataset.nodeId = sl.line.dataset.node = n.id;
-        sl.el.dataset.mark = marks[kindOf(n)];
-        sl.el.style.setProperty("--gem",palette[kindOf(n)]);
-        const summary = document.createElement("small");
-        summary.textContent = n.caption;
-        sl.el.append(summary);
+      const sl = previous || slots.find(slot=>!slot.on);
+      let size = previous || dimensions.get(n.i);
+      if (!size) {
+        fillOverview(sl,n);
+        measureSlot(sl);
+        size = {w:sl.w,h:sl.h};
+        dimensions.set(n.i,size);
       }
+      const b = beside(screen[n.i],size.w,size.h,W,H,discs,boxes,previous?.position,compact);
+      if (!b) return false;
+      if (sl.id !== n.i) fillOverview(sl,n);
+      sl.w = size.w;
+      sl.h = size.h;
       sl.position = b.position;
-      used.add(sl);
+      used.push(sl);
       titles.add(n.title);
       boxes.push(b);
       show(sl,b,lines);
@@ -377,7 +388,7 @@ export function labelLayer(layer, nodes, screen, select, palette, setHover) {
       const picked = summaries(visible,overview,innerWidth,innerHeight,n=>add(n),[...kept]);
       summaries(visible,overview,innerWidth,innerHeight,n=>add(n,null,true),picked);
     }
-    active = [...used];
+    active = used;
   }
   const observer = new ResizeObserver(measure);
   for (const el of [layer, ...chrome]) observer.observe(el);
@@ -396,9 +407,7 @@ export function labelLayer(layer, nodes, screen, select, palette, setHover) {
       }
       overview = plan.overview && plan.active;
       if (overview) {
-        active = [slots[0]];
         measure();
-        active = [];
         return;
       }
       const focus = plan.sel != null;

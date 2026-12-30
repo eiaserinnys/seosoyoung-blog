@@ -162,6 +162,8 @@ def scenario(probe):
             check_cards(page)
         else: page.locator('canvas').wait_for()
         if name == 'boot':
+            page.wait_for_selector('#labels .overview.is-on')
+            inspect_cards(page,width,out,'boot')
             assert locked == page.locator('#start').bounding_box()
             assert initial == page.locator('canvas').bounding_box(), initial
         if name=='map':
@@ -692,7 +694,28 @@ def check_dock(page,width,step):
     assert not errors,(width,step,errors)
 
 
+def check_summary_layout(page):
+    errors = page.eval_on_selector_all('#labels .overview.is-on', """cards=>cards.flatMap(card=>{
+      const small=card.querySelector('small'), text=small.firstChild, range=document.createRange()
+      const bounds=small.getBoundingClientRect(), rect=card.getBoundingClientRect(), issues=[]
+      for(const word of text.data.matchAll(/[가-힣]{2,}/g)){
+        range.setStart(text,word.index)
+        range.setEnd(text,word.index+word[0].length)
+        const rows=[...range.getClientRects()].filter(r=>r.bottom<=bounds.bottom+1)
+        if(rows.some(r=>r.top>rows[0].top+5)) issues.push([card.title,'어절 분리',word[0]])
+      }
+      const top=card.clientTop+parseFloat(getComputedStyle(card).paddingTop)
+      const bottom=rect.bottom-bounds.bottom
+      if(Math.abs(top-bottom)>1) issues.push([card.title,'위아래 여백',top,bottom])
+      if(small.scrollWidth>small.clientWidth || getComputedStyle(small).fontSize!=='13px')
+        issues.push([card.title,'본문 폭 또는 크기'])
+      return issues
+    })""")
+    assert not errors, errors
+
+
 def inspect_cards(page,width,out,name):
+    check_summary_layout(page)
     cards = page.evaluate('''()=>{
       const box=document.querySelector('canvas').getBoundingClientRect()
       const cards=[...document.querySelectorAll('#labels .overview.is-on')]
@@ -762,7 +785,7 @@ def gestures(page,width,out):
     import math
     delta=max(math.dist(a[k],b[k]) for a,b in zip(frames,frames[1:]) for k in a.keys() & b.keys())
     (out/f'rotation-{width}.json').write_text(json.dumps(dict(delta=delta,frames=frames)))
-    assert delta<8, delta
+    assert delta<=2, delta
     page.evaluate('window.captureFrame=false')
     page.wait_for_timeout(300)
     card=page.locator('#labels .overview.is-on').first

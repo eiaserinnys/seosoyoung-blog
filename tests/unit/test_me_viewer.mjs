@@ -344,3 +344,17 @@ test("조감과 필터의 대표 문구에 URL과 제목 반복이 없고 역할
     }
   }
 });
+
+test("규칙 색인 여섯 장은 적용 조건이나 담당 역할을 설명한다", async () => {
+  const { summaryCandidates } = await import("../../static/me/js/labels.js");
+  const indexes = graph.nodes.filter(n => /^docs\/rules\/.+\/index\.md$/.test(n.markdownPath));
+  assert.equal(indexes.length, 6);
+  assert.deepEqual(Object.fromEntries(summaryCandidates(indexes).map(n => [n.title, n.caption])), {
+    "rules-scoped": "노드, OS, 백엔드 조건부 규칙 보관소.",
+    "codex-specific": "코덱스 백엔드로 도는 세션에만 주입되는 규칙 모음.",
+    "rules-extra": "조건부 규칙: 해당 상황에 진입하면 읽는다",
+    coding: "코딩 실행 에이전트 규칙 정본이다.",
+    writer: "작가 서소영은 서소영의 글쓰기 전문 에이전트다.",
+    seosoyoung: "서소영은 다양한 개발 지원 업무를 처리하는 에이전트입니다.",
+  });
+});
