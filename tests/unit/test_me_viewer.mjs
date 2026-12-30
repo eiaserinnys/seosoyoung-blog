@@ -1,0 +1,170 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { layout } from "../../static/me/js/layout.js";
+import { step } from "../../static/me/js/presentation.js";
+
+const root = new URL("../../static/me/", import.meta.url);
+const graph = JSON.parse(readFileSync(new URL("data/graph.json", root)));
+const points = layout(graph);
+test("세 축의 분포가 균형을 이룬다", () => {
+  const spans = ["x", "y", "z"].map((key) => {
+    const values = points.map((p) => p[key]);
+    return Math.max(...values) - Math.min(...values);
+  });
+  assert.ok(Math.min(...spans) >= 200, spans.join(", "));
+  const ratio = Math.min(...spans) / Math.max(...spans);
+  assert.ok(ratio >= 0.55, "최소/최대 축 비율 " + ratio);
+});
+test("연결된 문서는 평균 거리가 30% 이상 짧다", () => {
+  const pair = (a, b) => [a, b].sort().join(":");
+  const links = new Set(graph.edges.map((e) => pair(e.source, e.target)));
+  const distances = [[], []];
+  points.forEach((a, i) => {
+    for (let j = 0; j < i; j++) {
+      const b = points[j];
+      const linked = links.has(pair(graph.nodes[i].id, graph.nodes[j].id));
+      const d = Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
+      assert.ok(d >= (a.size + b.size) * 1.5 + 2);
+      distances[+linked].push(d);
+    }
+  });
+  const [far, near] = distances.map((ds) => ds.reduce((a, b) => a + b, 0) / ds.length);
+  assert.ok(near < far * 0.7, near + " / " + far);
+});
+test("시연에는 누적 적재량만 표시한다", () => {
+  for (const scenario of graph.presentationScenarios)
+    scenario.steps.forEach((s, i) => {
+      const model = step(scenario, i);
+      assert.equal(model.loaded, "누적 " + s.loadedChars.toLocaleString("ko-KR") + "자");
+      assert.doesNotMatch(JSON.stringify(model), /saved|절감|절약/);
+    });
+  for (const path of ["index.html", "js/main.js"])
+    assert.doesNotMatch(readFileSync(new URL(path, root), "utf8"), /절감|절약|#amount/);
+});
+
+test("조감 전경에는 연결이 많은 허브 8개만 둔다", async () => {
+  const { overviewHubs } = await import("../../static/me/js/layout.js");
+  const hubs = overviewHubs(graph.nodes);
+  assert.equal(hubs.size, 8);
+  const degrees = graph.nodes.map((n) => n.degree).sort((a, b) => b - a);
+  assert.deepEqual(
+    graph.nodes
+      .filter((n) => hubs.has(n.id))
+      .map((n) => n.degree)
+      .sort((a, b) => b - a),
+    degrees.slice(0, 8),
+  );
+});
+test("누적 점등을 유지하며 탐색, 후보, 선택 순서로 강조한다", async () => {
+  const { cue } = await import("../../static/me/js/presentation.js");
+  for (const scenario of graph.presentationScenarios) {
+    const stages = scenario.steps.map((_, i) => step(scenario, i));
+    for (const [i, s] of stages.entries()) {
+      if (i) assert.ok(stages[i - 1].activeNodeIds.every((id) => s.activeNodeIds.includes(id)));
+    }
+    const s = stages[1];
+    s.candidates = ["one", "two"];
+    assert.deepEqual(
+      [0, 0.95, 1.1, 3].map((t) => cue(s, t)),
+      [s.search[0], "one", "two", s.search[1]],
+    );
+    assert.equal(graph.nodes.find((n) => n.id === s.search[0]).slug, "find-skill");
+  }
+});
+test("첫 입력에서 소리를 열고 옵시디언 음색, 음량과 음소거를 반영한다", async () => {
+  const { kalimba } = await import("../../static/me/js/sound.js");
+  let starts = 0;
+  let built = 0,
+    tones = 0;
+  const param = {
+    cancelScheduledValues() {},
+    setValueAtTime() {},
+    linearRampToValueAtTime() {},
+    exponentialRampToValueAtTime() {},
+  };
+  const node = () => ({
+    connect(dest) {
+      return dest;
+    },
+    start() {},
+    stop() {},
+    ...Object.fromEntries(
+      "gain threshold knee ratio attack release frequency delayTime Q pan".split(" ").map((k) => [k, param]),
+    ),
+  });
+  const audio = kalimba(() => ({
+    state: "suspended",
+    sampleRate: 8000,
+    currentTime: 0,
+    createDynamicsCompressor() {
+      built++;
+      return node();
+    },
+    createBuffer: () => ({ getChannelData: () => new Float32Array(8) }),
+    createGain: node,
+    createBiquadFilter: node,
+    createDelay: node,
+    createStereoPanner: node,
+    createConvolver: node,
+    createBufferSource: node,
+    createOscillator() {
+      tones++;
+      return node();
+    },
+    async resume() {
+      starts++;
+      await Promise.resolve();
+      this.state = "running";
+    },
+  }));
+  assert.equal(starts, 0);
+  const first = audio.unlockSound();
+  audio.previewVolume();
+  await first;
+  await audio.unlockSound();
+  assert.equal(built, 1);
+  assert.ok(tones > 0);
+  assert.equal(starts, 1);
+  assert.equal(audio.volume, 0.3);
+  assert.equal(audio.timbre.lp, 2600);
+  assert.equal(audio.timbre.wet, 0.55);
+  audio.setVolume(0.6);
+  audio.setSound(false);
+  assert.equal(audio.gain, 0);
+  audio.setSound(true);
+  assert.equal(audio.volume, 0.6);
+  assert.ok(audio.gain > 0);
+});
+test("선택과 해제는 720ms 동안 위치와 크기와 초점을 함께 보간한다", async () => {
+  const { startMorph } = await import("../../static/me/js/transition.js");
+  const pos = new Float32Array([0, 0, 0]),
+    size = new Float32Array([1]),
+    coc = new Float32Array([1]),
+    overview = { mix: 1 };
+  for (const focus of [true, false]) {
+    const step = startMorph(100, 720, pos, size, coc, overview, {
+      pos: [focus ? 8 : 0, 0, 0],
+      size: [focus ? 9 : 1],
+      coc: [focus ? 0 : 1],
+      mix: focus ? 0 : 1,
+    });
+    step(100);
+    assert.equal(pos[0], focus ? 0 : 8);
+    step(460);
+    assert.deepEqual([pos[0], size[0], coc[0], overview.mix], focus ? [7, 8, 0.125, 0.125] : [1, 2, 0.875, 0.875]);
+    step(820);
+    assert.equal(pos[0], focus ? 8 : 0);
+  }
+});
+test("이름표는 경계에서 호흡해도 직전 앵커를 유지한다", async () => {
+  const { placeLabel } = await import("../../static/me/js/labels.js");
+  const slot = { w: 96, h: 24, last: 1, on: true };
+  let prev;
+  for (let i = 0; i < 90; i++) {
+    const box = placeLabel(slot, { x: 190 + Math.sin(i * 0.4), y: 120, r: 10 }, [0, 1], 390, 300, [], [], []);
+    assert.equal(slot.last, 1);
+    if (prev) assert.ok(Math.abs(box.x - prev.x) <= 1);
+    prev = box;
+  }
+});

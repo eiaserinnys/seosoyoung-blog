@@ -1,3 +1,4 @@
+import { readFileSync, readdirSync } from "node:fs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { loadGraph, body, filter } from "../static/me/js/data.js";
@@ -53,7 +54,8 @@ test("steps and filters", () => {
       s.steps.map((_, i) => step(s, i).id),
       ["boot", "search", "dynamic_load", "chain_expand"],
     );
-    assert.equal(step(s, 3).saved, "96.8");
+    assert.equal(step(s, 3).loaded, "누적 32자");
+    assert.ok(!("saved" in step(s, 3)));
   }
   for (const query of [{ category: "skill" }, { profile: "b" }, { q: "B" }])
     assert.deepEqual(filter(nodes, query), [nodes[1]]);
@@ -69,4 +71,32 @@ test("첫 제목만 중복 제거하고 문장 링크, 표와 강조를 보존�
   assert.match(html, /<p>앞 <strong>강조<\/strong> <a [^>]*data-node="c"[^>]*>참고<\/a> 뒤<\/p>/);
   assert.match(html, /<table>/);
   assert.match(html, /<h1>다음<\/h1>/);
+});
+
+test("라이브 뷰어 명칭, 저장소와 소리 조절", () => {
+  const root = new URL("../static/me/", import.meta.url);
+  const html = readFileSync(new URL("index.html", root), "utf8");
+  for (const path of readdirSync(root, { recursive: true })) {
+    if (!path.startsWith("vendor/") && /[.](html|css|js|json)$/.test(path))
+      assert.ok(!readFileSync(new URL(path, root), "utf8").includes("보석"), path);
+  }
+  assert.match(html, /라이브 뷰어/);
+  const repo = html.match(/<a [^>]*href="https:\/\/github.com\/eiaserinnys\/seosoyoung"[^>]*>/)?.[0];
+  assert.match(repo, /target="_blank"/);
+  assert.match(repo, /rel="noopener noreferrer"/);
+  assert.match(html, /<button [^>]*id="sound"/);
+  assert.match(html, /<input [^>]*id="volume"[^>]*type="range"/);
+});
+
+test("Index 단일 화면에는 테마 선택기가 없다", () => {
+  const html = readFileSync(new URL("../static/me/index.html", import.meta.url), "utf8");
+  assert.doesNotMatch(html, /id="theme"|data-theme=/);
+});
+test("Index 색상과 직각 모서리를 사용한다", () => {
+  const css = ["styles", "map"]
+    .map((name) => readFileSync(new URL("../static/me/" + name + ".css", import.meta.url), "utf8"))
+    .join("\n");
+  assert.ok(/--bg:\s*#0c0d0c/i.test(css));
+  assert.match(css, /--zero:\s*0px/);
+  for (const [, radius] of css.matchAll(/border-radius:\s*([^;]+)/g)) assert.match(radius, /^(0(px)?|var\(--zero\))$/);
 });
