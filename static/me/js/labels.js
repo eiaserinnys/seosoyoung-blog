@@ -128,12 +128,13 @@ export function placeLabel(sl, s, pref, W, H, chrome, placed, discs) {
     const b = { x, y, w, h };
     if (x < 4 || y < 4 || x + w > right || y + h > H - 4) return;
     const own = distance(s, b);
-    if (own < s.r + 2 || chrome.some((o) => overlaps(b, o, kept ? 0 : 3))) return;
+    const padding = kept ? 1 : 2;
+    if (own < s.r + padding || chrome.some((o) => overlaps(b, o, kept ? 0 : 3))) return;
     if (placed.some((o) => overlaps(b, o, gap) || (o.line && crossesBox(o.line, b)))) return;
     let nearest = Infinity;
     for (const p of others) {
       const d = distance(p, b);
-      if (d < p.r + 2) return;
+      if (d < p.r + padding) return;
       nearest = Math.min(nearest, d);
     }
     const near = own + 2 < nearest;
@@ -143,7 +144,7 @@ export function placeLabel(sl, s, pref, W, H, chrome, placed, discs) {
       if (!b.line) return;
     }
     b.slot = slot;
-    if (near) return b;
+    if (near || kept) return b;
     best = own;
     fallback = b;
   }
@@ -152,6 +153,17 @@ export function placeLabel(sl, s, pref, W, H, chrome, placed, discs) {
     sl.dx = b.x - s.x;
     sl.dy = b.y - s.y;
     return b;
+  }
+  if (sl.on && Math.hypot(s.x - sl.anchorX, s.y - sl.anchorY) <= 3) {
+    const x = Math.round(s.x + sl.dx), y = Math.round(s.y + sl.dy);
+    const kept = candidate(x, y, 2, true, sl.last);
+    if (kept) return kept;
+    for (let step = 1; step <= 3; step++) {
+      for (const [dx, dy] of [[0, step], [0, -step], [step, 0], [-step, 0]]) {
+        const b = candidate(x + dx, y + dy, 2, true, -2);
+        if (b) return accept(b);
+      }
+    }
   }
   if (sl.last === -2 && sl.on) {
     const b = candidate(Math.round(s.x + sl.dx), Math.round(s.y + sl.dy), 3, true, -2);
@@ -202,7 +214,7 @@ function show(sl, { x, y, line }, lines) {
   if (x !== sl.x || y !== sl.y) {
     sl.x = x;
     sl.y = y;
-    sl.el.style.transform = "translate3d(" + x + "px," + y + "px,0)";
+    sl.el.style.translate = x + "px " + y + "px";
   }
   if (sl.on) return;
   sl.on = true;
@@ -322,6 +334,8 @@ export function labelLayer(layer, nodes, screen, select, palette) {
         const anchor = sl.selected ? { ...s, r: s.r * 2.05 } : s;
         const last = sl.last;
         const b = s.on && placeLabel(sl, anchor, pref, W, H, chromeCache, placed, discs);
+        sl.anchorX = s.x;
+        sl.anchorY = s.y;
         if (!b) {
           hide(sl);
           continue;

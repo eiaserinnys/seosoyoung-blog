@@ -42,6 +42,7 @@
   opacity: 0;
   --ls: 0.95;
   transition: scale 140ms;
+  transform-origin: top left;
   scale: var(--ls);
 }
 #labels .is-on {
