@@ -77,9 +77,11 @@ function distance(s, b) {
 function crossesBox({ x1, y1, x2, y2 }, b) {
   const cx = b.x + b.w / 2, cy = b.y + b.h / 2;
   const dx = x2 - x1, dy = y2 - y1;
-  if (Math.abs(x1 + x2 - 2 * cx) > b.w + Math.abs(dx) ||
-      Math.abs(y1 + y2 - 2 * cy) > b.h + Math.abs(dy)) return false;
-  return Math.abs((cx - x1) * dy - (cy - y1) * dx) * 2 <= b.w * Math.abs(dy) + b.h * Math.abs(dx);
+  const strokeAndRounding = 1;
+  const w = b.w + 2 * strokeAndRounding, h = b.h + 2 * strokeAndRounding;
+  if (Math.abs(x1 + x2 - 2 * cx) > w + Math.abs(dx) ||
+      Math.abs(y1 + y2 - 2 * cy) > h + Math.abs(dy)) return false;
+  return Math.abs((cx - x1) * dy - (cy - y1) * dx) * 2 <= w * Math.abs(dy) + h * Math.abs(dx);
 }
 
 function connector(s, radius, b, others, placed) {
