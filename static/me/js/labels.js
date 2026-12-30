@@ -272,11 +272,12 @@ export function summaries(nodes, active, width, height, place = () => true, chos
   return chosen;
 }
 
-function beside(s, w, h, W, H, discs, boxes, previous) {
+function beside(s, w, h, W, H, discs, boxes, previous, compact) {
   if (!s.on || s.x < 0 || s.x > W || s.y < 0 || s.y > H) return;
-  const gap = Math.ceil(s.r + 8);
+  const offset = previous?.offset ?? (compact ? 4 : 8);
+  const gap = Math.ceil(s.r + offset);
   const positions = previous == null ? [0,1,2,3].flatMap(side =>
-    [.5,.2,.8,.05,.95].map(fraction=>({side,fraction}))) : [previous];
+    (compact ? [.5,.25,.75,0,1,.125,.875] : [.5,.2,.8,.05,.95]).map(fraction=>({side,fraction,offset}))) : [previous];
   for (const position of positions) {
     const {side,fraction} = position;
     const midX = Math.max(5, Math.min(W-w-5, s.x-w*fraction));
@@ -344,9 +345,9 @@ export function labelLayer(layer, nodes, screen, select, palette, setHover) {
     const discs = nodes.filter(n=>overview.has(n.id)).map(n=>screen[n.i]).filter(s=>s.on);
     const boxes = chromeCache.slice(), used = new Set(), titles = new Set();
     const {w,h} = slots[0];
-    function add(n, sl) {
+    function add(n, sl, compact = false) {
       if (titles.has(n.title) || !matches.hidden) return false;
-      const b = beside(screen[n.i],w,h,W,H,discs,boxes,sl?.position);
+      const b = beside(screen[n.i],w,h,W,H,discs,boxes,sl?.position,compact);
       if (!b) return false;
       if (!sl) {
         sl = slots.find(slot=>!used.has(slot) && !slot.on);
@@ -373,7 +374,8 @@ export function labelLayer(layer, nodes, screen, select, palette, setHover) {
       else { hide(sl); sl.id=null; }
     }
     if (matches.hidden) {
-      summaries(visible,overview,innerWidth,innerHeight,n=>add(n),[...kept]);
+      const picked = summaries(visible,overview,innerWidth,innerHeight,n=>add(n),[...kept]);
+      summaries(visible,overview,innerWidth,innerHeight,n=>add(n,null,true),picked);
     }
     active = [...used];
   }
