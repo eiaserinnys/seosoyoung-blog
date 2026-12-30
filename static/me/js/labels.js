@@ -233,10 +233,12 @@ export function cleanSummary({title, summary}) {
   const lines = (summary || "").replace(/[*`]+/g, "").split(/\n/)
     .map(s => s.trim().replace(/^[-+>]\s+/, "").replace(/\s+/g, " "))
     .filter(s => s && s.replace(/^#+\s*/, "") !== title);
-  const heading = lines.find(s => /^# /.test(s))?.slice(2);
-  const body = lines.find(s => !s.startsWith("#"));
-  const text = heading || body || "";
-  return text.replace(/\s*\([^()]{8,}\)/g, "").replace(/\s+/g, " ").trim();
+  const heading = lines[0]?.match(/^# (.+)/)?.[1];
+  const body = lines.find(s => !s.startsWith("#")) || "";
+  const description = heading?.match(/^[\w-]+\s+\((.+)\)$/)?.[1];
+  const text = description || (heading && /[가-힣]/.test(heading) ? heading : body);
+  return text.replace(/\[([^\]]+)\]\([^)]+\)/g,"$1").replace(/\s*\([^()]{8,}\)/g, "")
+    .replace(/\s+/g, " ").trim();
 }
 
 export function summaries(nodes, active, width, height, place = () => true, chosen = []) {
@@ -253,17 +255,22 @@ export function summaries(nodes, active, width, height, place = () => true, chos
 
 function beside(s, w, h, W, H, discs, boxes, previous) {
   if (!s.on || s.x < 0 || s.x > W || s.y < 0 || s.y > H) return;
-  const gap = Math.ceil(s.r + 11);
-  const midX = Math.max(5, Math.min(W-w-5, s.x-w/2));
-  const midY = Math.max(5, Math.min(H-h-5, s.y-h/2));
-  const positions = [[s.x+gap,midY],[s.x-gap-w,midY],[midX,s.y-gap-h],[midX,s.y+gap]];
-  const sides = previous == null ? [0,1,2,3] : [previous];
-  for (const side of sides) {
-    const [x,y] = positions[side].map(Math.round);
-    const b = {x,y,w,h,side};
+  const gap = Math.ceil(s.r + 8);
+  const positions = previous == null ? [0,1,2,3].flatMap(side =>
+    [.5,.2,.8,.05,.95].map(fraction=>({side,fraction}))) : [previous];
+  for (const position of positions) {
+    const {side,fraction} = position;
+    const midX = Math.max(5, Math.min(W-w-5, s.x-w*fraction));
+    const midY = Math.max(5, Math.min(H-h-5, s.y-h*fraction));
+    const x = Math.round(side===0 ? s.x+gap : side===1 ? s.x-gap-w : midX);
+    const y = Math.round(side===2 ? s.y-gap-h : side===3 ? s.y+gap : midY);
+    const b = {x,y,w,h,position};
     if (x<4 || y<4 || x+w>W-4 || y+h>H-4 || boxes.some(o=>overlaps(b,o,8))) continue;
     const own = distance(s,b);
-    if (discs.some(p=>p!==s && distance(p,b)-p.r < own-s.r+(previous==null?4:0))) continue;
+    if (own > s.r+16) continue;
+    const clearance = own-s.r+(previous==null?1:0);
+    if (discs.some(p=>p!==s && p.x>x-clearance-p.r && p.x<x+w+clearance+p.r &&
+      p.y>y-clearance-p.r && p.y<y+h+clearance+p.r && distance(p,b)-p.r<clearance)) continue;
     const x2 = Math.max(x, Math.min(x+w-1,s.x)), y2 = Math.max(y, Math.min(y+h-1,s.y));
     const t = (s.r+2)/Math.hypot(x2-s.x,y2-s.y);
     b.line = {x1:s.x+t*(x2-s.x),y1:s.y+t*(y2-s.y),x2,y2};
@@ -314,8 +321,8 @@ export function labelLayer(layer, nodes, screen, select, palette, setHover) {
   const candidates = nodes.map(n => {
     const path = n.markdownPath.split("/");
     const title = /^(CATALOG|SKILL)\.md$|^rules$/.test(n.title) ? path.at(-2) : n.title;
-    return {...n, title, caption:cleanSummary(n)};
-  }).filter(n => n.caption && !/^(Checked:|---|[|<])/.test(n.caption))
+    return {...n, title, caption:cleanSummary({...n,title})};
+  }).filter(n => n.caption && /[가-힣]/.test(n.caption.slice(0,30)) && !/^(Checked:|---|[|<])/.test(n.caption))
     .sort((a,b) => b.degree-a.degree);
   const matches = document.querySelector("#matches");
   function placeOverview() {
@@ -325,7 +332,7 @@ export function labelLayer(layer, nodes, screen, select, palette, setHover) {
     const {w,h} = slots[0];
     function add(n, sl) {
       if (titles.has(n.title) || !matches.hidden) return false;
-      const b = beside(screen[n.i],w,h,W,H,discs,boxes,sl?.side);
+      const b = beside(screen[n.i],w,h,W,H,discs,boxes,sl?.position);
       if (!b) return false;
       if (!sl) {
         sl = slots.find(slot=>!used.has(slot) && !slot.on);
@@ -338,7 +345,7 @@ export function labelLayer(layer, nodes, screen, select, palette, setHover) {
         summary.textContent = n.caption;
         sl.el.append(summary);
       }
-      sl.side = b.side;
+      sl.position = b.position;
       used.add(sl);
       titles.add(n.title);
       boxes.push(b);
