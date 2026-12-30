@@ -110,7 +110,6 @@ def flat_regions(image,boxes,story):
         defects['volume']=flat_control(image,volume)
         canvas=(int(w*.54),0,w,h) if w>h else (0,0,w,round(h*.65))
     elif splitter[2]:
-        # 손잡이와 본문 배경을 제외하고 캔버스 위에 놓인 투명 부분만 확인한다.
         x,y,_,b=splitter
         defects['splitter']=flat_control(image,(x,y,x+4,b))
     defects['canvas']=flat_map_pixels(image,canvas,controls if story=='drawer' else controls[:3] if story else controls[3:])
@@ -469,9 +468,9 @@ PYTHONPATH=probe xvfb-run -a -s "-screen 0 1920x1280x24" python3 scripts/runpod-
 ## 14번부터 18번 조작 결과
 | 항목 | 결과 | 근거 또는 해당 없는 까닭 |
 | --- | --- | --- |
-| 14. 열기와 닫기 | 통과 | profile-hint에서 3D와 목록의 전체 검색 첫 결과 초점 확인, focus에서 검색 결과 선택 후 닫기 단추, 닫은 뒤 검색창 초점 확인 |
+| 14. 열기와 닫기 | 통과 | focus-primary, focus-start, focus-next의 안쪽 고리 화소와 3D 및 목록 첫 결과 초점 확인, focus에서 검색 결과 선택 후 닫기 단추, 닫은 뒤 검색창 초점 확인 |
 | 15. Tab과 Esc | 통과 | escape에서 Tab 후 Esc로 목록 항목 복귀, story0에서 시연 종료 후 시작 단추 복귀 |
-| 16. 최소 폭 | 통과 | profile-hint에서 네 폭의 안내 상자 경계와 단추 확인, resize에서 360px 목록의 모든 제목 경계와 버튼 내부 높이, 시트 폭 검사 |
+| 16. 최소 폭 | 통과 | story0 양쪽 시나리오와 profile-hint 줄 수 및 마지막 줄 낱말 확인, 공통 정체성과 목록 전후 390 캡처, resize에서 360px 목록의 모든 제목 경계와 버튼 내부 높이, 시트 폭 검사 |
 | 17. 오류와 재시도 | 통과 | loading, retry에서 본문 로딩과 실패 확인, 재시도 후 retried.png의 코드 블록 확인 |
 | 18. 크기 전환 | 통과 | resize에서 834px 상세 패널을 연 채 360px 바텀 시트로 전환 |
 ## 대화상자와 줄 안 편집

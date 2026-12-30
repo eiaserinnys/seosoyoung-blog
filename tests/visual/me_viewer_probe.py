@@ -3,6 +3,42 @@ from pathlib import Path
 HEIGHT = {1100: 800, 1240: 800, 1440: 900, 1280: 800, 1024: 768, 844: 390, 834: 1100, 768: 1024, 600: 900, 390: 844, 360: 800}
 from runpy import run_path
 metrics = run_path('scripts/runpod-me-probe.py')
+def check_balance(page, selector):
+    lines, previous = page.eval_on_selector(selector, r"""el=>{
+      const measure=()=>{
+        const range=document.createRange(), lines=new Map(), node=el.firstChild
+        for(const word of node.data.matchAll(/\S+/g)){
+          range.setStart(node,word.index)
+          range.setEnd(node,word.index+word[0].length)
+          for(const rect of range.getClientRects())
+            lines.set(rect.top,(lines.get(rect.top)||0)+1)
+        }
+        return [...lines.values()]
+      }
+      const current=measure()
+      el.style.textWrap='wrap'
+      const previous=measure()
+      el.style.removeProperty('text-wrap')
+      return [current,previous]
+    }""")
+    assert len(lines)<=len(previous) and (len(lines)==1 or lines[-1]>=2), (selector,lines,previous)
+
+def tab_ring(page, before, selector, path):
+    from PIL import Image
+    page.press(before,'Tab')
+    button=page.locator(selector)
+    assert button.evaluate("el=>el.matches(':focus-visible')")
+    box=button.bounding_box()
+    assert min(box['width'],box['height'])>=44
+    page.screenshot(path=str(path))
+    image=Image.open(path).convert('RGB')
+    x,y=round(box['x']+box['width']/2),round(box['y']+box['height']/2)
+    for dx,dy in [(0,-1),(0,1),(-1,0),(1,0)]:
+        radius=(box['width'] if dx else box['height'])/2
+        def pixel(inset):
+            return image.getpixel((int(x+dx*(radius-inset)),int(y+dy*(radius-inset))))
+        assert max(sum(abs(a-b) for a,b in zip(pixel(i),pixel(6))) for i in (1,2,3))>240, path
+
 def scenario(probe):
     probe.use_gpu()
     url = probe.serve("static/me")
@@ -15,6 +51,9 @@ def scenario(probe):
         if name == "story0":
             page.press('#start','Enter')
             assert page.evaluate("document.activeElement.id==='scenario'")
+            for scenario_id in ('digest-post','seosoyoung-shorts'):
+                page.select_option('#scenario',scenario_id)
+                check_balance(page,'#stage p')
             page.press('#next','Enter')
             assert page.get_attribute('#stage','data-step')=='2'
             page.keyboard.press('Escape')
@@ -34,7 +73,9 @@ def scenario(probe):
         i=int(name[-1])
         fresh=set(current[i]['activeNodeIds'])-set(current[i-1]['activeNodeIds']) if i else set()
         labels(page, len(fresh) if i else 3)
-        if name=='story1': metrics['search_labels'](page,True)
+        if name=='story1':
+            metrics['search_labels'](page,True)
+            if width==360: tab_ring(page,'#play','#next',Path(ctx['out'])/'focus-next-360.png')
         assert page.evaluate("""()=>{ const title=document.querySelector('#stage h1').getBoundingClientRect()
           const chips=[...document.querySelectorAll('#active button')].map(e=>e.getBoundingClientRect())
           if(!chips.length||chips.some(b=>b.width<44||b.height<44||b.top!==chips[0].top))return false
@@ -129,11 +170,23 @@ def scenario(probe):
               return items.every((b,i)=>b.width>=44 && b.right<=innerWidth && (i===1 || b.height>=44) &&
                 Math.abs(b.y+b.height/2-items[0].y-items[0].height/2)<=1 && (!i||b.left>=items[i-1].right))}""")
         if name=='profile-hint':
+            if width==1440:
+                tab_ring(page,'canvas','#start',out/'focus-start-1440.png')
+            if width==390:
+                page.select_option('#profile','common')
+                page.click('#chips button[value="identity"]')
+                assert page.inner_text('#status p')=='공통 기본 프로필에는 없습니다. 전체에서 5건을 찾았습니다.'
+                page.screenshot(path=str(out/'profile-hint-common-identity-390-dark.png'))
+                page.click('#chips button[value=""]')
             page.select_option('#profile','seosoyoung')
             page.wait_for_function('readScene().plan.active.size===87')
             page.fill('#query','digest-post')
             assert '기본 프로필에는 없습니다' in page.inner_text('#status p')
             assert '전체에서' in page.inner_text('#status p')
+            assert '요청 시 동적으로' in page.inner_text('#status p')
+            check_balance(page,'#status p')
+            if width in (1440,390):
+                tab_ring(page,'canvas','#status .primary',out/f'focus-primary-{width}.png')
             assert page.locator('#status button').all_inner_texts()==['전체에서 보기','필터 지우기']
             assert page.evaluate("""()=>{
               const rect=s=>document.querySelector(s).getBoundingClientRect()
@@ -154,7 +207,10 @@ def scenario(probe):
             page.click('#view')
             page.select_option('#profile','seosoyoung')
             page.fill('#query','modeling-3d')
+            assert '요청 시 동적으로' in page.inner_text('#status p')
+            if width==390: page.screenshot(path=str(out/'profile-hint-list-390-dark.png'))
             page.click('#status .primary')
+            if width==390: page.screenshot(path=str(out/'profile-hint-list-after-390-dark.png'))
             assert page.input_value('#profile')=='' and page.input_value('#query')=='modeling-3d'
             assert page.locator('#list button').first.evaluate("b=>b===document.activeElement && b.innerText.includes('modeling-3d')")
             page.select_option('#profile','seosoyoung')
@@ -222,6 +278,7 @@ def scenario(probe):
                 if step>1: page.click('#next')
                 page.wait_for_selector('#active .target')
                 page.wait_for_timeout(300)
+                if step==1 and width in (844,390,360): check_balance(page,'#stage p')
                 page.screenshot(path=str(out/f'closed-{step}-{width}.png'))
                 page.click('#active [data-mark="✦"]' if step==1 else '#active .target')
                 page.wait_for_selector('aside article:not(.loading)>*')
@@ -391,6 +448,7 @@ def scenario(probe):
             metrics['capture_boxes'](page,out,name,width)
         if name=='story0':
             assert '기본 스킬에는' in page.inner_text('#stage p')
+            check_balance(page,'#stage p')
             metrics['exposure'](page,width,out)
         assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
         assert not errors and page.evaluate("window.lost===0"), errors

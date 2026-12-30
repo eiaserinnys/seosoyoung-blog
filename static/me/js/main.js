@@ -1,6 +1,6 @@
 import {decode,slice} from "./text-effects.js";
 import { kalimba } from "./sound.js";
-import { body, loadGraph, filter, fallbackCount, modes, marks, kindOf } from "./data.js";
+import { body, loadGraph, filter, fallbackInfo, modes, marks, kindOf } from "./data.js";
 import { markdown } from "./markdown.js";
 import { step, stepCaption, navigate } from "./presentation.js";
 import { $, button, retry, categories, palette } from "./ui.js";
@@ -91,13 +91,12 @@ function render() {
   status.hidden = !!nodes.length || !!stage;
   status.className = "";
   if (!status.hidden) {
-    const count = fallbackCount(g.nodes, options);
-    const message = document.createElement("p");
+    const { count, message } = fallbackInfo(g.nodes, options, $("#profile").selectedOptions[0].label);
+    const paragraph = document.createElement("p");
+    paragraph.textContent = message;
     const actions = document.createElement("div");
     actions.className = "actions";
     if (count) {
-      const label = $("#profile").selectedOptions[0].label;
-      message.textContent = `${label} 기본 프로필에는 없습니다. 나머지 문서는 요청 시 동적으로 찾아 불러옵니다. 전체에서 ${count}건을 찾았습니다.`;
       const expand = button("전체에서 보기", () => {
         $("#profile").value = "";
         render();
@@ -105,9 +104,9 @@ function render() {
       });
       expand.className = "primary";
       actions.append(expand);
-    } else message.textContent = "검색 결과가 없습니다.";
+    }
     actions.append(button("필터 지우기", clearFilters));
-    status.replaceChildren(message, actions);
+    status.replaceChildren(paragraph, actions);
   }
   $("nav").hidden = !!stage;
   $("footer").hidden = !!stage || !draw;

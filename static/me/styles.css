@@ -124,6 +124,11 @@ button:disabled {
   opacity: 1;
   cursor: default;
 }
+#status .primary:focus-visible,
+#start:not(:disabled):focus-visible,
+#next:not(:disabled):focus-visible {
+  outline-color: var(--bg);
+}
 #start:not(:disabled),
 #next:not(:disabled) {
   background: var(--accent);
@@ -172,6 +177,10 @@ output {
   padding: 16px 18px;
   border: 1px solid var(--rule);
   z-index: 3;
+}
+#status p,
+#stage p {
+  text-wrap: balance;
 }
 #status p {
   margin: 0 0 12px;
