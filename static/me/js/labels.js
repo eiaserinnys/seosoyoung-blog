@@ -264,7 +264,8 @@ export function labelLayer(layer, nodes, screen, select, palette) {
           hide(sl);
           continue;
         }
-        if (sl.on && (last !== sl.last || last === -2) && Math.hypot(sl.x - b.x, sl.y - b.y) > 8) hide(sl);
+        if (active[0].selected && sl.on && (last !== sl.last || last === -2) && Math.hypot(sl.x - b.x, sl.y - b.y) > 8)
+          hide(sl);
         placed.push(b);
         sl.el.classList.toggle("lit", nodes[sl.id].id === highlight);
         show(sl, b);

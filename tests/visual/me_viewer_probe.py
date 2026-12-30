@@ -41,11 +41,11 @@ def scenario(probe):
           const title=document.querySelector('#stage h1').getBoundingClientRect()
           const row=[...document.querySelectorAll('#stage button')].map(el=>el.getBoundingClientRect())
           return Math.abs(row[0].left-title.left)<=1 && row.every(b=>b.width>=44 && b.height>=44 && b.top===row[0].top)
-        }""")
+        }"""), "단추 정렬 또는 누름 영역"
         if i:
             expected={n['title'] for n in docs.values() if n['id'] in fresh}
-            assert expected==set(page.locator('#labels span.is-on').evaluate_all('els=>els.map(e=>e.title)'))
-        assert page.inner_text('#loaded')==f"누적 {current[i]['loadedChars']:,}자" and '절감' not in page.inner_text('#stage')
+            assert expected==set(page.locator('#labels span.is-on').evaluate_all('els=>els.map(e=>e.title)')), '단계 이름표 불일치'
+        assert page.inner_text('#loaded')==f"누적 {current[i]['loadedChars']:,}자" and '절감' not in page.inner_text('#stage'), page.inner_text('#loaded')
         assert page.is_visible('#stage') and page.is_visible('canvas')
         assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
     def visit(page, ctx):
