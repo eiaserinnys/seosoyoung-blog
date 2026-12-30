@@ -322,3 +322,25 @@ test("조감 이름표는 폭과 필터에 맞춰 종류를 나누고 요약을 
   }
   assert.equal(cleanSummary({title:"지도",summary:"# 지도\n## 지도\n **연결**   `확인`"}),"연결 확인");
 });
+test("조감과 필터의 대표 문구에 URL과 제목 반복이 없고 역할이 앞에 나온다", async () => {
+  const { cleanSummary, summaryCandidates, summaries } = await import("../../static/me/js/labels.js");
+  const { kindOf } = await import("../../static/me/js/data.js");
+  assert.equal(cleanSummary({title:"그림",summary:"# 그림\n묶음 그림: https://example.org/a"}),"");
+  const nodes = summaryCandidates(graph.nodes.map((n,i)=>({...n,i})));
+  for (const n of nodes) {
+    assert.doesNotMatch(n.caption,/https?:\/\//i);
+    assert.notEqual(n.caption,n.title);
+  }
+  for (const [title,role] of [["writer",/글쓰기/],["seosoyoung",/개발 지원/],["html-make",/HTML.*제작/]]) {
+    assert.match(nodes.find(n=>n.title===title).caption.slice(0,26),role);
+  }
+  for (const width of [1440,1280,1240,1100,1024,844,834,768,600,390,360]) {
+    for (const kind of [null,"skill","rule","catalog","identity"]) {
+      const active = new Set(nodes.filter(n=>!kind || kindOf(n)===kind).map(n=>n.id));
+      const titles = new Set();
+      const ids = summaries(nodes,active,width,width===844?390:800,n=>titles.add(n.title));
+      assert.equal(ids.length,titles.size);
+      assert.ok(ids.length>0);
+    }
+  }
+});

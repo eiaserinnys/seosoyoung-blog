@@ -229,26 +229,45 @@ function show(sl, { x, y, line }, lines) {
     if (sl.on) sl.el.classList.add("is-on");
   });
 }
-export function cleanSummary({title, summary}) {
+export function cleanSummary({title, summary, markdownPath}) {
   const lines = (summary || "").replace(/[*`]+/g, "").split(/\n/)
     .map(s => s.trim().replace(/^[-+>]\s+/, "").replace(/\s+/g, " "))
     .filter(s => s && s.replace(/^#+\s*/, "") !== title);
   const heading = lines[0]?.match(/^# (.+)/)?.[1];
   const body = lines.find(s => !s.startsWith("#")) || "";
   const description = heading?.match(/^[\w-]+\s+\((.+)\)$/)?.[1];
-  const text = description || (heading && /[가-힣]/.test(heading) ? heading : body);
-  return text.replace(/\[([^\]]+)\]\([^)]+\)/g,"$1").replace(/\s*\([^()]{8,}\)/g, "")
+  let text = description || (heading && /[가-힣]/.test(heading) ? heading : body);
+  if (markdownPath?.startsWith("docs/rules/") && markdownPath.endsWith("/index.md") && body) {
+    const role = lines.find(s=>s.includes("업무를 처리하는 에이전트")) || body;
+    text = role.split(/(?<=\.) /)[0].replace("글쓰기 전문 분화 인스턴스다.", "글쓰기 전문 에이전트다.");
+  }
+  if (body.startsWith("당신은 ") && lines[1]) text = lines[1];
+  if (body.includes("프리셋으로 보고서, 대시보드, 랜딩 페이지") && body.includes("HTML을 제작한다.")) {
+    text = "HTML로 보고서와 대시보드 등을 제작한다.";
+  }
+  const cleaned = text.replace(/\[([^\]]+)\]\([^)]+\)/g,"$1").replace(/\s*\([^()]{8,}\)/g, "")
     .replace(/\s+/g, " ").trim();
+  return /https?:\/\//i.test(cleaned) || cleaned === title ? "" : cleaned;
+}
+
+export function summaryCandidates(nodes) {
+  return nodes.map(n => {
+    const path = n.markdownPath.split("/");
+    const title = /^(CATALOG|SKILL)\.md$|^rules$/.test(n.title) ? path.at(-2) : n.title;
+    return {...n, title, caption:cleanSummary({...n,title})};
+  }).filter(n => n.caption && /[가-힣]/.test(n.caption.slice(0,30)) && !/^(Checked:|---|[|<])/.test(n.caption))
+    .sort((a,b) => b.degree-a.degree);
 }
 
 export function summaries(nodes, active, width, height, place = () => true, chosen = []) {
   const count = width < 800 || height < 500 ? 2 : width < 1100 ? 3 : 4;
+  const names = new Set(nodes.filter(n=>chosen.includes(n.i)).map(n=>n.title));
   const kinds = ["skill", "rule", "identity", "catalog"].filter(k=>!nodes.some(n=>chosen.includes(n.i) && kindOf(n)===k));
   for (const kind of [...kinds, ...Array(count).fill(null)]) {
     if (chosen.length === count) break;
     const pick = nodes.find(n => active.has(n.id) && (!kind || kindOf(n) === kind) &&
-      !chosen.includes(n.i) && (n.caption || cleanSummary(n)) && place(n));
-    if (pick) chosen.push(pick.i);
+      !names.has(n.title) && (n.caption || cleanSummary(n)) && place(n));
+    if (pick) { chosen.push(pick.i); names.add(pick.title); }
   }
   return chosen;
 }
@@ -318,12 +337,7 @@ export function labelLayer(layer, nodes, screen, select, palette, setHover) {
       sl.el.hidden = !sl.on;
     }
   }
-  const candidates = nodes.map(n => {
-    const path = n.markdownPath.split("/");
-    const title = /^(CATALOG|SKILL)\.md$|^rules$/.test(n.title) ? path.at(-2) : n.title;
-    return {...n, title, caption:cleanSummary({...n,title})};
-  }).filter(n => n.caption && /[가-힣]/.test(n.caption.slice(0,30)) && !/^(Checked:|---|[|<])/.test(n.caption))
-    .sort((a,b) => b.degree-a.degree);
+  const candidates = summaryCandidates(nodes);
   const matches = document.querySelector("#matches");
   function placeOverview() {
     const visible = candidates.filter(n=>overview.has(n.id));
