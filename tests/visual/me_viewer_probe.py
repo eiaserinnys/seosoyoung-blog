@@ -25,10 +25,8 @@ def scenario(probe):
         assert page.get_attribute('#stage','data-mockup')=='b'
         start=int(page.get_attribute('#stage','data-step'))-1
         for _ in range(start,int(name[-1])): page.press('#next','Enter')
-        if name == 'story3':
-            assert page.evaluate("document.activeElement.id==='prev'")
-        if width==844:
-            assert page.locator('canvas').bounding_box()['height']>=195
+        if name == 'story3': assert page.evaluate("document.activeElement.id==='prev'")
+        if width==844: assert page.locator('canvas').bounding_box()['height']>=195
         page.wait_for_timeout(3200 if name=="story1" else 1050)
         assert page.get_attribute('#stage','data-step')==str(int(name[-1])+1)
         steps=json.loads(graph)['presentationScenarios']
@@ -37,11 +35,11 @@ def scenario(probe):
         fresh=set(current[i]['activeNodeIds'])-set(current[i-1]['activeNodeIds']) if i else set()
         labels(page, len(fresh) if i else 3)
         if name=='story1': metrics['search_labels'](page,True)
-        assert page.evaluate("""()=>{
-          const title=document.querySelector('#stage h1').getBoundingClientRect()
-          const row=[...document.querySelectorAll('#stage button')].map(el=>el.getBoundingClientRect())
-          return Math.abs(row[0].left-title.left)<=1 && row.every(b=>b.width>=44 && b.height>=44 && b.top===row[0].top)
-        }"""), "단추 정렬 또는 누름 영역"
+        assert page.evaluate("""()=>{ const title=document.querySelector('#stage h1').getBoundingClientRect()
+          const chips=[...document.querySelectorAll('#active button')].map(e=>e.getBoundingClientRect())
+          if(!chips.length||chips.some(b=>b.width<44||b.height<44||b.top!==chips[0].top))return false
+          const row=[...document.querySelectorAll('#stage > div button')].map(el=>el.getBoundingClientRect())
+          return Math.abs(row[0].left-title.left)<=1 && row.every(b=>b.width>=44 && b.height>=44 && b.top===row[0].top) }"""), "단추 정렬 또는 누름 영역"
         if i:
             expected={n['title'] for n in docs.values() if n['id'] in fresh}
             assert expected==set(page.locator('#labels span.is-on').evaluate_all('els=>els.map(e=>e.title)')), '단계 이름표 불일치'
@@ -60,16 +58,14 @@ def scenario(probe):
             if name in ('touch','landscape'):
                 cdp.send('Emulation.setTouchEmulationEnabled', {'enabled': True})
                 density(cdp, 3, width)
-        if name == 'boot':
-            page.add_init_script('''const get=fetch; window.fetch=(u,...args)=>String(u).endsWith('graph.json')&&!window.ready?
+        if name == 'boot': page.add_init_script('''const get=fetch; window.fetch=(u,...args)=>String(u).endsWith('graph.json')&&!window.ready?
               new Promise((resolve,reject)=>window.fail=()=>reject(Error('offline'))):get(u,...args)''')
         page.on('response', lambda r: errors.append(r.url) if r.status >= 400 else None)
         page.on('pageerror', lambda e: errors.append(str(e)))
         page.on('console', lambda m: errors.append(m.text) if m.type == 'error' else None)
         page.add_init_script("""window.lost=0;document.addEventListener('webglcontextlost',()=>window.lost++,true)
           window.__THREE_DEVTOOLS__=new EventTarget()
-          __THREE_DEVTOOLS__.addEventListener('observe',({detail:r})=>{
-            if(!r.isWebGLRenderer)return
+          __THREE_DEVTOOLS__.addEventListener('observe',({detail:r})=>{ if(!r.isWebGLRenderer)return
             const set=r.setAnimationLoop.bind(r)
             r.setAnimationLoop=fn=>{window.drawFrame=fn;set(fn && (t=>{if(!window.captureFrame)fn(t)}))}
           })""")
@@ -84,7 +80,7 @@ def scenario(probe):
                 window.readScene=()=>({moving:!!stepMorph,nodes:NODES,stage:current?.stage,screen,cam,plan:S.plan,lines,size,liveQ,roleOf,dim,cocLive,points,gems,sky,dustPts,lessonInst,articleInst,fgActive})
                 return update;''')
                 return r.fulfill(body=scene,content_type='text/javascript')
-            if name in ('tables','realdoc') and path.endswith('.md'): return r.fulfill(body=sources[docs[path]['markdownPath']],content_type='text/plain')
+            if name in ('tables','realdoc','story-drawer') and path.endswith('.md'): return r.fulfill(body=sources[docs[path]['markdownPath']],content_type='text/plain')
             if path.startswith(url): return r.continue_()
             if path.endswith('graph.json'): return r.fulfill(body=graph, content_type='application/json')
             if r.request.resource_type == 'stylesheet':
@@ -97,9 +93,7 @@ def scenario(probe):
                 "| 구분 | 내용 |\n| --- | --- |\n| 문서 | **본 문서** |\n"
                 "```js\nconst value = 1\n```\n<retro-card>"), content_type='text/plain')
         page.route('**/*', route)
-        if name in ('loading','retry'):
-            page.add_init_script("""const original = fetch;window.fetch = (url,...args) =>
-              String(url).endsWith('.md') && !window.ready ?
+        if name in ('loading','retry'): page.add_init_script("""const original = fetch;window.fetch = (url,...args) => String(url).endsWith('.md') && !window.ready ?
               (location.hash === '#loading' ? new Promise(()=>{}) : Promise.reject(Error('offline'))) : original(url,...args)""")
         page.goto(url+path)
         page.evaluate('document.fonts.ready')
@@ -125,21 +119,46 @@ def scenario(probe):
         if name in ('fallback','tables'):
             page.locator('#list button').first.wait_for()
             check_cards(page)
-        else:
-            page.locator('canvas').wait_for()
+        else: page.locator('canvas').wait_for()
         if name == 'boot':
             assert locked == page.locator('#start').bounding_box()
             assert initial == page.locator('canvas').bounding_box(), initial
         if name=='map':
             assert page.is_visible('header > span') and page.inner_text('header > span')=='스킬 지도'
-            assert page.evaluate("""()=>{
-              const items=[...document.querySelector('header').children].map(el=>el.getBoundingClientRect())
+            assert page.evaluate("""()=>{ const items=[...document.querySelector('header').children].map(el=>el.getBoundingClientRect())
               return items.every((b,i)=>b.width>=44 && b.right<=innerWidth && (i===1 || b.height>=44) &&
                 Math.abs(b.y+b.height/2-items[0].y-items[0].height/2)<=1 && (!i||b.left>=items[i-1].right))}""")
         if name=='filters': metrics['filters'](page,width,out)
         if name=='realdoc': real_document(page)
         if name=='sequence': metrics['sequence'](page,width,out)
-        if name.startswith('story'): story(page,ctx)
+        if name=='identity-map': metrics['identity'](page)
+        if name=='story-drawer':
+            story(page,dict(ctx,name='story1'))
+            for method in ('label','canvas','chip'):
+                page.wait_for_selector('#active .target')
+                if method=='label': page.click('#labels span.is-on[title="find-skill"]')
+                elif method=='canvas':
+                    page.wait_for_timeout(850)
+                    page.mouse.click(*page.evaluate("""()=>{const {nodes,stage,screen}=readScene(),s=screen[nodes.find(n=>n.id===stage.search[1]).i],b=document.querySelector('canvas').getBoundingClientRect();return [b.x+s.x,b.y+s.y]}"""))
+                else: page.click('#active .target')
+                page.wait_for_selector('aside article p')
+                assert page.is_visible('#stage') and page.get_attribute('#stage','data-step')=='2'
+                if method!='chip': page.click('#close')
+            assert page.evaluate("""()=>{
+              const boxes=[...document.querySelectorAll('header,#story-nav,#stage,aside')].filter(e=>e.offsetWidth).map(e=>e.getBoundingClientRect())
+              return boxes.every((b,i)=>b.left>=0&&b.right<=innerWidth&&boxes.slice(i+1).every(a=>a.right<=b.left||b.right<=a.left||a.bottom<=b.top||b.bottom<=a.top))
+                && [...document.querySelectorAll('#stage,aside,aside .scroll')].every(e=>e.scrollWidth<=e.clientWidth) }""")
+            title=page.inner_text('aside h2')
+            page.click('#next')
+            page.wait_for_selector('aside article p')
+            assert page.inner_text('aside h2')!=title and page.get_attribute('#stage','data-step')=='3'
+            page.keyboard.press('Escape')
+            assert page.is_hidden('aside') and page.is_visible('#stage')
+            page.keyboard.press('Escape')
+            assert page.is_hidden('#stage') and page.is_visible('#start')
+            for selector in ("#start","#next","#active .target"): page.click(selector)
+            page.wait_for_selector('aside article p')
+        elif name.startswith('story'): story(page,ctx)
         if mock:
             page.click('#start')
             metrics['lock_layout'](page,name,width,out)
@@ -163,8 +182,7 @@ def scenario(probe):
         if name=='tables': metrics['tables'](page,width,out,sources)
         if name=='landscape':
             page.wait_for_timeout(1200)
-            ratio=page.evaluate('''()=>{
-              const ys=readScene().screen.filter(s=>s.on).map(s=>s.y)
+            ratio=page.evaluate('''()=>{ const ys=readScene().screen.filter(s=>s.on).map(s=>s.y)
               return (Math.max(...ys)-Math.min(...ys))/document.querySelector('canvas').clientHeight}''')
             (out/'projection.json').write_text(json.dumps(dict(ratio=ratio)))
             assert .70<=ratio<=.92, ratio
@@ -280,14 +298,11 @@ def scenario(probe):
                     check_cards(page)
                     page.set_viewport_size(dict(width=360,height=800))
                     check_cards(page)
-                    assert page.evaluate('''() => {
-                        const sheet=document.querySelector('aside')
-                        return sheet.scrollWidth <= sheet.clientWidth && sheet.getBoundingClientRect().bottom <= innerHeight
-                    }''')
+                    assert page.evaluate('''() => { const sheet=document.querySelector('aside')
+                        return sheet.scrollWidth <= sheet.clientWidth && sheet.getBoundingClientRect().bottom <= innerHeight }''')
         page.wait_for_timeout(950)
         if page.is_visible('canvas'):
-            page.evaluate('''() => new Promise(resolve => requestAnimationFrame(() => {
-                window.captureFrame = true
+            page.evaluate('''() => new Promise(resolve => requestAnimationFrame(() => { window.captureFrame = true
                 resolve()
             }))''')
             metrics['capture_boxes'](page,out,name,width)
@@ -295,7 +310,6 @@ def scenario(probe):
         assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
         assert not errors and page.evaluate("window.lost===0"), errors
     for name, widths in {
-        # 연속 캡처는 앞선 조합의 GPU 자원이 누적되기 전에 실행한다.
         'sequence':[1440,390],
         'map':list(HEIGHT), **{f'story{i}':[1440,834,844,390,360] for i in range(4)},
         'boot':[1440,390], 'document':[1440,1024,844,834,768,600,390,360],
@@ -303,11 +317,10 @@ def scenario(probe):
         'hubs':[1440,834,844,390,360], 'tables':[1440,390],
         'mockup-a':[1440,390,844], 'mockup-b':[1440,390,844],
         'focus':[390,1440],'escape':[1280],'resize':[834],
-        # 반복 전환을 검사하는 마지막 시안은 새 Chromium 묶음에서 시작한다.
         'mockup-c':[1440,390,844],
         'retry':[390],'loading':[360],'search':[1280],'fallback':[1440,390],
         'empty':[360], 'touch':[390], 'landscape':[844],
-        'filters':[1440,844,390], 'realdoc':[1440,390]
+        'filters':[1440,844,390], 'realdoc':[1440,390], 'story-drawer':[1440,844,390,360], 'identity-map':[1440,390]
     }.items():
         probe.state(name,visit,widths=widths,reuse_key=None,exclusive=name=='density',themes=['dark'],
                     allow=[{'rule':'pill-shape','selector':'*','why':'Index 디자인 시스템 직각 0px 모서리 정본 적용'}])
@@ -317,8 +330,7 @@ def check_cards(page):
         const title = b.querySelector('.node-title'), range = document.createRange()
         range.selectNodeContents(title || b.lastChild)
         const child = (title || range).getBoundingClientRect(), btn = b.getBoundingClientRect()
-        return child.bottom <= btn.bottom - 1 && child.right <= btn.right &&
-          b.scrollHeight <= b.clientHeight + 1 && title ? [] :
+        return child.bottom <= btn.bottom - 1 && child.right <= btn.right && b.scrollHeight <= b.clientHeight + 1 && title ? [] :
           [b.innerText + ' bottom=' + child.bottom + ' button=' + btn.bottom + ' scroll=' + b.scrollHeight + '/' + b.clientHeight]
     })""")
     assert page.locator("#list").evaluate("el => el.scrollWidth <= el.clientWidth + 1")
@@ -350,13 +362,11 @@ def labels(page, minimum=1):
           const others=protectedNodes.filter(p=>p!==s)
           const line=[...document.querySelectorAll('#label-lines line')].find(l=>l.dataset.node===id&&l.checkVisibility()&&getComputedStyle(l).visibility==='visible')
           if(!line){
-            if(others.some(p=>gap(p)<=gap(s))||gap(s)>Math.max(4,s.r)+16)
-              throw Error('이음선 누락 '+tags[j].title)
+            if(others.some(p=>gap(p)<=gap(s))||gap(s)>Math.max(4,s.r)+16) throw Error('이음선 누락 '+tags[j].title)
             continue
           }
           const [x,y,u,v]=['x1','y1','x2','y2'].map(k=>line[k].baseVal.value)
-          if(Math.abs(Math.hypot(x-s.x,y-s.y)-s.r-3)>1 || distance(u+frame.left,v+frame.top)>2)
-            throw Error('이음선 끝점 불일치 '+tags[j].title)
+          if(Math.abs(Math.hypot(x-s.x,y-s.y)-s.r-3)>1 || distance(u+frame.left,v+frame.top)>2) throw Error('이음선 끝점 불일치 '+tags[j].title)
           const dx=u-x,dy=v-y
           for(const p of others){
             const t=Math.max(0,Math.min(1,((p.x-x)*dx+(p.y-y)*dy)/(dx*dx+dy*dy)))
@@ -374,8 +384,7 @@ def labels(page, minimum=1):
         }
         return [boxes.length,boxes.every((a,i)=>a.left>=frame.left && a.top>=frame.top &&
           a.right<=frame.right+1 && a.bottom<=frame.bottom+1 && boxes.slice(i+1).every(b=>
-            a.right<=b.left || b.right<=a.left || a.bottom<=b.top || b.bottom<=a.top))]
-    }""")
+            a.right<=b.left || b.right<=a.left || a.bottom<=b.top || b.bottom<=a.top))] }""")
     assert bounds[0]>=minimum and bounds[1], bounds
 def real_document(page):
     page.context.grant_permissions(['clipboard-read','clipboard-write'])
@@ -403,40 +412,33 @@ def document(page, width, out):
     assert titles == page.locator('#list .node-title').all_text_contents()[:len(titles)]
     page.click('#view')
     if width==1440:
-        page.evaluate('''async()=>{
-          const p=(await import('./vendor/three.js')).PerspectiveCamera.prototype, original=p.updateMatrixWorld
+        page.evaluate('''async()=>{ const p=(await import('./vendor/three.js')).PerspectiveCamera.prototype, original=p.updateMatrixWorld
           window.track=[];window.stopTrack=()=>{p.updateMatrixWorld=original};p.updateMatrixWorld=function(...a){
             if(this.fov===32) track.push([performance.now(),...this.position.toArray()])
-            return original.apply(this,a)}
-        }''')
+            return original.apply(this,a)} }''')
     page.press('#query','Enter')
     assert page.inner_text('aside > div h2') == 'digest-post'
     page.locator('article table').wait_for()
-    assert page.evaluate("""() => {
-      const el=document.querySelector('article p strong'), p=el.parentElement, cs=getComputedStyle(el)
+    assert page.evaluate("""() => { const el=document.querySelector('article p strong'), p=el.parentElement, cs=getComputedStyle(el)
       const range = document.createRange()
       range.selectNodeContents(p.firstChild)
       const before=range.getBoundingClientRect(), bold=el.getBoundingClientRect()
       range.setStart(el.nextSibling,0);range.setEnd(el.nextSibling,2)
       const after=range.getBoundingClientRect()
       return bold.top<before.bottom && bold.bottom>before.top && bold.top<after.bottom && bold.bottom>after.top &&
-        cs.display==='inline' && cs.fontFamily===getComputedStyle(p).fontFamily &&
-        cs.color===getComputedStyle(p).color &&
+        cs.display==='inline' && cs.fontFamily===getComputedStyle(p).fontFamily && cs.color===getComputedStyle(p).color &&
         getComputedStyle(document.querySelector('aside h2')).userSelect==='text' &&
-        !document.querySelector('article h1') && document.querySelector('article p a[data-node]')!==null
-    }""")
+        !document.querySelector('article h1') && document.querySelector('article p a[data-node]')!==null }""")
     page.wait_for_timeout(900)
     assert not page.locator('article retro-card').count() and '<retro-card>' in page.inner_text('article')
     if width==1440:
-        assert page.evaluate("""async()=>{
-          stopTrack();const a=track[0], b=track.at(-1), d=(p,q)=>Math.hypot(...p.slice(1).map((v,i)=>v-q[i+1]))
+        assert page.evaluate("""async()=>{ stopTrack();const a=track[0], b=track.at(-1), d=(p,q)=>Math.hypot(...p.slice(1).map((v,i)=>v-q[i+1]))
           if(!track.some(p=>p[0]-a[0]>100 && p[0]-a[0]<550 && d(p,a)>1 && d(p,b)>1))return false
           const last=new Map();for(let i=0;i<15;i++){await new Promise(requestAnimationFrame)
             for(const el of document.querySelectorAll('#labels .is-on')){
               const r=el.getBoundingClientRect(),o=last.get(el);last.set(el,r)
               if(o && Math.hypot(o.x-r.x,o.y-r.y)>4)return false
-            }}return last.size>=7
-        }""")
+            }}return last.size>=7 }""")
     labels(page,4 if width<=767 else 7)
     assert page.inner_text('#labels .selected.is-on')=='digest-post'
     metrics['capture_boxes'](page,out,'hub',width)
@@ -469,10 +471,8 @@ def document(page, width, out):
 def scroll(page):
     page.click('#view')
     page.locator('#list').evaluate('l=>l.scrollTop=l.scrollHeight/2')
-    item=page.locator('#list button').nth(page.evaluate("""()=>{
-      const list=document.querySelector('#list')
-      return [...list.children].findLastIndex(b=>b.getBoundingClientRect().bottom<=list.getBoundingClientRect().bottom)
-    }"""))
+    item=page.locator('#list button').nth(page.evaluate("""()=>{ const list=document.querySelector('#list')
+      return [...list.children].findLastIndex(b=>b.getBoundingClientRect().bottom<=list.getBoundingClientRect().bottom) }"""))
     item.click()
     visible="""b=>{const r=b.getBoundingClientRect(),l=b.parentNode.getBoundingClientRect();
       return r.top>=l.top-1 && r.bottom<=l.bottom+1}"""

@@ -24,6 +24,16 @@ export function makeGem(sides = 8, top = 1.2, bot = 1.5) {
   g.computeVertexNormals();
   return withBary(g);
 }
+export function makeIdentityCrystal() {
+  const crystal = makeGem(12, 1.95, 1.95);
+  const p = crystal.attributes.position;
+  for (let i = 0; i < p.count; i++) {
+    const angle = Math.atan2(p.getZ(i), p.getX(i));
+    if (Math.cos(6 * angle) < 0) p.setXYZ(i, p.getX(i) * 0.55, 0, p.getZ(i) * 0.55);
+  }
+  crystal.computeVertexNormals();
+  return crystal;
+}
 export function makeFacetBall(detail) {
   const g = new THREE.IcosahedronGeometry(1, detail);
   g.computeVertexNormals();

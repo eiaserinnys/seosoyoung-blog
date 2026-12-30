@@ -1,8 +1,9 @@
+import { isIdentityNode } from "./data.js";
 import { cue, scanStart, lockStart } from "./presentation.js";
 import { Vector3, Quaternion, MathUtils } from "three";
 const up = new Vector3(0, 1, 0),
   spin = new Quaternion();
-export function show(stage, g, idx, points, audio, bindSearch) {
+export function show(stage, g, idx, points, audio, selected, bindSearch) {
   const search = stage.id === "search";
   const boot = stage.id === "boot";
   const [finder, target] = stage.search;
@@ -39,6 +40,7 @@ export function show(stage, g, idx, points, audio, bindSearch) {
     const radius = 26 + (i % 3) * 6;
     centers.set(id, new Vector3(radius * Math.cos(angle), radius * Math.sin(angle), -12 - (i % 5) * 6));
   });
+  if (selected) centers.set(selected, new Vector3(0, 0, 22));
   const hotMix = new Float32Array(g.nodes.length);
   const extraAngle = new Float32Array(g.nodes.length);
   let sounding, previous = stage.start;
@@ -46,7 +48,7 @@ export function show(stage, g, idx, points, audio, bindSearch) {
   const start = stage.start;
   return {
     get highlight() {
-      return sounding;
+      return selected ?? sounding;
     },
     links,
     candidates,
@@ -59,7 +61,7 @@ export function show(stage, g, idx, points, audio, bindSearch) {
       if (main !== sounding) {
         sounding = main;
         if (search && main === target) stage.onLock();
-        if (search) bindSearch(main === finder ? [finder] : [finder, main]);
+        if (search) bindSearch([...new Set([selected, finder, main].filter(Boolean))]);
         if (candidates.includes(main)) audio.scan(idx.get(main));
         else audio.select(idx.get(main));
       }
@@ -67,17 +69,17 @@ export function show(stage, g, idx, points, audio, bindSearch) {
         const i = m.userData.i,
           id = g.nodes[i].id;
         const age = t - (schedule.get(id) ?? -5);
-        const preview = candidates.includes(id);
-        const hot = id === main || i === highlight;
+        const preview = id !== selected && candidates.includes(id);
+        const hot = id === (selected ?? main) || i === highlight;
         const rule = g.nodes[i].category === "rule";
         const mix = hotMix[i] = reduced ? Number(hot) : MathUtils.damp(hotMix[i], Number(hot), 10, dt);
-        const level = fade(age / 0.34) * (preview ? 1 - lock : 1);
+        const level = id === selected ? 1 : fade(age / 0.34) * (preview ? 1 - lock : 1);
         const flash = reduced ? 0 : 0.12 * Math.exp(-((age - 0.24) ** 2) / 0.065);
         const v = centers.get(id);
-        const shift = id === finder || id === target ? 14 * lock : 0;
+        const shift = id !== selected && (id === finder || id === target) ? 14 * lock : 0;
         livePos[3 * i] = v.x - shift;
         livePos[3 * i + 1] = v.y;
-        livePos[3 * i + 2] = v.z + (id === target ? 12 * lock : 0);
+        livePos[3 * i + 2] = v.z + (id !== selected && id === target ? 12 * lock : 0);
         if (!reduced) {
           extraAngle[i] += dt * mix * 0.18 * Math.PI * 2;
           liveQ[i].multiply(spin.setFromAxisAngle(up, Math.PI * 2 * fade(age / 0.86) + extraAngle[i]));
@@ -86,10 +88,11 @@ export function show(stage, g, idx, points, audio, bindSearch) {
         const scale = MathUtils.lerp(base, preview ? 1.55 : rule ? 1.78 : 2.05, mix);
         size[i] = points[i].size * scale * (0.22 + 0.78 * level) * (1 + flash);
         const u = m.material.uniforms;
+        m.userData.flash = flash;
+        if (isIdentityNode(g.nodes[i])) { size[i] *= 1.28; continue; }
         const gain = MathUtils.lerp(preview ? 0.95 : 1.65, 2.18, mix);
         u.uCoreGain.value = level * gain * (rule ? 0.55 : 1);
         u.uCoreR.value = rule ? 0.24 : 0.32 + 0.1 * mix;
-        m.userData.flash = flash;
       }
       for (const line of lines) {
         const id = g.nodes[line.b].id;

@@ -1,3 +1,7 @@
+export function navigate({stage, selected}, id) {
+  return {stage: id || selected ? stage : null, selected: id ?? null};
+}
+
 export function step(s, i) {
   const { id, headline, caption, activeNodeIds, activeEdges, loadedChars } = s.steps[i];
   const initial = new Set(s.steps[0].activeNodeIds);

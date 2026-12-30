@@ -41,6 +41,10 @@ export async function loadGraph(get = fetch) {
 export async function body(node, get = fetch) {
   return (await read(node.rawUrl, get)).text();
 }
+export function isIdentityNode(n) {
+  return n.category === "rule" && (n.subcategory === "seosoyoung" ||
+    (n.subcategory === "writer" && ["general", "rules"].includes(n.slug)));
+}
 export function filter(nodes, { category, profile, mode, q = "" }) {
   const key = q.trim().toLowerCase();
   const rank = ({ title }) => {
@@ -49,7 +53,7 @@ export function filter(nodes, { category, profile, mode, q = "" }) {
   };
   const found = nodes.filter(
     (n) =>
-      (!category || category === n.category) &&
+      (category === "identity" ? isIdentityNode(n) : !category || category === n.category) &&
       (!mode || mode === n.loadMode) &&
       (!profile || n.profiles.includes(profile)) &&
       [n.title, n.slug, n.summary, ...(n.tags || [])].join(" ").toLowerCase().includes(key),

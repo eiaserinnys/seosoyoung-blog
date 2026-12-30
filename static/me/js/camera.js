@@ -12,8 +12,7 @@ export function controller(canvas, cam, screen, gems, g, tip, select, reduced, c
     idle = 0,
     start = 0,
     stage,
-    hover = -1,
-    clicked = -1;
+    hover = -1;
   let plan;
   const vel = new THREE.Vector2(),
     AUTO = { speed: 0, rate: MathUtils.degToRad(3), lastInput: performance.now() };
@@ -71,8 +70,7 @@ export function controller(canvas, cam, screen, gems, g, tip, select, reduced, c
     (i) => (hover = i),
     (i) => {
       if (!stage) return false;
-      clicked = i;
-      if (i >= 0) target.lerp(gems[i].position, 0.35);
+      select(gems[i]?.name);
       return true;
     },
     () => plan,
@@ -353,7 +351,7 @@ export function controller(canvas, cam, screen, gems, g, tip, select, reduced, c
       return AUTO.speed > 1e-6;
     },
     get highlight() {
-      return hover < 0 ? clicked : hover;
+      return hover;
     },
     fit(items, P, story, to, t0, ms) {
       plan = P;
@@ -361,7 +359,7 @@ export function controller(canvas, cam, screen, gems, g, tip, select, reduced, c
       AUTO.speed = 0;
       AUTO.lastInput = t0;
       stage = story;
-      clicked = hover = -1;
+      hover = -1;
       start = t0;
       toPos = to.pos;
       toSize = to.size;
@@ -369,6 +367,7 @@ export function controller(canvas, cam, screen, gems, g, tip, select, reduced, c
         open = openRect(rect),
         ratio = rect.width / rect.height;
       offset.set(rect.left + (rect.width - innerWidth) / 2, rect.top + (rect.height - innerHeight) / 2);
+      if (P.drawer) offset.set(0, 0);
       const off = offset.clone();
       target.set(0, 0, 0);
       const halfAngle = Math.tan(MathUtils.degToRad(camera.fov / 2));
@@ -394,6 +393,7 @@ export function controller(canvas, cam, screen, gems, g, tip, select, reduced, c
         CAMR.sel = null;
         if (stage) {
           q.identity();
+          if (!P.drawer)
           off.set(ratio < 1 ? 0 : rect.width * 0.19, ratio < 1 ? -rect.height * 0.18 : 0);
           distance =
             ratio < 1 ? 24 + 29 / (halfAngle * ratio) : Math.hypot(32, 32 / (halfAngle * Math.min(1, ratio * 0.58)));

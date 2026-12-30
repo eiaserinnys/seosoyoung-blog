@@ -1,5 +1,6 @@
+import { isIdentityNode } from "./data.js";
 import {atmosphere} from "./atmosphere.js";
-import {facetNormals,buildEnvironment,makeGem,makeFacetBall,solidBary} from "./crystal.js";
+import {facetNormals,buildEnvironment,makeIdentityCrystal,makeGem,makeFacetBall,solidBary} from "./crystal.js";
 import {startMorph} from "./transition.js";
 import {show} from "./show.js";
 import {controller} from "./camera.js";
@@ -21,7 +22,7 @@ import {fibers} from "./fibers.js";
 import {optics} from "./optics.js";
 export function scene(canvas,context,g,select,tip,audio){
 const POST=0,DIGEST=1,LESSON=2;
-const NODES=g.nodes.map((n,i)=>({...n,i,k:{rule:LESSON,skill:POST,catalog:DIGEST}[n.category],c:{rule:1,skill:4,catalog:2}[n.category]})),N=NODES.length;
+const NODES=g.nodes.map((n,i)=>({...n,i,k:{rule:LESSON,skill:POST,catalog:DIGEST}[n.category],c:isIdentityNode(n)?5:{rule:1,skill:4,catalog:2}[n.category]})),N=NODES.length;
 const idx=new Map(NODES.map(n=>[n.id,n.i]));
 const groups=NODES.map(n=>new Set([n.category]));
 for(const {source,target} of g.edges){
@@ -94,6 +95,7 @@ function initEngine() {
   overlayScene = new THREE.Scene();
   ringScene = new THREE.Scene();
   skyScene = new THREE.Scene();
+  geo.identity = makeIdentityCrystal();
   geo.gem = makeGem();
   geo.post = makeFacetBall(1);
   geo.digest = solidBary(new THREE.SphereGeometry(1, 48, 32));
@@ -226,12 +228,12 @@ function fgMaterial() {
     vertexShader: CRYSTAL_VS, fragmentShader: FG_FS,
   });
 }
-const fgPool = { [LESSON]: [], [POST]: [], [DIGEST]: [] };
+const fgPool = { identity: [], [LESSON]: [], [POST]: [], [DIGEST]: [] };
 const fgActive = [];
 function fgMesh(kind, k) {
   const pool = fgPool[kind];
   if (!pool[k]) {
-    const g = kind === LESSON ? geo.gem : kind === POST ? geo.post : geo.digest;
+    const g = kind === "identity" ? geo.identity : kind === LESSON ? geo.gem : kind === POST ? geo.post : geo.digest;
     const m = new THREE.Mesh(g, fgMaterial());
     m.frustumCulled = false;
     if (envRT) bindEnv(m.material);
@@ -241,17 +243,17 @@ function fgMesh(kind, k) {
   return pool[k];
 }
 function assignFg() {
-  const used = { [LESSON]: 0, [POST]: 0, [DIGEST]: 0 };
+  const used = { identity: 0, [LESSON]: 0, [POST]: 0, [DIGEST]: 0 };
   fgActive.length = 0;
   for (const it of S.plan.fg) {
     if (roleOf[it.i] !== ROLE_FG) continue;
-    const kind = NODES[it.i].k;
+    const kind = NODES[it.i].c===5 ? "identity" : NODES[it.i].k;
     const m = fgMesh(kind, used[kind]++);
     m.visible = true;
     m.userData.i = it.i;
     fgActive.push(m);
   }
-  for (const kind of [LESSON, POST, DIGEST]) fgPool[kind].slice(used[kind]).forEach((m) => { m.visible = false; m.userData.i = -1; });
+  for (const kind of ["identity", LESSON, POST, DIGEST]) fgPool[kind].slice(used[kind]).forEach((m) => { m.visible = false; m.userData.i = -1; });
   styleFg();
 }
 function styleFg() {
@@ -276,7 +278,10 @@ function styleFg() {
     if (n.k === POST) { u.uCore.value.set(L.post); u.uCoreR.value = 0.38; u.uCoreGain.value = L.coreGain * (sel ? 1.25 * peakK() : 1); }
     else if (n.k === LESSON) { u.uCore.value.set(S.xroad && n.xroad ? L.rel : L.cores[n.c]); u.uCoreR.value = 0.24; u.uCoreGain.value = L.coreGain * (sel ? 0.95 * peakK() : 0.6); }
     else { u.uCore.value.set(L.cores[n.c]); u.uCoreR.value = 0.16; u.uCoreGain.value = L.coreGain * 0.35; }
-    if (S.plan.filtered) {
+    if (n.c === 5) {
+      u.uTint.value.set(L.cores[5]); u.uCoreR.value = 0.34;
+      u.uCoreGain.value = L.coreGain * (sel ? 1.3 : 1.05);
+    } else if (S.plan.filtered) {
       u.uCoreGain.value = L.coreGain * (n.k === DIGEST ? 1.05 : n.k === LESSON ? 0.95 : 1.15);
       if (n.k === DIGEST) { u.uCoreR.value = 0.32; u.uLift.value = 0.03; }
       if (n.k === LESSON) u.uCoreR.value = 0.30;
@@ -296,7 +301,6 @@ function writeFg() {
     m.material.uniforms.uKnee.value = story ? 0.85 : i === S.sel && peakK() < 1 ? (isMobile()?SEL_KNEE_MOBILE:SEL_KNEE) : 0;
   }
 }
-
 function applyLook() {
   envRT = buildEnvironment(L,pmrem);
   fgScene.environment = envRT.texture;
@@ -408,7 +412,7 @@ const {updateLive,glintOf,PH}=motion({NODES,N,E,S,reduceMotion,LU,LV,pos,livePos
 const {setLines,writeLines}=fibers({lineMesh,livePos,depthOf,camera,size,NODES,LESSON,S});
 const render=optics({canvas,camera,renderer,composer,L,S,E,OV,cam,LV,LU,RU,sky,fxPass,bgPass,bloomPass,lensPass,fxaaPass,causticMesh,dustPts,lineMesh,lessonInst,articleInst,bokehInst,fgActive,halo,haloBg,haloThru,HALO_SCALE,reduceMotion,screen,roleOf,ROLE_FG,ROLE_BG,ROLE_HIDDEN,ROLE_FRONT,C0,R97,depthOf,coc,cocLive,frontA,size,N,NODES,LESSON,livePos,peakK,slimK,glintOf,smooth,lerp,clamp01,writeInstances,writeFg,writeLines});
 const orbit=controller(canvas,cam,screen,gems,g,tip,select,reduceMotion,camera,LV,approach,hashUnit,R97);
-const labels=labelLayer(document.querySelector("#labels"),NODES,screen,id=>{if(current?.stage){document.querySelector("#exit").click()}select(id)},palette);
+const labels=labelLayer(document.querySelector("#labels"),NODES,screen,select,palette);
 const basePos=pos.slice();
 let stepMorph,width,height;
 let current,last=0,story,lines;
@@ -422,12 +426,13 @@ function update(state){
  const previous=S.sel;
  S.sel=idx.get(selected)??null;
  if(previous!==S.sel)audio.select(S.sel);
- const focus=S.sel!==null;
- story=stage&&show(stage,g,idx,points,audio,ids=>labels.bind(ids.map(id=>idx.get(id)),S.plan,[]));
+ const focus=!stage&&S.sel!==null;
+ story=stage&&show(stage,g,idx,points,audio,selected,ids=>labels.bind(ids.map(id=>idx.get(id)),S.plan,[]));
  const hop=new Int8Array(N).fill(-1);
  if(focus)hop[S.sel]=0;
  const edges=focus?planLines(g.edges,idx,hop):story?.links.map(({source,target})=>({a:idx.get(source),b:idx.get(target),depth:1}))??[];
  const active=new Set(stage?.activeNodeIds??visible);
+ if(stage&&selected)active.add(selected);
  for(const id of story?.candidates??[])active.add(id);
  const overview=!focus&&!stage;
  const filtered=overview&&active.size<N;
@@ -437,20 +442,21 @@ function update(state){
  gems.forEach((m,i)=>{
    const h=hop[i];
    const on=focus?h===0||h===1:active.has(m.name);
-   const front=hubs?hubs.has(m.name):on;
+   const front=hubs?hubs.has(m.name)||(on&&NODES[i].c===5):on;
    m.position.fromArray(basePos,3*i);
    m.userData.pickable=on||focus;
    m.userData.front=front;
    const bs=points[i].size*(isMobile()&&front ? .86 : 1);
    if(filtered) to.size[i]=!on?bs*.55:active.size<=20?Math.max(bs*1.85,5.2):bs*(front?1.45:1.3);
    else to.size[i]=overview?bs*(front?1.35:1):i===S.sel?Math.max(bs*1.75,5.2):front?bs*1.15:bs;
+   if(on&&NODES[i].c===5)to.size[i]*=1.28;
    m.scale.setScalar(to.size[i]);
    roleOf[i]=front?ROLE_FG:ROLE_BG;
    dim[i]=filtered?(on?1:.11):overview ? .9:on||h===2?1:h===3 ? .86:.62;
    to.coc[i]=filtered&&!on?(active.size ? .68 : .72):on||overview?0:h===2 ? .08 : h===3 ? .28 : .78;
    if(front)fg.push({i});
  });
- S.plan={fg,hop,overview,filtered,active,sel:S.sel};
+ S.plan={fg,hop,overview,filtered,active,drawer:!!(stage&&selected),sel:stage?null:S.sel};
  assignFg();
  const neighbors=fg.map(({i})=>i).filter(i=>i!==S.sel);
  if(focus)neighbors.sort((a,b)=>gems[a].position.distanceTo(gems[S.sel].position)-gems[b].position.distanceTo(gems[S.sel].position));
@@ -458,7 +464,7 @@ function update(state){
  const fitted=filtered&&!active.size?gems:gems.filter(m=>focus?m.userData.front:m.userData.pickable);
  const view=orbit.fit(fitted,S.plan,stage,to,t0,ms);
  stepMorph=startMorph(t0,ms,pos,size,coc,OV,to);
- if(stage?.id!=="search")labels.bind(focus?[S.sel,...neighbors]:Array.from(stage?.fresh??[],id=>idx.get(id)),S.plan,edges);
+ if(stage?.id!=="search")labels.bind(focus?[S.sel,...neighbors]:Array.from(new Set([...(stage&&selected?[selected]:[]),...stage?.fresh??[]]),id=>idx.get(id)),S.plan,edges);
  lines=connections(g.edges,edges,idx,view,renderer.getPixelRatio(),NODES,S.plan,hashUnit);
  setLines(lines);
 }

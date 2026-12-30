@@ -3,6 +3,7 @@ export function setupPanel(panel, handle) {
   const stored = localStorage.getItem(key);
   if (stored) panel.style.width = stored;
   const update = () => {
+    document.body.style.setProperty("--drawer-width", panel.offsetWidth + "px");
     handle.setAttribute("aria-valuenow", Math.round((panel.offsetWidth / innerWidth) * 100));
   };
   new ResizeObserver(update).observe(panel);

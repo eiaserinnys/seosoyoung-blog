@@ -1,8 +1,8 @@
 import {decode,slice} from "./text-effects.js";
 import { kalimba } from "./sound.js";
-import { body, loadGraph, filter } from "./data.js";
+import { body, loadGraph, filter, isIdentityNode } from "./data.js";
 import { markdown } from "./markdown.js";
-import { step } from "./presentation.js";
+import { step, navigate } from "./presentation.js";
 import { $, button, retry, categories, modes, palette } from "./ui.js";
 import { setupPanel } from "./panel.js";
 const canvas = $("canvas"),
@@ -64,7 +64,7 @@ for (const [id, title] of Object.entries({ "": "전체", ...categories })) {
   $("#chips").append(b);
 }
 function describe(n, extra = []) {
-  return [...new Set([categories[n.category], modes[n.loadMode], ...extra])].join("  |  ");
+  return [...new Set([categories[isIdentityNode(n) ? "identity" : n.category], modes[n.loadMode], ...extra])].join("  |  ");
 }
 function clearFilters() {
   category = query.value = $("#profile").value = $("#mode").value = "";
@@ -112,6 +112,7 @@ function render() {
         if (n.id === selected) b.setAttribute("aria-current", "true");
         b.dataset.node = n.id;
         const tag = document.createElement("small");
+        tag.classList.toggle("identity", isIdentityNode(n));
         tag.textContent = describe(n);
         b.prepend(tag);
         return b;
@@ -120,12 +121,14 @@ function render() {
     list.querySelector("[aria-current]")?.scrollIntoView({ block: "nearest" });
   } else draw({ selected, stage, visible: nodes.map((n) => n.id) });
 }
-async function openNode(id) {
+async function openNode(id, following = false) {
+  if (stage && !following) pause();
   if (!id && !selected) return;
   const previous = selected;
-  selected = id;
+  ({stage, selected} = navigate({stage, selected}, id));
   render();
   if (!id) {
+    if (stage) return ($("#active button") ?? scenario).focus();
     const item = listing && [...list.children].find((b) => b.dataset.node === previous);
     if (item) {
       item.scrollIntoView({ block: "nearest" });
@@ -139,6 +142,7 @@ async function openNode(id) {
   $("#close").focus();
   $("aside .scroll").scrollTop = 0;
   $("h2").textContent = n.title;
+  $("#meta").classList.toggle("identity", isIdentityNode(n));
   $("#meta").textContent = describe(
     n,
     n.profiles.map((id) => g.profiles.find((p) => p.id === id)?.label || id),
@@ -212,6 +216,10 @@ function show(i) {
   stage.fresh = i
     ? stage.activeNodeIds.filter((id) => !before.has(id))
     : stage.activeNodeIds.toSorted((a, b) => g.byId.get(b).degree - g.byId.get(a).degree).slice(0, 3);
+  if (!i) {
+    const profile = stage.activeNodeIds.find(id => g.byId.get(id).markdownPath.endsWith("rules/seosoyoung/general.md"));
+    if (profile) stage.fresh = [stage.fresh[0], profile, stage.fresh[1]];
+  }
   const prev = $("#prev"),
     next = $("#next");
   const last = i === s.steps.length - 1;
@@ -242,11 +250,14 @@ function show(i) {
   $("#stage h1").textContent = stage.headline.replace(/^\d+\.\s*/, "");
   slice($("#stage h1"));
   const caption = $("#stage p");
-  const chips = [...new Set([...stage.fresh, ...stage.activeNodeIds])].slice(0, 3);
+  const chips = i === 1 ? stage.search : stage.fresh.slice(0, 3);
   function showChips(ids) {
     $("#active").replaceChildren(...ids.map((id) => {
-      const chip = document.createElement("span");
-      chip.textContent = g.byId.get(id).title;
+      const n = g.byId.get(id);
+      const chip = button(n.title, () => openNode(id));
+      chip.title = n.title;
+      chip.style.setProperty("--gem", palette[isIdentityNode(n) ? "identity" : n.category]);
+      chip.classList.toggle("target", id === (i === 1 ? target.id : chips[0]));
       return chip;
     }));
   }
@@ -281,7 +292,8 @@ function show(i) {
     if (k < 1) requestAnimationFrame(count);
   }
   requestAnimationFrame(count);
-  render();
+  if (selected) openNode(chips[0], true);
+  else render();
 }
 $("#start").onclick = () => {
   selected = null;
@@ -301,6 +313,7 @@ $("#play").onclick = () => {
   $("#play").textContent = "일시정지";
 };
 function exit() {
+  selected = null;
   pause();
   stage = null;
   render();
@@ -331,8 +344,8 @@ document.onkeydown = (e) => {
     matches.firstElementChild.click();
   }
   if (e.key === "Escape") {
-    if (stage) exit();
-    else if (selected) openNode();
+    if (selected) openNode();
+    else if (stage) exit();
     else if (query.value) {
       e.preventDefault();
       query.value = "";

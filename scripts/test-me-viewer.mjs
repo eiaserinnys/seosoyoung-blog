@@ -100,3 +100,15 @@ test("Index 색상과 직각 모서리를 사용한다", () => {
   assert.match(css, /--zero:\s*0px/);
   for (const [, radius] of css.matchAll(/border-radius:\s*([^;]+)/g)) assert.match(radius, /^(0(px)?|var\(--zero\))$/);
 });
+
+test("정체성 다섯 문서도 규칙 필터에 남는다", async () => {
+  const { isIdentityNode } = await import("../static/me/js/data.js");
+  const { nodes } = JSON.parse(readFileSync(new URL("../static/me/data/graph.json", import.meta.url)));
+  const rules = filter(nodes, { category: "rule" });
+  assert.equal(rules.length, 55);
+  const identities = filter(nodes, { category: "identity" });
+  assert.equal(identities.length, 5);
+  assert.deepEqual(identities, rules.filter(isIdentityNode));
+  assert.deepEqual(identities.map(n => n.markdownPath.split("rules/").at(-1)).sort(),
+    ["seosoyoung/general.md", "seosoyoung/index.md", "seosoyoung/response-general.md", "writer/general.md", "writer/index.md"]);
+});

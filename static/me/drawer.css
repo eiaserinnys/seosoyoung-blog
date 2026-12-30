@@ -1,0 +1,94 @@
+#chips [value="identity"]::before {
+  clip-path: polygon(50% 0,65% 35%,100% 50%,65% 65%,50% 100%,35% 65%,0 50%,35% 35%);
+}
+.identity::before { content: "★ "; color: #F2B84B; }
+@media (max-width: 460px), (max-height: 500px) {
+  #chips { gap: 4px; }
+  #chips button { padding-inline: 4px; gap: 3px; font-size: 13px; }
+}
+#stage[data-mockup="b"] #active {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 4px;
+  height: 44px;
+  min-height: 44px;
+}
+#stage #active button {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding-inline: 6px;
+  font: 13px var(--mono);
+}
+#active button::before { content: "◆ "; color: var(--gem); }
+#active .target { border-color: var(--accent); }
+#active .target::after { content: " ↗"; color: var(--accent); }
+@media (max-height: 500px) {
+  #stage[data-mockup="b"] { top: 56%; padding-block: 0; }
+  #stage[data-mockup="b"] :is(p,h1,#active,#loaded) { margin-block: 4px; }
+}
+body:has(#stage:not([hidden]), aside:not([hidden])) { --dock-gap: 16px; }
+body:has(#stage:not([hidden])):has(aside:not([hidden])) {
+  & aside { width: min(40%,520px); }
+  & header { right: calc(var(--drawer-width) + var(--dock-gap)); }
+  & #story-nav { left: var(--dock-gap); }
+  & #area:after {
+    inset: auto 0 0;
+    width: auto;
+    height: 110px;
+    background: linear-gradient(transparent,var(--bg));
+  }
+  & #stage {
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    inset: auto calc(var(--drawer-width) + var(--dock-gap)) var(--dock-gap) var(--dock-gap);
+    translate: none;
+    width: auto;
+    max-width: none;
+    padding: 12px;
+    margin: 0;
+    background: var(--bg-2);
+    border: 1px solid var(--rule);
+    container-type: inline-size;
+  }
+  & #stage :is(p,#active), & #progress [aria-current]::after { display: none; }
+  & #stage section { display: flex; align-items: center; gap: 8px; min-width: 0; animation: none; }
+  & #stage > div { margin-left: auto; padding: 0; border: none; }
+  & #stage button { padding-inline: 8px; }
+  & #stage :is(#progress,h1,#loaded) {
+    position: static;
+    background: none;
+    padding: 0;
+    margin: 0;
+    font-size: 14px;
+    white-space: nowrap;
+  }
+  & #stage h1 { overflow: hidden; text-overflow: ellipsis; }
+  & #progress { display: flex; flex-direction: row; gap: 4px; }
+  & #progress span { padding: 4px; }
+  & #progress [aria-current] { outline: 1px solid currentColor; }
+  & #loaded::before { content: "· "; }
+  @container (max-width: 550px) {
+    & #stage #loaded, & #progress span:not([aria-current]) { display: none; }
+    & #progress::after { content: "/04"; align-self: center; }
+    & #stage button { padding-inline: 4px; }
+  }
+  @container (max-width: 390px) {
+    & #play { display: none; }
+  }
+  @media (max-height: 500px) {
+    --dock-gap: 8px;
+    & aside { width: 50% !important; }
+    & #stage { padding: 5px; }
+    & #scenario { width: 140px; }
+  }
+  @media (orientation: portrait) {
+    & header, & #story-nav, & #area:after, & #play, & #stage #loaded,
+    & #progress span:not([aria-current]), & #splitter { display: none; }
+    & main { flex-direction: column; padding-top: 56px; }
+    & aside { width: 100% !important; max-width: none; height: 62dvh; }
+    & #stage { inset: 0 0 auto; height: 56px; padding: 5px 8px; }
+    & #progress::after { content: "/04"; align-self: center; }
+  }
+}
