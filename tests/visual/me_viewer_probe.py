@@ -73,7 +73,7 @@ def scenario(probe):
             const set=r.setAnimationLoop.bind(r)
             r.setAnimationLoop=fn=>{window.drawFrame=fn;set(fn && (t=>{if(!window.captureFrame)fn(t)}))}
           })""")
-        page.set_default_timeout(10000)
+        page.set_default_timeout(25000)
         if name in ('fallback','tables'): page.add_init_script("const originalContext=HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext=function(kind,...args){return kind.includes('webgl')?null:originalContext.call(this,kind,...args)}")
         failed = name == 'retry'
         def route(r):

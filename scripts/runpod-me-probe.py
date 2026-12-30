@@ -404,8 +404,12 @@ PYTHONPATH=probe python3 scripts/runpod-me-probe.py --browser-batches run tests/
                            *[v for key,val in options.items() for v in ('--'+key,str(val))],check=False)
             if request.returncode == 0:
                 break
-            reason = json.loads(allocation.read_text()).get('failure_kind') if allocation.exists() else None
-            if reason not in ('gpu_unavailable','pool_limit') or time.monotonic() + 30 >= deadline:
+            failure = json.loads(allocation.read_text()) if allocation.exists() else {}
+            reason = failure.get('failure_kind')
+            error = failure.get('error','').lower()
+            capacity = reason in (None,'api_error','http_error') and any(message in error for message in (
+                'does not have the resources to deploy', 'insufficient gpu capacity', 'no available machines'))
+            if time.monotonic() + 30 >= deadline or (reason not in ('gpu_unavailable','pool_limit') and not capacity):
                 request.check_returncode()
             time.sleep(30)
         try:
