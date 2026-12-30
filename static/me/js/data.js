@@ -63,3 +63,12 @@ export function filter(nodes, { category, profile, mode, q = "" }) {
   );
   return key ? found.sort((a, b) => rank(a) - rank(b)) : found;
 }
+
+export function fallbackInfo(nodes, options, label) {
+  const matches = options.profile ? filter(nodes, { ...options, profile: "" }) : [];
+  const count = matches.length;
+  if (!count) return { count, message: "검색 결과가 없습니다." };
+  const dynamic = matches.every(n => n.loadMode === "on_demand" || n.loadMode === "catalog");
+  const hint = dynamic ? " 나머지 문서는 요청 시 동적으로 찾아 불러옵니다." : "";
+  return { count, message: `${label} 기본 프로필에는 없습니다.${hint} 전체에서 ${count}건을 찾았습니다.` };
+}

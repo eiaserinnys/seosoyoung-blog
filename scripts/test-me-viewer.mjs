@@ -153,3 +153,39 @@ test("공유 카드 렌더링 문안과 메타 설명에 중간 점이 없다", 
   assert.doesNotMatch(html, /<meta [^>]*·/);
   assert.match(html, /필요한 스킬만 동적으로 불러오는 과정/);
 });
+
+const snapshot = JSON.parse(readFileSync(new URL("../static/me/data/graph.json", import.meta.url))).nodes;
+test("서소영 기본 문서 87개와 전체 검색을 구분한다", () => {
+  const fixed = filter(snapshot, { profile: "seosoyoung" });
+  assert.equal(fixed.length, 87);
+  assert.equal(fixed.filter(n => n.category === "rule").length, 51);
+  assert.equal(fixed.filter(n => n.category === "skill").length, 36);
+  assert.equal(filter(fixed, { q: "digest-post" }).length, 0);
+  assert.equal(filter(snapshot, { q: "digest-post" })[0].title, "digest-post");
+});
+
+test("프로필 밖 결과 수와 시연 시작 문구", async () => {
+  const { fallbackInfo } = await import("../static/me/js/data.js");
+  const { stepCaption } = await import("../static/me/js/presentation.js");
+  const opts = { profile: "seosoyoung", q: "digest-post" };
+  assert.equal(fallbackInfo(snapshot, opts, "서소영").count, filter(snapshot, { q: opts.q }).length);
+  assert.equal(fallbackInfo(snapshot, { ...opts, category: "rule" }, "서소영").count, 0);
+  for (const [id, expected] of [
+    ["digest-post", "기본 스킬에는 블로그 글쓰기 스킬이 없습니다. 필수 규칙만 읽고, 필요한 스킬을 찾을 색인을 켭니다."],
+    ["seosoyoung-shorts", "기본 스킬에는 영상 제작 스킬이 없습니다. 필수 규칙만 읽고, 필요한 스킬을 찾을 색인을 켭니다."],
+    ["other", "필수 규칙을 먼저 읽고, 필요한 스킬을 찾을 색인을 켭니다."],
+  ]) {
+    assert.equal(stepCaption(id, 0), expected);
+    assert.doesNotMatch(stepCaption(id, 0), /·|보석/);
+  }
+});
+
+test("전체 결과의 로드 방식에 맞춰 빈 검색을 안내한다", async () => {
+  const { fallbackInfo } = await import("../static/me/js/data.js");
+  assert.equal(fallbackInfo(snapshot, { profile: "common", category: "identity" }, "공통").message,
+    "공통 기본 프로필에는 없습니다. 전체에서 5건을 찾았습니다.");
+  assert.equal(fallbackInfo(snapshot, { profile: "seosoyoung", q: "digest-post" }, "서소영").message,
+    "서소영 기본 프로필에는 없습니다. 나머지 문서는 요청 시 동적으로 찾아 불러옵니다. 전체에서 5건을 찾았습니다.");
+  assert.equal(fallbackInfo(snapshot, { profile: "seosoyoung", q: "없는검색어123" }, "서소영").message,
+    "검색 결과가 없습니다.");
+});
