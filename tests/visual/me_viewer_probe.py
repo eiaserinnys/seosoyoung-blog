@@ -1,6 +1,6 @@
 import base64, tarfile, json
 from pathlib import Path
-HEIGHT = {1240: 800, 1440: 900, 1280: 800, 1024: 768, 844: 390, 834: 1100, 768: 1024, 600: 900, 390: 844, 360: 800}
+HEIGHT = {1100: 800, 1240: 800, 1440: 900, 1280: 800, 1024: 768, 844: 390, 834: 1100, 768: 1024, 600: 900, 390: 844, 360: 800}
 from runpy import run_path
 metrics = run_path('scripts/runpod-me-probe.py')
 def scenario(probe):
@@ -193,7 +193,16 @@ def scenario(probe):
                 page.click('#active [data-mark="✦"]' if step==1 else '#active .target')
                 page.wait_for_selector('aside article:not(.loading)>*')
                 page.wait_for_timeout(350)
+                check_dock(page,width,step)
                 page.screenshot(path=str(out/f'open-{step}-{width}.png'))
+                if width==1440 and step==4:
+                    panel=page.locator("aside")
+                    panel.evaluate("e=>e.style.width='740px'")
+                    page.wait_for_timeout(400)
+                    assert panel.evaluate("e=>e.offsetWidth")==740
+                    check_dock(page,width,step)
+                    page.screenshot(path=str(out/"wide-open-4-1440.png"))
+                    panel.evaluate("e=>e.style.width=''")
                 page.click('#close')
             page.click('#exit')
             page.emulate_media(reduced_motion='no-preference')
@@ -361,7 +370,7 @@ def scenario(probe):
         'mockup-c':[1440,390,844],
         'retry':[390],'loading':[360],'search':[1280],'fallback':[1440,390],
         'empty':[360], 'touch':[390], 'landscape':[844],
-        'filters':[1440,844,390], 'realdoc':[1440,390], 'story-drawer':[1440,1024,844,834,390,360], 'identity-map':[1440,390]
+        'filters':[1440,844,390], 'realdoc':[1440,390], 'story-drawer':[1440,1100,1024,844,834,390,360], 'identity-map':[1440,390]
     }.items():
         probe.state(name,visit,widths=widths,reuse_key=None,exclusive=name=='density',themes=['dark'],
                     allow=[{'rule':'pill-shape','selector':'*','why':'Index 디자인 시스템 직각 0px 모서리 정본 적용'}])
@@ -539,3 +548,27 @@ def check_locked(page):
     assert page.evaluate('''()=>{const start=getComputedStyle(document.querySelector('#start'))
         return start.backgroundColor===getComputedStyle(document.querySelector('#view')).backgroundColor &&
         start.boxShadow==='none'}'''), '잠긴 시연 단추 배경 불일치'
+
+def check_dock(page,width,step):
+    errors=page.evaluate("""()=>{
+      const dock=document.querySelector('#stage'), errors=[];
+      for(const group of [dock,...dock.querySelectorAll('section,div,#progress')]){
+        const items=[...group.children].filter(e=>e.offsetWidth);
+        for(const [i,e] of items.entries()){
+          const b=e.getBoundingClientRect();
+          if(items.slice(i+1).some(n=>n.getBoundingClientRect().left<b.right-.1)) errors.push(e.id+' overlap');
+          if(e.matches('button,#loaded,#progress') && e.scrollWidth>e.clientWidth)
+            errors.push(e.id+' '+e.scrollWidth+' > '+e.clientWidth);
+          if(e.matches('button') && Math.min(b.height,b.width)<44) errors.push(e.id+' touch');
+          if(e.id==='next' && [844,390].includes(innerWidth)){
+            const s=getComputedStyle(e);
+            if(Math.min(parseFloat(s.paddingLeft),parseFloat(s.paddingRight))<6) errors.push('next padding');
+          }
+        }
+      }
+      const h=dock.querySelector('h1');
+      if(innerWidth===1024 && dock.dataset.step==='2' && h.scrollWidth>h.clientWidth) errors.push('title');
+      if(dock.scrollWidth>dock.clientWidth) errors.push('dock overflow');
+      return errors;
+    }""")
+    assert not errors,(width,step,errors)
