@@ -112,3 +112,24 @@ test("정체성 다섯 문서도 규칙 필터에 남는다", async () => {
   assert.deepEqual(identities.map(n => n.markdownPath.split("rules/").at(-1)).sort(),
     ["seosoyoung/general.md", "seosoyoung/index.md", "seosoyoung/response-general.md", "writer/general.md", "writer/index.md"]);
 });
+
+test("공유 카드 PNG와 Open Graph, Twitter 메타데이터", () => {
+  const root = new URL("../static/me/", import.meta.url);
+  const png = readFileSync(new URL("og.png", root));
+  assert.equal(png.subarray(0, 8).toString("hex"), "89504e470d0a1a0a");
+  assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [1200, 630]);
+  const html = readFileSync(new URL("index.html", root), "utf8");
+  assert.doesNotMatch(html, /보석/);
+  const url = html.match(/<link rel="canonical" href="(https:[^"]+\/me\/)"/)?.[1];
+  assert.ok(url);
+  const meta = Object.fromEntries([...html.matchAll(/<meta (?:property|name)="([^"]+)" content="([^"]+)"/g)]
+    .map(([, key, value]) => [key, value]));
+  for (const key of ["description", "og:site_name", "og:title", "og:image:alt", "twitter:site"]) assert.ok(meta[key], key);
+  for (const [key, value] of Object.entries({
+    "theme-color": "#0c0d0c", "og:url": url, "og:type": "website", "og:locale": "ko_KR",
+    "og:description": meta.description, "og:image": url + "og.png", "og:image:type": "image/png",
+    "og:image:width": "1200", "og:image:height": "630", "twitter:card": "summary_large_image",
+    "twitter:title": meta["og:title"], "twitter:description": meta.description,
+    "twitter:image": meta["og:image"], "twitter:image:alt": meta["og:image:alt"],
+  })) assert.equal(meta[key], value, key);
+});

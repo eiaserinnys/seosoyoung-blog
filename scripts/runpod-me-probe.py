@@ -4,7 +4,7 @@ from urllib.request import urlretrieve
 def toolbar(page):
     assert page.evaluate("""()=>{const boxes=[...document.querySelectorAll("header>*,#query,nav select,#chips button")].map(e=>e.getBoundingClientRect())
       const rows=new Set(boxes.map(b=>Math.round(b.y+b.height/2)))
-      return (innerWidth<1240?rows.size===2:rows.size===1&&document.querySelector("main").offsetTop<=72) && document.documentElement.scrollWidth<=innerWidth &&
+      return (innerWidth>=1240?rows.size===1&&document.querySelector("main").offsetTop<=72:rows.size===(innerWidth>=768||innerHeight<=500?2:3)) && document.documentElement.scrollWidth<=innerWidth &&
         boxes.every((b,i)=>b.left>=0&&b.right<=innerWidth&&boxes.slice(i+1).every(a=>a.right<=b.left||b.right<=a.left||a.bottom<=b.top||b.bottom<=a.top))}""")
 def identity(page):
     from PIL import Image
