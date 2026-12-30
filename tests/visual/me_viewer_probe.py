@@ -192,6 +192,7 @@ def scenario(probe):
                     page.locator('#neighbors button').first.click()
                     page.wait_for_timeout(500)
                     labels(page)
+                    metrics['capture_boxes'](page,out,'neighbor',width)
                     page.screenshot(path=str(out/f'neighbor-{width}.png'))
                 if q!='catalogs': page.click('#close')
         if name == 'density': metrics['measure'](page, cdp, out, density)
@@ -289,6 +290,7 @@ def scenario(probe):
                 window.captureFrame = true
                 resolve()
             }))''')
+            metrics['capture_boxes'](page,out,name,width)
         if name=='story0': metrics['exposure'](page,width,out)
         assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
         assert not errors and page.evaluate("window.lost===0"), errors
@@ -391,7 +393,6 @@ def real_document(page):
     page.wait_for_function("document.querySelector('article .copy').innerText==='복사됨'")
     assert page.evaluate("navigator.clipboard.readText()")==page.locator('article pre code').first.text_content()
     assert page.get_attribute('#sound','aria-pressed')=='false'
-
 def document(page, width, out):
     if width == 844: assert page.locator('canvas').bounding_box()['height'] >= 195
     page.fill('#query','digest-post')
@@ -438,6 +439,7 @@ def document(page, width, out):
         }""")
     labels(page,4 if width<=767 else 7)
     assert page.inner_text('#labels .selected.is-on')=='digest-post'
+    metrics['capture_boxes'](page,out,'hub',width)
     page.screenshot(path=str(out/f'hub-{width}.png'))
     handle = page.locator('[role=separator]')
     assert handle.is_visible() == (width>=768)

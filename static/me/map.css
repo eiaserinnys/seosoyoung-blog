@@ -4,6 +4,7 @@
   left: -7px;
   width: 14px;
   inset-block: 20px;
+  background: rgb(12 13 12 / 2%);
   cursor: ew-resize;
   touch-action: none;
 }
@@ -23,7 +24,7 @@
   pointer-events: none;
   z-index: 1;
 }
-#label-lines { position:absolute; inset:0; width:100%; height:100%; will-change:transform; }
+#label-lines { position:absolute; inset:0; width:100%; height:100%; }
 #label-lines line { stroke:var(--accent); stroke-width:1; stroke-opacity:0.85; marker-start:url(#label-anchor); }
 #label-anchor { fill:var(--accent); }
 @property --ls { syntax: "<number>"; inherits: false; initial-value: 1; }
@@ -149,7 +150,7 @@ body:has(#stage:not([hidden])) header {
   top: 16px;
   right: 4vw;
   z-index: 4;
-  background: none;
+  background: rgb(12 13 12 / 2%);
   border: none;
   padding: 0;
   height: auto;
@@ -232,7 +233,6 @@ body:has(#stage:not([hidden])) #area:after {
 #scenario {
   font-family: var(--mono);
 }
-
 #stage h1 {
   font-size: clamp(36px, 3vw, 44px);
   line-height: 1.2;

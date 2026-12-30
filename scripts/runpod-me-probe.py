@@ -1,14 +1,5 @@
-import argparse
-import base64
-import json
-import os
+import argparse, base64, json, os, shlex, shutil, subprocess, sys, tempfile, time
 from pathlib import Path
-import shlex
-import shutil
-import subprocess
-import sys
-import tempfile
-import time
 from urllib.request import urlretrieve
 
 def measure(page, cdp, out, density):
@@ -61,42 +52,69 @@ def median_size(points, ratio, minimum):
 
 SEQUENCE_MS=(0,300,600,880,920,1040,1180,1320,1460,1600,2080,2120,2400,2800)
 
-def flat_map_pixels(image,top):
-    w,h=image.size
-    left,bottom=(int(w*.54),h) if w>h else (0,(h+1)//2)
+def capture_boxes(page,out,name,width):
+    boxes=page.evaluate("""()=>['canvas','#volume','#splitter','#repo','#sound','#scenario',
+      ...document.querySelectorAll('#labels span.is-on')].map(s=>{
+        const {left,top,right,bottom}=(typeof s==='string'?document.querySelector(s):s).getBoundingClientRect()
+        return [left,top,right,bottom].map(Math.round)})""")
+    (out/f'boxes-{name}-{width}.json').write_text(json.dumps(boxes))
+
+def flat_map_pixels(image,box,controls):
+    left,top,right,bottom=box
     colors,weights={},{}
-    for y in range(top,bottom,16):
-        for x in range(left,w,16):
-            tile=image.crop((x,y,min(x+16,w),min(y+16,bottom)))
-            solid=tile.getcolors(1)
+    for y in range(top,bottom,8):
+        for x in range(left,right,8):
+            if any(x<r and x+8>l and y<b and y+8>t for l,t,r,b in controls): continue
+            solid=image.crop((x,y,min(x+8,right),min(y+8,bottom))).getcolors(1)
             if solid:
                 area,color=solid[0]
-                cell=(x//16,y//16)
+                cell=(x//8,y//8)
                 colors.setdefault(color,set()).add(cell)
                 weights[cell]=area
-    return sum(area for cells in colors.values() for area in component_areas(cells,weights) if area>=8000)
+    return sum(area for cells in colors.values() for area in component_areas(cells,weights) if area>=2048)
+
+def flat_control(image,box):
+    region=image.crop(box)
+    n=max(region.getcolors(region.width*region.height))[0]
+    return n if n>region.width*region.height*.3 else 0
+
+def flat_regions(image,boxes,story):
+    canvas,volume,splitter,*controls=boxes
+    w,h=image.size
+    defects={}
+    if story:
+        top=volume[3]
+        pixels=image.load()
+        points={(x,y) for y in range(top,255) for x in range(w) if pixels[x,y]==(20,22,20)}
+        defects['tile']=sum(area for area in component_areas(points) if area>=500)
+        defects['rows']=sum(w for y in range(4) if all(pixels[x,y]==(20,22,20) for x in range(w)))
+        defects['volume']=flat_control(image,volume)
+        canvas=(int(w*.54),0,w,h) if w>h else (0,0,w,round(h*.65))
+    elif splitter[2]:
+        # 손잡이와 본문 배경을 제외하고 캔버스 위에 놓인 투명 부분만 확인한다.
+        x,y,_,b=splitter
+        defects['splitter']=flat_control(image,(x,y,x+4,b))
+    defects['canvas']=flat_map_pixels(image,canvas,controls[:3] if story else controls[3:])
+    return {k:n for k,n in defects.items() if n}
 
 def check_story_tiles(out,combinations):
     from PIL import Image
-    counts,paths={},[]
+    counts={}
     for item in combinations:
         name,width=item['name'],item['width']
-        if name.startswith(('story','mockup-')) or name=='sequence':
-            paths.append(out/f"{name}-{width}-{item['theme']}.png")
-        if name.startswith('mockup-'):
-            paths.append(out/f'{name}-{width}.png')
-        if name=='sequence':
-            paths.extend(out/f'story1-seq-{width}-{ms}.png' for ms in SEQUENCE_MS)
-    for path in paths:
-        image=Image.open(path).convert('RGB')
-        width,height=image.size
-        top=48 if width<=767 or height<=500 else 60
-        blocks=flat_map_pixels(image,top)
-        pixels=image.load()
-        points={(x,y) for y in range(top,255) for x in range(width) if pixels[x,y]==(20,22,20)}
-        blocks=max(blocks,sum(area for area in component_areas(points) if area>=500))
-        rows=sum(all(image.getpixel((x,y))==(20,22,20) for x in range(width)) for y in range(4))
-        counts[path.name]=blocks+rows*width
+        story=name.startswith(('story','mockup-')) or name=='sequence'
+        if not story and name not in ('document','hubs','map','focus'): continue
+        paths=[f"{name}-{width}-{item['theme']}.png"]
+        if name.startswith('mockup-'): paths.append(f'{name}-{width}.png')
+        if name in ('document','hubs'):
+            paths.append(('hub' if name=='document' else 'neighbor')+f'-{width}.png')
+        if name=='sequence': paths.extend(f'story1-seq-{width}-{ms}.png' for ms in SEQUENCE_MS)
+        for path in paths:
+            key=path[:-4] if path.startswith(('hub-','neighbor-')) else f'{name}-{width}'
+            boxes=json.loads((out/f'boxes-{key}.json').read_text())
+            defects=flat_regions(Image.open(out/path).convert('RGB'),boxes,story)
+            if defects: print(path,defects)
+            counts[path]=sum(defects.values())
     (out/'story-tiles.json').write_text(json.dumps(counts,indent=2))
     failures={name:px for name,px in counts.items() if px}
     assert not failures, failures
@@ -321,9 +339,19 @@ def sequence(page,width,out):
 
 def run_browser_batches(argv):
     import screen_probe
-
+    launch_browser = screen_probe.launch_browser
+    def visible_chromium(pw,mode):
+        # Xvfb의 GL/EGL은 Mesa를 가리킨다. ANGLE Vulkan으로 실제 GPU를 사용한다.
+        from types import SimpleNamespace
+        def launch(*,args): return pw.chromium.launch(headless=False,args=[
+            '--use-angle=vulkan' if arg.startswith('--use-angle=') else arg for arg in args])
+        browser,info = launch_browser(SimpleNamespace(chromium=SimpleNamespace(launch=launch)),mode)
+        flags = browser.new_browser_cdp_session().send('SystemInfo.getInfo')['gpu']['featureStatus']
+        info.update(chromium=browser.version,headless=False,rasterization=flags['rasterization'])
+        if info['rasterization']!='enabled': raise RuntimeError(info)
+        return browser,info
+    screen_probe.launch_browser = visible_chromium
     run_browser = screen_probe.run_in_process
-
     def run_sequential_browsers(probe, combinations, out, gpu_mode, sync_playwright, results):
         batch_size = 16
         renderer = None
@@ -342,11 +370,11 @@ def run_browser_batches(argv):
     try:
         return screen_probe.main(argv)
     finally:
+        screen_probe.launch_browser = launch_browser
         screen_probe.run_in_process = run_browser
 
 if __name__ == '__main__':
-    if sys.argv[1:2] == ['--browser-batches']:
-        sys.exit(run_browser_batches(sys.argv[2:]))
+    if sys.argv[1:2] == ['--browser-batches']: sys.exit(run_browser_batches(sys.argv[2:]))
     parser = argparse.ArgumentParser()
     parser.add_argument('--probe', type=Path, required=True)
     parser.add_argument('run', choices=['run'])
@@ -362,22 +390,20 @@ if __name__ == '__main__':
         "gpu": "NVIDIA GeForce RTX 4090", "hourly-usd": "0.89", "minutes": "20",
         "disk-gb": "30", "image": "runpod/pytorch:3.1.0-cu1300-torch2150-ubuntu2404"
     }
-    if config.is_file():
-        options.update(json.loads(config.read_text()))
+    if config.is_file(): options.update(json.loads(config.read_text()))
     ctl = args.probe.parents[1]/'ondemand-server/scripts/runpod_ctl.py'
     commit = subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip()
     if subprocess.check_output(['git','status','--porcelain']):
         raise RuntimeError('커밋 뒤 실행하세요')
-
     bootstrap = """
 set -eu
-if ! command -v xvfb-run >/dev/null || ! fc-list :lang=ko | grep -q .; then
+if ! command -v xvfb-run >/dev/null || ! command -v xauth >/dev/null || ! ldconfig -p | grep -q libatk-bridge || ! fc-list :lang=ko | grep -q .; then
  apt-get update -qq
- apt-get install -y -qq libegl1 libgl1 libgles2 libnspr4 libnss3 fonts-noto-cjk xvfb xauth
+ apt-get install -y -qq libegl1 libgl1 libgles2 libnspr4 libnss3 fonts-noto-cjk xvfb xauth libatk-bridge2.0-0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libxkbcommon0 libasound2t64
 fi
 python3 -c 'import playwright, PIL' || python3 -m pip install --break-system-packages playwright pillow
-python3 -m playwright install chromium --only-shell
-PYTHONPATH=probe python3 scripts/runpod-me-probe.py --browser-batches run tests/visual/me_viewer_probe.py --out "$PWD/shots" --gpu hw --jobs 1
+python3 -m playwright install chromium
+PYTHONPATH=probe xvfb-run -a -s "-screen 0 1920x1280x24" python3 scripts/runpod-me-probe.py --browser-batches run tests/visual/me_viewer_probe.py --out "$PWD/shots" --gpu hw --jobs 1
 """
     with tempfile.TemporaryDirectory(dir=out.parent) as tmp:
         root = Path(tmp).resolve()
@@ -392,18 +418,15 @@ PYTHONPATH=probe python3 scripts/runpod-me-probe.py --browser-batches run tests/
         shutil.copy('scripts/runpod-me-probe.py',stage/'scripts')
         shutil.copy('static/favicon-32x32.png',stage/'static')
         shutil.copytree(args.probe.parent, stage/'probe',ignore=shutil.ignore_patterns('__pycache__'))
-
         def call(command,*params,check=True):
             return subprocess.run([sys.executable,ctl,command,'--meta',meta,*params],check=check)
-
         deadline = time.monotonic() + 600
         allocation = root/'runpod_job_report.json'
         while True:
             allocation.unlink(missing_ok=True)
             request = call('acquire','--no-gpu-fallback','--pool','default','--label','me-viewer','--run-dir',root,
                            *[v for key,val in options.items() for v in ('--'+key,str(val))],check=False)
-            if request.returncode == 0:
-                break
+            if request.returncode == 0: break
             failure = json.loads(allocation.read_text()) if allocation.exists() else {}
             reason = failure.get('failure_kind')
             error = failure.get('error','').lower()
@@ -420,7 +443,6 @@ PYTHONPATH=probe python3 scripts/runpod-me-probe.py --browser-batches run tests/
         finally:
             if call('release','--clean-workdir',check=False).returncode:
                 call('release','--terminate')
-
     results = out/'results.json'
     report = json.loads(results.read_text().replace(remote+'/shots',str(out)))
     report.update(commit=commit,dirty=False)
@@ -429,19 +451,16 @@ PYTHONPATH=probe python3 scripts/runpod-me-probe.py --browser-batches run tests/
     if gpu['active']!='hardware' or not gpu['webgl2'] or options['gpu'].lower() not in gpu['renderer'].lower():
         raise RuntimeError(gpu)
     run.check_returncode()
-    if not report['ok']:
-        raise RuntimeError('프로브 실패')
+    if not report['ok']: raise RuntimeError('프로브 실패')
     check_story_tiles(out,report['combinations'])
     for variant in 'abc':
         for width in (1440,390,844):
-            if not (out/f'mockup-{variant}-{width}.png').is_file():
-                raise RuntimeError(f'시안 누락 {variant} {width}')
+            if not (out/f'mockup-{variant}-{width}.png').is_file(): raise RuntimeError(f'시안 누락 {variant} {width}')
     args.operations.write_text(f"""# 노드 지도 조작 결과
 
 커밋 {commit}
 
 ## 14번부터 18번 조작 결과
-
 | 항목 | 결과 | 근거 또는 해당 없는 까닭 |
 | --- | --- | --- |
 | 14. 열기와 닫기 | 통과 | focus에서 검색 결과 선택 후 닫기 단추, 닫은 뒤 검색창 초점 확인 |
@@ -451,7 +470,6 @@ PYTHONPATH=probe python3 scripts/runpod-me-probe.py --browser-batches run tests/
 | 18. 크기 전환 | 통과 | resize에서 834px 상세 패널을 연 채 360px 바텀 시트로 전환 |
 
 ## 대화상자와 줄 안 편집
-
 | 대상 | 여는 법 | 첫 초점 | Enter | Esc | 닫은 뒤 초점 |
 | --- | --- | --- | --- | --- | --- |
 | 데스크톱 우측 상세 패널 | 1440px 검색 결과 선택 | 닫기 | 닫기 실행 | 닫힘 | 검색창 |
@@ -461,39 +479,20 @@ PYTHONPATH=probe python3 scripts/runpod-me-probe.py --browser-batches run tests/
 | 줄 안 편집 | 읽기 전용으로 해당 없음 | 해당 없음 | 해당 없음 | 해당 없음 | 해당 없음 |
 
 ## 추가 조작
-
 검색 순서와 긴 제목, 본문과 손잡이는 document, 목록 선택 복귀는 scroll, 터치 초점은 touch, 자동 재생 마지막 초점은 auto에서 확인했다. boot에서 로딩과 실패, 재시도 뒤 지도 위치를 대조했다. story에서 단계별 이름표 경계와 가로 화면 높이를 확인했다.
-
 hubs에서 다섯 폭의 문서 열 개와 이웃 이동을 확인했다. document에서 카메라 중간 위치와 연속 프레임 이름표 이동을 검사했고 시연에는 선택 표시가 없다. boot에서 잠긴 단추의 배경과 위치를 비교했다.
-
 844 가로 지도 흰 화소와 노드색 화소 측정값은 {(out/'white.json').read_text()}이다.
 
 표 문서 수, 끊김이 있는 문서와 낱말 수, 페이지 넘침 수는 아래와 같다.
-
 - 1440px {(out/'tables-1440.json').read_text()}
 - 390px {(out/'tables-390.json').read_text()}
 
-배율별 프레임 시간(ms), 노드과 광자 면적의 제곱근(CSS px)은 다음과 같다.
-
-{(out/'frames.json').read_text()}
+배율별 프레임 시간(ms), 노드와 광자 면적의 제곱근(CSS px)은 {(out/'frames.json').read_text()}이다.
 
 ## 실행 명령
-
-```sh
-{shlex.join(['python3',*sys.argv])}
-```
-
-캡처 폴더
-
-```text
-{out}
-```
-
-검사 결과
-
-```text
-{results}
-```
+- 명령 `{shlex.join(['python3',*sys.argv])}`
+- 캡처 폴더 `{out}`
+- 결과 `{results}`
 """)
     if args.check_request:
         subprocess.run([sys.executable,args.probe,'check-request','--repo','.',
