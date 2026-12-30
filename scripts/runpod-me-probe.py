@@ -129,7 +129,8 @@ def check_story_tiles(out,combinations):
             paths.append(('hub' if name=='document' else 'neighbor')+f'-{width}.png')
         if name=='sequence': paths.extend(f'story1-seq-{width}-{ms}.png' for ms in SEQUENCE_MS)
         for path in paths:
-            key=path[:-4] if path.startswith(('hub-','neighbor-','profile-hint-after-')) else f'{name}-{width}'
+            key=path[:-4] if path.startswith(('hub-','neighbor-')) else f"{name}-{width}"
+            if path.startswith("profile-hint-after-"): key=f"profile-hint-after-{width}"
             boxes=json.loads((out/f'boxes-{key}.json').read_text())
             defects=flat_regions(Image.open(out/path).convert('RGB'),boxes,story)
             if defects: print(path,defects)
