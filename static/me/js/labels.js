@@ -229,7 +229,35 @@ function show(sl, { x, y, line }, lines) {
     if (sl.on) sl.el.classList.add("is-on");
   });
 }
-export function labelLayer(layer, nodes, screen, select, palette) {
+export function cleanSummary({title, summary}) {
+  const lines = (summary || "").replace(/[*`]+/g, "").split(/\n/)
+    .map(s => s.trim().replace(/^(?:#+|[-+>])\s+/, "").replace(/\s+/g, " "))
+    .filter(s => s && s !== title);
+  return lines.filter((s,i) => s !== lines[i-1]).join(" ");
+}
+
+export function summaries(nodes, active, width, height, points) {
+  const count = width < 800 || height < 500 ? 2 : width < 1100 ? 3 : 4;
+  const candidates = nodes.filter(n => active.has(n.id) && cleanSummary(n));
+  const chosen = [], kinds = ["skill", "rule", "identity", "catalog"];
+  function score(n) {
+    const p = points?.[n.i];
+    const separation = p && chosen.length ? Math.min(...chosen.map(i =>
+      Math.hypot(points[i].x-p.x, points[i].y-p.y))) : 0;
+    return Math.log1p(n.degree) + separation / 45;
+  }
+  while (chosen.length < count && candidates.length) {
+    const kind = kinds.shift();
+    const pool = candidates.filter(n => kindOf(n) === kind);
+    if (!pool.length && kind) continue;
+    const pick = (pool.length ? pool : candidates).reduce((a,b) => score(a) >= score(b) ? a : b);
+    chosen.push(pick.i);
+    candidates.splice(candidates.indexOf(pick),1);
+  }
+  return chosen;
+}
+
+export function labelLayer(layer, nodes, screen, select, palette, setHover, points) {
   const lines = layer.querySelector("#label-lines");
   const slots = Array.from({ length: 36 }, () => {
     const el = document.createElement("span");
@@ -237,6 +265,10 @@ export function labelLayer(layer, nodes, screen, select, palette) {
     layer.append(el);
     const line = document.createElementNS(lines.namespaceURI, "line");
     const sl = { el, line, on: false, last: -1 };
+    el.addEventListener("pointerenter", e => {
+      if (sl.on && e.pointerType === "mouse") setHover(sl.id);
+    });
+    el.addEventListener("pointerleave", () => setHover(-1));
     el.addEventListener("pointerdown", (e) => {
       if (sl.on && e.button === 0) {
         e.preventDefault();
@@ -273,15 +305,16 @@ export function labelLayer(layer, nodes, screen, select, palette) {
       const focus = plan.sel != null;
       protectedIds = focus ? nodes.filter(({ i }) => [0, 1].includes(plan.hop[i])).map(({ i }) => i) : plan.fg.map(({ i }) => i);
       const mobile = innerWidth <= 767;
-      const wanted = focus ? ids.slice(0, mobile ? 4 : 14) : ids.slice(0, slots.length);
+      const wanted = plan.overview ? summaries(nodes, plan.active, innerWidth, innerHeight, points) : focus ? ids.slice(0, mobile ? 4 : 14) : ids.slice(0, slots.length);
       if (focus && !mobile) {
         for (const h of [2, 3]) {
           const far = nodes.filter((n) => plan.hop[n.i] === h).sort((a, b) => b.degree - a.degree);
           wanted.push(...far.slice(0, h === 2 ? 6 : 4).map((n) => n.i));
         }
       }
+      if (plan.overview) protectedIds = [...new Set([...protectedIds,...wanted])];
       for (const sl of active)
-        if (!wanted.includes(sl.id)) {
+        if (!wanted.includes(sl.id) || sl.overview !== plan.overview) {
           hide(sl);
           sl.id = null;
           sl.el.classList.remove("selected");
@@ -293,6 +326,14 @@ export function labelLayer(layer, nodes, screen, select, palette) {
           sl.id = id;
           sl.last = -1;
           sl.el.textContent = balanceLabelLines((kindOf(nodes[id]) === "identity" ? "정체성 " : "") + nodes[id].title).join("\n");
+          sl.overview = plan.overview;
+          sl.el.classList.toggle("overview", sl.overview);
+          if (sl.overview) {
+            sl.el.textContent = nodes[id].title;
+            const summary = document.createElement("small");
+            summary.textContent = cleanSummary(nodes[id]);
+            sl.el.append(summary);
+          }
           sl.el.title = nodes[id].title;
           sl.el.dataset.nodeId = sl.line.dataset.node = nodes[id].id;
         }
@@ -324,7 +365,7 @@ export function labelLayer(layer, nodes, screen, select, palette) {
         const selected = active[0].selected && active[0].id === id;
         discs.push({ id, x: s.x, y: s.y, r: s.r * (selected ? 2.05 : 1) });
       }
-      const center = screen[active[0].id];
+      const center = active[0].overview ? {x: W/2, y: H/2} : screen[active[0].id];
       for (const sl of active) {
         const s = screen[sl.id];
         const dx = s.x - center.x,

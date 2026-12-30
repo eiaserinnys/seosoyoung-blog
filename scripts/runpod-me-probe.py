@@ -390,8 +390,7 @@ if __name__ == '__main__':
     parser.add_argument('--operations', type=Path, required=True)
     parser.add_argument('--check-request', action='store_true')
     args = parser.parse_args()
-    out = args.out.resolve()
-    out.mkdir(parents=True, exist_ok=True)
+    (out := args.out.resolve()).mkdir(parents=True, exist_ok=True)
     config = Path(os.environ.get('ME_PROBE_CONFIG', out.parents[1]/'work/probe-config.json'))
     options = {
         "gpu": "NVIDIA GeForce RTX 4090", "hourly-usd": "0.89", "minutes": "20",
@@ -460,6 +459,7 @@ PYTHONPATH=probe xvfb-run -a -s "-screen 0 1920x1280x24" python3 scripts/runpod-
     run.check_returncode()
     if not report['ok']: raise RuntimeError('프로브 실패')
     check_story_tiles(out,report['combinations'])
+    if not (out/'hover-focus-1440.png').is_file(): raise RuntimeError('호버 포커스 캡처 누락')
     for variant in 'abc':
         for width in (1440,390,844):
             if not (out/f'mockup-{variant}-{width}.png').is_file(): raise RuntimeError(f'시안 누락 {variant} {width}')

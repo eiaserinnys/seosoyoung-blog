@@ -13,7 +13,8 @@ import {UnrealBloomPass} from "three/addons/postprocessing/UnrealBloomPass.js";
 import {OutputPass} from "three/addons/postprocessing/OutputPass.js";
 import {FXAAShader} from "three/addons/shaders/FXAAShader.js";
 import {layout,overviewHubs,planLines} from "./layout.js";
-import {connections} from "./connections.js";
+import {connections,animateLines} from "./connections.js";
+import {createFocusLineMaterial} from "./focus-lines.js";
 import {labelLayer} from "./labels.js";
 import {palette} from "./ui.js";
 import {passes,disposeLayers} from "./passes.js";
@@ -103,6 +104,7 @@ function initEngine() {
   geo.halo = new THREE.TorusGeometry(1, HALO_TUBE, 8, 180);
   buildInstances();
   ({dustScene,dustPts,causticMesh,lineMesh,halo,haloBg,haloThru,sky}=atmosphere({renderer,geo,fgScene,ringScene,overlayScene,skyScene,RU,HALO_TUBE,HALO_SCALE,hashUnit,isMobile}));
+  const baseMat=lineMesh.material; lineMesh.material=createFocusLineMaterial(baseMat); baseMat.dispose();
   const {BgPass,FgPass,FxPass,LensPass}=passes({camera,bgScene,fgScene,frontScene,dustScene,dustPts,skyScene,sky,ringScene,haloBg,overlayScene,bgColor,RU});
   bgPass = new BgPass();
   fgPass = new FgPass(); fgPass.bgPass=bgPass;
@@ -411,10 +413,9 @@ const {updateLive,glintOf,PH}=motion({NODES,N,E,S,reduceMotion,LU,LV,pos,livePos
 const {setLines,writeLines}=fibers({lineMesh,livePos,depthOf,camera,size,NODES,LESSON,S});
 const render=optics({canvas,camera,renderer,composer,L,S,E,OV,cam,LV,LU,RU,sky,fxPass,bgPass,bloomPass,lensPass,fxaaPass,causticMesh,dustPts,lineMesh,lessonInst,articleInst,bokehInst,fgActive,halo,haloBg,haloThru,HALO_SCALE,reduceMotion,screen,roleOf,ROLE_FG,ROLE_BG,ROLE_HIDDEN,ROLE_FRONT,C0,R97,depthOf,coc,cocLive,frontA,size,N,NODES,LESSON,livePos,peakK,slimK,glintOf,smooth,lerp,clamp01,writeInstances,writeFg,writeLines});
 const orbit=controller(canvas,cam,screen,gems,g,tip,select,reduceMotion,camera,LV,approach,hashUnit,R97);
-const labels=labelLayer(document.querySelector("#labels"),NODES,screen,select,palette);
+const labels=labelLayer(document.querySelector("#labels"),NODES,screen,select,palette,orbit.setHover,points);
 const basePos=pos.slice();
-let stepMorph,width,height;
-let current,last=0,story,lines;
+let stepMorph,width,height,current,last=0,story,lines;
 for(const p of points)p.radius=Math.hypot(p.x,p.y,p.z);
 function update(state){
  const changed=current!==state;
@@ -471,12 +472,10 @@ const observer=new ResizeObserver(()=>{if(current&&(width!==canvas.clientWidth||
 observer.observe(canvas);
 window.addEventListener('pagehide',event=>{
  if(event.persisted)return;
- observer.disconnect();
- renderer.setAnimationLoop(null);
+ observer.disconnect(); renderer.setAnimationLoop(null);
  composer.passes.forEach(pass=>pass.dispose?.());
  composer.dispose();
- pmrem.dispose();
- envRT?.dispose();
+ pmrem.dispose(); envRT?.dispose();
  disposeLayers(Object.values(geo),[bgScene,fgScene,frontScene,overlayScene,ringScene,skyScene,dustScene]);
  renderer.dispose();
  context.getExtension('WEBGL_lose_context')?.loseContext();
@@ -488,7 +487,8 @@ renderer.setAnimationLoop(now=>{
  if(stepMorph&&!stepMorph(now))stepMorph=null;
  updateLive(dt);
  E.frames++;E.time=LV.t;
- const lock=story?.frame(now,fgActive,lines,livePos,liveQ,size,reduceMotion.matches,orbit.highlight);
+ const lock=story?.frame(now,fgActive,lines,livePos,liveQ,size,reduceMotion.matches,orbit.highlight,renderer.getPixelRatio());
+ animateLines(lines,S.plan,orbit.highlight,now,reduceMotion.matches);
  orbit.advance(now,dt,lock);
  render();
  gems.forEach((m,i)=>{m.position.fromArray(livePos,3*i);m.scale.setScalar(size[i])});

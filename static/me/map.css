@@ -60,9 +60,10 @@
 #labels .relation::before {background:var(--accent-soft);font:11px var(--mono);padding:1px 3px}
 #labels .far {font-size:12px}
 #labels [data-hop="3"] {font-size:11px}
-#labels :is(.lit, .selected) {
-  border-color: var(--accent);
-}
+#labels :is(.lit, .selected) { border-color: var(--accent); }
+#labels span.overview { width:min(224px,46%); max-width:none; padding:6px 8px; background:#141614; color:#edf3ef; }
+#labels .overview small { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden;
+  white-space:normal; overflow-wrap:anywhere; margin-top:3px; color:#c7d8cf; font:400 13px/1.4 "Pretendard Variable",sans-serif; }
 @media (max-width: 420px) {
   #labels span {
     max-width: 36%;
@@ -494,7 +495,5 @@ canvas {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  #labels span {
-    transition: none;
-  }
+  #labels span { transition: none; }
 }

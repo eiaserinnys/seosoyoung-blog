@@ -350,6 +350,7 @@ export function controller(canvas, cam, screen, gems, g, tip, select, reduced, c
     get automatic() {
       return AUTO.speed > 1e-6;
     },
+    setHover(i) { hover = i; },
     get highlight() {
       return hover;
     },

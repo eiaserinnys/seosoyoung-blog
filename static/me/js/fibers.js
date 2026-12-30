@@ -9,6 +9,7 @@ function lineReserve(segs) {
   LB.side = new Float32Array(v); LB.end = new Float32Array(v);
   LB.col = new Float32Array(v * 4); LB.w = new Float32Array(v); LB.dash = new Float32Array(v);
   LB.s = new Float32Array(v * 2); LB.fib = new Float32Array(v * 4); LB.mode = new Float32Array(v * 2);
+  LB.fx = new Float32Array(v * 4);
   const idx = new Uint32Array(LB.cap * 6);
   for (let s = 0; s < LB.cap; s++) {
     const b = s * 4;
@@ -29,6 +30,7 @@ function lineReserve(segs) {
   g.setAttribute('aS', new THREE.BufferAttribute(LB.s, 2).setUsage(THREE.DynamicDrawUsage));
   g.setAttribute('aFib', new THREE.BufferAttribute(LB.fib, 4).setUsage(THREE.DynamicDrawUsage));
   g.setAttribute('aMode', new THREE.BufferAttribute(LB.mode, 2).setUsage(THREE.DynamicDrawUsage));
+  g.setAttribute('aFx', new THREE.BufferAttribute(LB.fx, 4).setUsage(THREE.DynamicDrawUsage));
   lineMesh.geometry.dispose();
   lineMesh.geometry = g;
 }
@@ -41,6 +43,8 @@ function linePush(a, b, color, alpha, width, dash, f = PLAIN) {
     LB.A[o3] = a[0]; LB.A[o3 + 1] = a[1]; LB.A[o3 + 2] = a[2];
     LB.B[o3] = b[0]; LB.B[o3 + 1] = b[1]; LB.B[o3 + 2] = b[2];
     LB.col[o4] = color.r; LB.col[o4 + 1] = color.g; LB.col[o4 + 2] = color.b; LB.col[o4 + 3] = alpha;
+    LB.fx[o4] = f.reveal; LB.fx[o4+1] = f.boost;
+    LB.fx[o4+2] = f.dir; LB.fx[o4+3] = f.phase;
     LB.w[o] = width;
     LB.dash[o] = dash ? 1 : 0;
     LB.s[o * 2] = f.sA; LB.s[o * 2 + 1] = f.sB;
@@ -57,7 +61,7 @@ const _arc = new Float32Array(SEG_N + 1);
 const _lf = { sA: 0, sB: 0, len: 0, ra: 0, rb: 0, phase: 0, kind: 0, dir: 1 };
 const _ab = new THREE.Vector3(), _nrm = new THREE.Vector3();
 const _mid = [0, 0, 0], _ctl = [0, 0, 0];
-const LINE_ATTRS = ['aA', 'aB', 'aCol', 'aW', 'aDash', 'aS', 'aFib', 'aMode'];
+const LINE_ATTRS = ['aA', 'aB', 'aCol', 'aW', 'aDash', 'aS', 'aFib', 'aMode', 'aFx'];
 const nodeR = (i) => size[i] * (NODES[i].k === LESSON ? 1.25 : 1);
 function writeLines() {
   const P = S.plan;
@@ -68,7 +72,8 @@ function writeLines() {
     const a = t.a, b = t.b;
     if (depthOf[a] < near || depthOf[b] < near) continue;
     const pa = P3(a, _a), pb = P3(b, _b);
-    _lf.kind = t.kind; _lf.dir = t.dir; _lf.phase = t.phase; _lf.ra = nodeR(a); _lf.rb = nodeR(b);
+    _lf.reveal = t.reveal; _lf.boost = t.boost;
+    _lf.kind = t.warm && t.kind ? 3 : t.kind; _lf.dir = t.dir; _lf.phase = t.phase; _lf.ra = nodeR(a); _lf.rb = nodeR(b);
     _ab.set(pb[0] - pa[0], pb[1] - pa[1], pb[2] - pa[2]);
     const len = _ab.length();
     if (!t.bend) {

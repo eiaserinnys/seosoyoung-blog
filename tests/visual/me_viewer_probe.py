@@ -117,7 +117,7 @@ def scenario(probe):
             if 'favicon-32x32.png' in path: return r.fulfill(path='static/favicon-32x32.png')
             if path.endswith('/js/scene.js'):
                 scene=Path('static/me/js/scene.js').read_text().replace('return update;', '''
-                window.readScene=()=>({moving:!!stepMorph,nodes:NODES,stage:current?.stage,screen,cam,plan:S.plan,lines,size,liveQ,roleOf,dim,cocLive,points,gems,sky,dustPts,lessonInst,articleInst,fgActive})
+                window.readScene=()=>({moving:!!stepMorph,nodes:NODES,stage:current?.stage,screen,cam,plan:S.plan,lines,context,size,liveQ,roleOf,dim,cocLive,points,gems,sky,dustPts,lessonInst,articleInst,fgActive})
                 return update;''')
                 return r.fulfill(body=scene,content_type='text/javascript')
             if name in ('tables','realdoc','story-drawer') and path.endswith('.md'): return r.fulfill(body=sources[docs[path]['markdownPath']],content_type='text/plain')
@@ -217,6 +217,7 @@ def scenario(probe):
             page.fill('#query','digest-post')
             page.click('#view')
             assert page.is_visible('#status .primary')
+        if name=='summary': overview(page,width,out)
         if name=='filters': metrics['filters'](page,width,out)
         if name=='realdoc': real_document(page)
         if name=='sequence': metrics['sequence'](page,width,out)
@@ -331,7 +332,9 @@ def scenario(probe):
             assert page.inner_text('#loaded').startswith('누적 ')
             labels(page,2)
             metrics['search_labels'](page,True)
-        if name=='map': metrics['identity'](page,width,out)
+        if name=='map':
+            metrics['identity'](page,width,out)
+            if width in (1440,1024,844,390,360): overview(page,width,out)
         if mock or name == 'map':
             assert page.is_visible('a[href="https://github.com/eiaserinnys/seosoyoung"]')
             for pressed in ('false','true'):
@@ -471,7 +474,7 @@ def scenario(probe):
         assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
         assert not errors and page.evaluate("window.lost===0"), errors
     for name, widths in {
-        'sequence':[1440,390],
+        'sequence':[1440,390], 'summary':[1440],
         'map':list(HEIGHT), **{f'story{i}':[1440,834,844,390,360] for i in range(4)},
         'boot':[1440,390], 'document':[1440,1024,844,834,768,600,390,360],
         'density':[390], 'auto':[1440], 'hover':[1440], 'scroll':[1440,834,390],
@@ -683,3 +686,34 @@ def check_dock(page,width,step):
       return errors;
     }""")
     assert not errors,(width,step,errors)
+
+
+def overview(page,width,out):
+    page.wait_for_selector('#labels .overview.is-on')
+    page.wait_for_timeout(450)
+    cards = page.evaluate('''()=>{
+      const box=document.querySelector('canvas').getBoundingClientRect()
+      const cards=[...document.querySelectorAll('#labels .overview.is-on')]
+      const rects=cards.map(e=>e.getBoundingClientRect())
+      return cards.map((e,i)=>{
+        const r=rects[i], small=e.querySelector('small'), css=getComputedStyle(small)
+        return {id:e.dataset.nodeId, inside:r.left>=box.left && r.right<=box.right && r.top>=box.top && r.bottom<=box.bottom,
+          clear:rects.slice(i+1).every(b=>r.right<=b.left||b.right<=r.left||r.bottom<=b.top||b.bottom<=r.top),
+          clamp:css.webkitLineClamp==='2' && small.offsetHeight<=Math.ceil(2*parseFloat(css.lineHeight)) && !!small.textContent}
+      })
+    }''')
+    assert len(cards)=={1440:4,1024:3,844:2,390:2,360:2}[width], cards
+    assert all(c['inside'] and c['clear'] and c['clamp'] for c in cards), cards
+    assert page.evaluate('readScene().context.getError()===0')
+    if page.evaluate("location.hash!=='#summary'"): return
+    card=page.locator('#labels .overview.is-on').first
+    card.hover(force=True)
+    page.wait_for_function('''()=>{const {lines,plan}=readScene()
+      const lit=lines.filter(l=>l.kind>0)
+      return lit.length && lit.every(l=>l.reveal===1 && l.boost>0 && (l.a===plan.origin||l.b===plan.origin))}''')
+    page.screenshot(path=str(out/'hover-focus-1440.png'))
+    card.click(force=True)
+    page.wait_for_selector('aside:not([hidden])')
+    page.wait_for_function('!readScene().moving')
+    assert page.evaluate('id=>{const {nodes,plan,context}=readScene();return nodes[plan.sel].id===id && context.getError()===0}',cards[0]['id'])
+    assert not page.locator('#labels .overview.is-on').count()
