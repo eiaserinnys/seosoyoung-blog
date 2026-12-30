@@ -164,8 +164,30 @@ output {
   pointer-events: none;
 }
 #status {
-  top: 38%;
-  width: min(90%, 400px);
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: min(calc(100% - 24px), 440px);
+  max-height: calc(100% - 16px);
+  overflow: auto;
+  padding: 16px 18px;
+  border: 1px solid var(--rule);
+  z-index: 3;
+}
+#status p {
+  margin: 0 0 12px;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+#status .actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+#status .primary {
+  background: var(--accent);
+  color: var(--bg);
+  font-weight: 700;
 }
 .scroll {
   overflow: auto;

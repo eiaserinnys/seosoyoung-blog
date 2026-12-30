@@ -128,6 +128,39 @@ def scenario(probe):
             assert page.evaluate("""()=>{ const items=[...document.querySelector('header').children].map(el=>el.getBoundingClientRect())
               return items.every((b,i)=>b.width>=44 && b.right<=innerWidth && (i===1 || b.height>=44) &&
                 Math.abs(b.y+b.height/2-items[0].y-items[0].height/2)<=1 && (!i||b.left>=items[i-1].right))}""")
+        if name=='profile-hint':
+            page.select_option('#profile','seosoyoung')
+            page.wait_for_function('readScene().plan.active.size===87')
+            page.fill('#query','digest-post')
+            assert '기본 프로필에는 없습니다' in page.inner_text('#status p')
+            assert '전체에서' in page.inner_text('#status p')
+            assert page.locator('#status button').all_inner_texts()==['전체에서 보기','필터 지우기']
+            assert page.evaluate("""()=>{
+              const rect=s=>document.querySelector(s).getBoundingClientRect()
+              const a=rect('#area'), b=rect('#status'), el=document.querySelector('#status')
+              return b.left>=a.left && b.right<=a.right && b.top>=Math.max(a.top,rect('nav').bottom)
+                && b.bottom<=Math.min(a.bottom,rect('footer').top) && el.scrollWidth<=el.clientWidth
+                && el.scrollHeight<=el.clientHeight && document.documentElement.scrollWidth<=innerWidth
+                && [...el.querySelectorAll('button')].every(e=>e.offsetHeight>=44 && e.offsetWidth>=44
+                  && getComputedStyle(e).borderRadius==='0px' && e.offsetTop===el.querySelector('button').offsetTop)
+            }""")
+            page.click('#status .primary')
+            assert page.input_value('#profile')=='' and page.input_value('#query')=='digest-post'
+            assert page.is_hidden('#status') and page.locator('#matches button').first.inner_text()=='digest-post'
+            page.wait_for_timeout(950)
+            assert page.locator('#matches button').first.evaluate('b=>b===document.activeElement')
+            metrics['capture_boxes'](page,out,'profile-hint-after',width)
+            page.screenshot(path=str(out/f'profile-hint-after-{width}-dark.png'))
+            page.click('#view')
+            page.select_option('#profile','seosoyoung')
+            page.fill('#query','modeling-3d')
+            page.click('#status .primary')
+            assert page.input_value('#profile')=='' and page.input_value('#query')=='modeling-3d'
+            assert page.locator('#list button').first.evaluate("b=>b===document.activeElement && b.innerText.includes('modeling-3d')")
+            page.select_option('#profile','seosoyoung')
+            page.fill('#query','digest-post')
+            page.click('#view')
+            assert page.is_visible('#status .primary')
         if name=='filters': metrics['filters'](page,width,out)
         if name=='realdoc': real_document(page)
         if name=='sequence': metrics['sequence'](page,width,out)
@@ -356,7 +389,9 @@ def scenario(probe):
                 resolve()
             }))''')
             metrics['capture_boxes'](page,out,name,width)
-        if name=='story0': metrics['exposure'](page,width,out)
+        if name=='story0':
+            assert '기본 스킬에는' in page.inner_text('#stage p')
+            metrics['exposure'](page,width,out)
         assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
         assert not errors and page.evaluate("window.lost===0"), errors
     for name, widths in {
@@ -369,7 +404,7 @@ def scenario(probe):
         'focus':[390,1440],'escape':[1280],'resize':[834],
         'mockup-c':[1440,390,844],
         'retry':[390],'loading':[360],'search':[1280],'fallback':[1440,390],
-        'empty':[360], 'touch':[390], 'landscape':[844],
+        'profile-hint':[1440,844,390,360], 'empty':[360], 'touch':[390], 'landscape':[844],
         'filters':[1440,844,390], 'realdoc':[1440,390], 'story-drawer':[1440,1100,1024,844,834,390,360], 'identity-map':[1440,390]
     }.items():
         probe.state(name,visit,widths=widths,reuse_key=None,exclusive=name=='density',themes=['dark'],

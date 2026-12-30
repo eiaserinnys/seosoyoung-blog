@@ -63,3 +63,7 @@ export function filter(nodes, { category, profile, mode, q = "" }) {
   );
   return key ? found.sort((a, b) => rank(a) - rank(b)) : found;
 }
+
+export function fallbackCount(nodes, options) {
+  return options.profile ? filter(nodes, { ...options, profile: "" }).length : 0;
+}

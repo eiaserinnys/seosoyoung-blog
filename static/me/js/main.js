@@ -1,8 +1,8 @@
 import {decode,slice} from "./text-effects.js";
 import { kalimba } from "./sound.js";
-import { body, loadGraph, filter, modes, marks, kindOf } from "./data.js";
+import { body, loadGraph, filter, fallbackCount, modes, marks, kindOf } from "./data.js";
 import { markdown } from "./markdown.js";
-import { step, navigate } from "./presentation.js";
+import { step, stepCaption, navigate } from "./presentation.js";
 import { $, button, retry, categories, palette } from "./ui.js";
 import { setupPanel } from "./panel.js";
 const canvas = $("canvas"),
@@ -76,12 +76,13 @@ function clearFilters() {
   $("#chips button").focus();
 }
 function render() {
-  const nodes = filter(g.nodes, {
+  const options = {
     category,
     q: query.value,
     profile: $("#profile").value,
     mode: $("#mode").value,
-  });
+  };
+  const nodes = filter(g.nodes, options);
   const showList = listing && !stage;
   canvas.hidden = showList;
   list.hidden = !showList;
@@ -89,7 +90,25 @@ function render() {
   view.disabled = !draw;
   status.hidden = !!nodes.length || !!stage;
   status.className = "";
-  if (!status.hidden) status.replaceChildren("검색 결과가 없습니다. ", button("필터 지우기", clearFilters));
+  if (!status.hidden) {
+    const count = fallbackCount(g.nodes, options);
+    const message = document.createElement("p");
+    const actions = document.createElement("div");
+    actions.className = "actions";
+    if (count) {
+      const label = $("#profile").selectedOptions[0].label;
+      message.textContent = `${label} 기본 프로필에는 없습니다. 나머지 문서는 요청 시 동적으로 찾아 불러옵니다. 전체에서 ${count}건을 찾았습니다.`;
+      const expand = button("전체에서 보기", () => {
+        $("#profile").value = "";
+        render();
+        ($(showList ? "#list button" : "#matches button") ?? query).focus();
+      });
+      expand.className = "primary";
+      actions.append(expand);
+    } else message.textContent = "검색 결과가 없습니다.";
+    actions.append(button("필터 지우기", clearFilters));
+    status.replaceChildren(message, actions);
+  }
   $("nav").hidden = !!stage;
   $("footer").hidden = !!stage || !draw;
   $("#start").disabled = !draw;
@@ -281,12 +300,7 @@ function show(i) {
       showChips(chips);
     };
   } else {
-    caption.textContent = [
-      "필수 규칙을 먼저 읽고, 필요한 스킬을 찾을 색인을 켭니다.",
-      "",
-      "선택한 스킬에서 지금 필요한 작업 지침을 불러옵니다.",
-      "연결된 스킬과 카탈로그가 켜지면 작업 준비가 끝납니다.",
-    ][i];
+    caption.textContent = stepCaption(s.id, i);
     showChips(chips);
   }
   function count(now) {
