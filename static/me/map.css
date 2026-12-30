@@ -21,10 +21,10 @@
   inset: 0;
   overflow: hidden;
   pointer-events: none;
-  contain: paint;
   z-index: 1;
 }
-#label-lines { position:absolute; inset:0; width:100%; height:100%; stroke:var(--accent); stroke-width:1; opacity:0.78; }
+#label-lines { position:absolute; inset:0; width:100%; height:100%; stroke:var(--accent); stroke-width:1; stroke-opacity:0.85; }
+@property --ls { syntax: "<number>"; inherits: false; initial-value: 1; }
 #labels span {
   position: absolute;
   left: 0;
@@ -41,9 +41,8 @@
   text-overflow: ellipsis;
   opacity: 0;
   --ls: 0.95;
-  transition: scale 140ms;
+  transition: --ls 140ms;
   transform-origin: top left;
-  scale: var(--ls);
 }
 #labels .is-on {
   opacity: 1;

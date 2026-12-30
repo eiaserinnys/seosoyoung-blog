@@ -133,21 +133,24 @@ export function placeLabel(sl, s, pref, W, H, chrome, placed, discs) {
     const padding = kept ? 1 : 2;
     if (own < s.r + padding || chrome.some((o) => overlaps(b, o, kept ? 0 : 3))) return;
     if (placed.some((o) => overlaps(b, o, gap) || (o.line && crossesBox(o.line, b)))) return;
-    let nearest = Infinity;
+    let nearest = Infinity, clearance = Infinity;
     for (const p of others) {
       const d = distance(p, b);
       if (d < p.r + padding) return;
       nearest = Math.min(nearest, d);
+      clearance = Math.min(clearance, d - p.r);
     }
-    const near = own + 2 < nearest;
-    if (!near && own >= best) return;
+    const crowded = sl.story && clearance < (kept ? 10 : 16);
+    const near = own + 2 < nearest && !crowded;
+    const score = own + (sl.story ? 6 * Math.max(0, 24 - clearance) : 0);
+    if (!near && score >= best) return;
     if (!near || own > Math.max(4, radius) + 14) {
       b.line = connector(s, radius, b, others, placed);
       if (!b.line) return;
     }
     b.slot = slot;
-    if (near || kept) return b;
-    best = own;
+    if (near || (kept && !crowded)) return b;
+    best = score;
     fallback = b;
   }
   function accept(b) {
@@ -216,7 +219,7 @@ function show(sl, { x, y, line }, lines) {
   if (x !== sl.x || y !== sl.y) {
     sl.x = x;
     sl.y = y;
-    sl.el.style.translate = x + "px " + y + "px";
+    sl.el.style.transform = `translate3d(${x}px, ${y}px, 0) scale(var(--ls))`;
   }
   if (sl.on) return;
   sl.on = true;
@@ -293,6 +296,7 @@ export function labelLayer(layer, nodes, screen, select, palette) {
           sl.el.dataset.nodeId = sl.line.dataset.node = nodes[id].id;
         }
         sl.primary = !focus || i < 7;
+        sl.story = !focus;
         sl.selected = focus && i === 0;
         const hop = focus ? plan.hop[id] : 0;
         sl.el.dataset.hop = hop;
