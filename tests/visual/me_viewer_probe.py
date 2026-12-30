@@ -217,10 +217,11 @@ def scenario(probe):
             page.fill('#query','digest-post')
             page.click('#view')
             assert page.is_visible('#status .primary')
+        if name=='gestures': gestures(page,width,out)
         if name=='summary':
             page.wait_for_timeout(2300)
             overview(page,width,out)
-        if name=='filters': metrics['filters'](page,width,out)
+        if name=='filters': metrics['filters'](page,width,out,inspect_cards)
         if name=='realdoc': real_document(page)
         if name=='sequence': metrics['sequence'](page,width,out)
         if name=='identity-map':
@@ -232,6 +233,7 @@ def scenario(probe):
               const s=screen[nodes.find(n=>n.c===5).i];return [s.x+b.left,s.y+b.top]}""")
             page.mouse.move(x,y)
             page.wait_for_selector('output[data-mark="✦"]')
+            inspect_cards(page,width,out,'identity')
             page.screenshot(path=str(out/f'hover-id-{width}.png'))
             page.mouse.click(x,y)
             page.wait_for_selector('#meta[data-mark="✦"]')
@@ -336,7 +338,7 @@ def scenario(probe):
             metrics['search_labels'](page,True)
         if name=='map':
             metrics['identity'](page,width,out)
-            if width in (1440,1024,844,390,360): overview(page,width,out)
+            overview(page,width,out)
         if mock or name == 'map':
             assert page.is_visible('a[href="https://github.com/eiaserinnys/seosoyoung"]')
             for pressed in ('false','true'):
@@ -476,7 +478,7 @@ def scenario(probe):
         assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
         assert not errors and page.evaluate("window.lost===0"), errors
     for name, widths in {
-        'sequence':[1440,390], 'summary':[1440],
+        'sequence':[1440,390], 'summary':[1440], 'gestures':[1440,390],
         'map':list(HEIGHT), **{f'story{i}':[1440,834,844,390,360] for i in range(4)},
         'boot':[1440,390], 'document':[1440,1024,844,834,768,600,390,360],
         'density':[390], 'auto':[1440], 'hover':[1440], 'scroll':[1440,834,390],
@@ -690,34 +692,100 @@ def check_dock(page,width,step):
     assert not errors,(width,step,errors)
 
 
-def overview(page,width,out):
-    page.wait_for_selector('#labels .overview.is-on')
-    page.wait_for_timeout(450)
+def inspect_cards(page,width,out,name):
     cards = page.evaluate('''()=>{
       const box=document.querySelector('canvas').getBoundingClientRect()
       const cards=[...document.querySelectorAll('#labels .overview.is-on')]
       const rects=cards.map(e=>e.getBoundingClientRect())
       return cards.map((e,i)=>{
         const r=rects[i], small=e.querySelector('small'), css=getComputedStyle(small)
-        return {id:e.dataset.nodeId, inside:r.left>=box.left && r.right<=box.right && r.top>=box.top && r.bottom<=box.bottom,
+        const {nodes,screen,plan}=readScene()
+        const covered=screen.filter((s,i)=>s.on && plan.active.has(nodes[i].id) &&
+          Math.hypot(Math.max(r.left-box.left-s.x,0,s.x+box.left-r.right),Math.max(r.top-box.top-s.y,0,s.y+box.top-r.bottom))<s.r)
+        const range=document.createRange(),text=small.firstChild
+        let end=text.length
+        while(end){range.setStart(text,end-1);range.setEnd(text,end)
+          if(range.getBoundingClientRect().bottom<=small.getBoundingClientRect().bottom+1)break
+          end--}
+        return {id:e.dataset.nodeId,title:e.title,text:text.data.slice(0,end),covered:covered.length,inside:r.left>=box.left && r.right<=box.right && r.top>=box.top && r.bottom<=box.bottom,
           clear:rects.slice(i+1).every(b=>r.right<=b.left||b.right<=r.left||r.bottom<=b.top||b.bottom<=r.top),
           clamp:css.webkitLineClamp==='2' && small.offsetHeight<=Math.ceil(2*parseFloat(css.lineHeight)) && !!small.textContent}
       })
     }''')
-    assert len(cards)=={1440:4,1024:3,844:2,390:2,360:2}[width], cards
+    (out/f'cards-{name}-{width}.json').write_text(json.dumps(cards,ensure_ascii=False))
+    assert cards and len({c['title'] for c in cards})==len(cards) and not any(c['covered'] for c in cards), cards
+    if name=='map': assert len(cards)==(2 if width<800 or HEIGHT[width]<500 else 3 if width<1100 else 4), cards
     assert all(c['inside'] and c['clear'] and c['clamp'] for c in cards), cards
     assert page.evaluate('readScene().context.getError()===0')
+    return cards
+
+def overview(page,width,out):
+    page.wait_for_selector('#labels .overview.is-on')
+    page.wait_for_timeout(450)
+    cards=inspect_cards(page,width,out,'map')
     if page.evaluate("location.hash!=='#summary'"): return
-    card=page.locator('#labels .overview.is-on').first
+    target=page.evaluate("()=>{const {nodes}=readScene();return [...document.querySelectorAll('#labels .overview.is-on')].find(e=>nodes.some(n=>n.id===e.dataset.nodeId&&n.degree>0)).dataset.nodeId}")
+    card=page.locator(f'#labels [data-node-id="{target}"].is-on')
+    page.evaluate('window.captureFrame=true')
     card.hover(force=True)
+    assert page.evaluate("""()=>{const t=performance.now();drawFrame(t);drawFrame(t+150)
+      return readScene().lines.some(l=>l.kind && l.reveal>0 && l.reveal<1)}""")
+    page.screenshot(path=str(out/'hover-focus-mid-1440.png'))
+    page.evaluate('window.captureFrame=false')
     page.wait_for_function('''()=>{const {lines,plan}=readScene()
       const lit=lines.filter(l=>l.kind>0)
       return lit.length && lit.every(l=>l.reveal===1 && l.boost>0 && (l.a===plan.origin||l.b===plan.origin))}''')
     page.evaluate('window.captureFrame=true')
     page.screenshot(path=str(out/'hover-focus-1440.png'))
     page.evaluate('window.captureFrame=false')
+    page.emulate_media(reduced_motion='reduce')
+    page.evaluate('drawFrame(performance.now())')
+    assert page.evaluate('readScene().lines.every(l=>l.reveal===1)')
+    page.screenshot(path=str(out/'hover-focus-reduced-1440.png'))
     card.click(force=True)
     page.wait_for_selector('aside:not([hidden])')
     page.wait_for_function('!readScene().moving')
-    assert page.evaluate('id=>{const {nodes,plan,context}=readScene();return nodes[plan.sel].id===id && context.getError()===0}',cards[0]['id'])
+    assert page.evaluate('id=>{const {nodes,plan,context}=readScene();return nodes[plan.sel].id===id && context.getError()===0}',target)
     assert not page.locator('#labels .overview.is-on').count()
+
+
+def gestures(page,width,out):
+    page.wait_for_selector('#labels .overview.is-on')
+    page.wait_for_timeout(2300)
+    page.evaluate('window.captureFrame=true;window.baseTime=performance.now()+11000')
+    frames=[]
+    for i in range(12):
+        frames.append(page.evaluate("""i=>{drawFrame(baseTime+i*50)
+          return Object.fromEntries([...document.querySelectorAll('#labels .overview.is-on')].map(e=>{
+            const r=e.getBoundingClientRect();return [e.dataset.nodeId,[r.x,r.y]]}))}""",i))
+        if i in (0,5,11): page.screenshot(path=str(out/f'rotate-{width}-{i}.png'))
+    import math
+    delta=max(math.dist(a[k],b[k]) for a,b in zip(frames,frames[1:]) for k in a.keys() & b.keys())
+    (out/f'rotation-{width}.json').write_text(json.dumps(dict(delta=delta,frames=frames)))
+    assert delta<8, delta
+    page.evaluate('window.captureFrame=false')
+    page.wait_for_timeout(300)
+    card=page.locator('#labels .overview.is-on').first
+    r=card.bounding_box()
+    x,y=r['x']+r['width']/2,r['y']+r['height']/2
+    before=page.evaluate('readScene().cam.Q.toArray()')
+    if width==390:
+        cdp=page.context.new_cdp_session(page)
+        cdp.send('Emulation.setTouchEmulationEnabled', {'enabled':True})
+        for i in range(7):
+            cdp.send('Input.dispatchTouchEvent',dict(type='touchMove' if i else 'touchStart',touchPoints=[dict(x=x,y=y+i*10)]))
+        cdp.send('Input.dispatchTouchEvent',dict(type='touchEnd',touchPoints=[]))
+    else:
+        page.mouse.move(x,y)
+        d=page.evaluate('readScene().cam.D')
+        page.mouse.wheel(0,-80)
+        page.wait_for_function('d=>readScene().cam.D<d',arg=d)
+        r=card.bounding_box()
+        x,y=r['x']+r['width']/2,r['y']+r['height']/2
+        page.mouse.move(x,y)
+        page.mouse.down()
+        page.mouse.move(x+60,y,steps=6)
+        page.mouse.up()
+    page.wait_for_timeout(200)
+    assert page.is_hidden('aside') and math.dist(before,page.evaluate('readScene().cam.Q.toArray()'))>.01
+    page.screenshot(path=str(out/f'drag-{width}.png'))

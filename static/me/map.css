@@ -61,9 +61,9 @@
 #labels .far {font-size:12px}
 #labels [data-hop="3"] {font-size:11px}
 #labels :is(.lit, .selected) { border-color: var(--accent); }
-#labels span.overview { width:min(224px,46%); max-width:none; padding:6px 8px; background:#141614; color:#edf3ef; }
+#labels span.overview { touch-action:none; height:72px; width:min(224px,46%); max-width:none; padding:6px 8px; background:#141614; color:#edf3ef; }
 #labels .overview small { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden;
-  white-space:normal; overflow-wrap:anywhere; margin-top:3px; color:#c7d8cf; font:400 13px/1.4 "Pretendard Variable",sans-serif; }
+  white-space:normal; word-break:normal; overflow-wrap:anywhere; margin-top:3px; color:#c7d8cf; font:400 13px/1.4 "Pretendard Variable",sans-serif; }
 @media (max-width: 420px) {
   #labels span {
     max-width: 36%;
@@ -93,19 +93,18 @@ article a {
   user-select: text;
 }
 nav {
+  transform: translateZ(0);
   background: var(--bg);
   position: relative;
   z-index: 3;
 }
-nav[inert] {
-  opacity: 0.65;
-}
+nav[inert] { opacity: 0.65; }
 .search {
   position: relative;
   width: 230px;
 }
 .search input {
-  background: transparent;
+  background: var(--bg);
   border: 0;
   border-bottom: 2px solid var(--rule);
   outline: none;

@@ -92,6 +92,19 @@ def flat_control(image,box):
     region=image.crop(box)
     n=max(region.getcolors(region.width*region.height))[0]
     return n if n>region.width*region.height*.3 else 0
+def toolbar_tiles(image,top):
+    import re
+    pixels=image.load()
+    bright=sum(n for n,c in image.crop((0,0,image.width,top)).getcolors(image.width*top) or [] if min(c)>150 and n>1500)
+    stripe=0
+    for y in range(top-4,41,-1):
+        row=bytes(pixels[x,y] in ((36,39,36),(79,214,156)) for x in range(image.width))
+        for m in re.finditer(b'\x01{90,240}',row):
+            x=m.start()
+            if x and pixels[x-1,y-20]==(12,13,12):
+                stripe=max(stripe,sum(pixels[i,j]==(20,22,20) for i in range(x,x+6) for j in range(y-38,y-3)))
+    return bright + (stripe if stripe>=190 else 0)
+
 def flat_regions(image,boxes,story):
     canvas,volume,splitter,*controls=boxes
     w,h=image.size
@@ -112,6 +125,7 @@ def flat_regions(image,boxes,story):
     elif splitter[2]:
         x,y,_,b=splitter
         defects['splitter']=flat_control(image,(x,y,x+4,b))
+    if not story and canvas[1]: defects['toolbar']=toolbar_tiles(image,canvas[1])
     defects['canvas']=flat_map_pixels(image,canvas,controls if story=='drawer' else controls[:3] if story else controls[3:])
     return {k:n for k,n in defects.items() if n}
 def check_story_tiles(out,combinations):
@@ -134,6 +148,10 @@ def check_story_tiles(out,combinations):
             defects=flat_regions(Image.open(out/path).convert('RGB'),boxes,story)
             if defects: print(path,defects)
             counts[path]=sum(defects.values())
+    for path in [*out.glob("filter-*.png"), *out.glob("hover-focus*.png")]:
+        image=Image.open(path).convert("RGB")
+        boxes=json.loads((out/f'boxes-map-{image.width}.json').read_text())
+        counts[path.name]=toolbar_tiles(image,boxes[0][1])
     (out/'story-tiles.json').write_text(json.dumps(counts,indent=2))
     failures={name:px for name,px in counts.items() if px}
     assert not failures, failures
@@ -212,7 +230,7 @@ def overview_style(page):
       return [[...size],...[lessonInst,articleInst].map(m=>[...m.geometry.attributes.aInfo.array]),
         ...[sky,dustPts,lessonInst,articleInst,...fgActive].map(m=>keys.map(k=>m.material.uniforms[k]?.value))]
     }""")
-def filters(page,width,out):
+def filters(page,width,out,inspect):
     page.wait_for_timeout(2300)
     page.wait_for_function("!readScene().moving")
     initial=page.evaluate('readScene().cam.D')
@@ -252,8 +270,16 @@ def filters(page,width,out):
             page.evaluate('window.captureFrame=true')
             path=out/f'filter-{name}-{width}-dark.png'
             page.screenshot(path=str(path))
+            if name in ('rule','skill','catalog'): inspect(page,width,out,name)
+            if name=='five': assert not page.locator('#labels .overview.is-on').count()
             if name!='zero': state['pixels']=filter_pixels(page,path,name=='five')
             page.evaluate('window.captureFrame=false')
+            if name=='five':
+                page.keyboard.press('Escape')
+                page.wait_for_selector('#labels .overview.is-on')
+                page.wait_for_timeout(850)
+                assert page.is_hidden('#matches') and page.evaluate("document.activeElement.id==='query'")
+                page.screenshot(path=str(out/f'filter-closed-{width}-dark.png'))
         else:
             assert overview_style(page)==original,'필터 해제 뒤 광학 또는 크기 불일치'
     (out/f'filters-{width}.json').write_text(json.dumps(stats))
