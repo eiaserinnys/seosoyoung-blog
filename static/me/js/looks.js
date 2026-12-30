@@ -4,7 +4,7 @@ export const OBSIDIAN = {
     env: { room: '#040505', ceil: 9, strip: 5.2, stripTint: '#EEF4F1', warm: 0.8, warmTint: '#F3DDB8', cool: 0.7, coolTint: '#D7ECEA', key: 7 },
     glass: { tint: '#E3F1EA', refr: 1.0, disp: 0.075, env: 1.05, edge: '#E4EEE8', edgeGain: 0.27, glint: 1.0, body: 0.04 },
     bgGlass: { tint: '#D9E8E0', env: 0.85, through: 0.36, edgeGain: 0.3 },
-    post: '#4FD69C', cores: ['#E4ECE8', '#4FD69C', '#CBD6D1', '#86CDB0', '#AFC0C6', '#F2B84B'], coreGain: 2.4,
+    post: '#4FD69C', cores: ['#E4ECE8', '#4FD69C', '#CBD6D1', '#86CDB0', '#AFC0C6', '#EED9A4'], coreGain: 2.4,
     fiber: '#C7D8CF', rel: '#4FD69C', fiberA: 0.62, relA: 0.9, farA: 0.2,
     caustic: { mode: 'add', color: '#C9F5DE', gain: 0.55 },
     bokeh: { color: '#D7EEE2', alpha: 0.13 },

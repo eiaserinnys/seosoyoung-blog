@@ -89,7 +89,7 @@ export function show(stage, g, idx, points, audio, selected, bindSearch) {
         size[i] = points[i].size * scale * (0.22 + 0.78 * level) * (1 + flash);
         const u = m.material.uniforms;
         m.userData.flash = flash;
-        if (isIdentityNode(g.nodes[i])) { size[i] *= 1.28; continue; }
+        if (isIdentityNode(g.nodes[i])) { size[i] *= 1.05; continue; }
         const gain = MathUtils.lerp(preview ? 0.95 : 1.65, 2.18, mix);
         u.uCoreGain.value = level * gain * (rule ? 0.55 : 1);
         u.uCoreR.value = rule ? 0.24 : 0.32 + 0.1 * mix;

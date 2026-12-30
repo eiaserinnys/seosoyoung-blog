@@ -188,3 +188,33 @@ test("원본 셰이더 30개 포함 세 파일 일치", async () => {
     "a2917b225602e4036d7584c1f69586a1605b1ecc4e15d05d55eb5e196a9a6c5a",
   ]);
 });
+
+test("정체성 별은 여섯 꼭짓점과 옅은 유리 광택을 유지한다", async () => {
+  const { registerHooks } = await import("node:module");
+  const hooks = registerHooks({ resolve(id, context, next) {
+    return next(id === "three" ? new URL("vendor/three.js", root).href : id, context);
+  } });
+  try {
+    const { makeIdentityCrystal, styleIdentity } = await import("../../static/me/js/crystal.js");
+    const { OBSIDIAN } = await import("../../static/me/js/looks.js");
+    const { Color } = await import("../../static/me/vendor/three.js");
+    const geometry = makeIdentityCrystal();
+    geometry.computeBoundingSphere();
+    const radius = geometry.boundingSphere.radius;
+    assert.ok(radius < 1.95 && radius > 1, "정체성 반경 " + radius);
+    const p = geometry.attributes.position;
+    const tips = new Set();
+    for (let i = 0; i < p.count; i++) {
+      if (Math.hypot(p.getX(i), p.getZ(i)) > .7) tips.add([p.getX(i), p.getZ(i)].map(v => Math.round(v * 1000)).join());
+    }
+    assert.equal(tips.size, 6);
+    const u = Object.fromEntries(["uTint", "uCore", "uEdgeCol", "uCoreR", "uCoreGain", "uEdge", "uBody", "uEnv", "uGlint"]
+      .map(key => [key, { value: new Color() }]));
+    styleIdentity(u, OBSIDIAN, false, true);
+    assert.ok(u.uEnv.value >= .85 && u.uGlint.value >= .8 && u.uEdge.value <= .38 && u.uBody.value <= .12);
+    const { r, g, b } = new Color(OBSIDIAN.cores[5]);
+    assert.ok(r > g && g > b && b > .27);
+  } finally {
+    hooks.deregister();
+  }
+});
