@@ -111,10 +111,54 @@ def real_document(page):
     assert page.evaluate("navigator.clipboard.readText()")==page.locator('article pre code').first.text_content()
     assert page.get_attribute('#sound','aria-pressed')=='false'
 
+def filter_pixels(page,path,five):
+    from PIL import Image
+    from statistics import mean,median
+    samples=page.evaluate("""()=>{
+      const {screen,gems,roleOf}=readScene()
+      const c=document.querySelector('canvas').getBoundingClientRect()
+      const m=document.querySelector('#matches').getBoundingClientRect()
+      return screen.flatMap(({x,y,r,on},i)=>{
+        if(!on||x<0||x>=c.width||y<0||y>=c.height)return []
+        x+=c.left;y+=c.top
+        if(m.width&&x>=m.left&&x<=m.right&&y>=m.top&&y<=m.bottom)return []
+        return [[x,y,r,gems[i].userData.pickable,roleOf[i]]]
+      })
+    }""")
+    image=Image.open(path).convert('RGB')
+    active,off=[],[]
+    for x,y,r,on,role in samples:
+        if on and not five and role!=0: continue
+        core,ring=[],[]
+        radius=max(1,r)
+        for j in range(max(0,int(y-radius-6)),min(image.height,int(y+radius+7))):
+            for i in range(max(0,int(x-radius-6)),min(image.width,int(x+radius+7))):
+                d=((i+.5-x)**2+(j+.5-y)**2)**.5
+                red,green,blue=image.getpixel((i,j))
+                luma=.2126*red+.7152*green+.0722*blue
+                if d<=radius: core.append(luma)
+                if radius+2<=d<=radius+6: ring.append(luma)
+        peak=max(core)
+        if on: active.append((r,peak,peak-median(ring)))
+        else: off.append(peak)
+    assert active and off, path
+    bright=sum(peak>=115 and contrast>=45 and (not five or r>=6) for r,peak,contrast in active)
+    return dict(count=len(active),bright=bright,minRadius=min(a[0] for a in active),
+                meanPeak=mean(a[1] for a in active),meanContrast=mean(a[2] for a in active),offPeak=mean(off))
+
+def overview_style(page):
+    return page.evaluate("""()=>{
+      const {sky,dustPts,lessonInst,articleInst,size,fgActive}=readScene()
+      const keys=['uGapMode','uGapCol','uCoreGain','uCoreR','uLift','uLessonCore','uEdge','uGain','uNebGain']
+      return [[...size],...[lessonInst,articleInst].map(m=>[...m.geometry.attributes.aInfo.array]),
+        ...[sky,dustPts,lessonInst,articleInst,...fgActive].map(m=>keys.map(k=>m.material.uniforms[k]?.value))]
+    }""")
+
 def filters(page,width,out):
     page.wait_for_timeout(2300)
     page.wait_for_function("!readScene().moving")
     initial=page.evaluate('readScene().cam.D')
+    original=overview_style(page)
     stats={}
     for name in ('rule','skill','catalog','five','zero','clear'):
         if name=='five': page.click('#chips [value=""]')
@@ -144,8 +188,18 @@ def filters(page,width,out):
         if name=='zero': assert state['active']==state['lines']==state['fg']==0,state
         if name in ('clear','zero'): assert abs(state['d']-initial)<=10,state
         if name!='clear':
-            page.screenshot(path=str(out/f'filter-{name}-{width}-dark.png'))
+            page.evaluate('window.captureFrame=true')
+            path=out/f'filter-{name}-{width}-dark.png'
+            page.screenshot(path=str(path))
+            if name!='zero': state['pixels']=filter_pixels(page,path,name=='five')
+            page.evaluate('window.captureFrame=false')
+        else:
+            assert overview_style(page)==original,'필터 해제 뒤 광학 또는 크기 불일치'
     (out/f'filters-{width}.json').write_text(json.dumps(stats))
+    for name in ('five','rule','skill','catalog'):
+        p=stats[name]['pixels']
+        assert p['bright']>=p['count']*(1 if name=='five' else .9), (name,p)
+        assert p['meanPeak']>=p['offPeak']+35, (name,p)
 
 def exposure(page,width,out):
     from io import BytesIO
@@ -173,6 +227,28 @@ def search_labels(page,locked):
       return {titles,expected:[title(finder),title(locked?target:scan)]}
     }""",locked)
     assert sorted(state['titles'])==sorted(state['expected']),state
+
+def stage_bounds(page):
+    return page.evaluate("""()=>['#stage h1','#progress','#next','#active','#stage'].flatMap(selector=>{
+      const {top,bottom}=document.querySelector(selector).getBoundingClientRect()
+      return [top,bottom]
+    })""")
+
+def lock_layout(page,name,width,out):
+    records=[]
+    for w in {1440:[1440,834],390:[390,360],844:[844]}[width]:
+        if w!=width: page.set_viewport_size(dict(width=w,height=800 if w==360 else 1100))
+        for scenario in ('digest-post','seosoyoung-shorts'):
+            page.select_option('#scenario',scenario)
+            page.click('#next')
+            page.wait_for_timeout(700)
+            before=stage_bounds(page)
+            page.evaluate('readScene().stage.onLock()')
+            after=stage_bounds(page)
+            records.append(dict(width=w,scenario=scenario,before=before,after=after))
+            assert max(abs(a-b) for a,b in zip(before,after))<=1,records[-1]
+    (out/f'lock-{name}-{width}.json').write_text(json.dumps(records))
+    if w!=width: page.set_viewport_size(dict(width=width,height=900 if width==1440 else 844))
 
 def sequence(page,width,out):
     page.click('#start')
@@ -204,10 +280,13 @@ def sequence(page,width,out):
     samples=[]
     for ms in (0,300,600,880,920,1040,1180,1320,1460,1600,2080,2120,2400,2800):
         sample=page.evaluate('ms=>advanceTo(ms)',ms)
+        if ms in (2080,2120): sample['bounds']=stage_bounds(page)
         samples.append(sample)
         page.screenshot(path=str(out/f'story1-seq-{width}-{ms}.png'))
         assert sample['growth']<15 and sample['speed']<14,sample
     (out/f'sequence-{width}.json').write_text(json.dumps(samples))
+    before,after=[s['bounds'] for s in samples if 'bounds' in s]
+    assert max(abs(a-b) for a,b in zip(before,after))<=1,(before,after)
     page.emulate_media(reduced_motion='reduce')
     page.evaluate("()=>{document.querySelector('#prev').click();document.querySelector('#next').click();window.captureFrame=false}")
     page.wait_for_timeout(250)

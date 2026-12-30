@@ -81,7 +81,7 @@ def scenario(probe):
             if 'favicon-32x32.png' in path: return r.fulfill(path='static/favicon-32x32.png')
             if path.endswith('/js/scene.js'):
                 scene=Path('static/me/js/scene.js').read_text().replace('return update;', '''
-                window.readScene=()=>({moving:!!stepMorph,nodes:NODES,stage:current?.stage,screen,cam,plan:S.plan,lines,size,liveQ,roleOf,dim,cocLive,points,gems})
+                window.readScene=()=>({moving:!!stepMorph,nodes:NODES,stage:current?.stage,screen,cam,plan:S.plan,lines,size,liveQ,roleOf,dim,cocLive,points,gems,sky,dustPts,lessonInst,articleInst,fgActive})
                 return update;''')
                 return r.fulfill(body=scene,content_type='text/javascript')
             if name in ('tables','realdoc') and path.endswith('.md'): return r.fulfill(body=sources[docs[path]['markdownPath']],content_type='text/plain')
@@ -142,6 +142,7 @@ def scenario(probe):
         if name.startswith('story'): story(page,ctx)
         if mock:
             page.click('#start')
+            metrics['lock_layout'](page,name,width,out)
             page.select_option('#scenario','seosoyoung-shorts')
             page.click('#next')
             page.wait_for_timeout(1750)
@@ -332,6 +333,37 @@ def labels(page, minimum=1):
           for(const [j,b] of boxes.entries())
             if(Math.hypot(Math.max(b.left-x,0,x-b.right),Math.max(b.top-y,0,y-b.bottom))<s.r)
               throw Error(tags[j].title+' 이름표가 '+readScene().nodes[i].title+' 가림')
+        }
+        const protectedNodes=screen.filter((s,i)=>s.on&&(plan.sel==null?plan.fg.some(n=>n.i===i):[0,1].includes(plan.hop[i])))
+        for(const [j,b] of boxes.entries()){
+          const id=tags[j].dataset.nodeId, s=screen[readScene().nodes.findIndex(n=>n.id===id)]
+          if(!s?.on)throw Error('이름표 대상 없음 '+tags[j].title)
+          const distance=(x,y)=>Math.hypot(Math.max(b.left-x,0,x-b.right),Math.max(b.top-y,0,y-b.bottom))
+          const gap=p=>distance(p.x+frame.left,p.y+frame.top)
+          const others=protectedNodes.filter(p=>p!==s)
+          const line=[...document.querySelectorAll('#label-lines line')].find(l=>l.dataset.node===id&&l.checkVisibility()&&getComputedStyle(l).visibility==='visible')
+          if(!line){
+            if(others.some(p=>gap(p)<=gap(s))||gap(s)>Math.max(4,s.r)+16)
+              throw Error('이음선 누락 '+tags[j].title)
+            continue
+          }
+          const [x,y,u,v]=['x1','y1','x2','y2'].map(k=>line[k].baseVal.value)
+          if(Math.abs(Math.hypot(x-s.x,y-s.y)-s.r-3)>1 || distance(u+frame.left,v+frame.top)>2)
+            throw Error('이음선 끝점 불일치 '+tags[j].title)
+          const dx=u-x,dy=v-y
+          for(const p of others){
+            const t=Math.max(0,Math.min(1,((p.x-x)*dx+(p.y-y)*dy)/(dx*dx+dy*dy)))
+            if(Math.hypot(p.x-x-t*dx,p.y-y-t*dy)<p.r)throw Error('이음선이 노드 관통 '+tags[j].title)
+          }
+          for(const box of boxes)if(box!==b){
+            let lo=0,hi=1
+            for(const [a,d,min,max] of [[x+frame.left,dx,box.left,box.right],[y+frame.top,dy,box.top,box.bottom]]){
+              if(!d){if(a<min||a>max)hi=-1;continue}
+              lo=Math.max(lo,((d>0?min:max)-a)/d)
+              hi=Math.min(hi,((d>0?max:min)-a)/d)
+            }
+            if(lo<=hi)throw Error('이음선이 이름표 관통 '+tags[j].title)
+          }
         }
         return [boxes.length,boxes.every((a,i)=>a.left>=frame.left && a.top>=frame.top &&
           a.right<=frame.right+1 && a.bottom<=frame.bottom+1 && boxes.slice(i+1).every(b=>
