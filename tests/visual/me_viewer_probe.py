@@ -1,6 +1,6 @@
 import base64, tarfile, json
 from pathlib import Path
-HEIGHT = {1440: 900, 1280: 800, 1024: 768, 844: 390, 834: 1100, 768: 1024, 600: 900, 390: 844, 360: 800}
+HEIGHT = {1240: 800, 1440: 900, 1280: 800, 1024: 768, 844: 390, 834: 1100, 768: 1024, 600: 900, 390: 844, 360: 800}
 from runpy import run_path
 metrics = run_path('scripts/runpod-me-probe.py')
 def scenario(probe):
@@ -131,7 +131,25 @@ def scenario(probe):
         if name=='filters': metrics['filters'](page,width,out)
         if name=='realdoc': real_document(page)
         if name=='sequence': metrics['sequence'](page,width,out)
-        if name=='identity-map': metrics['identity'](page)
+        if name=='identity-map':
+            page.wait_for_timeout(2300)
+            page.click('#chips [value=identity]')
+            assert page.evaluate('readScene().plan.active.size===5 && readScene().fgActive.length===5')
+            page.wait_for_timeout(950)
+            x,y=page.evaluate("""()=>{const {nodes,screen}=readScene(),b=document.querySelector('canvas').getBoundingClientRect()
+              const s=screen[nodes.find(n=>n.c===5).i];return [s.x+b.left,s.y+b.top]}""")
+            page.mouse.move(x,y)
+            page.wait_for_selector('output[data-mark="✦"]')
+            page.screenshot(path=str(out/f'hover-id-{width}.png'))
+            page.click('#view')
+            assert page.locator('#list small[data-mark="✦"]').count()==5
+            page.screenshot(path=str(out/f'list-id-{width}.png'))
+            page.locator('#list button').first.click()
+            page.wait_for_selector('#meta[data-mark="✦"]')
+            page.wait_for_timeout(400)
+            page.screenshot(path=str(out/f'meta-id-{width}.png'))
+            page.click('#close')
+            page.click('#view')
         if name=='story-drawer':
             story(page,dict(ctx,name='story1'))
             for method in ('label','canvas','chip'):
@@ -148,14 +166,37 @@ def scenario(probe):
               const boxes=[...document.querySelectorAll('header,#story-nav,#stage,aside')].filter(e=>e.offsetWidth).map(e=>e.getBoundingClientRect())
               return boxes.every((b,i)=>b.left>=0&&b.right<=innerWidth&&boxes.slice(i+1).every(a=>a.right<=b.left||b.right<=a.left||a.bottom<=b.top||b.bottom<=a.top))
                 && [...document.querySelectorAll('#stage,aside,aside .scroll')].every(e=>e.scrollWidth<=e.clientWidth) }""")
+            assert page.evaluate("document.activeElement.id==='close'")
+            page.keyboard.press('Escape')
+            assert page.evaluate("document.activeElement.matches('#active .target')")
+            page.press('#active .target','Enter')
             title=page.inner_text('aside h2')
             page.click('#next')
             page.wait_for_selector('aside article p')
             assert page.inner_text('aside h2')!=title and page.get_attribute('#stage','data-step')=='3'
+            assert page.evaluate("document.activeElement.id==='next'")
+            page.click('#prev')
+            page.wait_for_selector('#active .target',state='attached')
+            assert page.evaluate("document.activeElement.id==='prev' && document.querySelector('#active .target').title===document.querySelector('aside h2').textContent")
             page.keyboard.press('Escape')
             assert page.is_hidden('aside') and page.is_visible('#stage')
             page.keyboard.press('Escape')
             assert page.is_hidden('#stage') and page.is_visible('#start')
+            page.click('#start')
+            page.select_option('#scenario','seosoyoung-shorts')
+            page.emulate_media(reduced_motion='reduce')
+            for step in range(1,5):
+                if step>1: page.click('#next')
+                page.wait_for_selector('#active .target')
+                page.wait_for_timeout(300)
+                page.screenshot(path=str(out/f'closed-{step}-{width}.png'))
+                page.click('#active [data-mark="✦"]' if step==1 else '#active .target')
+                page.wait_for_selector('aside article:not(.loading)>*')
+                page.wait_for_timeout(350)
+                page.screenshot(path=str(out/f'open-{step}-{width}.png'))
+                page.click('#close')
+            page.click('#exit')
+            page.emulate_media(reduced_motion='no-preference')
             for selector in ("#start","#next","#active .target"): page.click(selector)
             page.wait_for_selector('aside article p')
         elif name.startswith('story'): story(page,ctx)
@@ -173,7 +214,7 @@ def scenario(probe):
             assert page.inner_text('#loaded').startswith('누적 ')
             labels(page,2)
             metrics['search_labels'](page,True)
-        if name=='map': page.wait_for_timeout(2250)
+        if name=='map': metrics['identity'](page,width,out)
         if mock or name == 'map':
             assert page.is_visible('a[href="https://github.com/eiaserinnys/seosoyoung"]')
             for pressed in ('false','true'):
@@ -320,7 +361,7 @@ def scenario(probe):
         'mockup-c':[1440,390,844],
         'retry':[390],'loading':[360],'search':[1280],'fallback':[1440,390],
         'empty':[360], 'touch':[390], 'landscape':[844],
-        'filters':[1440,844,390], 'realdoc':[1440,390], 'story-drawer':[1440,844,390,360], 'identity-map':[1440,390]
+        'filters':[1440,844,390], 'realdoc':[1440,390], 'story-drawer':[1440,1024,844,834,390,360], 'identity-map':[1440,390]
     }.items():
         probe.state(name,visit,widths=widths,reuse_key=None,exclusive=name=='density',themes=['dark'],
                     allow=[{'rule':'pill-shape','selector':'*','why':'Index 디자인 시스템 직각 0px 모서리 정본 적용'}])

@@ -1,25 +1,28 @@
 import argparse, base64, json, os, shlex, shutil, subprocess, sys, tempfile, time
 from pathlib import Path
 from urllib.request import urlretrieve
+from PIL import Image
+from io import BytesIO
 def toolbar(page):
     assert page.evaluate("""()=>{const boxes=[...document.querySelectorAll("header>*,#query,nav select,#chips button")].map(e=>e.getBoundingClientRect())
       const rows=new Set(boxes.map(b=>Math.round(b.y+b.height/2)))
+      if(innerWidth>=768&&innerHeight>500&&[...document.querySelectorAll('#chips button')].some(e=>getComputedStyle(e).paddingLeft!=='6px'||e.scrollWidth>e.clientWidth))return false
       return (innerWidth>=1240?rows.size===1&&document.querySelector("main").offsetTop<=72:rows.size===(innerWidth>=768||innerHeight<=500?2:3)) && document.documentElement.scrollWidth<=innerWidth &&
         boxes.every((b,i)=>b.left>=0&&b.right<=innerWidth&&boxes.slice(i+1).every(a=>a.right<=b.left||b.right<=a.left||a.bottom<=b.top||b.bottom<=a.top))}""")
-def identity(page):
-    from PIL import Image
-    from io import BytesIO
+def identity(page,width,out):
     page.wait_for_timeout(2300)
     centers=page.evaluate("""()=>{
       const {nodes,fgActive,screen}=readScene(),box=document.querySelector('canvas').getBoundingClientRect()
       return fgActive.filter(m=>nodes[m.userData.i].c===5 && m.material.uniforms.uCore.value.getHex()===0xf2b84b)
-        .map(m=>{const s=screen[m.userData.i];return [s.x+box.left,s.y+box.top,Math.ceil(s.r)+3]})}""")
+        .map(m=>{const s=screen[m.userData.i];return [s.x+box.left,s.y+box.top,Math.max(2,Math.ceil(s.r))]})}""")
     assert len(centers)==5, centers
     image=Image.open(BytesIO(page.screenshot())).convert("RGB")
+    ratios=[]
     for x,y,r in centers:
-        assert any(a>120 and a>b>c and a-c>32 for a,b,c in image.crop((x-r,y-r,x+r,y+r)).getdata()),(x,y,r)
-    page.click('#chips [value=identity]')
-    assert page.evaluate('readScene().plan.active.size===5 && readScene().fgActive.length===5')
+        pixels=[image.getpixel((i,j)) for i in range(round(x-r),round(x+r)) for j in range(round(y-r),round(y+r)) if (i-x)**2+(j-y)**2<=r*r]
+        ratios.append(sum(a>145 and a>b>c and a-c>a*.35 and b>80 for a,b,c in pixels)/len(pixels))
+    (out/f'gold-{width}.json').write_text(json.dumps(dict(centers=centers,ratios=ratios)))
+    assert min(ratios)>=.12,ratios
 def measure(page, cdp, out, density):
     samples=[]
     for ratio in (1,2,3):
@@ -41,7 +44,6 @@ def measure(page, cdp, out, density):
         values=[s[metric] for s in samples]
         assert max(values)-min(values)<=2, samples
 def sizes(path, ratio):
-    from PIL import Image
     image=Image.open(path).convert('RGB')
     assert image.width == ratio*390
     gems,photons=set(),set()
@@ -114,7 +116,6 @@ def flat_regions(image,boxes,story):
     defects['canvas']=flat_map_pixels(image,canvas,controls if story=='drawer' else controls[:3] if story else controls[3:])
     return {k:n for k,n in defects.items() if n}
 def check_story_tiles(out,combinations):
-    from PIL import Image
     counts={}
     for item in combinations:
         name,width=item['name'],item['width']
@@ -171,7 +172,6 @@ def tables(page,width,out,sources):
     assert result['words']==0, result
     page.locator('article table').first.scroll_into_view_if_needed()
 def filter_pixels(page,path,five):
-    from PIL import Image
     from statistics import mean,median
     samples=page.evaluate("""()=>{
       const {screen,gems,roleOf}=readScene()
@@ -261,8 +261,6 @@ def filters(page,width,out):
         assert p['bright']>=p['count']*(1 if name=='five' else .9), (name,p)
         assert p['meanPeak']>=p['offPeak']+35, (name,p)
 def exposure(page,width,out):
-    from io import BytesIO
-    from PIL import Image
     x,y,r=page.evaluate("""()=>{
       const {screen,nodes,stage}=readScene(),s=screen[nodes.find(n=>n.title==='rules'&&n.id===stage.fresh[0]).i]
       const c=document.querySelector('canvas').getBoundingClientRect()
@@ -480,6 +478,7 @@ PYTHONPATH=probe xvfb-run -a -s "-screen 0 1920x1280x24" python3 scripts/runpod-
 | 데스크톱 우측 상세 패널 | 1440px 검색 결과 선택 | 닫기 | 닫기 실행 | 닫힘 | 검색창 |
 | 모바일 바텀 시트 | 390px 터치 검색 결과 선택 | 닫기 | 닫기 실행 | 닫힘 | 목록 전환 단추 |
 | 프리젠테이션 스테이지 | 시연 보기에서 Enter | 시나리오 선택 | 다음 단추에서 2단계 이동 | 자유 탐험 복귀 | 시연 보기 |
+| 시연 서랍 | 단계 칩, 이름표, 3D 노드 | 닫기 | 단계 이동 시 조작부 유지 | 서랍 닫기 후 다시 누르면 종료 | 열었던 칩 |
 | 검색 결과 | 3D 검색창에 입력 | 검색창 | 첫 항목 열기 | 검색어 지우기 | 검색창 |
 | 줄 안 편집 | 읽기 전용으로 해당 없음 | 해당 없음 | 해당 없음 | 해당 없음 | 해당 없음 |
 ## 추가 조작

@@ -446,8 +446,8 @@ footer {
   nav { padding-inline: 12px; flex-wrap: nowrap; }
   nav select { padding-inline: 6px; }
   nav #mode { flex-shrink: 0; width: 104px; }
-  #chips { flex-basis: auto; gap: 4px; }
-  #chips button { padding-inline: 6px; }
+  #chips { flex: none; gap: 4px; }
+  #chips button { flex: none; padding-inline: 6px; }
   nav .search { flex: 1 1 180px; max-width: 230px; min-width: 112px; }
   #matches { top: 100%; }
 }

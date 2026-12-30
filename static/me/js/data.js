@@ -41,6 +41,9 @@ export async function loadGraph(get = fetch) {
 export async function body(node, get = fetch) {
   return (await read(node.rawUrl, get)).text();
 }
+export const modes = { always: "필수", scoped: "프로필별", on_demand: "요청 시", catalog: "카탈로그" };
+export const marks = { identity: "✦", rule: "◆", skill: "⬢", catalog: "●" };
+export const kindOf = n => isIdentityNode(n) ? "identity" : n.category;
 export function isIdentityNode(n) {
   return n.category === "rule" && (n.subcategory === "seosoyoung" ||
     (n.subcategory === "writer" && ["general", "rules"].includes(n.slug)));

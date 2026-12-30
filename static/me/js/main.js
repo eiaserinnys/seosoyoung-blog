@@ -1,9 +1,9 @@
 import {decode,slice} from "./text-effects.js";
 import { kalimba } from "./sound.js";
-import { body, loadGraph, filter, isIdentityNode } from "./data.js";
+import { body, loadGraph, filter, modes, marks, kindOf } from "./data.js";
 import { markdown } from "./markdown.js";
 import { step, navigate } from "./presentation.js";
-import { $, button, retry, categories, modes, palette } from "./ui.js";
+import { $, button, retry, categories, palette } from "./ui.js";
 import { setupPanel } from "./panel.js";
 const canvas = $("canvas"),
   view = $("#view"),
@@ -60,11 +60,15 @@ for (const [id, title] of Object.entries({ "": "전체", ...categories })) {
     render();
   });
   b.value = id;
-  if (id) b.style.setProperty("--gem", palette[id]);
+  if (id) mark(b, id);
   $("#chips").append(b);
 }
+function mark(el, kind) {
+  el.dataset.mark = marks[kind];
+  el.style.setProperty("--gem", palette[kind]);
+}
 function describe(n, extra = []) {
-  return [...new Set([categories[isIdentityNode(n) ? "identity" : n.category], modes[n.loadMode], ...extra])].join("  |  ");
+  return [...new Set([categories[kindOf(n)], modes[n.loadMode], ...extra])].join("  |  ");
 }
 function clearFilters() {
   category = query.value = $("#profile").value = $("#mode").value = "";
@@ -112,7 +116,7 @@ function render() {
         if (n.id === selected) b.setAttribute("aria-current", "true");
         b.dataset.node = n.id;
         const tag = document.createElement("small");
-        tag.classList.toggle("identity", isIdentityNode(n));
+        mark(tag, kindOf(n));
         tag.textContent = describe(n);
         b.prepend(tag);
         return b;
@@ -128,7 +132,7 @@ async function openNode(id, following = false) {
   ({stage, selected} = navigate({stage, selected}, id));
   render();
   if (!id) {
-    if (stage) return ($("#active button") ?? scenario).focus();
+    if (stage) return ([...$("#active").children].find(b => b.value === stage.opener) ?? $("#active .target") ?? $("#active button") ?? scenario).focus();
     const item = listing && [...list.children].find((b) => b.dataset.node === previous);
     if (item) {
       item.scrollIntoView({ block: "nearest" });
@@ -139,10 +143,10 @@ async function openNode(id, following = false) {
     return;
   }
   const n = g.byId.get(id);
-  $("#close").focus();
+  if (!following) $("#close").focus();
   $("aside .scroll").scrollTop = 0;
   $("h2").textContent = n.title;
-  $("#meta").classList.toggle("identity", isIdentityNode(n));
+  mark($("#meta"), kindOf(n));
   $("#meta").textContent = describe(
     n,
     n.profiles.map((id) => g.profiles.find((p) => p.id === id)?.label || id),
@@ -250,14 +254,21 @@ function show(i) {
   $("#stage h1").textContent = stage.headline.replace(/^\d+\.\s*/, "");
   slice($("#stage h1"));
   const caption = $("#stage p");
-  const chips = i === 1 ? stage.search : stage.fresh.slice(0, 3);
+  const chips = i === 1 ? stage.search : stage.fresh.slice(0, 2);
+  const featured = i === 1 ? target.id : chips[0];
+  const current = stage;
   function showChips(ids) {
     $("#active").replaceChildren(...ids.map((id) => {
       const n = g.byId.get(id);
-      const chip = button(n.title, () => openNode(id));
+      const chip = button("", () => {
+        current.opener = id;
+        openNode(id);
+      });
+      chip.value = id;
       chip.title = n.title;
-      chip.style.setProperty("--gem", palette[isIdentityNode(n) ? "identity" : n.category]);
-      chip.classList.toggle("target", id === (i === 1 ? target.id : chips[0]));
+      chip.append(identifier(n.title));
+      mark(chip, kindOf(n));
+      chip.classList.toggle("target", id === featured);
       return chip;
     }));
   }
@@ -265,6 +276,7 @@ function show(i) {
     caption.replaceChildren(identifier("find-skill이"), " 후보를 살펴보고 알맞은 스킬을 찾습니다.");
     showChips(chips.filter((id) => id !== target.id));
     stage.onLock = () => {
+      if (current !== stage || $("#active .target")) return;
       caption.replaceChildren(identifier("find-skill이"), " 후보를 살펴보고 ", identifier(target.slug + "를"), " 선택합니다.");
       showChips(chips);
     };
@@ -277,7 +289,6 @@ function show(i) {
     ][i];
     showChips(chips);
   }
-  const current = stage;
   function count(now) {
     if (stage !== current) return;
     const k = matchMedia("(prefers-reduced-motion: reduce)").matches
@@ -292,7 +303,7 @@ function show(i) {
     if (k < 1) requestAnimationFrame(count);
   }
   requestAnimationFrame(count);
-  if (selected) openNode(chips[0], true);
+  if (selected) openNode(featured, true);
   else render();
 }
 $("#start").onclick = () => {

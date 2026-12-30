@@ -1,7 +1,11 @@
 #chips [value="identity"]::before {
   clip-path: polygon(50% 0,65% 35%,100% 50%,65% 65%,50% 100%,35% 65%,0 50%,35% 35%);
 }
-.identity::before { content: "★ "; color: #F2B84B; }
+#meta::before, #list small::before, output::before, #active button::before {
+  content: attr(data-mark);
+  color: var(--gem);
+  margin-right: 5px;
+}
 @media (max-width: 460px), (max-height: 500px) {
   #chips { gap: 4px; }
   #chips button { padding-inline: 4px; gap: 3px; font-size: 13px; }
@@ -15,14 +19,19 @@
 }
 #stage #active button {
   background: transparent;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  display: flex; align-items: center; justify-content: center;
   padding-inline: 6px;
   font: 13px var(--mono);
 }
-#active button::before { content: "◆ "; color: var(--gem); }
+#stage #active span { border: none; padding: 0; min-width: 0; }
+#stage[data-mockup="b"] p { margin-bottom: 16px; }
+@media (max-width: 960px), (max-height: 500px) {
+  #stage #active button { font-size: 12px; padding-inline: 4px; }
+  #stage #active span { white-space: normal; overflow-wrap: anywhere; line-height: 1.2; }
+  #stage #active button:first-child:not(.target) { flex-shrink: 0; }
+}
 #active .target { border-color: var(--accent); }
-#active .target::after { content: " ↗"; color: var(--accent); }
+#active .target::after { content: "↗"; margin-left: 4px; color: var(--accent); }
 @media (max-height: 500px) {
   #stage[data-mockup="b"] { top: 56%; padding-block: 0; }
   #stage[data-mockup="b"] :is(p,h1,#active,#loaded) { margin-block: 4px; }
@@ -65,7 +74,7 @@ body:has(#stage:not([hidden])):has(aside:not([hidden])) {
     font-size: 14px;
     white-space: nowrap;
   }
-  & #stage h1 { overflow: hidden; text-overflow: ellipsis; }
+  & #stage h1 { letter-spacing: normal; word-spacing: 1px; overflow: hidden; text-overflow: ellipsis; }
   & #progress { display: flex; flex-direction: row; gap: 4px; }
   & #progress span { padding: 4px; }
   & #progress [aria-current] { outline: 1px solid currentColor; }
