@@ -10,20 +10,23 @@ export function connections(edges, links, idx, Q, dpr, nodes, plan, hashUnit) {
       a,
       b,
       color,
+      baseAlpha: alpha,
       alpha,
+      baseWidth: width * dpr,
       width: width * dpr,
       kind,
       bend,
       curve,
       dash,
       back,
-      dir: kind === 1 && nodes[a].category === "rule" ? -1 : 1,
-      phase: hashUnit(a * 7 + b * 13, 81),
+      dir: 1,
+      warm: kind === 3 || nodes[a].c === 5 || nodes[b].c === 5 || nodes[a].category !== nodes[b].category,
+      phase: hashUnit(a * nodes.length + b, 81),
       sgn: hashUnit(a * 3 + b, 82) < 0.5 ? -1 : 1,
       lift: hashUnit(a + b * 5, 83) - 0.5,
     });
   }
-  const hubs = new Set(plan.fg.map((n) => n.i));
+  const hubs = new Set(plan.fg.map(n => n.i));
   const paired = new Set();
   for (const { source, target, type } of edges) {
     const a = idx.get(source),
@@ -31,7 +34,8 @@ export function connections(edges, links, idx, Q, dpr, nodes, plan, hashUnit) {
     const relation = type === "reference" || type === "catalog_use";
     if (plan.overview) {
       if (plan.filtered && !(plan.active.has(source) && plan.active.has(target))) continue;
-      if (plan.filtered || !hubs.has(a) || !hubs.has(b)) add(a, b, relation ? rel : fiber, L.farA * 0.55, 0.8, 0, 0);
+      const hidden = !plan.filtered && hubs.has(a) && hubs.has(b);
+      add(a, b, relation ? rel : fiber, hidden ? 0 : L.farA * 0.55, 0.8, 0, 0);
     } else if (plan.hop[a] === 1 && plan.hop[b] === 1) {
       const key = Math.min(a, b) + ":" + Math.max(a, b);
       if (paired.has(key)) continue;
@@ -49,4 +53,26 @@ export function connections(edges, links, idx, Q, dpr, nodes, plan, hashUnit) {
     else add(a, b, rel, L.relA, 1.8, kind, 0.12, "arc", cross);
   }
   return out;
+}
+
+export function animateLines(lines, plan, hover, now, reduced) {
+  const origin = plan.overview ? hover : plan.sel;
+  if (plan.origin !== origin || plan.launch == null) {
+    plan.origin = origin;
+    plan.launch = now;
+  }
+  for (const line of lines) {
+    const hit = hover === line.a || hover === line.b;
+    if (plan.overview) {
+      line.kind = hit ? 1 : 0;
+      line.dir = hover === line.b ? -1 : 1;
+      line.width = line.baseWidth * (hit ? 1.85 : 1);
+      line.alpha = hit ? .72 : line.baseAlpha * (hover >= 0 ? .35 : 1);
+    }
+    const neighbor = hit && hover !== plan.sel && (line.a === plan.sel || line.b === plan.sel);
+    line.boost = !line.kind ? 0 : plan.overview || neighbor ? 1 : .4;
+    const elapsed = (now - plan.launch) / 1000 - (line.delay ?? 0);
+    line.reveal = reduced || !line.kind ? 1 :
+      Math.min(1, Math.max(0, (elapsed - .04 * line.phase) / (.25 + .13 * line.phase)));
+  }
 }

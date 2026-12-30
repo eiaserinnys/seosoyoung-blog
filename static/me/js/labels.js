@@ -229,7 +229,78 @@ function show(sl, { x, y, line }, lines) {
     if (sl.on) sl.el.classList.add("is-on");
   });
 }
-export function labelLayer(layer, nodes, screen, select, palette) {
+export function cleanSummary({title, summary, markdownPath}) {
+  const lines = (summary || "").replace(/[*`]+/g, "").split(/\n/)
+    .map(s => s.trim().replace(/^[-+>]\s+/, "").replace(/\s+/g, " "))
+    .filter(s => s && s.replace(/^#+\s*/, "") !== title);
+  const heading = lines[0]?.match(/^# (.+)/)?.[1];
+  const body = lines.find(s => !s.startsWith("#")) || "";
+  const description = heading?.match(/^[\w-]+\s+\((.+)\)$/)?.[1];
+  let text = description || (heading && /[가-힣]/.test(heading) ? heading : body);
+  if (markdownPath?.startsWith("docs/rules/") && markdownPath.endsWith("/index.md") && body) {
+    const role = lines.find(s=>s.includes("업무를 처리하는 에이전트") || s.includes("글쓰기 전문 분화 인스턴스")) || text;
+    text = role.split(/(?<=\.) /)[0].replace("글쓰기 전문 분화 인스턴스다.", "글쓰기 전문 에이전트다.");
+  }
+  if (body.startsWith("당신은 ") && lines[1]) text = lines[1];
+  if (body.includes("프리셋으로 보고서, 대시보드, 랜딩 페이지") && body.includes("HTML을 제작한다.")) {
+    text = "HTML로 보고서와 대시보드 등을 제작한다.";
+  }
+  const cleaned = text.replace(/\[([^\]]+)\]\([^)]+\)/g,"$1").replace(/\s*\([^()]{8,}\)/g, "")
+    .replace(/\s+/g, " ").trim();
+  const first = cleaned.split(/(?<=다\.) /, 1)[0];
+  const caption = first.length >= 20 ? first : cleaned;
+  return /https?:\/\//i.test(caption) || caption === title ? "" : caption;
+}
+
+export function summaryCandidates(nodes) {
+  return nodes.map(n => {
+    const path = n.markdownPath.split("/");
+    const title = /^(CATALOG|SKILL)\.md$|^rules$/.test(n.title) ? path.at(-2) : n.title;
+    return {...n, title, caption:cleanSummary({...n,title})};
+  }).filter(n => n.caption && /[가-힣]/.test(n.caption.slice(0,30)) && !/^(Checked:|---|[|<])/.test(n.caption))
+    .sort((a,b) => b.degree-a.degree);
+}
+
+export function summaries(nodes, active, width, height, place = () => true, chosen = []) {
+  const count = width < 800 || height < 500 ? 2 : width < 1100 ? 3 : 4;
+  const names = new Set(nodes.filter(n=>chosen.includes(n.i)).map(n=>n.title));
+  const kinds = ["skill", "rule", "identity", "catalog"].filter(k=>!nodes.some(n=>chosen.includes(n.i) && kindOf(n)===k));
+  for (const kind of [...kinds, ...Array(count).fill(null)]) {
+    if (chosen.length === count) break;
+    const pick = nodes.find(n => active.has(n.id) && (!kind || kindOf(n) === kind) &&
+      !names.has(n.title) && (n.caption || cleanSummary(n)) && place(n));
+    if (pick) { chosen.push(pick.i); names.add(pick.title); }
+  }
+  return chosen;
+}
+
+function beside(s, w, h, W, H, discs, boxes, previous, compact) {
+  if (!s.on || s.x < 0 || s.x > W || s.y < 0 || s.y > H) return;
+  const offset = previous?.offset ?? (compact ? 4 : 8);
+  const gap = Math.ceil(s.r + offset);
+  const positions = previous == null ? [0,1,2,3].flatMap(side =>
+    (compact ? [.5,.25,.75,0,1,.125,.875] : [.5,.2,.8,.05,.95]).map(fraction=>({side,fraction,offset}))) : [previous];
+  for (const position of positions) {
+    const {side,fraction} = position;
+    const midX = Math.max(5, Math.min(W-w-5, s.x-w*fraction));
+    const midY = Math.max(5, Math.min(H-h-5, s.y-h*fraction));
+    const x = Math.round(side===0 ? s.x+gap : side===1 ? s.x-gap-w : midX);
+    const y = Math.round(side===2 ? s.y-gap-h : side===3 ? s.y+gap : midY);
+    const b = {x,y,w,h,position};
+    if (x<4 || y<4 || x+w>W-4 || y+h>H-4 || boxes.some(o=>overlaps(b,o,8))) continue;
+    const own = distance(s,b);
+    if (own > s.r+16) continue;
+    const clearance = own-s.r+(previous==null?1:0);
+    if (discs.some(p=>p!==s && p.x>x-clearance-p.r && p.x<x+w+clearance+p.r &&
+      p.y>y-clearance-p.r && p.y<y+h+clearance+p.r && distance(p,b)-p.r<clearance)) continue;
+    const x2 = Math.max(x, Math.min(x+w-1,s.x)), y2 = Math.max(y, Math.min(y+h-1,s.y));
+    const t = (s.r+2)/Math.hypot(x2-s.x,y2-s.y);
+    b.line = {x1:s.x+t*(x2-s.x),y1:s.y+t*(y2-s.y),x2,y2};
+    return b;
+  }
+}
+
+export function labelLayer(layer, nodes, screen, select, palette, setHover) {
   const lines = layer.querySelector("#label-lines");
   const slots = Array.from({ length: 36 }, () => {
     const el = document.createElement("span");
@@ -237,20 +308,29 @@ export function labelLayer(layer, nodes, screen, select, palette) {
     layer.append(el);
     const line = document.createElementNS(lines.namespaceURI, "line");
     const sl = { el, line, on: false, last: -1 };
+    el.addEventListener("pointerenter", e => {
+      if (sl.on && e.pointerType === "mouse") setHover(sl.id);
+    });
+    el.addEventListener("pointerleave", () => setHover(-1));
     el.addEventListener("pointerdown", (e) => {
-      if (sl.on && e.button === 0) {
+      if (sl.on && !sl.overview && e.button === 0) {
         e.preventDefault();
         select(nodes[sl.id].id);
       }
     });
     return sl;
   });
-  let active = [], protectedIds = [],
-    chromeCache,
-    W,
-    H;
+  let active = [], protectedIds = [], overview, chromeCache, W, H;
   const chrome = [...document.querySelectorAll("header,nav,aside,footer,#stage,#story-nav")];
+  const dimensions = new Map();
+  function measureSlot(sl) {
+    sl.el.hidden = false;
+    sl.w = sl.el.offsetWidth + 1;
+    sl.h = sl.el.offsetHeight;
+    sl.el.hidden = !sl.on;
+  }
   function measure() {
+    dimensions.clear();
     const frame = layer.getBoundingClientRect();
     W = frame.width;
     H = frame.height;
@@ -258,18 +338,78 @@ export function labelLayer(layer, nodes, screen, select, palette) {
       .map((el) => el.getBoundingClientRect())
       .filter((b) => b.width && b.bottom > frame.top && b.top < frame.bottom)
       .map((b) => ({ x: b.left - frame.left, y: b.top - frame.top, w: b.width, h: b.height }));
-    for (const sl of active) {
-      sl.el.hidden = false;
-      sl.w = sl.el.offsetWidth + 1;
-      sl.h = Math.ceil(sl.el.offsetHeight);
-      sl.el.hidden = !sl.on;
+    for (const sl of active) measureSlot(sl);
+  }
+  const candidates = summaryCandidates(nodes);
+  const matches = document.querySelector("#matches");
+  function fillOverview(sl,n) {
+    sl.id = n.i;
+    sl.el.title = sl.el.textContent = n.title;
+    sl.el.dataset.nodeId = sl.line.dataset.node = n.id;
+    sl.el.dataset.mark = marks[kindOf(n)];
+    sl.el.style.setProperty("--gem",palette[kindOf(n)]);
+    const summary = document.createElement("small");
+    summary.textContent = n.caption;
+    sl.el.append(summary);
+  }
+  function placeOverview() {
+    const visible = candidates.filter(n=>overview.has(n.id));
+    const discs = nodes.filter(n=>overview.has(n.id)).map(n=>screen[n.i]).filter(s=>s.on);
+    const boxes = chromeCache.slice(), used = [], titles = new Set();
+    function add(n, previous, compact = false) {
+      if (titles.has(n.title) || !matches.hidden) return false;
+      const sl = previous || slots.find(slot=>!slot.on);
+      let size = previous || dimensions.get(n.i);
+      if (!size) {
+        fillOverview(sl,n);
+        measureSlot(sl);
+        size = {w:sl.w,h:sl.h};
+        dimensions.set(n.i,size);
+      }
+      const b = beside(screen[n.i],size.w,size.h,W,H,discs,boxes,previous?.position,compact);
+      if (!b) return false;
+      if (sl.id !== n.i) fillOverview(sl,n);
+      sl.w = size.w;
+      sl.h = size.h;
+      sl.position = b.position;
+      used.push(sl);
+      titles.add(n.title);
+      boxes.push(b);
+      show(sl,b,lines);
+      return true;
     }
+    const kept = new Set();
+    for (const sl of active) {
+      const n = visible.find(n=>n.i===sl.id);
+      if (n && add(n,sl)) kept.add(n.i);
+      else { hide(sl); sl.id=null; }
+    }
+    if (matches.hidden) {
+      const picked = summaries(visible,overview,innerWidth,innerHeight,n=>add(n),[...kept]);
+      summaries(visible,overview,innerWidth,innerHeight,n=>add(n,null,true),picked);
+    }
+    active = used;
   }
   const observer = new ResizeObserver(measure);
   for (const el of [layer, ...chrome]) observer.observe(el);
   document.fonts.addEventListener("loadingdone", measure);
   return {
     bind(ids, plan, links) {
+      if (overview || plan.overview) {
+        for (const sl of slots) {
+          hide(sl);
+          sl.id = null;
+          sl.overview = plan.overview;
+          sl.el.className = plan.overview ? "overview" : "";
+          delete sl.el.dataset.hop;
+        }
+        active = [];
+      }
+      overview = plan.overview && plan.active;
+      if (overview) {
+        measure();
+        return;
+      }
       const focus = plan.sel != null;
       protectedIds = focus ? nodes.filter(({ i }) => [0, 1].includes(plan.hop[i])).map(({ i }) => i) : plan.fg.map(({ i }) => i);
       const mobile = innerWidth <= 767;
@@ -315,6 +455,7 @@ export function labelLayer(layer, nodes, screen, select, palette) {
       measure();
     },
     place(highlight) {
+      if (overview) return placeOverview();
       if (!active.length) return;
       const placed = [],
         discs = [];

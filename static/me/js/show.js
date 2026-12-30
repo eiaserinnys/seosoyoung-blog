@@ -55,7 +55,7 @@ export function show(stage, g, idx, points, audio, selected, bindSearch) {
     },
     links,
     candidates,
-    frame(now, meshes, lines, livePos, liveQ, size, reduced, highlight) {
+    frame(now, meshes, lines, livePos, liveQ, size, reduced, highlight, dpr = 1) {
       const dt = Math.max(0, (now - previous) / 1000);
       previous = now;
       const t = reduced ? 4 : Math.max(0, (now - start) / 1000);
@@ -101,12 +101,13 @@ export function show(stage, g, idx, points, audio, selected, bindSearch) {
         const id = g.nodes[line.b].id;
         const pulse = search && g.nodes[line.a].id === finder;
         const age = t - (schedule.get(id) ?? -5);
+        line.delay = Math.max(0, (schedule.get(id) ?? 0) - .12);
         line.alpha = pulse
           ? id === target
             ? 0.08 + 0.72 * lock
             : (id === main ? 0.8 : 0.35 * fade(age / 0.3)) * (1 - lock)
           : 0.32 * fade((age + 0.24) / 0.5);
-        line.width = pulse && id === target ? 1.2 + 1.8 * lock : 1.2;
+        line.width = (pulse && id === target ? 1.2 + 1.8 * lock : 1.2) * dpr;
       }
       return lock;
     },

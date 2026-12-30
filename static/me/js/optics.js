@@ -206,7 +206,7 @@ function render() {
   const lu = lineMesh.material.uniforms;
   lu.tDepth.value = depth; lu.tCoc.value = bgPass.rtBg.texture; lu.uRes.value.set(W, H); lu.uNear.value = camera.near; lu.uFar.value = camera.far; lu.uDpr.value = dpr;
   const fxOn = S.fx;
-  lu.uTime.value = LV.t;
+  lu.uTime.value = LV.t; lu.uReduced.value = Number(reduceMotion.matches);
   lu.uFocus.value = cam.D;
   lu.uPulse.value = fxOn ? L.fx.pulse : 0;
   lu.uGlow.value = peakK();

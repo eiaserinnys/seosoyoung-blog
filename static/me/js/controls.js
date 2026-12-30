@@ -56,11 +56,20 @@ export function controls(
     const [a, b] = pointers.values();
     return Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
   };
-  on("wheel", (e) => {
+  const area = canvas.parentElement;
+  function onMap(type, fn) {
+    area.addEventListener(type, e => {
+      const card = e.target.closest("#labels .overview");
+      if (e.target === canvas || card) fn(e, card);
+    }, { signal: events.signal });
+  }
+  let pressed;
+  onMap("wheel", (e) => {
     e.preventDefault();
     zoom(Math.exp(e.deltaY * 0.001));
   });
-  on("pointerdown", (e) => {
+  onMap("pointerdown", (e, card) => {
+    pressed = card?.dataset.nodeId;
     vel.set(0, 0);
     canvas.setPointerCapture(e.pointerId);
     pointers.set(e.pointerId, e);
@@ -117,6 +126,7 @@ export function controls(
     if (!pointers.delete(e.pointerId) || pointers.size) return;
     if (tap && e.type === "pointerup") {
       vel.set(0, 0);
+      if (pressed) return select(pressed);
       const i = hit(e);
       if (!storyClick(i) && i !== getPlan().sel) select(gems[i]?.name);
     } else if (performance.now() - down.timeStamp > 600) vel.multiplyScalar(0.5);

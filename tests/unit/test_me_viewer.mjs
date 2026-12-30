@@ -242,3 +242,119 @@ test("시연 첫 서랍에서 선택한 별의 이름표 대상과 중앙 보석
     hooks.deregister();
   }
 });
+
+import { createHash } from "node:crypto";
+test("포커스 라인은 원본 셰이더와 공유 유니폼, 혼합 설정을 유지한다", async () => {
+  for (const [file, hash] of Object.entries({
+    shaders: "8c57a9071e7f4edb16a6ff2422004deca7f527588a71c0f0f458f4f1ba9afb14",
+    effects: "90c6e2ccca93f5b4574f1d87dcbea3440fd3894cb470ccfab36276a7da7431e3",
+    atmosphere: "a2917b225602e4036d7584c1f69586a1605b1ecc4e15d05d55eb5e196a9a6c5a",
+  })) assert.equal(createHash("sha256").update(readFileSync(new URL('js/'+file+'.js',root))).digest("hex"),hash);
+  const hooks = await resolveThree();
+  try {
+    const { createFocusLineMaterial } = await import("../../static/me/js/focus-lines.js");
+    const { ShaderMaterial, CustomBlending, OneFactor } = await import("../../static/me/vendor/three.js");
+    const keys = "tDepth tCoc uRes uNear uFar uDpr uTime uFocus uPulse uLight uDual uRayCol uRaySpark uGlow uRaySrc uRayTilt uRayTime uAspect uRaySoft".split(" ");
+    const base = new ShaderMaterial({ blending: CustomBlending, blendSrc: OneFactor,
+      uniforms: Object.fromEntries(keys.map(k=>[k,{value:0}])) });
+    const mat = createFocusLineMaterial(base);
+    for (const k of keys) assert.equal(mat.uniforms[k],base.uniforms[k]);
+    assert.equal(mat.blending,CustomBlending);
+    assert.equal(mat.blendSrc,OneFactor);
+    assert.equal(mat.uniforms.uReduced.value,0);
+  } finally { hooks.deregister(); }
+});
+test("전체와 필터 조감에서 호버한 이웃만 점화하고 복원한다", async () => {
+  const hooks = await resolveThree();
+  try {
+    const { connections, animateLines } = await import("../../static/me/js/connections.js");
+    const { Quaternion } = await import("../../static/me/vendor/three.js");
+    const nodes = ["a","b","c","d"].map((id,i)=>({id,i,category:"skill"}));
+    const idx = new Map(nodes.map(n=>[n.id,n.i]));
+    const edges = ["ab","bc","ac","bd"].map(([source,target])=>({source,target}));
+    for (const filtered of [false,true]) {
+      const plan = {overview:true,filtered,active:new Set("abc"),fg:nodes.slice(0,2)};
+      const lines = connections(edges,[],idx,new Quaternion(),1,nodes,plan,()=>.2);
+      animateLines(lines,plan,1,0,false);
+      assert.deepEqual(lines.filter(l=>l.kind && l.boost>0).map(l=>l.dir),filtered?[-1,1]:[-1,1,1]);
+      animateLines(lines,plan,-1,500,false);
+      assert.ok(lines.every(l=>!l.kind && !l.boost));
+    }
+  } finally { hooks.deregister(); }
+});
+test("선택 전환 때 발사하고 동작 줄이기에서는 즉시 완성한다", async () => {
+  const hooks = await resolveThree();
+  try {
+    const { animateLines } = await import("../../static/me/js/connections.js");
+    const lines = [{a:0,b:1,kind:1,phase:.4}];
+    for (const reduced of [false,true]) {
+      const plan = {overview:false,sel:0};
+      animateLines(lines,plan,-1,100,reduced);
+      assert.equal(lines[0].reveal===1,reduced);
+      animateLines(lines,plan,-1,520,reduced);
+      assert.equal(lines[0].reveal,1);
+    }
+  } finally { hooks.deregister(); }
+});
+test("시연 선은 기본 1배와 지정한 픽셀 배율을 따른다", async () => {
+  const hooks = await resolveThree();
+  try {
+    const { show } = await import("../../static/me/js/show.js");
+    const nodes = [{id:"a"},{id:"b"}], ids = ["a","b"];
+    const story = show({id:"boot",activeNodeIds:ids,fresh:ids,search:[],activeEdges:[]},
+      {nodes},new Map([["a",0],["b",1]]),nodes.map(()=>({size:2,radius:1})),{select(){}});
+    const lines = [{a:0,b:1}];
+    story.frame(4000,[],lines,[],[],[],true);
+    assert.equal(lines[0].width,1.2);
+    story.frame(4000,[],lines,[],[],[],true,-1,2);
+    assert.equal(lines[0].width,2.4);
+  } finally { hooks.deregister(); }
+});
+test("조감 이름표는 폭과 필터에 맞춰 종류를 나누고 요약을 정리한다", async () => {
+  const { summaries, cleanSummary } = await import("../../static/me/js/labels.js");
+  const nodes = graph.nodes.map((n,i)=>({...n,i}));
+  const { kindOf } = await import("../../static/me/js/data.js");
+  for (const [w,h,count] of [[1440,900,4],[1024,768,3],[844,390,2],[390,844,2],[360,800,2]]) {
+    const ids = summaries(nodes,new Set(nodes.map(n=>n.id)),w,h);
+    assert.equal(ids.length,count);
+    assert.equal(new Set(ids.map(i=>kindOf(nodes[i]))).size,count);
+    assert.deepEqual(summaries(nodes,new Set([nodes[ids[0]].id]),w,h),[ids[0]]);
+  }
+  assert.equal(cleanSummary({title:"지도",summary:"# 지도\n## 지도\n **연결**   `확인`"}),"연결 확인");
+});
+test("조감과 필터의 대표 문구에 URL과 제목 반복이 없고 역할이 앞에 나온다", async () => {
+  const { cleanSummary, summaryCandidates, summaries } = await import("../../static/me/js/labels.js");
+  const { kindOf } = await import("../../static/me/js/data.js");
+  assert.equal(cleanSummary({title:"그림",summary:"# 그림\n묶음 그림: https://example.org/a"}),"");
+  const nodes = summaryCandidates(graph.nodes.map((n,i)=>({...n,i})));
+  for (const n of nodes) {
+    assert.doesNotMatch(n.caption,/https?:\/\//i);
+    assert.notEqual(n.caption,n.title);
+  }
+  for (const [title,role] of [["writer",/글쓰기/],["seosoyoung",/개발 지원/],["html-make",/HTML.*제작/]]) {
+    assert.match(nodes.find(n=>n.title===title).caption.slice(0,26),role);
+  }
+  for (const width of [1440,1280,1240,1100,1024,844,834,768,600,390,360]) {
+    for (const kind of [null,"skill","rule","catalog","identity"]) {
+      const active = new Set(nodes.filter(n=>!kind || kindOf(n)===kind).map(n=>n.id));
+      const titles = new Set();
+      const ids = summaries(nodes,active,width,width===844?390:800,n=>titles.add(n.title));
+      assert.equal(ids.length,titles.size);
+      assert.ok(ids.length>0);
+    }
+  }
+});
+
+test("규칙 색인 여섯 장은 적용 조건이나 담당 역할을 설명한다", async () => {
+  const { summaryCandidates } = await import("../../static/me/js/labels.js");
+  const indexes = graph.nodes.filter(n => /^docs\/rules\/.+\/index\.md$/.test(n.markdownPath));
+  assert.equal(indexes.length, 6);
+  assert.deepEqual(Object.fromEntries(summaryCandidates(indexes).map(n => [n.title, n.caption])), {
+    "rules-scoped": "노드, OS, 백엔드 조건부 규칙 보관소.",
+    "codex-specific": "코덱스 백엔드로 도는 세션에만 주입되는 규칙 모음.",
+    "rules-extra": "조건부 규칙: 해당 상황에 진입하면 읽는다",
+    coding: "코딩 실행 에이전트 규칙 정본이다.",
+    writer: "작가 서소영은 서소영의 글쓰기 전문 에이전트다.",
+    seosoyoung: "서소영은 다양한 개발 지원 업무를 처리하는 에이전트입니다.",
+  });
+});
