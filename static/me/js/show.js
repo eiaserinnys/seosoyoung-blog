@@ -40,7 +40,10 @@ export function show(stage, g, idx, points, audio, selected, bindSearch) {
     const radius = 26 + (i % 3) * 6;
     centers.set(id, new Vector3(radius * Math.cos(angle), radius * Math.sin(angle), -12 - (i % 5) * 6));
   });
-  if (selected) centers.set(selected, new Vector3(0, 0, 22));
+  if (selected) {
+    if (boot && selected !== hero && centers.has(selected)) centers.set(hero, centers.get(selected));
+    centers.set(selected, new Vector3(0, 0, 22));
+  }
   const hotMix = new Float32Array(g.nodes.length);
   const extraAngle = new Float32Array(g.nodes.length);
   let sounding, previous = stage.start;

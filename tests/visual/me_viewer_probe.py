@@ -230,6 +230,13 @@ def scenario(probe):
             page.mouse.move(x,y)
             page.wait_for_selector('output[data-mark="✦"]')
             page.screenshot(path=str(out/f'hover-id-{width}.png'))
+            page.mouse.click(x,y)
+            page.wait_for_selector('#meta[data-mark="✦"]')
+            page.wait_for_timeout(1000)
+            labels(page)
+            page.screenshot(path=str(out/f'identity-focus-{width}-dark.png'))
+            page.click('#close')
+            page.wait_for_timeout(950)
             page.click('#view')
             assert page.locator('#list small[data-mark="✦"]').count()==5
             page.screenshot(path=str(out/f'list-id-{width}.png'))
@@ -284,6 +291,17 @@ def scenario(probe):
                 page.wait_for_selector('aside article:not(.loading)>*')
                 page.wait_for_timeout(350)
                 check_dock(page,width,step)
+                if step==1:
+                    assert page.evaluate("""()=>{
+                      const {stage,screen,nodes}=readScene(), title=document.querySelector('aside h2').textContent
+                      const tag=document.querySelector('#labels span.is-on.lit[data-mark="✦"]')
+                      if(!tag || tag.title!==title || !tag.textContent.includes('정체성') ||
+                         !tag.checkVisibility({opacityProperty:true,visibilityProperty:true})) return false
+                      const b=tag.getBoundingClientRect(), at=id=>screen[nodes.find(n=>n.id===id).i]
+                      const star=at(tag.dataset.nodeId), hero=at(stage.fresh[0])
+                      return b.width>0 && b.height>0 && b.left>=0 && b.right<=innerWidth && b.top>=0 && b.bottom<=innerHeight &&
+                        star.on && hero.on && Math.hypot(star.x-hero.x,star.y-hero.y)>star.r*1.4+hero.r*1.2
+                    }"""), (width,'선택한 정체성 이름표 또는 허브 간격')
                 page.screenshot(path=str(out/f'open-{step}-{width}.png'))
                 if width==1440 and step==4:
                     panel=page.locator("aside")

@@ -189,11 +189,14 @@ test("원본 셰이더 30개 포함 세 파일 일치", async () => {
   ]);
 });
 
-test("정체성 별은 여섯 꼭짓점과 옅은 유리 광택을 유지한다", async () => {
+async function resolveThree() {
   const { registerHooks } = await import("node:module");
-  const hooks = registerHooks({ resolve(id, context, next) {
+  return registerHooks({ resolve(id, context, next) {
     return next(id === "three" ? new URL("vendor/three.js", root).href : id, context);
   } });
+}
+test("정체성 별은 여섯 꼭짓점과 옅은 유리 광택을 유지한다", async () => {
+  const hooks = await resolveThree();
   try {
     const { makeIdentityCrystal, styleIdentity } = await import("../../static/me/js/crystal.js");
     const { OBSIDIAN } = await import("../../static/me/js/looks.js");
@@ -214,6 +217,27 @@ test("정체성 별은 여섯 꼭짓점과 옅은 유리 광택을 유지한다"
     assert.ok(u.uEnv.value >= .85 && u.uGlint.value >= .8 && u.uEdge.value <= .38 && u.uBody.value <= .12);
     const { r, g, b } = new Color(OBSIDIAN.cores[5]);
     assert.ok(r > g && g > b && b > .27);
+  } finally {
+    hooks.deregister();
+  }
+});
+
+test("시연 첫 서랍에서 선택한 별의 이름표 대상과 중앙 보석이 일치하고 기존 허브와 떨어진다", async () => {
+  const hooks = await resolveThree();
+  try {
+    const { show } = await import("../../static/me/js/show.js");
+    const fresh = ["hub", "star", "other"];
+    const nodes = fresh.map(id => ({ id, category: "rule", subcategory: id === "star" ? "seosoyoung" : "common" }));
+    const stage = { id: "boot", start: 0, activeNodeIds: fresh, fresh, search: [], activeEdges: [] };
+    const index = new Map(fresh.map((id, i) => [id, i]));
+    const meshes = nodes.map((_, i) => ({ userData: { i }, material: { uniforms: { uCoreGain: {}, uCoreR: {} } } }));
+    const story = show(stage, { nodes }, index, nodes.map(() => ({ size: 2, radius: 1 })), { select() {} }, "star");
+    const pos = [], size = [];
+    story.frame(4000, meshes, [], pos, [], size, true);
+    assert.equal(story.highlight, "star");
+    assert.deepEqual(pos.slice(3, 6), [0, 0, 22]);
+    const gap = Math.hypot(pos[0] - pos[3], pos[1] - pos[4]);
+    assert.ok(gap > size[0] + size[1], "선택한 별과 허브의 화면 평면 거리 " + gap);
   } finally {
     hooks.deregister();
   }
