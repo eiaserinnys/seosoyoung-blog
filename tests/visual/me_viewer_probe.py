@@ -293,6 +293,8 @@ def scenario(probe):
         assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
         assert not errors and page.evaluate("window.lost===0"), errors
     for name, widths in {
+        # 연속 캡처는 앞선 조합의 GPU 자원이 누적되기 전에 실행한다.
+        'sequence':[1440,390],
         'map':list(HEIGHT), **{f'story{i}':[1440,834,844,390,360] for i in range(4)},
         'boot':[1440,390], 'document':[1440,1024,844,834,768,600,390,360],
         'density':[390], 'auto':[1440], 'hover':[1440], 'scroll':[1440,834,390],
@@ -300,7 +302,7 @@ def scenario(probe):
         **{'mockup-'+v:[1440,390,844] for v in 'abc'},'focus':[390,1440],'escape':[1280],'resize':[834],
         'retry':[390],'loading':[360],'search':[1280],'fallback':[1440,390],
         'empty':[360], 'touch':[390], 'landscape':[844],
-        'sequence':[1440,390], 'filters':[1440,844,390], 'realdoc':[1440,390]
+        'filters':[1440,844,390], 'realdoc':[1440,390]
     }.items():
         probe.state(name,visit,widths=widths,reuse_key=None,exclusive=name=='density',themes=['dark'],
                     allow=[{'rule':'pill-shape','selector':'*','why':'Index 디자인 시스템 직각 0px 모서리 정본 적용'}])

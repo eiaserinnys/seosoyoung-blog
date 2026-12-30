@@ -309,6 +309,7 @@ def sequence(page,width,out):
         if ms in (2080,2120): sample['bounds']=stage_bounds(page)
         samples.append(sample)
         page.screenshot(path=str(out/f'story1-seq-{width}-{ms}.png'))
+        assert page.evaluate('window.lost===0'), (width,ms,'WebGL 컨텍스트 손실')
         assert sample['growth']<15 and sample['speed']<14,sample
     (out/f'sequence-{width}.json').write_text(json.dumps(samples))
     before,after=[s['bounds'] for s in samples if 'bounds' in s]
