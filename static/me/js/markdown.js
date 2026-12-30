@@ -28,8 +28,8 @@ export function markdown(source, node, nodes) {
     }
     return label;
   };
-  renderer.tablecell = function (token) {
-    const cell = marked.Renderer.prototype.tablecell.call(this, token);
+  renderer.codespan = function (token) {
+    const cell = marked.Renderer.prototype.codespan.call(this, token);
     return cell.replace(/<code>([^<]*)<\/code>/g, (_, text) =>
       "<code>" + text.replace(/[-_/.](?=.)/g, "$&<wbr>") + "</code>",
     );
