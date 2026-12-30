@@ -84,8 +84,11 @@ body:has(#stage:not([hidden])):has(aside:not([hidden])) {
     & #progress::after { content: "/04"; align-self: center; }
     & #stage button { padding-inline: 4px; }
   }
-  @container (max-width: 390px) {
+  @container (max-width: 440px) {
     & #play { display: none; }
+    & #stage h1 { font-size: 13px; word-spacing: normal; }
+    & #stage section { gap: 4px; }
+    & #stage button { min-width: 44px; flex-shrink: 0; padding-inline: 2px; }
   }
   @media (max-height: 500px) {
     --dock-gap: 8px;
