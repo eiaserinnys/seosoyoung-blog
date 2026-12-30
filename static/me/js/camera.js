@@ -405,6 +405,17 @@ export function controller(canvas, cam, screen, gems, g, tip, select, reduced, c
           if (!cam.D) q.setFromEuler(new Euler(L.pitch, L.yaw, 0, "YXZ"));
           else q.copy(currentQ());
           distance = fitAll(items, open);
+          if (P.filtered && P.active.size) {
+            const axis = camAxes(q)[2];
+            const minRadius = P.active.size <= 20 ? 8.5 : 3;
+            const unit = minRadius * 2 * halfAngle / rect.height;
+            const center = target.dot(axis);
+            gems.forEach((gem, i) => {
+              if (!P.active.has(gem.name)) return;
+              const depth = distance + center - gem.position.dot(axis);
+              toSize[i] = Math.max(toSize[i], unit * depth);
+            });
+          }
         }
       }
       const view = { T: target.clone(), Q: q.clone(), D: distance, off, roll };

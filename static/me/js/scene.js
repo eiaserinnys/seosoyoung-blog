@@ -148,7 +148,7 @@ function buildInstances() {
     const info = new Float32Array(list.length * 4);
     list.forEach((n, k) => {
       instSlot[n.i] = k;
-      info.set([n.k, n.c, hashUnit(n.i, 7), n.xroad ? 1 : 0], k * 4);
+      info.set([n.k, n.c, hashUnit(n.i, 7)], k * 4);
     });
     mesh.geometry = geometry.clone();
     mesh.geometry.setAttribute('aInfo', new THREE.InstancedBufferAttribute(info, 4));
@@ -276,6 +276,11 @@ function styleFg() {
     if (n.k === POST) { u.uCore.value.set(L.post); u.uCoreR.value = 0.38; u.uCoreGain.value = L.coreGain * (sel ? 1.25 * peakK() : 1); }
     else if (n.k === LESSON) { u.uCore.value.set(S.xroad && n.xroad ? L.rel : L.cores[n.c]); u.uCoreR.value = 0.24; u.uCoreGain.value = L.coreGain * (sel ? 0.95 * peakK() : 0.6); }
     else { u.uCore.value.set(L.cores[n.c]); u.uCoreR.value = 0.16; u.uCoreGain.value = L.coreGain * 0.35; }
+    if (S.plan.filtered) {
+      u.uCoreGain.value = L.coreGain * (n.k === DIGEST ? 1.05 : n.k === LESSON ? 0.95 : 1.15);
+      if (n.k === DIGEST) { u.uCoreR.value = 0.32; u.uLift.value = 0.03; }
+      if (n.k === LESSON) u.uCoreR.value = 0.30;
+    }
   }
 }
 const SEL_KNEE = 1.1;
@@ -314,12 +319,8 @@ function applyLook() {
     u.uThrough.value = L.bgGlass.through;
     u.uBgCol.value.copy(bgColor);
     u.uEdgeCol.value.set(L.glass.edge);
-    u.uEdge.value = L.bgGlass.edgeGain;
     u.uPost.value.set(L.post);
     L.cores.forEach((c, k) => u.uCores.value[k].set(c));
-    u.uCoreGain.value = L.coreGain;
-    u.uLessonCore.value = L.lessonCore ?? 0.55;
-    u.uGapCol.value.set(L.rel);
     u.uLight.value = 0;
     u.uDisp.value = L.glass.disp;
     u.uSpark.value = L.fx.spark;
@@ -340,7 +341,7 @@ function applyLook() {
   haloThru.material.color.copy(halo.material.color).lerp(new THREE.Color(L.glass.tint), 0.25);
   const su = sky.material.uniforms;
   su.uC1.value.set(L.sky.c[0]); su.uC2.value.set(L.sky.c[1]); su.uC3.value.set(L.sky.c[2]);
-  su.uNeb.value.set(L.sky.neb); su.uGain.value = L.sky.gain; su.uNebGain.value = L.sky.nebGain; su.uLight.value = L.sky.light;
+  su.uNeb.value.set(L.sky.neb); su.uLight.value = L.sky.light;
   su.uBg.value.copy(bgColor);
   const lu = lineMesh.material.uniforms;
   lu.uLight.value = 0;
@@ -355,7 +356,6 @@ function applyLook() {
   const du = dustPts.material.uniforms;
   du.uDust.value.set(fx.dust);
   du.uDustHot.value.set(fx.dustHot);
-  du.uGain.value = fx.dustGain;
   dustPts.material.blending = fx.mix ? THREE.NormalBlending : THREE.AdditiveBlending;
   dustPts.material.needsUpdate = true;
   const fu = fxPass.flare.uniforms;
@@ -442,7 +442,8 @@ function update(state){
    m.userData.pickable=on||focus;
    m.userData.front=front;
    const bs=points[i].size*(isMobile()&&front ? .86 : 1);
-   to.size[i]=filtered&&!on?bs*.55:overview?bs*(front?1.35:1):i===S.sel?Math.max(bs*1.75,5.2):front?bs*1.15:bs;
+   if(filtered) to.size[i]=!on?bs*.55:active.size<=20?Math.max(bs*1.85,5.2):bs*(front?1.45:1.3);
+   else to.size[i]=overview?bs*(front?1.35:1):i===S.sel?Math.max(bs*1.75,5.2):front?bs*1.15:bs;
    m.scale.setScalar(to.size[i]);
    roleOf[i]=front?ROLE_FG:ROLE_BG;
    dim[i]=filtered?(on?1:.11):overview ? .9:on||h===2?1:h===3 ? .86:.62;

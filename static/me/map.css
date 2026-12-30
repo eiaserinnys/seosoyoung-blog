@@ -24,6 +24,7 @@
   contain: paint;
   z-index: 1;
 }
+#label-lines { position:absolute; inset:0; width:100%; height:100%; stroke:var(--accent); stroke-width:1; opacity:0.78; }
 #labels span {
   position: absolute;
   left: 0;
@@ -234,6 +235,10 @@ body:has(#stage:not([hidden])) #area:after {
   line-height: 1.2;
   letter-spacing: -0.045em;
   margin: 12px 0;
+}
+#stage[data-step="2"] p { min-height: 2lh; }
+@media (orientation: landscape) and (max-width: 820px) {
+  #stage[data-step="2"] p { min-height: 3lh; }
 }
 #stage p {
   font-size: 17px;

@@ -152,8 +152,39 @@ function updateFlare() {
 }
 const DOF_R = { strong: 0.03, soft: 0.016, off: 0 };
 const _ce = new THREE.Euler();
+let previousPlan;
+function styleOverview({filtered, active}) {
+  const su = sky.material.uniforms;
+  su.uGain.value = L.sky.gain * (filtered ? 0.16 : 1);
+  su.uNebGain.value = L.sky.nebGain * (filtered ? 0.35 : 1);
+  dustPts.material.uniforms.uGain.value = L.fx.dustGain * (filtered ? 0.25 : 1);
+  const documents = new Set();
+  for (const mesh of [lessonInst, articleInst]) {
+    const info = mesh.geometry.getAttribute("aInfo");
+    const lesson = mesh === lessonInst;
+    mesh.userData.list.forEach((i, slot) => {
+      const node = NODES[i];
+      const match = filtered && active.has(node.id);
+      info.setW(slot, Number(filtered ? match : node.xroad));
+      if (match && !lesson && roleOf[i] === ROLE_BG) documents.add(node.category);
+    });
+    info.needsUpdate = true;
+    const u = mesh.material.uniforms;
+    u.uGapMode.value = Number(filtered || S.xroad);
+    u.uEdge.value = L.bgGlass.edgeGain * (filtered && lesson ? 1.5 : 1);
+    u.uCoreGain.value = L.coreGain * (filtered ? (lesson ? 1.35 : 1.25) : 1);
+    u.uLessonCore.value = filtered && lesson ? 0.9 : L.lessonCore ?? 0.55;
+    let color = L.rel;
+    if (filtered && lesson) color = L.cores[1];
+    if (filtered && !lesson && documents.size === 1) color = documents.has("catalog") ? L.cores[2] : L.post;
+    u.uGapCol.value.set(color);
+  }
+}
 function render() {
-
+  if (previousPlan !== S.plan) {
+    styleOverview(S.plan);
+    previousPlan = S.plan;
+  }
   depthPass();
   syncScene();
   const W = renderer.domElement.width, H = renderer.domElement.height;
@@ -184,8 +215,6 @@ function render() {
     const u = fgActive[k].material.uniforms;
     u.tBg.value = bgPass.rtDof.texture; u.uRes.value.set(W, H); u.uTanV.value = tanV; u.uAspect.value = W / H;
   }
-  lessonInst.material.uniforms.uGapMode.value = S.xroad ? 1 : 0;
-  articleInst.material.uniforms.uGapMode.value = S.xroad ? 1 : 0;
   bokehInst.material.uniforms.uCap.value = (140 * 2 * tanV) / canvas.clientHeight;
   if (S.plan && S.sel != null && roleOf[S.sel] === ROLE_FG) {
     halo.visible = true;

@@ -70,6 +70,39 @@ function labelRight(width) {
   return width - (width <= 420 ? 16 : 4);
 }
 
+function distance(s, b) {
+  return Math.hypot(Math.max(b.x - s.x, 0, s.x - b.x - b.w), Math.max(b.y - s.y, 0, s.y - b.y - b.h));
+}
+
+function crossesBox({ x1, y1, x2, y2 }, b) {
+  const cx = b.x + b.w / 2, cy = b.y + b.h / 2;
+  const dx = x2 - x1, dy = y2 - y1;
+  if (Math.abs(x1 + x2 - 2 * cx) > b.w + Math.abs(dx) ||
+      Math.abs(y1 + y2 - 2 * cy) > b.h + Math.abs(dy)) return false;
+  return Math.abs((cx - x1) * dy - (cy - y1) * dx) * 2 <= b.w * Math.abs(dy) + b.h * Math.abs(dx);
+}
+
+function connector(s, radius, b, others, placed) {
+  const right = b.x + b.w - 1, bottom = b.y + b.h;
+  const x = Math.max(b.x, Math.min(right, s.x)), y = Math.max(b.y, Math.min(bottom, s.y));
+  const ends = [[x, y]];
+  if (s.y !== y) ends.push([b.x, y], [right, y], [(b.x + right) / 2, y]);
+  if (s.x !== x) ends.push([x, b.y], [x, bottom], [x, (b.y + bottom) / 2]);
+  for (const [x2, y2] of ends) {
+    const len = Math.hypot(x2 - s.x, y2 - s.y);
+    if (len <= radius + 3) continue;
+    const dx = (x2 - s.x) / len, dy = (y2 - s.y) / len;
+    const line = { x1: s.x + dx * (radius + 3), y1: s.y + dy * (radius + 3), x2, y2 };
+    if (placed.some((box) => crossesBox(line, box))) continue;
+    if (others.some((p) => {
+      const px = p.x - s.x, py = p.y - s.y;
+      const t = Math.min(len, Math.max(radius + 3, px * dx + py * dy));
+      return Math.hypot(px - t * dx, py - t * dy) <= p.r + 1;
+    })) continue;
+    return line;
+  }
+}
+
 export function placeLabel(sl, s, pref, W, H, chrome, placed, discs) {
   const right = labelRight(W);
   const { w, h } = sl;
@@ -88,58 +121,84 @@ export function placeLabel(sl, s, pref, W, H, chrome, placed, discs) {
     [s.x - r - 12 - w, s.y - h * 1.5],
     [s.x - r - 12 - w, s.y + h * 0.5],
   ];
-  function clear(b, gap, kept) {
-    if (b.x < 4 || b.y < 4 || b.x + w > right || b.y + h > H - 4) return false;
-    if (chrome.some((o) => overlaps(b, o, kept ? 0 : 3)) || placed.some((o) => overlaps(b, o, gap))) return false;
-    return discs.every(({ x, y, r }) =>
-      Math.hypot(Math.max(b.x - x, 0, x - b.x - w), Math.max(b.y - y, 0, y - b.y - h)) >= r + 2,
-    );
+  const others = discs.filter((p) => p.id !== sl.id);
+  const radius = sl.selected ? s.r / 2.05 : s.r;
+  let fallback, best = Infinity;
+  function candidate(x, y, gap, kept, slot) {
+    const b = { x, y, w, h };
+    if (x < 4 || y < 4 || x + w > right || y + h > H - 4) return;
+    const own = distance(s, b);
+    if (own < s.r + 2 || chrome.some((o) => overlaps(b, o, kept ? 0 : 3))) return;
+    if (placed.some((o) => overlaps(b, o, gap) || (o.line && crossesBox(o.line, b)))) return;
+    let nearest = Infinity;
+    for (const p of others) {
+      const d = distance(p, b);
+      if (d < p.r + 2) return;
+      nearest = Math.min(nearest, d);
+    }
+    const near = own + 2 < nearest;
+    if (!near && own >= best) return;
+    if (!near || own > Math.max(4, radius) + 14) {
+      b.line = connector(s, radius, b, others, placed);
+      if (!b.line) return;
+    }
+    b.slot = slot;
+    if (near) return b;
+    best = own;
+    fallback = b;
   }
-  if (sl.last === -2 && sl.on && Math.abs(sl.dy) < r + 2 * h && Math.abs(sl.dx) < r + w + 8) {
-    const b = { x: Math.round(s.x + sl.dx), y: Math.round(s.y + sl.dy), w, h };
-    if (clear(b, 3, true)) return b;
+  function accept(b) {
+    sl.last = b.slot;
+    sl.dx = b.x - s.x;
+    sl.dy = b.y - s.y;
+    return b;
+  }
+  if (sl.last === -2 && sl.on) {
+    const b = candidate(Math.round(s.x + sl.dx), Math.round(s.y + sl.dy), 3, true, -2);
+    if (b) return b;
   }
   const keys = new Set([sl.last, ...pref, ...order]);
   for (let pass = 0; pass < 2; pass++) {
     for (const k of keys) {
       if (k < 0) continue;
       const kept = sl.on && k === sl.last;
-      let x = Math.round(c[k][0]),
-        y = Math.round(c[k][1]);
+      let x = Math.round(c[k][0]), y = Math.round(c[k][1]);
       if (pass || kept) {
         x = Math.min(Math.max(4, x), Math.floor(right - w));
         y = Math.min(Math.max(4, y), Math.floor(H - h - 4));
       }
-      const b = { x, y, w, h };
       const gap = W <= 420 || (pass && W <= 500) ? 3 : kept ? 13 : 15;
-      if (!clear(b, gap, kept)) continue;
-      sl.last = k;
-      return b;
+      const b = candidate(x, y, gap, kept, k);
+      if (b) return accept(b);
     }
   }
-  if (!sl.primary) return;
-  const left = Math.round(s.x - w / 2), top = Math.round(s.y - h / 2);
-  const range = Math.max(W, H);
-  for (let d = 8; d <= range; d += 8) {
-    for (let v = 0; v <= d; v += 8) {
-      for (const [dx, dy] of [[v, d], [v, -d], [-v, d], [-v, -d], [d, v], [-d, v], [d, -v], [-d, -v]]) {
-        const b = { x: left + dx, y: top + dy, w, h };
-        if (!clear(b, 3, false)) continue;
-        sl.dx = b.x - s.x;
-        sl.dy = b.y - s.y;
-        sl.last = -2;
-        return b;
+  if (sl.primary) {
+    const left = Math.round(s.x - w / 2), top = Math.round(s.y - h / 2);
+    const range = Math.max(W, H);
+    for (let d = 8; d <= range; d += 8) {
+      if (fallback && d > w / 2 + r + 2 * h) break;
+      for (let v = -d; v <= d; v += 8) {
+        for (const [dx, dy] of [[v, d], [v, -d], [d, v], [-d, v]]) {
+          const b = candidate(left + dx, top + dy, 3, false, -2);
+          if (b) return accept(b);
+        }
       }
     }
   }
+  if (fallback) return accept(fallback);
 }
 function hide(sl) {
   if (!sl.on) return;
   sl.on = false;
+  sl.line.remove();
   sl.el.classList.remove("is-on");
   sl.el.hidden = true;
 }
-function show(sl, { x, y }) {
+function show(sl, { x, y, line }, lines) {
+  if (line) {
+    for (const key of ["x1", "y1", "x2", "y2"]) sl.line.setAttribute(key, line[key]);
+    if (!sl.line.isConnected) lines.append(sl.line);
+  } else sl.line.remove();
   if (x !== sl.x || y !== sl.y) {
     sl.x = x;
     sl.y = y;
@@ -153,11 +212,13 @@ function show(sl, { x, y }) {
   });
 }
 export function labelLayer(layer, nodes, screen, select, palette) {
+  const lines = layer.querySelector("#label-lines");
   const slots = Array.from({ length: 36 }, () => {
     const el = document.createElement("span");
     el.hidden = true;
     layer.append(el);
-    const sl = { el, on: false, last: -1 };
+    const line = document.createElementNS(lines.namespaceURI, "line");
+    const sl = { el, line, on: false, last: -1 };
     el.addEventListener("pointerdown", (e) => {
       if (sl.on && e.button === 0) {
         e.preventDefault();
@@ -192,7 +253,7 @@ export function labelLayer(layer, nodes, screen, select, palette) {
   return {
     bind(ids, plan, links) {
       const focus = plan.sel != null;
-      protectedIds = plan.fg.map(({ i }) => i);
+      protectedIds = focus ? nodes.filter(({ i }) => [0, 1].includes(plan.hop[i])).map(({ i }) => i) : plan.fg.map(({ i }) => i);
       const mobile = innerWidth <= 767;
       const wanted = focus ? ids.slice(0, mobile ? 4 : 14) : ids.slice(0, slots.length);
       if (focus && !mobile) {
@@ -215,6 +276,7 @@ export function labelLayer(layer, nodes, screen, select, palette) {
           sl.last = -1;
           sl.el.textContent = balanceLabelLines(nodes[id].title).join("\n");
           sl.el.title = nodes[id].title;
+          sl.el.dataset.nodeId = sl.line.dataset.node = nodes[id].id;
         }
         sl.primary = !focus || i < 7;
         sl.selected = focus && i === 0;
@@ -241,7 +303,7 @@ export function labelLayer(layer, nodes, screen, select, palette) {
         const s = screen[id];
         if (!s.on) continue;
         const selected = active[0].selected && active[0].id === id;
-        discs.push({ x: s.x, y: s.y, r: s.r * (selected ? 2.05 : 1) });
+        discs.push({ id, x: s.x, y: s.y, r: s.r * (selected ? 2.05 : 1) });
       }
       const center = screen[active[0].id];
       for (const sl of active) {
@@ -268,7 +330,7 @@ export function labelLayer(layer, nodes, screen, select, palette) {
           hide(sl);
         placed.push(b);
         sl.el.classList.toggle("lit", nodes[sl.id].id === highlight);
-        show(sl, b);
+        show(sl, b, lines);
       }
     },
   };
