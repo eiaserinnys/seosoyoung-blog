@@ -277,7 +277,7 @@ export function labelLayer(layer, nodes, screen, select, palette, setHover, poin
     });
     return sl;
   });
-  let active = [], protectedIds = [],
+  let active = [], protectedIds = [], backgroundIds = [],
     chromeCache,
     W,
     H;
@@ -319,6 +319,9 @@ export function labelLayer(layer, nodes, screen, select, palette, setHover, poin
           sl.id = null;
           sl.el.classList.remove("selected");
         }
+      backgroundIds = plan.overview && plan.filtered
+        ? nodes.filter(n => plan.active.has(n.id) && !protectedIds.includes(n.i)).map(n => n.i)
+        : [];
       active = wanted.map((id, i) => {
         let sl = slots.find((s) => s.id === id);
         if (!sl) {
@@ -365,6 +368,11 @@ export function labelLayer(layer, nodes, screen, select, palette, setHover, poin
         const selected = active[0].selected && active[0].id === id;
         discs.push({ id, x: s.x, y: s.y, r: s.r * (selected ? 2.05 : 1) });
       }
+      const obstacles = chromeCache.slice();
+      for (const id of backgroundIds) {
+        const {on,x,y,r} = screen[id];
+        if (on) obstacles.push({x:x-r, y:y-r, w:2*r, h:2*r});
+      }
       const center = active[0].overview ? {x: W/2, y: H/2} : screen[active[0].id];
       for (const sl of active) {
         const s = screen[sl.id];
@@ -381,7 +389,7 @@ export function labelLayer(layer, nodes, screen, select, palette, setHover, poin
               : PREF_U;
         const anchor = sl.selected ? { ...s, r: s.r * 2.05 } : s;
         const last = sl.last;
-        const b = s.on && placeLabel(sl, anchor, pref, W, H, chromeCache, placed, discs);
+        const b = s.on && placeLabel(sl, anchor, pref, W, H, obstacles, placed, discs);
         sl.anchorX = s.x;
         sl.anchorY = s.y;
         if (!b) {
