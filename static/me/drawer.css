@@ -14,6 +14,7 @@
   min-height: 44px;
 }
 #stage #active button {
+  background: transparent;
   overflow: hidden;
   text-overflow: ellipsis;
   padding-inline: 6px;
@@ -81,7 +82,7 @@ body:has(#stage:not([hidden])):has(aside:not([hidden])) {
     --dock-gap: 8px;
     & aside { width: 50% !important; }
     & #stage { padding: 5px; }
-    & #scenario { width: 140px; }
+    & #scenario { width: 156px; padding-inline: 8px; }
   }
   @media (orientation: portrait) {
     & header, & #story-nav, & #area:after, & #play, & #stage #loaded,

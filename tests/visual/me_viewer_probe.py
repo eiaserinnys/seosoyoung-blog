@@ -49,8 +49,7 @@ def scenario(probe):
     def visit(page, ctx):
         width, name, out = ctx['width'], ctx['name'], Path(ctx['out'])
         page.set_viewport_size(dict(width=width, height=HEIGHT[width]))
-        errors = []
-        mock=name.startswith('mockup-')
+        errors = []; mock=name.startswith('mockup-')
         path=('/?mockup='+name[-1] if mock else '/')+'#'+name
         page.emulate_media(reduced_motion='reduce' if name in ('resize','hubs','touch','landscape','density') else 'no-preference')
         if name in ('touch','density','landscape'):
@@ -115,6 +114,7 @@ def scenario(probe):
             page.click('#status button')
         page.locator('nav').wait_for()
         assert page.locator('#theme').count()==0
+        if name in ('map','fallback'): metrics['toolbar'](page)
         assert page.evaluate("""()=>[...document.querySelectorAll('button, input, select, aside, #list')].every(el=>getComputedStyle(el).borderRadius==='0px')""")
         if name in ('fallback','tables'):
             page.locator('#list button').first.wait_for()

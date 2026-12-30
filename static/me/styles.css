@@ -442,3 +442,50 @@ footer {
     animation: none !important;
   }
 }
+@media (min-width: 768px) {
+  nav { padding-inline: 12px; flex-wrap: nowrap; }
+  nav select { padding-inline: 6px; }
+  nav #mode { flex-shrink: 0; width: 104px; }
+  #chips { flex-basis: auto; gap: 4px; }
+  #chips button { padding-inline: 6px; }
+  nav .search { flex: 1 1 180px; max-width: 230px; min-width: 112px; }
+  #matches { top: 100%; }
+}
+@media (min-width: 1240px) {
+  body:has(nav:not([hidden])) header { padding: 6px 16px; }
+  nav {
+    position: absolute;
+    inset: 0 316px auto 202px;
+    padding: 6px 0;
+    border: none;
+  }
+}
+@media (min-width: 360px) and (max-width: 767px) and (min-height: 501px) {
+  body:has(nav:not([hidden])) header {
+    padding-inline: 4px;
+    gap: 2px;
+    font-size: 13px;
+  }
+  body:has(nav:not([hidden])) header #repo { margin-right: 0; font-size: 13px; }
+  body:has(nav:not([hidden])) #volume { width: 44px; }
+  nav { display: flex; flex-wrap: nowrap; padding-inline: 2px; gap: 2px; }
+  nav .search { position: fixed; top: 6px; left: 104px; width: calc(100% - 316px); }
+  nav .search:focus-within { left: 4px; width: calc(100% - 8px); background: var(--bg); }
+  nav #query { padding: 2px; }
+  nav #matches { position: fixed; top: 106px; left: 4px; width: calc(100% - 8px); }
+  nav #profile, nav #mode { font-size: 12px; padding: 0; width: auto; flex: 1; }
+  nav #mode { flex: 1.2; }
+  nav #chips { gap: 1px; flex: 0 0 62%; }
+  nav #chips button { font-size: 12px; flex-direction: column; gap: 2px; padding: 0; }
+  nav #chips button[value="catalog"] { min-width: 48px; }
+}
+@media (min-width: 461px) and (max-width: 767px) {
+  nav .search { left: 156px; width: calc(100% - 370px); }
+}
+@media (max-width: 420px) {
+  nav #query:not(:focus)::placeholder { color: transparent; }
+  nav .search:has(:placeholder-shown:not(:focus))::before {
+    content: "검색"; position: absolute; inset: 0; display: grid;
+    place-items: center; pointer-events: none; font-size: 13px;
+  }
+}
