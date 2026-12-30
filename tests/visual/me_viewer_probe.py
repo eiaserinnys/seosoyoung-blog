@@ -299,7 +299,10 @@ def scenario(probe):
         'boot':[1440,390], 'document':[1440,1024,844,834,768,600,390,360],
         'density':[390], 'auto':[1440], 'hover':[1440], 'scroll':[1440,834,390],
         'hubs':[1440,834,844,390,360], 'tables':[1440,390],
-        **{'mockup-'+v:[1440,390,844] for v in 'abc'},'focus':[390,1440],'escape':[1280],'resize':[834],
+        'mockup-a':[1440,390,844], 'mockup-b':[1440,390,844],
+        'focus':[390,1440],'escape':[1280],'resize':[834],
+        # 반복 전환을 검사하는 마지막 시안은 새 Chromium 묶음에서 시작한다.
+        'mockup-c':[1440,390,844],
         'retry':[390],'loading':[360],'search':[1280],'fallback':[1440,390],
         'empty':[360], 'touch':[390], 'landscape':[844],
         'filters':[1440,844,390], 'realdoc':[1440,390]
