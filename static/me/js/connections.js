@@ -76,7 +76,6 @@ export function animateLines(lines, plan, hover, now, reduced) {
     if (plan.overview) {
       if (hit && !line.wasHit) {
         line.dir = hover === line.b ? -1 : 1;
-        line.launch = now;
       }
       line.wasHit = hit;
       line.hot = approach(line.hot ?? 0, hit ? 1 : 0, step);
@@ -93,11 +92,9 @@ export function animateLines(lines, plan, hover, now, reduced) {
       line.boost = reduced || line.boost == null ? targetBoost : approach(line.boost, targetBoost, .6 * step);
       line.energy = line.kind ? 1 : 0;
     }
-    if (reduced || !line.kind) line.reveal = 1;
-    else if (plan.overview && !hit) line.reveal ??= 1;
+    if (plan.overview || reduced || !line.kind) line.reveal = 1;
     else {
-      const launch = plan.overview ? line.launch : plan.launch;
-      const elapsed = (now - launch) / 1000 - (line.delay ?? 0);
+      const elapsed = (now - plan.launch) / 1000 - (line.delay ?? 0);
       line.reveal = Math.min(1, Math.max(0, (elapsed - .04 * line.phase) / (.25 + .13 * line.phase)));
     }
   }
