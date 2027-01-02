@@ -242,6 +242,7 @@ def scenario(probe):
             page.mouse.move(x,y)
             page.wait_for_selector('output[data-mark="✦"]')
             inspect_cards(page,width,out,'identity')
+            metrics['capture_boxes'](page,out,'hover-id',width)
             page.screenshot(path=str(out/f'hover-id-{width}.png'))
             page.mouse.click(x,y)
             page.wait_for_selector('#meta[data-mark="✦"]')
@@ -338,6 +339,7 @@ def scenario(probe):
             page.wait_for_timeout(1750)
             metrics['search_labels'](page,False)
             labels(page,2)
+            metrics['capture_boxes'](page,out,name,width)
             page.screenshot(path=str(out/f'{name}-{width}.png'))
             page.wait_for_timeout(1400)
             assert page.get_attribute('#stage','data-mockup')==name[-1]
@@ -478,7 +480,10 @@ def scenario(probe):
             page.evaluate('''() => new Promise(resolve => requestAnimationFrame(() => { window.captureFrame = true
                 resolve()
             }))''')
-            metrics['capture_boxes'](page,out,name,width)
+            if mock or name=='summary':
+                metrics['frame_boxes'](page,out,f'{name}-{width}-dark')
+            else:
+                metrics['capture_boxes'](page,out,name,width)
         if name=='story0':
             assert '기본 스킬에는' in page.inner_text('#stage p')
             check_balance(page,'#stage p')
@@ -789,6 +794,7 @@ def overview(page,width,out):
     def frame(ms):
         page.evaluate('ms=>{window.lineTime=hoverTime+ms;drawFrame(hoverTime)}',ms)
     def shot(name):
+        metrics['capture_boxes'](page,out,f'hover-{name}',width)
         path=out/f'hover-{name}-1440.png'
         page.screenshot(path=str(path))
         return path

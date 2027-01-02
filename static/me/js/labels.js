@@ -220,7 +220,7 @@ function show(sl, { x, y, line }, lines) {
   if (x !== sl.x || y !== sl.y) {
     sl.x = x;
     sl.y = y;
-    sl.el.style.transform = `translate3d(${x}px, ${y}px, 0) scale(var(--ls))`;
+    sl.el.style.transform = `translate(${x}px, ${y}px) scale(var(--ls))`;
   }
   if (sl.on) return;
   sl.on = true;
