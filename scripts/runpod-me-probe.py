@@ -147,8 +147,10 @@ def label_tiles(image,labels):
     total=0
     for l,t,r,b in labels:
         region=image.crop((l+1,t+1,r-1,b-1))
+        # Allow two RGB levels of background rounding during compositing.
+        backgrounds=((20,22,20),(12,13,12))
         candidates={c:n for n,c in region.getcolors(region.width*region.height)
-                         if n>=64 and c not in ((20,22,20),(12,13,12))}
+                         if n>=64 and all(max(abs(a-b) for a,b in zip(c,bg))>2 for bg in backgrounds)}
         if not candidates: continue
         pixels=region.load()
         for y in range(region.height-7):
