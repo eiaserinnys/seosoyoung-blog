@@ -264,6 +264,86 @@ test("포커스 라인은 원본 셰이더와 공유 유니폼, 혼합 설정을
     assert.equal(mat.uniforms.uReduced.value,0);
   } finally { hooks.deregister(); }
 });
+test("조감 호버 진입과 이탈은 100ms 동안 선과 배경을 함께 바꾼다", async () => {
+  const hooks = await resolveThree();
+  try {
+    const { animateLines } = await import("../../static/me/js/connections.js");
+    const plan = {overview:true};
+    const lines = [0,2].map(a=>({a,b:a+1,baseWidth:1,baseAlpha:.2,phase:.5}));
+    const [line,bg] = lines;
+    const frame = (hover,t,reduced=false)=>{
+      animateLines(lines,plan,hover,t,reduced);
+      assert.equal(line.reveal,1);
+    };
+    const state = ()=>[line.kind,line.alpha,line.width,line.boost,line.energy,bg.alpha];
+    const rest = [0,.2,1,0,0,.2];
+    const lit = [1,.72,1.85,1,1,.2*.35];
+    function midpoint() {
+      assert.equal(line.kind,1);
+      assert.ok(Math.abs(line.alpha-.4275)<1e-9);
+      assert.equal(line.width,1.425);
+      assert.equal(line.boost,.5);
+      assert.equal(line.energy,.5);
+      assert.ok(Math.abs(bg.alpha-.135)<1e-9);
+    }
+    frame(1,0);
+    assert.deepEqual(state(),rest);
+    frame(1,50);
+    midpoint();
+    frame(1,100);
+    assert.deepEqual(state(),lit);
+    frame(1,150);
+    assert.deepEqual(state(),lit);
+    frame(-1,200);
+    midpoint();
+    assert.equal(line.dir,-1);
+    frame(-1,250);
+    assert.deepEqual(state(),rest);
+    frame(1,250,true);
+    assert.deepEqual(state(),lit);
+    frame(-1,250,true);
+    assert.deepEqual(state(),rest);
+  } finally { hooks.deregister(); }
+});
+test("노드 전환은 선 전체의 표시와 방향을 유지하며 교차한다", async () => {
+  const hooks = await resolveThree();
+  try {
+    const { animateLines } = await import("../../static/me/js/connections.js");
+    const plan = {overview:true};
+    const lines = [0,2].map(a=>({a,b:a+1,baseWidth:1,baseAlpha:.2,phase:.5}));
+    animateLines(lines,plan,1,0,false);
+    animateLines(lines,plan,1,100,false);
+    const state = ()=>lines.map(l=>[l.alpha,l.width,l.boost,l.energy]);
+    const start = state();
+    animateLines(lines,plan,2,100,false);
+    animateLines(lines,plan,2,150,false);
+    assert.ok(lines.every(l=>l.reveal===1));
+    assert.equal(lines[0].dir,-1);
+    assert.deepEqual(lines.map(l=>l.energy),[.5,.5]);
+    const mid = state();
+    animateLines(lines,plan,2,200,false);
+    assert.ok(lines.every(l=>l.reveal===1));
+    const end = state();
+    assert.deepEqual(end,[start[1],start[0]]);
+    for (const [i,values] of mid.entries()) {
+      assert.ok(values.every((v,k)=>start[1][k]<v && v<start[0][k]));
+      assert.equal(lines[i].kind,i);
+    }
+  } finally { hooks.deregister(); }
+});
+test("포커스 이웃 강조는 양방향으로 100ms 동안 바뀐다", async () => {
+  const hooks = await resolveThree();
+  try {
+    const { animateLines } = await import("../../static/me/js/connections.js");
+    const plan = {overview:false,sel:0};
+    const line = {a:0,b:1,kind:1,phase:.5};
+    for (const [t,hover,boost] of [[0,-1,.4],[50,1,.7],[100,1,1],[150,-1,.7],[200,-1,.4]]) {
+      animateLines([line],plan,hover,t,false);
+      assert.ok(Math.abs(line.boost-boost)<1e-9);
+      assert.equal(line.energy,1);
+    }
+  } finally { hooks.deregister(); }
+});
 test("전체와 필터 조감에서 호버한 이웃만 점화하고 복원한다", async () => {
   const hooks = await resolveThree();
   try {
@@ -276,6 +356,8 @@ test("전체와 필터 조감에서 호버한 이웃만 점화하고 복원한�
       const plan = {overview:true,filtered,active:new Set("abc"),fg:nodes.slice(0,2)};
       const lines = connections(edges,[],idx,new Quaternion(),1,nodes,plan,()=>.2);
       animateLines(lines,plan,1,0,false);
+      animateLines(lines,plan,1,100,false);
+      assert.ok(lines.every(l=>l.reveal===1));
       assert.deepEqual(lines.filter(l=>l.kind && l.boost>0).map(l=>l.dir),filtered?[-1,1]:[-1,1,1]);
       animateLines(lines,plan,-1,500,false);
       assert.ok(lines.every(l=>!l.kind && !l.boost));
@@ -291,6 +373,8 @@ test("선택 전환 때 발사하고 동작 줄이기에서는 즉시 완성한�
       const plan = {overview:false,sel:0};
       animateLines(lines,plan,-1,100,reduced);
       assert.equal(lines[0].reveal===1,reduced);
+      animateLines(lines,plan,-1,250,reduced);
+      assert.ok(reduced ? lines[0].reveal===1 : lines[0].reveal>0 && lines[0].reveal<1);
       animateLines(lines,plan,-1,520,reduced);
       assert.equal(lines[0].reveal,1);
     }

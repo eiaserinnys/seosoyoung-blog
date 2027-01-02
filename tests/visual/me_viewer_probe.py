@@ -119,6 +119,8 @@ def scenario(probe):
                 scene=Path('static/me/js/scene.js').read_text().replace('return update;', '''
                 window.readScene=()=>({moving:!!stepMorph,nodes:NODES,stage:current?.stage,screen,cam,plan:S.plan,lines,context,size,liveQ,roleOf,dim,cocLive,points,gems,sky,dustPts,lessonInst,articleInst,fgActive})
                 return update;''')
+                if name=="summary":
+                    scene=scene.replace("orbit.highlight,now,reduceMotion.matches","orbit.highlight,window.lineTime ?? now,reduceMotion.matches")
                 return r.fulfill(body=scene,content_type='text/javascript')
             if name in ('tables','realdoc','story-drawer') and path.endswith('.md'): return r.fulfill(body=sources[docs[path]['markdownPath']],content_type='text/plain')
             if path.startswith(url): return r.continue_()
@@ -205,7 +207,11 @@ def scenario(probe):
             page.wait_for_timeout(950)
             assert page.locator('#matches button').first.evaluate('b=>b===document.activeElement')
             metrics['capture_boxes'](page,out,'profile-hint-after',width)
-            page.screenshot(path=str(out/f'profile-hint-after-{width}-dark.png'))
+            after=out/f'profile-hint-after-{width}-dark.png'
+            page.screenshot(path=str(after),allow_blank_canvas=width==844)
+            if width==844:
+                pixels=metrics['filter_pixels'](page,after,five=True)
+                assert pixels['bright']>0,pixels
             page.click('#view')
             page.select_option('#profile','seosoyoung')
             page.fill('#query','modeling-3d')
@@ -742,29 +748,108 @@ def inspect_cards(page,width,out,name):
     assert page.evaluate('readScene().context.getError()===0')
     return cards
 
+def check_hover_brightness(out,segments,frames):
+    from PIL import Image
+    from statistics import median
+    def measure(image,segment):
+        x,y,u,v=segment
+        peaks=[]
+        for percent in range(65,86):
+            i=round(x+(u-x)*percent/100)
+            j=round(y+(v-y)*percent/100)
+            peaks.append(image.crop((i-2,j-2,i+3,j+3)).getextrema()[1])
+        return median(peaks)
+    samples={}
+    for ms,path in frames.items():
+        with Image.open(path) as image:
+            gray=image.convert('L')
+            samples[ms]=[measure(gray,s) for s in segments]
+    brightness={ms:median(values) for ms,values in samples.items()}
+    report=dict(segments=segments,band_peaks=samples,brightness=brightness)
+    (out/'hover-brightness-1440.json').write_text(json.dumps(report,indent=2))
+    assert all(brightness[t]>=brightness[0] for t in (50,100,150,250)),report
+    assert min(brightness[t] for t in (100,150,250))>=brightness[0]+45,report
+    assert brightness[150]>=brightness[50],report
+
 def overview(page,width,out):
     page.wait_for_selector('#labels .overview.is-on')
     page.wait_for_timeout(450)
-    cards=inspect_cards(page,width,out,'map')
+    inspect_cards(page,width,out,'map')
     if page.evaluate("location.hash!=='#summary'"): return
-    target=page.evaluate("()=>{const {nodes}=readScene();return [...document.querySelectorAll('#labels .overview.is-on')].find(e=>nodes.some(n=>n.id===e.dataset.nodeId&&n.degree>0)).dataset.nodeId}")
+    page.evaluate('window.captureFrame=true; window.hoverTime=readScene().plan.prevNow')
+    targets=page.evaluate("""()=>{const {nodes,lines}=readScene()
+      return [...document.querySelectorAll('#labels .overview.is-on')].map(e=>nodes.find(n=>n.id===e.dataset.nodeId))
+        .filter(n=>lines.some(l=>l.a===n.i||l.b===n.i)).map(n=>n.id)}""")
+    target,other=targets[:2]
     card=page.locator(f'#labels [data-node-id="{target}"].is-on')
-    page.evaluate('window.captureFrame=true')
+    def frame(ms):
+        page.evaluate('ms=>{window.lineTime=hoverTime+ms;drawFrame(hoverTime)}',ms)
+    def shot(name):
+        path=out/f'hover-{name}-1440.png'
+        page.screenshot(path=str(path))
+        return path
+    frame(0)
+    frames={0:shot('0')}
     card.hover(force=True)
-    assert page.evaluate("""()=>{const t=performance.now();drawFrame(t);drawFrame(t+150)
-      return readScene().lines.some(l=>l.kind && l.reveal>0 && l.reveal<1)}""")
-    page.screenshot(path=str(out/'hover-focus-mid-1440.png'))
-    page.evaluate('window.captureFrame=false')
-    page.wait_for_function('''()=>{const {lines,plan}=readScene()
-      const lit=lines.filter(l=>l.kind>0)
-      return lit.length && lit.every(l=>l.reveal===1 && l.boost>0 && (l.a===plan.origin||l.b===plan.origin))}''')
-    page.evaluate('window.captureFrame=true')
-    page.screenshot(path=str(out/'hover-focus-1440.png'))
-    page.evaluate('window.captureFrame=false')
+    frame(0)
+    frame(50)
+    assert page.evaluate("""()=>{const {lines,plan}=readScene()
+      const hit=l=>l.a===plan.origin||l.b===plan.origin
+      return lines.every(l=>l.reveal===1) &&
+        lines.some(l=>hit(l)&&l.energy>0&&l.energy<1&&l.alpha>l.baseAlpha&&l.alpha<.72)
+        && lines.some(l=>!hit(l)&&l.alpha>l.baseAlpha*.35&&l.alpha<l.baseAlpha)}""")
+    frames[50]=shot('enter-mid')
+    segments=page.evaluate("""()=>{const {lines,plan,screen}=readScene()
+      const box=document.querySelector('canvas').getBoundingClientRect(),a=screen[plan.origin]
+      const distance=b=>Math.hypot(b.x-a.x,b.y-a.y)
+      return lines.filter(l=>l.kind).map(l=>screen[l.a===plan.origin?l.b:l.a])
+        .filter(b=>b.on&&distance(b)>100).sort((b,c)=>distance(c)-distance(b)).slice(0,3)
+        .map(b=>[a.x+box.left,a.y+box.top,b.x+box.left,b.y+box.top])}""")
+    assert segments
+    for ms in (100,150,250,600):
+        frame(ms)
+        assert page.evaluate("""()=>{const {lines,plan}=readScene()
+          const lit=lines.filter(l=>l.kind>0)
+          return lit.length && lit.every(l=>l.reveal===1 && l.boost===1 && l.energy===1 &&
+            (l.a===plan.origin||l.b===plan.origin))}""")
+        frames[ms]=shot('focus' if ms==600 else ms)
+    page.mouse.move(40,400)
+    frame(650)
+    assert page.evaluate("""()=>{const {lines,plan}=readScene(),lit=lines.filter(l=>l.kind)
+      return plan.origin<0 && lit.length>0 &&
+        lit.every(l=>l.energy>0&&l.energy<1&&l.alpha>l.baseAlpha&&l.alpha<.72&&l.reveal===1)}""")
+    shot('leave-mid')
+    restored='readScene().lines.every(l=>l.kind===0 && l.energy===0 && l.alpha===l.baseAlpha)'
+    frame(770)
+    assert page.evaluate(restored)
+    card.hover(force=True)
+    frame(870)
+    assert page.evaluate('id=>readScene().nodes[readScene().plan.origin].id===id',target)
+    page.locator(f'#labels [data-node-id="{other}"].is-on').hover(force=True)
+    for ms in (50,150):
+        frame(870+ms)
+        assert page.evaluate("""([a,b,ms])=>{const {nodes,lines,plan}=readScene()
+          const touches=(l,id)=>nodes[l.a].id===id||nodes[l.b].id===id
+          const only=(x,y)=>lines.filter(l=>touches(l,x)&&!touches(l,y))
+          const old=only(a,b),next=only(b,a)
+          if(nodes[plan.origin].id!==b||!old.length||!next.length)return false
+          return ms===50 ? [...old,...next].every(l=>l.energy>0&&l.energy<1&&l.reveal===1)
+            : old.every(l=>l.kind===0)&&next.every(l=>l.energy===1&&l.reveal===1)}""",[target,other,ms])
+        shot(f'switch-{ms}')
+    page.mouse.move(40,400)
+    frame(1140)
+    assert page.evaluate(restored)
     page.emulate_media(reduced_motion='reduce')
-    page.evaluate('drawFrame(performance.now())')
-    assert page.evaluate('readScene().lines.every(l=>l.reveal===1)')
-    page.screenshot(path=str(out/'hover-focus-reduced-1440.png'))
+    card.hover(force=True)
+    frame(1140)
+    assert page.evaluate("""()=>{const {lines,plan}=readScene()
+      return plan.origin>=0 && lines.some(l=>l.kind===1 && l.energy===1) && lines.every(l=>l.reveal===1)}""")
+    shot('focus-reduced')
+    page.mouse.move(40,400)
+    frame(1140)
+    assert page.evaluate(restored)
+    page.evaluate('delete window.lineTime;window.captureFrame=false')
+    check_hover_brightness(out,segments,frames)
     card.click(force=True)
     page.wait_for_selector('aside:not([hidden])')
     page.wait_for_function('!readScene().moving')

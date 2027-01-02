@@ -55,24 +55,47 @@ export function connections(edges, links, idx, Q, dpr, nodes, plan, hashUnit) {
   return out;
 }
 
+const HOVER_S = .1;
+const ease = x => x * x * (3 - 2 * x);
+const approach = (v, target, step) => v < target ? Math.min(target, v + step) : Math.max(target, v - step);
+
 export function animateLines(lines, plan, hover, now, reduced) {
-  const origin = plan.overview ? hover : plan.sel;
-  if (plan.origin !== origin || plan.launch == null) {
-    plan.origin = origin;
+  const dt = plan.prevNow == null ? 0 : Math.max(0, (now - plan.prevNow) / 1000);
+  plan.prevNow = now;
+  const step = reduced ? 1 : dt / HOVER_S;
+  if (plan.overview) {
+    plan.origin = hover;
+    plan.hoverMix = approach(plan.hoverMix ?? 0, hover >= 0 ? 1 : 0, step);
+  } else if (plan.origin !== plan.sel || plan.launch == null) {
+    plan.origin = plan.sel;
     plan.launch = now;
   }
+  const m = ease(plan.hoverMix ?? 0);
   for (const line of lines) {
     const hit = hover === line.a || hover === line.b;
     if (plan.overview) {
-      line.kind = hit ? 1 : 0;
-      line.dir = hover === line.b ? -1 : 1;
-      line.width = line.baseWidth * (hit ? 1.85 : 1);
-      line.alpha = hit ? .72 : line.baseAlpha * (hover >= 0 ? .35 : 1);
+      if (hit && !line.wasHit) {
+        line.dir = hover === line.b ? -1 : 1;
+      }
+      line.wasHit = hit;
+      line.hot = approach(line.hot ?? 0, hit ? 1 : 0, step);
+      const h = ease(line.hot);
+      const restAlpha = line.baseAlpha * (1 - .65 * m);
+      line.alpha = restAlpha + (.72 - restAlpha) * h;
+      line.width = line.baseWidth * (1 + .85 * h);
+      line.kind = line.hot > 0 ? 1 : 0;
+      line.boost = h;
+      line.energy = h;
+    } else {
+      const neighbor = hit && hover !== plan.sel && (line.a === plan.sel || line.b === plan.sel);
+      const targetBoost = !line.kind ? 0 : neighbor ? 1 : .4;
+      line.boost = reduced || line.boost == null ? targetBoost : approach(line.boost, targetBoost, .6 * step);
+      line.energy = line.kind ? 1 : 0;
     }
-    const neighbor = hit && hover !== plan.sel && (line.a === plan.sel || line.b === plan.sel);
-    line.boost = !line.kind ? 0 : plan.overview || neighbor ? 1 : .4;
-    const elapsed = (now - plan.launch) / 1000 - (line.delay ?? 0);
-    line.reveal = reduced || !line.kind ? 1 :
-      Math.min(1, Math.max(0, (elapsed - .04 * line.phase) / (.25 + .13 * line.phase)));
+    if (plan.overview || reduced || !line.kind) line.reveal = 1;
+    else {
+      const elapsed = (now - plan.launch) / 1000 - (line.delay ?? 0);
+      line.reveal = Math.min(1, Math.max(0, (elapsed - .04 * line.phase) / (.25 + .13 * line.phase)));
+    }
   }
 }
