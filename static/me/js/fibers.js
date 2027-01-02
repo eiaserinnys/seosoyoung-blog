@@ -49,7 +49,7 @@ function linePush(a, b, color, alpha, width, dash, f = PLAIN) {
     LB.dash[o] = dash ? 1 : 0;
     LB.s[o * 2] = f.sA; LB.s[o * 2 + 1] = f.sB;
     LB.fib[o * 4] = f.len; LB.fib[o * 4 + 1] = f.ra; LB.fib[o * 4 + 2] = f.rb; LB.fib[o * 4 + 3] = f.phase;
-    LB.mode[o * 2] = f.kind; LB.mode[o * 2 + 1] = f.dir;
+    LB.mode[o * 2] = f.kind; LB.mode[o * 2 + 1] = f.energy ?? (f.kind ? 1 : 0);
   }
 }
 const _a = [0, 0, 0], _b = [0, 0, 0], _s = [0, 0, 0];
@@ -73,6 +73,7 @@ function writeLines() {
     if (depthOf[a] < near || depthOf[b] < near) continue;
     const pa = P3(a, _a), pb = P3(b, _b);
     _lf.reveal = t.reveal; _lf.boost = t.boost;
+    _lf.energy = t.energy;
     _lf.kind = t.warm && t.kind ? 3 : t.kind; _lf.dir = t.dir; _lf.phase = t.phase; _lf.ra = nodeR(a); _lf.rb = nodeR(b);
     _ab.set(pb[0] - pa[0], pb[1] - pa[1], pb[2] - pa[2]);
     const len = _ab.length();
