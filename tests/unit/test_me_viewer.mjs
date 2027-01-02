@@ -264,16 +264,18 @@ test("포커스 라인은 원본 셰이더와 공유 유니폼, 혼합 설정을
     assert.equal(mat.uniforms.uReduced.value,0);
   } finally { hooks.deregister(); }
 });
-test("조감 호버 진입과 이탈은 100ms 동안 선과 배경을 함께 바꾼다", async () => {
+test("조감 호버 진입과 이탈은 선과 배경을 각자의 속도로 바꾼다", async () => {
   const hooks = await resolveThree();
   try {
     const { animateLines } = await import("../../static/me/js/connections.js");
     const plan = {overview:true};
-    const lines = [0,2].map(a=>({a,b:a+1,baseWidth:1,baseAlpha:.2,phase:.5}));
+    const lines = [0,2].map(a=>({a,fade:1,b:a+1,baseWidth:1,baseAlpha:.2,phase:.5}));
     const [line,bg] = lines;
+    const fast = { ...line, fade:.5 }, fastBg = { ...bg, fade:.5 };
+    lines.push(fast,fastBg);
     const frame = (hover,t,reduced=false)=>{
       animateLines(lines,plan,hover,t,reduced);
-      assert.equal(line.reveal,1);
+      assert.ok(lines.every(l=>l.reveal===1));
     };
     const state = ()=>[line.kind,line.alpha,line.width,line.boost,line.energy,bg.alpha];
     const rest = [0,.2,1,0,0,.2];
@@ -288,20 +290,22 @@ test("조감 호버 진입과 이탈은 100ms 동안 선과 배경을 함께 바
     }
     frame(1,0);
     assert.deepEqual(state(),rest);
-    frame(1,50);
+    frame(1,500);
+    assert.deepEqual([fast.energy,fastBg.alpha],[1,.2*.35]);
     midpoint();
-    frame(1,100);
+    frame(1,1000);
     assert.deepEqual(state(),lit);
-    frame(1,150);
+    frame(1,1100);
     assert.deepEqual(state(),lit);
-    frame(-1,200);
+    frame(-1,1600);
+    assert.deepEqual([fast.energy,fastBg.alpha],[0,.2]);
     midpoint();
     assert.equal(line.dir,-1);
-    frame(-1,250);
+    frame(-1,2100);
     assert.deepEqual(state(),rest);
-    frame(1,250,true);
+    frame(1,2100,true);
     assert.deepEqual(state(),lit);
-    frame(-1,250,true);
+    frame(-1,2100,true);
     assert.deepEqual(state(),rest);
   } finally { hooks.deregister(); }
 });
@@ -310,18 +314,19 @@ test("노드 전환은 선 전체의 표시와 방향을 유지하며 교차한�
   try {
     const { animateLines } = await import("../../static/me/js/connections.js");
     const plan = {overview:true};
-    const lines = [0,2].map(a=>({a,b:a+1,baseWidth:1,baseAlpha:.2,phase:.5}));
+    const lines = [0,2].map(a=>({a,fade:a ? 1 : .5,b:a+1,baseWidth:1,baseAlpha:.2,phase:.5}));
     animateLines(lines,plan,1,0,false);
-    animateLines(lines,plan,1,100,false);
+    animateLines(lines,plan,1,1000,false);
     const state = ()=>lines.map(l=>[l.alpha,l.width,l.boost,l.energy]);
     const start = state();
-    animateLines(lines,plan,2,100,false);
-    animateLines(lines,plan,2,150,false);
+    animateLines(lines,plan,2,1000,false);
+    animateLines(lines,plan,2,1250,false);
     assert.ok(lines.every(l=>l.reveal===1));
     assert.equal(lines[0].dir,-1);
-    assert.deepEqual(lines.map(l=>l.energy),[.5,.5]);
+    assert.deepEqual(lines.map(l=>l.energy),[.5,.15625]);
+    assert.equal(lines[1].dir,1);
     const mid = state();
-    animateLines(lines,plan,2,200,false);
+    animateLines(lines,plan,2,2000,false);
     assert.ok(lines.every(l=>l.reveal===1));
     const end = state();
     assert.deepEqual(end,[start[1],start[0]]);
@@ -331,16 +336,22 @@ test("노드 전환은 선 전체의 표시와 방향을 유지하며 교차한�
     }
   } finally { hooks.deregister(); }
 });
-test("포커스 이웃 강조는 양방향으로 100ms 동안 바뀐다", async () => {
+test("포커스 이웃 강조는 양방향으로 선마다 다른 속도로 바뀐다", async () => {
   const hooks = await resolveThree();
   try {
     const { animateLines } = await import("../../static/me/js/connections.js");
     const plan = {overview:false,sel:0};
-    const line = {a:0,b:1,kind:1,phase:.5};
-    for (const [t,hover,boost] of [[0,-1,.4],[50,1,.7],[100,1,1],[150,-1,.7],[200,-1,.4]]) {
-      animateLines([line],plan,hover,t,false);
-      assert.ok(Math.abs(line.boost-boost)<1e-9);
-      assert.equal(line.energy,1);
+    for (const fade of [.5,1]) {
+      const line = {a:0,b:1,kind:1,phase:.5,fade};
+      for (const [t,hover,boost] of [[0,-1,.4],[500,1,.7],[1000,1,1],[1500,-1,.7],[2000,-1,.4]]) {
+        animateLines([line],plan,hover,t*fade,false);
+        assert.ok(Math.abs(line.boost-boost)<1e-9);
+        assert.equal(line.energy,1);
+      }
+      animateLines([line],plan,1,2000,true);
+      assert.equal(line.boost,1);
+      animateLines([line],plan,-1,2000,true);
+      assert.equal(line.boost,.4);
     }
   } finally { hooks.deregister(); }
 });
@@ -352,14 +363,21 @@ test("전체와 필터 조감에서 호버한 이웃만 점화하고 복원한�
     const nodes = ["a","b","c","d"].map((id,i)=>({id,i,category:"skill"}));
     const idx = new Map(nodes.map(n=>[n.id,n.i]));
     const edges = ["ab","bc","ac","bd"].map(([source,target])=>({source,target}));
+    const hash = (i,salt)=>((i*7+salt)%16)/16;
+    const fades = ()=>connections(edges,[],idx,new Quaternion(),1,nodes,{overview:true,fg:[]},hash).map(l=>l.fade);
+    const times = fades();
+    assert.deepEqual(times,fades());
+    assert.ok(times.every(t=>t>=.5 && t<=1));
+    assert.equal(new Set(times).size,edges.length);
+    assert.ok(Math.min(...times)<.75 && Math.max(...times)>.75);
     for (const filtered of [false,true]) {
       const plan = {overview:true,filtered,active:new Set("abc"),fg:nodes.slice(0,2)};
       const lines = connections(edges,[],idx,new Quaternion(),1,nodes,plan,()=>.2);
       animateLines(lines,plan,1,0,false);
-      animateLines(lines,plan,1,100,false);
+      animateLines(lines,plan,1,1000,false);
       assert.ok(lines.every(l=>l.reveal===1));
       assert.deepEqual(lines.filter(l=>l.kind && l.boost>0).map(l=>l.dir),filtered?[-1,1]:[-1,1,1]);
-      animateLines(lines,plan,-1,500,false);
+      animateLines(lines,plan,-1,2000,false);
       assert.ok(lines.every(l=>!l.kind && !l.boost));
     }
   } finally { hooks.deregister(); }

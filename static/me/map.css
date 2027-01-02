@@ -36,7 +36,7 @@
   top: 0;
   width: max-content;
   max-width: min(210px, 41%);
-  font: 500 13px/1.4 var(--mono);
+  font: 500 13px/18px var(--mono);
   padding: 3px 8px;
   background: var(--bg);
   color: var(--ink);
@@ -57,17 +57,18 @@
 }
 #labels .is-on:hover {border-color:var(--accent)}
 #labels span::before {content:attr(data-mark);margin-right:5px;color:var(--gem)}
-#labels .relation::before {background:var(--accent-soft);font:11px var(--mono);padding:1px 3px}
-#labels .far {font-size:12px}
-#labels [data-hop="3"] {font-size:11px}
+#labels .relation::before {background:var(--accent-soft);font:11px/16px var(--mono);padding:1px 3px}
+#labels .far {font-size:12px;line-height:17px}
+#labels [data-hop="3"] {font-size:11px;line-height:16px}
 #labels :is(.lit, .selected) { border-color: var(--accent); }
 #labels span.overview { touch-action:none; width:min(224px,46%); max-width:none; padding:6px 8px; background:#141614; color:#edf3ef; }
 #labels .overview small { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden;
-  white-space:normal; word-break:keep-all; overflow-wrap:anywhere; margin-top:3px; color:#c7d8cf; font:400 13px/1.4 "Pretendard Variable",sans-serif; }
+  white-space:normal; word-break:keep-all; overflow-wrap:anywhere; margin-top:3px; color:#c7d8cf; font:400 13px/18px "Pretendard Variable",sans-serif; }
 @media (max-width: 420px) {
   #labels span {
     max-width: 36%;
     font-size: 11px;
+    line-height: 16px;
     padding: 3px 6px;
   }
 }
@@ -92,11 +93,8 @@ article a {
   text-underline-offset: 3px;
   user-select: text;
 }
-nav,
-nav select {
-  transform: translateZ(0);
-}
 nav {
+  transform: translateZ(0);
   position: relative;
   z-index: 3;
 }

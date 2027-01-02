@@ -70,11 +70,16 @@ def median_size(points, ratio, minimum):
     return median(size for size in sizes if size>=minimum)
 SEQUENCE_MS=(0,300,600,880,920,1040,1180,1320,1460,1600,2080,2120,2400,2800)
 def capture_boxes(page,out,name,width):
-    boxes=page.evaluate("""()=>['canvas','#volume','#splitter','#repo','#sound','#scenario',
-      ...document.querySelectorAll('#labels span.is-on, #status:not([hidden]), #matches:not([hidden])'),...document.querySelectorAll('body:has(aside:not([hidden])) #stage:not([hidden])')].map(s=>{
+    frame_boxes(page,out,f'{name}-{width}')
+def frame_boxes(page,out,key):
+    boxes=page.evaluate("""()=>{
+      const labels=[...document.querySelectorAll('#labels span.is-on')]
+      const rects=['canvas','#volume','#splitter','#repo','#sound','#scenario',
+      ...labels,...document.querySelectorAll('#status:not([hidden]), #matches:not([hidden])'),...document.querySelectorAll('body:has(aside:not([hidden])) #stage:not([hidden])')].map(s=>{
         const {left,top,right,bottom}=(typeof s==='string'?document.querySelector(s):s).getBoundingClientRect()
-        return [left,top,right,bottom].map(Math.round)})""")
-    (out/f'boxes-{name}-{width}.json').write_text(json.dumps(boxes))
+        return [left,top,right,bottom].map(Math.round)})
+      return {rects,labels:labels.length}}""")
+    (out/f'boxes-{key}.json').write_text(json.dumps(boxes))
 def flat_map_pixels(image,box,controls):
     left,top,right,bottom=box
     colors,weights={},{}
@@ -92,6 +97,33 @@ def flat_control(image,box):
     region=image.crop(box)
     n=max(region.getcolors(region.width*region.height))[0]
     return n if n>region.width*region.height*.3 else 0
+def bright_lines(image,boxes=None):
+    pixels=image.load()
+    def scan(w,h,vertical):
+        def pixel(x,y): return pixels[x,y] if vertical else pixels[y,x]
+        def stripe(x,start,end):
+            previous=None
+            length=longest=0
+            for y in range(max(0,start),min(h,end)):
+                c=pixel(x,y)
+                if min(c)<=150 or max(c)-min(c)>12 or pixel(x-1,y)==c or pixel(x+1,y)==c:
+                    length=0
+                else:
+                    length=length+1 if c==previous else 1
+                    longest=max(longest,length)
+                previous=c
+            return longest
+        if boxes is None:
+            return max((stripe(x,0,h) for x in range(1,w-1)),default=0)
+        longest=0
+        for left,top,right,bottom in boxes:
+            if not vertical: left,top,right,bottom=top,left,bottom,right
+            for x in (left-2,left-1,right,right+1):
+                if 0<x<w-1: longest=max(longest,stripe(x,top-1,bottom+1))
+        return longest
+    longest=max(scan(image.width,image.height,True),scan(image.height,image.width,False))
+    return longest if longest>=16 else 0
+
 def toolbar_tiles(image,top):
     import re
     pixels=image.load()
@@ -103,9 +135,32 @@ def toolbar_tiles(image,top):
             x=m.start()
             if x and pixels[x-1,y-20]==(12,13,12):
                 stripe=max(stripe,sum(pixels[i,j]==(20,22,20) for i in range(x,x+6) for j in range(y-38,y-3)))
-    return bright + (stripe if stripe>=190 else 0)
+    return (bright or bright_lines(image.crop((0,0,image.width,top)))) + (stripe if stripe>=190 else 0)
 
-def flat_regions(image,boxes,story):
+def read_boxes(path):
+    data=json.loads(path.read_text())
+    if isinstance(data,list): return data,data[6:]
+    boxes=data['rects']
+    return boxes,boxes[6:6+data['labels']]
+
+def label_tiles(image,labels):
+    total=0
+    for l,t,r,b in labels:
+        region=image.crop((l+1,t+1,r-1,b-1))
+        # Allow two RGB levels of background rounding during compositing.
+        backgrounds=((20,22,20),(12,13,12))
+        candidates={c:n for n,c in region.getcolors(region.width*region.height)
+                         if n>=64 and all(max(abs(a-b) for a,b in zip(c,bg))>2 for bg in backgrounds)}
+        if not candidates: continue
+        pixels=region.load()
+        for y in range(region.height-7):
+            for x in range(region.width-7):
+                color=pixels[x,y]
+                if color in candidates and region.crop((x,y,x+8,y+8)).getcolors(1):
+                    total+=candidates.pop(color)
+    return total
+
+def flat_regions(image,boxes,story,labels):
     canvas,volume,splitter,*controls=boxes
     w,h=image.size
     defects={}
@@ -126,6 +181,9 @@ def flat_regions(image,boxes,story):
         x,y,_,b=splitter
         defects['splitter']=flat_control(image,(x,y,x+4,b))
     if not story and canvas[1]: defects['toolbar']=toolbar_tiles(image,canvas[1])
+    if story and volume[3]: defects['toolbar']=toolbar_tiles(image,volume[3])
+    defects['lines']=bright_lines(image,labels)
+    defects['labels']=label_tiles(image,labels)
     defects['canvas']=flat_map_pixels(image,canvas,controls if story=='drawer' else controls[:3] if story else controls[3:])
     return {k:n for k,n in defects.items() if n}
 def check_story_tiles(out,combinations):
@@ -144,16 +202,19 @@ def check_story_tiles(out,combinations):
         for path in paths:
             key=path[:-4] if path.startswith(('hub-','neighbor-')) else f"{name}-{width}"
             if path.startswith("profile-hint-after-"): key=f"profile-hint-after-{width}"
-            boxes=json.loads((out/f'boxes-{key}.json').read_text())
-            defects=flat_regions(Image.open(out/path).convert('RGB'),boxes,story)
+            frame_path=out/f'boxes-{path[:-4]}.json'
+            boxes,labels=read_boxes(frame_path if frame_path.exists() else out/f'boxes-{key}.json')
+            defects=flat_regions(Image.open(out/path).convert('RGB'),boxes,story,labels)
             if defects: print(path,defects)
             counts[path]=sum(defects.values())
     for path in [*out.glob("filter-*.png"), *out.glob("hover-*.png"), *out.glob("summary-*.png")]:
         image=Image.open(path).convert("RGB")
-        boxes_path=out/f"boxes-map-{image.width}.json"
+        boxes_path=out/f"boxes-{path.stem}.json"
+        if not boxes_path.exists(): boxes_path=out/f"boxes-map-{image.width}.json"
         if not boxes_path.exists(): boxes_path=out/f"boxes-summary-{image.width}.json"
-        boxes=json.loads(boxes_path.read_text())
-        counts[path.name]=toolbar_tiles(image,boxes[0][1])
+        boxes,labels=read_boxes(boxes_path)
+        top=boxes[0][1]
+        counts[path.name]=toolbar_tiles(image,top)+bright_lines(image,labels)+label_tiles(image,labels)
     (out/'story-tiles.json').write_text(json.dumps(counts,indent=2))
     failures={name:px for name,px in counts.items() if px}
     assert not failures, failures
@@ -271,6 +332,7 @@ def filters(page,width,out,inspect):
         if name!='clear':
             page.evaluate('window.captureFrame=true')
             path=out/f'filter-{name}-{width}-dark.png'
+            frame_boxes(page,out,path.stem)
             page.screenshot(path=str(path),allow_blank_canvas=width==844 and name=='five')
             if name in ('rule','skill','catalog'): inspect(page,width,out,name)
             if name=='five': assert not page.locator('#labels .overview.is-on').count()
@@ -281,6 +343,7 @@ def filters(page,width,out,inspect):
                 page.wait_for_selector('#labels .overview.is-on')
                 page.wait_for_timeout(850)
                 assert page.is_hidden('#matches') and page.evaluate("document.activeElement.id==='query'")
+                frame_boxes(page,out,f'filter-closed-{width}-dark')
                 page.screenshot(path=str(out/f'filter-closed-{width}-dark.png'))
         else:
             assert overview_style(page)==original,'필터 해제 뒤 광학 또는 크기 불일치'
@@ -364,6 +427,7 @@ def sequence(page,width,out):
         sample=page.evaluate('ms=>advanceTo(ms)',ms)
         if ms in (2080,2120): sample['bounds']=stage_bounds(page)
         samples.append(sample)
+        frame_boxes(page,out,f'story1-seq-{width}-{ms}')
         page.screenshot(path=str(out/f'story1-seq-{width}-{ms}.png'))
         assert page.evaluate('window.lost===0'), (width,ms,'WebGL 컨텍스트 손실')
         assert sample['growth']<15 and sample['speed']<14,sample

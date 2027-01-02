@@ -242,6 +242,7 @@ def scenario(probe):
             page.mouse.move(x,y)
             page.wait_for_selector('output[data-mark="✦"]')
             inspect_cards(page,width,out,'identity')
+            metrics['capture_boxes'](page,out,'hover-id',width)
             page.screenshot(path=str(out/f'hover-id-{width}.png'))
             page.mouse.click(x,y)
             page.wait_for_selector('#meta[data-mark="✦"]')
@@ -338,6 +339,7 @@ def scenario(probe):
             page.wait_for_timeout(1750)
             metrics['search_labels'](page,False)
             labels(page,2)
+            metrics['capture_boxes'](page,out,name,width)
             page.screenshot(path=str(out/f'{name}-{width}.png'))
             page.wait_for_timeout(1400)
             assert page.get_attribute('#stage','data-mockup')==name[-1]
@@ -478,7 +480,10 @@ def scenario(probe):
             page.evaluate('''() => new Promise(resolve => requestAnimationFrame(() => { window.captureFrame = true
                 resolve()
             }))''')
-            metrics['capture_boxes'](page,out,name,width)
+            if mock or name=='summary':
+                metrics['frame_boxes'](page,out,f'{name}-{width}-dark')
+            else:
+                metrics['capture_boxes'](page,out,name,width)
         if name=='story0':
             assert '기본 스킬에는' in page.inner_text('#stage p')
             check_balance(page,'#stage p')
@@ -767,9 +772,10 @@ def check_hover_brightness(out,segments,frames):
     brightness={ms:median(values) for ms,values in samples.items()}
     report=dict(segments=segments,band_peaks=samples,brightness=brightness)
     (out/'hover-brightness-1440.json').write_text(json.dumps(report,indent=2))
-    assert all(brightness[t]>=brightness[0] for t in (50,100,150,250)),report
-    assert min(brightness[t] for t in (100,150,250))>=brightness[0]+45,report
-    assert brightness[150]>=brightness[50],report
+    assert all(brightness[t]>=brightness[0] for t in (350,750,1100)),report
+    assert brightness[1100]>=brightness[0]+45,report
+    assert brightness[750]>=brightness[350],report
+    assert brightness[1100]>=brightness[750]-3,report
 
 def overview(page,width,out):
     page.wait_for_selector('#labels .overview.is-on')
@@ -778,13 +784,17 @@ def overview(page,width,out):
     if page.evaluate("location.hash!=='#summary'"): return
     page.evaluate('window.captureFrame=true; window.hoverTime=readScene().plan.prevNow')
     targets=page.evaluate("""()=>{const {nodes,lines}=readScene()
-      return [...document.querySelectorAll('#labels .overview.is-on')].map(e=>nodes.find(n=>n.id===e.dataset.nodeId))
-        .filter(n=>lines.some(l=>l.a===n.i||l.b===n.i)).map(n=>n.id)}""")
-    target,other=targets[:2]
+      const adjacent=n=>lines.filter(l=>l.a===n.i||l.b===n.i)
+      const visible=[...document.querySelectorAll('#labels .overview.is-on')].map(e=>nodes.find(n=>n.id===e.dataset.nodeId))
+      const target=visible.find(n=>adjacent(n).some(l=>l.fade<=.75)&&adjacent(n).some(l=>l.fade>.75))
+      const other=visible.find(n=>n!==target&&adjacent(n).some(l=>!adjacent(target).includes(l)))
+      return [target.id,other.id]}""")
+    target,other=targets
     card=page.locator(f'#labels [data-node-id="{target}"].is-on')
     def frame(ms):
         page.evaluate('ms=>{window.lineTime=hoverTime+ms;drawFrame(hoverTime)}',ms)
     def shot(name):
+        metrics['capture_boxes'](page,out,f'hover-{name}',width)
         path=out/f'hover-{name}-1440.png'
         page.screenshot(path=str(path))
         return path
@@ -792,13 +802,18 @@ def overview(page,width,out):
     frames={0:shot('0')}
     card.hover(force=True)
     frame(0)
-    frame(50)
-    assert page.evaluate("""()=>{const {lines,plan}=readScene()
-      const hit=l=>l.a===plan.origin||l.b===plan.origin
-      return lines.every(l=>l.reveal===1) &&
-        lines.some(l=>hit(l)&&l.energy>0&&l.energy<1&&l.alpha>l.baseAlpha&&l.alpha<.72)
-        && lines.some(l=>!hit(l)&&l.alpha>l.baseAlpha*.35&&l.alpha<l.baseAlpha)}""")
-    frames[50]=shot('enter-mid')
+    def check_mid(leaving):
+        assert page.evaluate("""([id,leaving])=>{const {lines,plan,nodes}=readScene()
+          const i=nodes.find(n=>n.id===id).i, hit=l=>l.a===i||l.b===i
+          const lit=lines.filter(hit), bg=lines.filter(l=>!hit(l)&&l.baseAlpha>0)
+          const spread=values=>Math.max(...values)-Math.min(...values)>.05
+          return (leaving?plan.origin<0:plan.origin===i) && lines.every(l=>l.reveal===1) &&
+            lit.every(l=>l.energy>0&&l.energy<1&&l.alpha>l.baseAlpha&&l.alpha<.72) &&
+            spread(lit.map(l=>l.energy)) && bg.every(l=>l.alpha>l.baseAlpha*.35&&l.alpha<l.baseAlpha) &&
+            spread(bg.map(l=>l.alpha/l.baseAlpha))}""",[target,leaving])
+    frame(350)
+    check_mid(False)
+    frames[350]=shot('enter-mid')
     segments=page.evaluate("""()=>{const {lines,plan,screen}=readScene()
       const box=document.querySelector('canvas').getBoundingClientRect(),a=screen[plan.origin]
       const distance=b=>Math.hypot(b.x-a.x,b.y-a.y)
@@ -806,47 +821,49 @@ def overview(page,width,out):
         .filter(b=>b.on&&distance(b)>100).sort((b,c)=>distance(c)-distance(b)).slice(0,3)
         .map(b=>[a.x+box.left,a.y+box.top,b.x+box.left,b.y+box.top])}""")
     assert segments
-    for ms in (100,150,250,600):
-        frame(ms)
-        assert page.evaluate("""()=>{const {lines,plan}=readScene()
-          const lit=lines.filter(l=>l.kind>0)
-          return lit.length && lit.every(l=>l.reveal===1 && l.boost===1 && l.energy===1 &&
-            (l.a===plan.origin||l.b===plan.origin))}""")
-        frames[ms]=shot('focus' if ms==600 else ms)
+    frame(750)
+    assert page.evaluate("""()=>{const {lines,plan}=readScene()
+      const lit=lines.filter(l=>l.a===plan.origin||l.b===plan.origin)
+      return lit.some(l=>l.fade<=.75)&&lit.some(l=>l.fade>.75)&&
+        lit.every(l=>l.reveal===1&&(l.fade<=.75?l.energy===1:l.energy>0&&l.energy<1))}""")
+    frames[750]=shot('750')
+    complete="""id=>{const {lines,plan,nodes}=readScene()
+      return nodes[plan.origin].id===id && lines.every(l=>l.reveal===1 &&
+        (l.a===plan.origin||l.b===plan.origin ? l.kind===1&&l.boost===1&&l.energy===1 : l.kind===0))}"""
+    frame(1100)
+    assert page.evaluate(complete,target)
+    frames[1100]=shot('focus')
     page.mouse.move(40,400)
-    frame(650)
-    assert page.evaluate("""()=>{const {lines,plan}=readScene(),lit=lines.filter(l=>l.kind)
-      return plan.origin<0 && lit.length>0 &&
-        lit.every(l=>l.energy>0&&l.energy<1&&l.alpha>l.baseAlpha&&l.alpha<.72&&l.reveal===1)}""")
+    frame(1450)
+    check_mid(True)
     shot('leave-mid')
     restored='readScene().lines.every(l=>l.kind===0 && l.energy===0 && l.alpha===l.baseAlpha)'
-    frame(770)
+    frame(2200)
     assert page.evaluate(restored)
     card.hover(force=True)
-    frame(870)
-    assert page.evaluate('id=>readScene().nodes[readScene().plan.origin].id===id',target)
+    frame(3300)
+    assert page.evaluate(complete,target)
     page.locator(f'#labels [data-node-id="{other}"].is-on').hover(force=True)
-    for ms in (50,150):
-        frame(870+ms)
+    for ms in (350,1100):
+        frame(3300+ms)
         assert page.evaluate("""([a,b,ms])=>{const {nodes,lines,plan}=readScene()
           const touches=(l,id)=>nodes[l.a].id===id||nodes[l.b].id===id
           const only=(x,y)=>lines.filter(l=>touches(l,x)&&!touches(l,y))
           const old=only(a,b),next=only(b,a)
           if(nodes[plan.origin].id!==b||!old.length||!next.length)return false
-          return ms===50 ? [...old,...next].every(l=>l.energy>0&&l.energy<1&&l.reveal===1)
+          return ms===350 ? [...old,...next].every(l=>l.energy>0&&l.energy<1&&l.reveal===1)
             : old.every(l=>l.kind===0)&&next.every(l=>l.energy===1&&l.reveal===1)}""",[target,other,ms])
         shot(f'switch-{ms}')
     page.mouse.move(40,400)
-    frame(1140)
+    frame(5500)
     assert page.evaluate(restored)
     page.emulate_media(reduced_motion='reduce')
     card.hover(force=True)
-    frame(1140)
-    assert page.evaluate("""()=>{const {lines,plan}=readScene()
-      return plan.origin>=0 && lines.some(l=>l.kind===1 && l.energy===1) && lines.every(l=>l.reveal===1)}""")
+    frame(5500)
+    assert page.evaluate(complete,target)
     shot('focus-reduced')
     page.mouse.move(40,400)
-    frame(1140)
+    frame(5500)
     assert page.evaluate(restored)
     page.evaluate('delete window.lineTime;window.captureFrame=false')
     check_hover_brightness(out,segments,frames)
