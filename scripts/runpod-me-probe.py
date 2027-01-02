@@ -375,25 +375,25 @@ def sequence(page,width,out):
 def run_browser_batches(argv):
     import screen_probe
     launch_browser = screen_probe.launch_browser
-    def visible_chromium(pw,mode):
+    def visible_chromium(pw,mode,performance=False):
         # Xvfb의 GL/EGL은 Mesa를 가리킨다. ANGLE Vulkan으로 실제 GPU를 사용한다.
         from types import SimpleNamespace
         def launch(*,args): return pw.chromium.launch(headless=False,args=[
             '--use-angle=vulkan' if arg.startswith('--use-angle=') else arg for arg in args])
-        browser,info = launch_browser(SimpleNamespace(chromium=SimpleNamespace(launch=launch)),mode)
+        browser,info = launch_browser(SimpleNamespace(chromium=SimpleNamespace(launch=launch)),mode,performance)
         flags = browser.new_browser_cdp_session().send('SystemInfo.getInfo')['gpu']['featureStatus']
         info.update(chromium=browser.version,headless=False,rasterization=flags['rasterization'])
         if info['rasterization']!='enabled': raise RuntimeError(info)
         return browser,info
     screen_probe.launch_browser = visible_chromium
     run_browser = screen_probe.run_in_process
-    def run_sequential_browsers(probe, combinations, out, gpu_mode, sync_playwright, results):
+    def run_sequential_browsers(probe, combinations, out, gpu_mode, sync_playwright, results, performance=False):
         batch_size = 16
         renderer = None
         for offset in range(0, len(combinations), batch_size):
             batch = combinations[offset:offset + batch_size]
             print(f'Chromium {offset+1}~{offset+len(batch)} / {len(combinations)}', flush=True)
-            run_browser(probe, batch, out, gpu_mode, sync_playwright, results)
+            run_browser(probe, batch, out, gpu_mode, sync_playwright, results, performance)
             gpu = results['gpu']
             if gpu['active'] != 'hardware' or not gpu['webgl2'] or (renderer and renderer != gpu['renderer']):
                 raise RuntimeError(gpu)
