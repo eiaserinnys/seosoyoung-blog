@@ -92,9 +92,11 @@ article a {
   text-underline-offset: 3px;
   user-select: text;
 }
-nav {
+nav,
+nav select {
   transform: translateZ(0);
-  background: var(--bg);
+}
+nav {
   position: relative;
   z-index: 3;
 }

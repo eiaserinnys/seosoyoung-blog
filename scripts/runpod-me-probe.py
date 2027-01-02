@@ -148,9 +148,11 @@ def check_story_tiles(out,combinations):
             defects=flat_regions(Image.open(out/path).convert('RGB'),boxes,story)
             if defects: print(path,defects)
             counts[path]=sum(defects.values())
-    for path in [*out.glob("filter-*.png"), *out.glob("hover-focus*.png")]:
+    for path in [*out.glob("filter-*.png"), *out.glob("hover-*.png"), *out.glob("summary-*.png")]:
         image=Image.open(path).convert("RGB")
-        boxes=json.loads((out/f'boxes-map-{image.width}.json').read_text())
+        boxes_path=out/f"boxes-map-{image.width}.json"
+        if not boxes_path.exists(): boxes_path=out/f"boxes-summary-{image.width}.json"
+        boxes=json.loads(boxes_path.read_text())
         counts[path.name]=toolbar_tiles(image,boxes[0][1])
     (out/'story-tiles.json').write_text(json.dumps(counts,indent=2))
     failures={name:px for name,px in counts.items() if px}
