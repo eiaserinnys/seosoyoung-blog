@@ -220,7 +220,7 @@ function show(sl, { x, y, line }, lines) {
   if (x !== sl.x || y !== sl.y) {
     sl.x = x;
     sl.y = y;
-    sl.el.style.transform = `translate(${x}px, ${y}px) scale(var(--ls))`;
+    sl.el.style.transform = `translate3d(${x}px, ${y}px, 0) scale(var(--ls))`;
   }
   if (sl.on) return;
   sl.on = true;
@@ -324,16 +324,18 @@ export function labelLayer(layer, nodes, screen, select, palette, setHover) {
   const chrome = [...document.querySelectorAll("header,nav,aside,footer,#stage,#story-nav")];
   const dimensions = new Map();
   function measureSlot(sl) {
-    sl.el.hidden = false;
-    sl.w = sl.el.offsetWidth + 1;
-    sl.h = sl.el.offsetHeight;
-    sl.el.hidden = !sl.on;
+    const { el } = sl;
+    el.hidden = false;
+    el.style.minWidth = "";
+    sl.w = Math.ceil(parseFloat(getComputedStyle(el).width));
+    el.style.minWidth = sl.w + "px";
+    sl.h = el.offsetHeight;
+    el.hidden = !sl.on;
   }
   function measure() {
     dimensions.clear();
     const frame = layer.getBoundingClientRect();
-    W = frame.width;
-    H = frame.height;
+    ({ width: W, height: H } = frame);
     chromeCache = chrome
       .map((el) => el.getBoundingClientRect())
       .filter((b) => b.width && b.bottom > frame.top && b.top < frame.bottom)
@@ -369,9 +371,8 @@ export function labelLayer(layer, nodes, screen, select, palette, setHover) {
       const b = beside(screen[n.i],size.w,size.h,W,H,discs,boxes,previous?.position,compact);
       if (!b) return false;
       if (sl.id !== n.i) fillOverview(sl,n);
-      sl.w = size.w;
-      sl.h = size.h;
-      sl.position = b.position;
+      if (!previous) sl.el.style.minWidth = size.w + "px";
+      Object.assign(sl, { w: size.w, h: size.h, position: b.position });
       used.push(sl);
       titles.add(n.title);
       boxes.push(b);

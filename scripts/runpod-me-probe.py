@@ -72,10 +72,13 @@ SEQUENCE_MS=(0,300,600,880,920,1040,1180,1320,1460,1600,2080,2120,2400,2800)
 def capture_boxes(page,out,name,width):
     frame_boxes(page,out,f'{name}-{width}')
 def frame_boxes(page,out,key):
-    boxes=page.evaluate("""()=>['canvas','#volume','#splitter','#repo','#sound','#scenario',
-      ...document.querySelectorAll('#labels span.is-on, #status:not([hidden]), #matches:not([hidden])'),...document.querySelectorAll('body:has(aside:not([hidden])) #stage:not([hidden])')].map(s=>{
+    boxes=page.evaluate("""()=>{
+      const labels=[...document.querySelectorAll('#labels span.is-on')]
+      const rects=['canvas','#volume','#splitter','#repo','#sound','#scenario',
+      ...labels,...document.querySelectorAll('#status:not([hidden]), #matches:not([hidden])'),...document.querySelectorAll('body:has(aside:not([hidden])) #stage:not([hidden])')].map(s=>{
         const {left,top,right,bottom}=(typeof s==='string'?document.querySelector(s):s).getBoundingClientRect()
-        return [left,top,right,bottom].map(Math.round)})""")
+        return [left,top,right,bottom].map(Math.round)})
+      return {rects,labels:labels.length}}""")
     (out/f'boxes-{key}.json').write_text(json.dumps(boxes))
 def flat_map_pixels(image,box,controls):
     left,top,right,bottom=box
@@ -134,7 +137,28 @@ def toolbar_tiles(image,top):
                 stripe=max(stripe,sum(pixels[i,j]==(20,22,20) for i in range(x,x+6) for j in range(y-38,y-3)))
     return (bright or bright_lines(image.crop((0,0,image.width,top)))) + (stripe if stripe>=190 else 0)
 
-def flat_regions(image,boxes,story):
+def read_boxes(path):
+    data=json.loads(path.read_text())
+    if isinstance(data,list): return data,data[6:]
+    boxes=data['rects']
+    return boxes,boxes[6:6+data['labels']]
+
+def label_tiles(image,labels):
+    total=0
+    for l,t,r,b in labels:
+        region=image.crop((l+1,t+1,r-1,b-1))
+        candidates={c:n for n,c in region.getcolors(region.width*region.height)
+                         if n>=64 and c not in ((20,22,20),(12,13,12))}
+        if not candidates: continue
+        pixels=region.load()
+        for y in range(region.height-7):
+            for x in range(region.width-7):
+                color=pixels[x,y]
+                if color in candidates and region.crop((x,y,x+8,y+8)).getcolors(1):
+                    total+=candidates.pop(color)
+    return total
+
+def flat_regions(image,boxes,story,labels):
     canvas,volume,splitter,*controls=boxes
     w,h=image.size
     defects={}
@@ -155,7 +179,9 @@ def flat_regions(image,boxes,story):
         x,y,_,b=splitter
         defects['splitter']=flat_control(image,(x,y,x+4,b))
     if not story and canvas[1]: defects['toolbar']=toolbar_tiles(image,canvas[1])
-    defects['lines']=bright_lines(image,boxes[6:])
+    if story and volume[3]: defects['toolbar']=toolbar_tiles(image,volume[3])
+    defects['lines']=bright_lines(image,labels)
+    defects['labels']=label_tiles(image,labels)
     defects['canvas']=flat_map_pixels(image,canvas,controls if story=='drawer' else controls[:3] if story else controls[3:])
     return {k:n for k,n in defects.items() if n}
 def check_story_tiles(out,combinations):
@@ -174,10 +200,9 @@ def check_story_tiles(out,combinations):
         for path in paths:
             key=path[:-4] if path.startswith(('hub-','neighbor-')) else f"{name}-{width}"
             if path.startswith("profile-hint-after-"): key=f"profile-hint-after-{width}"
-            boxes=json.loads((out/f'boxes-{key}.json').read_text())
             frame_path=out/f'boxes-{path[:-4]}.json'
-            if frame_path.exists(): boxes=json.loads(frame_path.read_text())
-            defects=flat_regions(Image.open(out/path).convert('RGB'),boxes,story)
+            boxes,labels=read_boxes(frame_path if frame_path.exists() else out/f'boxes-{key}.json')
+            defects=flat_regions(Image.open(out/path).convert('RGB'),boxes,story,labels)
             if defects: print(path,defects)
             counts[path]=sum(defects.values())
     for path in [*out.glob("filter-*.png"), *out.glob("hover-*.png"), *out.glob("summary-*.png")]:
@@ -185,9 +210,9 @@ def check_story_tiles(out,combinations):
         boxes_path=out/f"boxes-{path.stem}.json"
         if not boxes_path.exists(): boxes_path=out/f"boxes-map-{image.width}.json"
         if not boxes_path.exists(): boxes_path=out/f"boxes-summary-{image.width}.json"
-        boxes=json.loads(boxes_path.read_text())
+        boxes,labels=read_boxes(boxes_path)
         top=boxes[0][1]
-        counts[path.name]=toolbar_tiles(image,top)+bright_lines(image,boxes[6:])
+        counts[path.name]=toolbar_tiles(image,top)+bright_lines(image,labels)+label_tiles(image,labels)
     (out/'story-tiles.json').write_text(json.dumps(counts,indent=2))
     failures={name:px for name,px in counts.items() if px}
     assert not failures, failures
