@@ -22,6 +22,7 @@ export function connections(edges, links, idx, Q, dpr, nodes, plan, hashUnit) {
       dir: 1,
       warm: kind === 3 || nodes[a].c === 5 || nodes[b].c === 5 || nodes[a].category !== nodes[b].category,
       phase: hashUnit(a * nodes.length + b, 81),
+      fade: HOVER_MIN + (HOVER_MAX - HOVER_MIN) * hashUnit(a * nodes.length + b, 84),
       sgn: hashUnit(a * 3 + b, 82) < 0.5 ? -1 : 1,
       lift: hashUnit(a + b * 5, 83) - 0.5,
     });
@@ -55,31 +56,31 @@ export function connections(edges, links, idx, Q, dpr, nodes, plan, hashUnit) {
   return out;
 }
 
-const HOVER_S = .1;
+const HOVER_MIN = 0.5, HOVER_MAX = 1.0;
 const ease = x => x * x * (3 - 2 * x);
 const approach = (v, target, step) => v < target ? Math.min(target, v + step) : Math.max(target, v - step);
 
 export function animateLines(lines, plan, hover, now, reduced) {
   const dt = plan.prevNow == null ? 0 : Math.max(0, (now - plan.prevNow) / 1000);
   plan.prevNow = now;
-  const step = reduced ? 1 : dt / HOVER_S;
   if (plan.overview) {
     plan.origin = hover;
-    plan.hoverMix = approach(plan.hoverMix ?? 0, hover >= 0 ? 1 : 0, step);
   } else if (plan.origin !== plan.sel || plan.launch == null) {
     plan.origin = plan.sel;
     plan.launch = now;
   }
-  const m = ease(plan.hoverMix ?? 0);
   for (const line of lines) {
+    const dur = line.fade ?? (HOVER_MIN + (HOVER_MAX - HOVER_MIN) * (line.phase ?? 0.5));
+    const step = reduced ? 1 : dt / dur;
     const hit = hover === line.a || hover === line.b;
     if (plan.overview) {
       if (hit && !line.wasHit) {
         line.dir = hover === line.b ? -1 : 1;
       }
       line.wasHit = hit;
+      line.dim = approach(line.dim ?? 0, hover >= 0 ? 1 : 0, step);
       line.hot = approach(line.hot ?? 0, hit ? 1 : 0, step);
-      const h = ease(line.hot);
+      const m = ease(line.dim), h = ease(line.hot);
       const restAlpha = line.baseAlpha * (1 - .65 * m);
       line.alpha = restAlpha + (.72 - restAlpha) * h;
       line.width = line.baseWidth * (1 + .85 * h);
