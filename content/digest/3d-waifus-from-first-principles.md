@@ -11,7 +11,7 @@ TocOpen: false
 cover:
   image: "https://img.seosoyoung.eiaserinnys.me/images/3d-waifus-from-first-principles/00-cover.jpg"
   alt: "왼쪽 Kling 4.5 생성 영상과 오른쪽 저자의 3D 캐릭터가 훈련용 로봇에게 같은 4단 콤보의 발차기를 날리는 장면을 비교한 이미지"
-  og_focus: "75%"
+  og_focus: "66%"
 images:
   - "https://img.seosoyoung.eiaserinnys.me/images/3d-waifus-from-first-principles/00-cover.jpg"
 ---
@@ -30,7 +30,7 @@ images:
 
 | 단계 | 작업 내용 | 사용 도구 |
 |---|---|---|
-| 1단계 | 디자인 4종 생성과 A-포즈 정리 | Nano Banana 3 |
+| 1단계 | 디자인 4종 생성과 <span style="white-space:nowrap">A-포즈</span> 정리 | Nano Banana 3 |
 | 2단계 | 몸통, 머리, 모자 세 부품의 3면도 생성(총 9장) | Nano Banana 3 |
 | 3단계 | 부품별 3D 메시 생성과 크기 맞춤, 조립 | Tripo H3.5 (`detailed`), Blender |
 | 4단계 | 11개 각도 4K 텍스처 재채색과 투영 | Nano Banana 3, Opus 5.6 정렬 스크립트 |
@@ -44,12 +44,12 @@ images:
 
 ## 1단계부터 5단계까지: 움직일 수 있는 3D 캐릭터 만들기
 
-### 1단계: 디자인과 A-포즈 정리
+### 1단계: 디자인과 <span style="white-space:nowrap">A-포즈</span> 정리
 
-먼저 Nano Banana 3로 캐릭터 시안 4종을 만든 뒤 마음에 드는 하나를 골랐다. 이어서 고른 캐릭터를 정면 A-포즈로 다시 그리게 했다. A-포즈는 정면을 향한 채 팔을 양옆으로 45도 벌리고 다리 사이를 띄운 기본 자세다. 저자는 여기에 균일한 조명과 단색 배경도 지정했다.
+먼저 Nano Banana 3로 캐릭터 시안 4종을 만든 뒤 마음에 드는 하나를 골랐다. 이어서 고른 캐릭터를 정면 <span style="white-space:nowrap">A-포즈</span>로 다시 그리게 했다. <span style="white-space:nowrap">A-포즈</span>는 정면을 향한 채 팔을 양옆으로 45도 벌리고 다리 사이를 띄운 기본 자세다. 저자는 여기에 균일한 조명과 단색 배경도 지정했다.
 
 ![Nano Banana 3로 생성한 캐릭터 디자인 4종 가운데 두 번째를 선택해 팔을 45도 벌린 정면 A-포즈로 다시 그린 비교 이미지](https://img.seosoyoung.eiaserinnys.me/images/3d-waifus-from-first-principles/01-step1-apose.jpg)
-*디자인 4종 가운데 하나를 고른 뒤 3D 변환용 정면 A-포즈로 다시 그렸다. 출처: [Nucleus X 아티클](https://x.com/EsotericCofe/status/2139148565868126613)*
+*디자인 4종 가운데 하나를 고른 뒤 3D 변환용 정면 <span style="white-space:nowrap">A-포즈</span>로 다시 그렸다. 출처: [Nucleus X 아티클](https://x.com/EsotericCofe/status/2139148565868126613)*
 
 이 단계에서 가장 주의할 점은 팔을 몸통에서 충분히 띄우는 것이다. 팔이 코트 자락에 닿아 있으면 이후 3D 메시로 변환할 때 팔과 코트가 한 덩어리로 붙어 버린다.
 
@@ -66,7 +66,7 @@ images:
 
 Tripo H3.5에 부품마다 세 장씩 그린 3면도를 넘기면 각각 별도의 3D 메시가 만들어진다. 이때 지오메트리 품질은 `detailed`로 설정했다.
 
-Tripo에서 나오는 부품 메시는 모두 비슷한 전체 크기로 정규화된다. 그래서 처음 불러오면 모자가 몸통 전체와 맞먹을 만큼 크다. 저자는 1단계에서 만든 A-포즈 그림을 기준으로 각 부품의 비율을 맞춘 뒤 Blender에서 하나로 조립했다. 이어서 머리카락을 모자 안쪽으로 정리하고 목 이음새를 메웠다.
+Tripo에서 나오는 부품 메시는 모두 비슷한 전체 크기로 정규화된다. 그래서 처음 불러오면 모자가 몸통 전체와 맞먹을 만큼 크다. 저자는 1단계에서 만든 <span style="white-space:nowrap">A-포즈</span> 그림을 기준으로 각 부품의 비율을 맞춘 뒤 Blender에서 하나로 조립했다. 이어서 머리카락을 모자 안쪽으로 정리하고 목 이음새를 메웠다.
 
 ### 4단계: 4K 텍스처 재채색과 정렬 투영
 
