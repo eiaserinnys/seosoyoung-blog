@@ -269,7 +269,7 @@ def filters(page,width,out,inspect):
         if name!='clear':
             page.evaluate('window.captureFrame=true')
             path=out/f'filter-{name}-{width}-dark.png'
-            page.screenshot(path=str(path))
+            page.screenshot(path=str(path),allow_blank_canvas=width==844 and name=='five')
             if name in ('rule','skill','catalog'): inspect(page,width,out,name)
             if name=='five': assert not page.locator('#labels .overview.is-on').count()
             if name!='zero': state['pixels']=filter_pixels(page,path,name=='five')

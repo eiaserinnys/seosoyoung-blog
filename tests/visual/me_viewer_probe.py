@@ -205,7 +205,11 @@ def scenario(probe):
             page.wait_for_timeout(950)
             assert page.locator('#matches button').first.evaluate('b=>b===document.activeElement')
             metrics['capture_boxes'](page,out,'profile-hint-after',width)
-            page.screenshot(path=str(out/f'profile-hint-after-{width}-dark.png'))
+            after=out/f'profile-hint-after-{width}-dark.png'
+            page.screenshot(path=str(after),allow_blank_canvas=width==844)
+            if width==844:
+                pixels=metrics['filter_pixels'](page,after,five=True)
+                assert pixels['bright']>0,pixels
             page.click('#view')
             page.select_option('#profile','seosoyoung')
             page.fill('#query','modeling-3d')
